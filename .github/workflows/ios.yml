@@ -1,0 +1,44 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show Xcode version
+        run: xcodebuild -version
+      - name: Test MeloRoamCore
+        run: swift test --package-path Core
+      - name: Build unsigned IPA
+        run: bash Scripts/BuildIPA.sh
+      - name: Launch MeloRoam on an iPhone simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          device=$(xcrun simctl list devices available --json | jq -er '
+            [.devices | to_entries[]
+              | select(.key | startswith("com.apple.CoreSimulator.SimRuntime.iOS-27-"))
+              | .value[] | select(.name | startswith("iPhone")) | .udid][0]')
+          xcodebuild -project MeloRoam.xcodeproj -scheme MeloRoam -configuration Debug \
+            -destination "id=$device" -derivedDataPath build/simulator CODE_SIGNING_ALLOWED=NO build
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" build/simulator/Build/Products/Debug-iphonesimulator/MeloRoam.app
+          launch=$(xcrun simctl launch "$device" app.meloroam.music)
+          echo "$launch"
+          sleep 5
+          kill -0 "${launch##* }"
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: MeloRoam-unsigned-ipa
+          path: dist/MeloRoam.ipa
+          if-no-files-found: error

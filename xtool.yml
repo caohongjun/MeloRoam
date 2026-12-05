@@ -1,0 +1,6 @@
+version: 1
+bundleID: app.meloroam.music
+infoPath: MeloRoam/Info.plist
+iconPath: AppIcon.png
+resources:
+  - MeloRoam/PrivacyInfo.xcprivacy
