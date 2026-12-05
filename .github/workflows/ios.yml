@@ -29,7 +29,8 @@ jobs:
               | select(.key | startswith("com.apple.CoreSimulator.SimRuntime.iOS-27-"))
               | .value[] | select(.name | startswith("iPhone")) | .udid][0]')
           xcodebuild -project MeloRoam.xcodeproj -scheme MeloRoam -configuration Debug \
-            -destination "id=$device" -derivedDataPath build/simulator CODE_SIGNING_ALLOWED=NO build
+            -destination "id=$device" -derivedDataPath build/simulator \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
           xcrun simctl bootstatus "$device" -b
           xcrun simctl install "$device" build/simulator/Build/Products/Debug-iphonesimulator/MeloRoam.app
           launch=$(xcrun simctl launch "$device" app.meloroam.music)
