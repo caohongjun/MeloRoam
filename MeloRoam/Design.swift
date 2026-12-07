@@ -180,24 +180,45 @@ struct SongCollectionActions: View {
 /// shuffle button, a wide white Play button and a round `trailing` button, all Liquid Glass.
 struct PlaybackButtons<Trailing: View>: View {
     @Environment(AppStore.self) private var store
+    @EnvironmentObject private var interface: PlaybackInterfaceState
     let songs: [Song]
     /// The round button on the right, such as a `FavoriteButton`.
     @ViewBuilder var trailing: Trailing
+
+    /// True while the queue is on one of these songs, so the wide button acts on this collection
+    /// instead of restarting it: it pauses, and resumes rather than starting over.
+    private var isCurrentCollection: Bool {
+        guard let current = interface.current else { return false }
+        return songs.contains { $0.id == current.id }
+    }
+    private var showsPause: Bool { isCurrentCollection && interface.isPlaying }
+    /// Mirrors the player's mode; reading it from `interface` keeps the icon in step.
+    private var playMode: PlayMode {
+        if interface.queue.shuffled { return .shuffle }
+        return interface.queue.repeatMode == .one ? .repeatOne : .sequential
+    }
 
     var body: some View {
         GlassEffectContainer {
             HStack(spacing: 14) {
                 Group {
                     Button {
-                        store.player.shuffle(songs)
+                        store.player.cyclePlayMode(over: songs)
                     } label: {
-                        GlassCircle(symbol: "shuffle")
+                        GlassCircle(symbol: playMode.symbol, highlighted: playMode != .sequential)
                     }
-                    .accessibilityLabel("Shuffle")
+                    .accessibilityLabel("Play mode")
+                    .accessibilityValue(playMode.localizedName)
+                    .accessibilityHint("Tap to cycle, touch and hold to choose")
+                    .playModeMenu(playMode) { store.player.setPlayMode($0, over: songs) }
                     Button {
-                        store.player.play(songs)
+                        if isCurrentCollection {
+                            store.player.toggle()
+                        } else {
+                            store.player.play(songs)
+                        }
                     } label: {
-                        Label("Play", systemImage: "play.fill")
+                        Label(showsPause ? "Pause" : "Play", systemImage: showsPause ? "pause.fill" : "play.fill")
                             .font(.headline).foregroundStyle(.black)
                             .lineLimit(1).minimumScaleFactor(0.7)
                             .frame(width: 160, height: GlassCircle.side)
@@ -219,11 +240,32 @@ struct PlaybackButtons<Trailing: View>: View {
 struct GlassCircle: View {
     static let side: CGFloat = 52
     let symbol: String
+    /// Filled white, which reads as "this mode is on".
+    var highlighted: Bool = false
     var body: some View {
-        Image(systemName: symbol).font(.title3.weight(.semibold)).foregroundStyle(.white)
+        Image(systemName: symbol).font(.title3.weight(.semibold))
+            .foregroundStyle(highlighted ? .black : .white)
             .frame(width: Self.side, height: Self.side)
             .contentShape(.circle)
-            .glassEffect(.regular.interactive(), in: .circle)
+            .glassEffect(
+                highlighted ? .regular.tint(.white).interactive() : .regular.interactive(), in: .circle)
+    }
+}
+
+extension View {
+    /// Long press to pick a play mode directly instead of cycling through them.
+    func playModeMenu(_ current: PlayMode, onPick: @escaping (PlayMode) -> Void) -> some View {
+        contextMenu {
+            ForEach(PlayMode.allCases) { mode in
+                Button {
+                    onPick(mode)
+                } label: {
+                    Label(
+                        mode.localizedName,
+                        systemImage: mode == current ? "checkmark.circle.fill" : mode.symbol)
+                }
+            }
+        }
     }
 }
 

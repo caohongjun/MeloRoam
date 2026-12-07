@@ -261,6 +261,12 @@ struct NowPlayingView: View {
         .frame(maxWidth: .infinity)
     }
 
+    /// Mirrors the player's mode so this button matches the one on album and playlist pages.
+    private var playMode: PlayMode {
+        if interface.queue.shuffled { return .shuffle }
+        return interface.queue.repeatMode == .one ? .repeatOne : .sequential
+    }
+
     private var bottomControls: some View {
         HStack(spacing: 24) {
             Button {
@@ -276,14 +282,16 @@ struct NowPlayingView: View {
             .accessibilityLabel("Lyrics").accessibilityHint("Open lyrics")
 
             Button {
-                player.cycleRepeat()
+                player.cyclePlayMode()
             } label: {
-                Image(systemName: interface.queue.repeatMode == .one ? "repeat.1" : "repeat").font(.title3)
-                    .foregroundStyle(interface.queue.repeatMode == .off ? .white.opacity(0.7) : theme.accent)
+                Image(systemName: playMode.symbol).font(.title3)
+                    .foregroundStyle(theme.accent)
                     .frame(width: 44, height: 44)
             }
-            .accessibilityLabel("Repeat")
-            .accessibilityValue(interface.queue.repeatMode.rawValue)
+            .accessibilityLabel("Play mode")
+            .accessibilityValue(playMode.localizedName)
+            .accessibilityHint("Tap to cycle, touch and hold to choose")
+            .playModeMenu(playMode) { player.setPlayMode($0) }
 
             Button {
                 presentedSheet = .queue

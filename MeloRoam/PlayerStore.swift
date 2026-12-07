@@ -3,6 +3,34 @@ import MediaPlayer
 import SwiftUI
 import MeloRoamCore
 
+/// The three play modes the round button cycles through, in order.
+enum PlayMode: CaseIterable, Identifiable, Sendable {
+    case shuffle, sequential, repeatOne
+
+    var id: Self { self }
+    var symbol: String {
+        switch self {
+        case .shuffle: "shuffle"
+        case .sequential: "arrow.right"
+        case .repeatOne: "repeat.1"
+        }
+    }
+    var localizedName: String {
+        switch self {
+        case .shuffle: String(localized: "Shuffle")
+        case .sequential: String(localized: "In Order")
+        case .repeatOne: String(localized: "Repeat One")
+        }
+    }
+    var next: PlayMode {
+        switch self {
+        case .shuffle: .sequential
+        case .sequential: .repeatOne
+        case .repeatOne: .shuffle
+        }
+    }
+}
+
 /// Library, queue and accessory views observe controls without observing the playback clock.
 @MainActor
 final class PlaybackInterfaceState: ObservableObject {
@@ -260,6 +288,45 @@ final class PlayerStore: ObservableObject {
     func clearUpNext() { queue.clearUpcoming() }
     func toggleShuffle() { queue.toggleShuffle() }
 
+    /// The mode the round play-mode button shows: shuffle, in order, or repeat one.
+    var playMode: PlayMode {
+        if queue.shuffled { return .shuffle }
+        return queue.repeatMode == .one ? .repeatOne : .sequential
+    }
+
+    /// Advances to the next play mode. With nothing playing, `songs` start in the new mode.
+    func cyclePlayMode(over songs: [Song] = []) {
+        setPlayMode(playMode.next, over: songs)
+    }
+
+    /// Applies `mode` without interrupting what is playing; starts `songs` when the queue is empty.
+    func setPlayMode(_ mode: PlayMode, over songs: [Song] = []) {
+        guard queue.current != nil else {
+            guard !songs.isEmpty else { return }
+            play(songs, shuffle: mode == .shuffle)
+            apply(mode)
+            return
+        }
+        apply(mode)
+    }
+
+    /// Sets the queue's order and repeat flags. Order and loop flag move together so the button's
+    /// three states always describe the queue exactly.
+    private func apply(_ mode: PlayMode) {
+        switch mode {
+        case .shuffle:
+            queue.repeatMode = .all
+            if !queue.shuffled { queue.toggleShuffle() }
+        case .sequential:
+            // In order, restarting at the first song after the last.
+            queue.repeatMode = .all
+            if queue.shuffled { queue.toggleShuffle() }
+        case .repeatOne:
+            queue.repeatMode = .one
+            if queue.shuffled { queue.toggleShuffle() }
+        }
+    }
+
     func select(_ index: Int) {
         guard queue.songs.indices.contains(index) else { return }
         queue.select(index)
@@ -504,10 +571,16 @@ final class PlayerStore: ObservableObject {
             guard let image = await artwork.image(id: id, library: library, size: 600), !Task.isCancelled,
                 let self, self.playbackID == playbackID
             else { return }
-            self.mediaArtwork = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+            self.mediaArtwork = Self.mediaArtwork(image)
             self.artworkRevision = UUID()
             self.updateNowPlaying()
         }
+    }
+
+    /// MediaPlayer asks for the artwork on a background queue, so the provider closure must not be
+    /// MainActor-isolated; building it from a nonisolated context avoids the runtime queue assertion.
+    private nonisolated static func mediaArtwork(_ image: UIImage) -> MPMediaItemArtwork {
+        MPMediaItemArtwork(boundsSize: image.size) { _ in image }
     }
 
     private func tick() {

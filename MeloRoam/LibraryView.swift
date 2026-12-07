@@ -387,6 +387,7 @@ struct RecentlyAddedAlbumsView: View {
 struct LibraryView: View {
     @Environment(\.appTheme) private var theme
     @Environment(AppStore.self) private var store
+    @EnvironmentObject private var interface: PlaybackInterfaceState
     private var player: PlayerStore { store.player }
     let category: LibraryCategory
     private var albums: [Album] { store.albums }
@@ -428,7 +429,19 @@ struct LibraryView: View {
             }
             if category == .songs && !isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Shuffle", systemImage: "shuffle") { player.shuffle(songs) }
+                    Button {
+                        if interface.queue.shuffled {
+                            player.toggleShuffle()
+                        } else {
+                            player.shuffle(songs)
+                        }
+                    } label: {
+                        Image(systemName: "shuffle")
+                    }
+                    .tint(interface.queue.shuffled ? theme.accent : nil)
+                    .accessibilityLabel("Shuffle")
+                    .accessibilityValue(interface.queue.shuffled ? String(localized: "On") : String(localized: "Off"))
+                    .accessibilityHint("Toggle shuffled playback")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
