@@ -3,10 +3,29 @@ import Foundation
 let fm = FileManager.default
 let infoData = try Data(contentsOf: URL(fileURLWithPath: "MeloRoam/Info.plist"))
 let info = try PropertyListSerialization.propertyList(from: infoData, format: nil) as? [String: Any]
-guard let appVersion = info?["CFBundleShortVersionString"] as? String,
-    let buildNumber = info?["CFBundleVersion"] as? String
-else {
-    fatalError("MeloRoam/Info.plist must specify the app version and build number.")
+
+// Info.plist is the source of truth. Xcode can strip these two keys because GENERATE_INFOPLIST_FILE
+// injects them, so fall back to the version already in the generated project.
+func value(in text: String, pattern: String) -> String? {
+    guard let regex = try? NSRegularExpression(pattern: pattern),
+        let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+        let range = Range(match.range(at: 1), in: text)
+    else { return nil }
+    return String(text[range])
+}
+var appVersion = info?["CFBundleShortVersionString"] as? String
+var buildNumber = info?["CFBundleVersion"] as? String
+if appVersion == nil || buildNumber == nil {
+    if let existing = try? String(contentsOfFile: "MeloRoam.xcodeproj/project.pbxproj", encoding: .utf8) {
+        appVersion = appVersion ?? value(in: existing, pattern: "MARKETING_VERSION = ([0-9.]+)")
+        buildNumber = buildNumber ?? value(in: existing, pattern: "CURRENT_PROJECT_VERSION = ([0-9]+)")
+    }
+    if let v = appVersion, let b = buildNumber {
+        print("note: version and build number taken from project.pbxproj (\(v) build \(b))")
+    }
+}
+guard let appVersion, let buildNumber else {
+    fatalError("Cannot determine the app version: set CFBundleShortVersionString and CFBundleVersion.")
 }
 let sources = (fm.enumerator(atPath: "MeloRoam")?.allObjects as? [String] ?? [])
     .filter { $0.hasSuffix(".swift") }.sorted().map { "MeloRoam/" + $0 }
@@ -76,7 +95,7 @@ for (index, name) in ["Debug", "Release"].enumerated() {
     let projectSettings =
         "CLANG_ENABLE_MODULES = YES; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 26.0; SWIFT_VERSION = 6.0; SWIFT_OPTIMIZATION_LEVEL = \"\(index == 0 ? "-Onone" : "-O")\"; DEBUG_INFORMATION_FORMAT = \"\(index == 0 ? "dwarf" : "dwarf-with-dsym")\"; \(index == 0 ? "SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; ONLY_ACTIVE_ARCH = YES;" : "")"
     let appSettings =
-        "ASSETCATALOG_COMPILER_APPICON_NAME = MeloRoamIcon; ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = \(buildNumber); GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = MeloRoam/Info.plist; LOCALIZATION_PREFERS_STRING_CATALOGS = YES; MARKETING_VERSION = \(appVersion); PRODUCT_BUNDLE_IDENTIFIER = app.hojun.meloroam; PRODUCT_NAME = \"$(TARGET_NAME)\"; TARGETED_DEVICE_FAMILY = 1; LD_RUNPATH_SEARCH_PATHS = \"$(inherited) @executable_path/Frameworks\"; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = \"UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight\";"
+        "ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = QXMPXDNWT5; CURRENT_PROJECT_VERSION = \(buildNumber); GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = MeloRoam/Info.plist; LOCALIZATION_PREFERS_STRING_CATALOGS = YES; MARKETING_VERSION = \(appVersion); PRODUCT_BUNDLE_IDENTIFIER = app.hojun.meloroam; PRODUCT_NAME = \"$(TARGET_NAME)\"; TARGETED_DEVICE_FAMILY = 1; LD_RUNPATH_SEARCH_PATHS = \"$(inherited) @executable_path/Frameworks\"; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = \"UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight\";"
     objects.append(
         "\(id(12 + index)) = {isa = XCBuildConfiguration; buildSettings = {\(projectSettings)}; name = \(name); };")
     objects.append(
