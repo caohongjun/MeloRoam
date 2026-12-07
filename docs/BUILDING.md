@@ -16,7 +16,7 @@ On Linux, use xtool with a compatible iOS 27 SDK:
 xtool dev build -c release --triple arm64-apple-ios26.0 --ipa
 ```
 
-This writes `xtool/MeloRoam.ipa`. Linux uses `AppIcon.png`; Xcode uses the `MeloRoamIcon.icon` source. The bundle identifier is `app.meloroam.music`.
+This writes `xtool/MeloRoam.ipa`. Linux uses `AppIcon.png`; Xcode uses the `MeloRoamIcon.icon` source. The bundle identifier is `app.hojun.meloroam`.
 
 Run core tests and format checks:
 
@@ -64,7 +64,7 @@ Design references: [Apple’s app icon guidelines](https://developer.apple.com/d
 
 The **Upload to TestFlight** workflow (`.github/workflows/testflight.yml`) runs by hand from the repository's Actions tab. It tests, archives with Xcode automatic signing through an App Store Connect API key, and uploads the build. Xcode creates the distribution certificate and App Store profile itself, so nothing is stored in the repository.
 
-Set the `ASC_TEAM_ID` repository variable to your Apple Developer Team ID. Create an App Store Connect app for `app.meloroam.music` and set these three repository secrets (Settings → Secrets and variables → Actions):
+Set the `ASC_TEAM_ID` repository variable to your Apple Developer Team ID. Create an App Store Connect app for `app.hojun.meloroam` and set these three repository secrets (Settings → Secrets and variables → Actions):
 
 - `ASC_KEY_ID`: the API key's Key ID.
 - `ASC_ISSUER_ID`: the Issuer ID shown above the key list in App Store Connect.

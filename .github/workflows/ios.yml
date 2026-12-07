@@ -33,7 +33,7 @@ jobs:
             ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
           xcrun simctl bootstatus "$device" -b
           xcrun simctl install "$device" build/simulator/Build/Products/Debug-iphonesimulator/MeloRoam.app
-          launch=$(xcrun simctl launch "$device" app.meloroam.music)
+          launch=$(xcrun simctl launch "$device" app.hojun.meloroam)
           echo "$launch"
           sleep 5
           kill -0 "${launch##* }"

@@ -15,7 +15,7 @@ with zipfile.ZipFile(ipa) as archive:
     names = set(archive.namelist())
     app = "Payload/MeloRoam.app/"
     info = plistlib.loads(archive.read(app + "Info.plist"))
-    assert info["CFBundleIdentifier"] == "app.meloroam.music"
+    assert info["CFBundleIdentifier"] == "app.hojun.meloroam"
     for key in ("CFBundleDisplayName", "CFBundleShortVersionString", "CFBundleVersion"):
         assert info[key] == expected[key], f"Unexpected {key}"
     assert info["CFBundleSupportedPlatforms"] == ["iPhoneOS"], "Not a device build"

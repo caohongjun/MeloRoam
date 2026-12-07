@@ -96,7 +96,7 @@
 - 唯一商品：MeloRoam Pro — Lifetime Unlock。
 - 类型：Non-Consumable（非消耗型内购），不是订阅。
 - 日本目标价格：¥980；美国：$6.99；韩国：₩9,900；中国大陆：¥38。价格档位以 App Store Connect 实际支持为准。
-- 建议 Product ID：`app.meloroam.music.pro.lifetime`。若运营者使用不同 Bundle ID，可在首次创建商品前调整并同步全部配置；商品创建后不要随意变更。
+- Bundle ID：`app.hojun.meloroam`。Product ID 保持为 `app.meloroam.music.pro.lifetime`；两者是独立标识，商品创建后不要随意变更。
 - UI 一律显示 StoreKit 返回的 `Product.displayPrice`，不能硬编码各地区价格、货币符号或虚构折扣。
 - 不开发免费试用、倒计时优惠、订阅周期、多 SKU 或外部支付。
 
