@@ -272,6 +272,7 @@ struct SettingsView: View {
                     .foregroundStyle(.primary)
             }
             Button {
+                openURL(LegalLinks.contact)
             } label: {
                 Label("Contact / Feedback", systemImage: "envelope")
                     .foregroundStyle(.primary)

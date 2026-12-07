@@ -16,6 +16,7 @@ enum Theme {
 enum LegalLinks {
     static let privacyPolicy = URL(string: "https://caohongjun.github.io/MeloRoam_official_website/privacy.html")!
     static let termsOfUse = URL(string: "https://caohongjun.github.io/MeloRoam_official_website/terms.html")!
+    static let contact = URL(string: "mailto:caohongjun666@gmail.com")!
 }
 
 extension View {

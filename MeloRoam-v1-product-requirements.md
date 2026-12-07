@@ -260,7 +260,7 @@ Free 在设置或导入界面显示 `X / 100 songs`（超额保留时显示真�
 3. **Appearance**：Appearance（System / Light / Dark）、Player Style、Theme。
 4. **Support & About**：Restore Purchases、Privacy Policy、Terms of Use、Open-source Licenses、Contact/Feedback、Version。
 
-移除 Fetch Artist Info 开关及所有在线艺术家资料入口。隐私政策使用 `https://caohongjun.github.io/MeloRoam_official_website/privacy.html`，用户协议使用 `https://caohongjun.github.io/MeloRoam_official_website/terms.html`；联系方式仍需补充开发者真实可用的地址，不生成虚假 URL 或不可用邮箱。许可证可直接展示本地打包文本，离线可访问。
+移除 Fetch Artist Info 开关及所有在线艺术家资料入口。隐私政策使用 `https://caohongjun.github.io/MeloRoam_official_website/privacy.html`，用户协议使用 `https://caohongjun.github.io/MeloRoam_official_website/terms.html`，联系方式使用 `caohongjun666@gmail.com`。许可证可直接展示本地打包文本，离线可访问。
 
 ### 5.6 其他页面
 

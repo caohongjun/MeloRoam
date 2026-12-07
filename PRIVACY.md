@@ -20,4 +20,4 @@ Optional one-time Pro purchases and purchase restoration use Apple StoreKit 2 di
 
 ## Contact
 
-For questions or support, please check the project repository or contact the developer via the support channels listed on the App Store page.
+For questions or support, contact `caohongjun666@gmail.com`.
