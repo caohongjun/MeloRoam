@@ -22,7 +22,7 @@
       "name": "MeloRoam",
       "layers": [
         {
-          "name": "Vinyl emblem",
+          "name": "MeloRoam supplied artwork",
           "image-name": "MeloRoamMark.svg",
           "fill-specializations": [
             {

@@ -13,7 +13,7 @@ config = json.loads((icon / "icon.json").read_text())
 ET.register_namespace("", "http://www.w3.org/2000/svg")
 ns = "{http://www.w3.org/2000/svg}"
 svg = ET.Element(ns + "svg", width="1024", height="1024", viewBox="0 0 1024 1024")
-ET.SubElement(svg, ns + "title").text = "MeloRoam — vinyl emblem"
+ET.SubElement(svg, ns + "title").text = "MeloRoam — supplied artwork"
 defs = ET.SubElement(svg, ns + "defs")
 gradient = ET.SubElement(defs, ns + "linearGradient", id="background", x1="0", y1="0", x2="1", y2="1")
 default_fill = config.get("fill")
@@ -39,10 +39,24 @@ ET.indent(svg, space="  ")
 ET.ElementTree(svg).write(source_path, encoding="unicode")
 with source_path.open("a") as output:
     output.write("\n")
-subprocess.run([
-    "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(source_path),
-    "-frames:v", "1", "-pix_fmt", "rgb24", str(root / "AppIcon.png")
-], check=True)
+sips_output = root / "AppIcon.png"
+artwork_source = icon / "Assets" / "MeloRoamArtwork.jpg"
+subprocess.run(
+    [
+        "sips",
+        "-s",
+        "format",
+        "png",
+        "-s",
+        "formatOptions",
+        "100",
+        str(artwork_source),
+        "--out",
+        str(sips_output),
+    ],
+    check=True,
+    stdout=subprocess.DEVNULL,
+)
 shutil.copyfile(root / "AppIcon.png", root / "MeloRoam/Assets.xcassets/AppIcon.appiconset/AppIcon.png")
-print("Rendered opaque 1024 × 1024 MeloRoam icon from the native vector layers.")
+print("Rendered opaque 1024 × 1024 MeloRoam icon from the configured artwork layers.")
 
