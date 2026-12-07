@@ -103,7 +103,7 @@ private struct MinimalSeekSlider: UIViewRepresentable {
             [rail, progress, thumb].forEach(layer.addSublayer)
             isAccessibilityElement = true
             accessibilityIdentifier = "player.seek"
-            accessibilityLabel = "Playback position"
+            accessibilityLabel = String(localized: "Playback position")
             accessibilityTraits = [.adjustable]
         }
         required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -158,7 +158,7 @@ private struct MinimalSeekSlider: UIViewRepresentable {
             sendActions(for: .editingDidEnd)
         }
         private func updateAccessibility() {
-            accessibilityValue = "\(TimeLabel.clock(value)) of \(TimeLabel.clock(duration))"
+            accessibilityValue = String(localized: "\(TimeLabel.clock(value)) of \(TimeLabel.clock(duration))")
         }
         override func accessibilityIncrement() { adjust(by: 10) }
         override func accessibilityDecrement() { adjust(by: -10) }

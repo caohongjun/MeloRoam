@@ -3,35 +3,41 @@ import MeloRoamCore
 
 struct ArtistPortraitView: View {
     @Environment(AppStore.self) private var store
-    @AppStorage("artistDetailsEnabled") private var enabled = true
+    @Environment(\.appTheme) private var theme
     let artist: Artist
     var cornerRadius: CGFloat = 0
     /// Pixel size to decode; list rows pass a small one.
     var size = 1200
-    @State private var image: UIImage?
 
     var body: some View {
-        let shown =
-            enabled
-            ? store.artistProfiles.cached(artist).flatMap { store.artistProfiles.cachedPhoto($0, size: size) } ?? image
-            : nil
-        Color.clear.aspectRatio(1, contentMode: .fit)
-            .overlay {
-                if let shown {
-                    Image(uiImage: shown).resizable().scaledToFill()
-                } else {
-                    ZStack {
-                        Color.primary.opacity(0.06)
-                        Image(systemName: "person.fill").resizable().scaledToFit()
-                            .foregroundStyle(.primary.opacity(0.25)).padding(24)
+        let coverID = store.artistCoverArt(for: artist)
+        Group {
+            if let coverID {
+                ArtworkView(id: coverID, size: size, cornerRadius: cornerRadius, bordered: cornerRadius > 0)
+            } else {
+                Color.clear
+                    .aspectRatio(1, contentMode: .fit)
+                    .overlay {
+                        ZStack {
+                            LinearGradient(
+                                colors: [theme.elevated, theme.surface], startPoint: .topLeading,
+                                endPoint: .bottomTrailing)
+                            Image(systemName: "music.mic")
+                                .resizable()
+                                .scaledToFit()
+                                .foregroundStyle(theme.secondary.opacity(0.45))
+                                .padding(cornerRadius > 0 ? 18 : 64)
+                        }
                     }
-                }
-            }.clipShape(RoundedRectangle(cornerRadius: cornerRadius))
-            .task(id: "\(artist.id):\(store.artistProfiles.revision):\(enabled)") {
-                guard enabled else { image = nil; return }
-                let profile = await store.artistProfiles.load(artist)
-                guard !Task.isCancelled else { return }
-                if let profile { image = await store.artistProfiles.photo(profile, size: size) } else { image = nil }
-            }.accessibilityHidden(true)
+                    .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+                    .overlay {
+                        if cornerRadius > 0 {
+                            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                                .strokeBorder(theme.border, lineWidth: 1)
+                        }
+                    }
+            }
+        }
+        .accessibilityHidden(true)
     }
 }

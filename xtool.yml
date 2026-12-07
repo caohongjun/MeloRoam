@@ -4,3 +4,4 @@ infoPath: MeloRoam/Info.plist
 iconPath: AppIcon.png
 resources:
   - MeloRoam/PrivacyInfo.xcprivacy
+  - LICENSE

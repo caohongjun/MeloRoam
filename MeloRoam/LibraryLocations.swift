@@ -11,6 +11,7 @@ enum LibraryLocations {
     static var index: URL { data.appendingPathComponent("Library.json") }
     static var playlists: URL { data.appendingPathComponent("Playlists.json") }
     static var favorites: URL { data.appendingPathComponent("Favorites.json") }
+    static var recentlyPlayed: URL { data.appendingPathComponent("RecentlyPlayed.json") }
     /// Covers saved from songs' tags, one file per song.
     static var artwork: URL { data.appendingPathComponent("Artwork", isDirectory: true) }
 
@@ -24,6 +25,16 @@ enum LibraryLocations {
             move(music.appendingPathComponent(destination.lastPathComponent), to: destination)
         }
         removeEmptyInbox()
+        removeLegacyOnlineArtistCache()
+    }
+
+    /// Removes only the legacy online artist cache directory (`Application Support/ArtistProfiles`)
+    /// from older builds, leaving local library data and embedded artwork untouched.
+    static func removeLegacyOnlineArtistCache() {
+        let cache = URL.applicationSupportDirectory.appendingPathComponent("ArtistProfiles", isDirectory: true)
+        if FileManager.default.fileExists(atPath: cache.path) {
+            try? FileManager.default.removeItem(at: cache)
+        }
     }
 
     /// Files opened in MeloRoam from other apps arrive in Documents/Inbox, which Files would show

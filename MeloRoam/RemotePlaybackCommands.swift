@@ -29,7 +29,4 @@ final class RemotePlaybackCommands {
         targets.append((command, target))
     }
 
-    deinit {
-        targets.forEach { $0.0.removeTarget($0.1) }
-    }
 }

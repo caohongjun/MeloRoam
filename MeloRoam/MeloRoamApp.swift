@@ -4,7 +4,7 @@ import MeloRoamCore
 @main
 struct MeloRoamApp: App {
     @State private var store = AppStore()
-    @AppStorage("appearance") private var appearance = AppearanceMode.dark
+    @AppStorage("appearance") private var appearance = AppearanceMode.system
     var body: some Scene {
         WindowGroup {
             RootView()
@@ -42,7 +42,9 @@ struct RootView: View {
             .onChange(of: scenePhase) { _, phase in
                 switch phase {
                 // Pick up files added to linked folders (for example in iCloud Drive) while away.
-                case .active: Task { await store.rescanLinkedFolders() }
+                case .active:
+                    store.pro.handleSceneDidBecomeActive()
+                    Task { await store.rescanLinkedFolders() }
                 // A long import may be suspended with the app; keep what it has added so far.
                 case .background: store.saveLibrary()
                 default: break
@@ -64,16 +66,39 @@ struct RootView: View {
             .accessibilityHidden(interface.expanded)
             .background(AppBackground())
             .alert(
-                "MeloRoam", isPresented: Binding(get: { store.notice != nil }, set: { if !$0 { store.notice = nil } })
+                "MeloRoam",
+                isPresented: Binding(get: { store.notice != nil }, set: { if !$0 { store.dismissNotice() } })
             ) {
-                Button("OK", role: .cancel) { store.notice = nil }
+                if let reason = store.noticeUpgradeReason {
+                    if store.pro.status == .unknown {
+                        Button("Retry Verification") {
+                            store.dismissNotice()
+                            Task { await store.pro.refreshEntitlements() }
+                        }
+                    } else if !store.pro.isPro {
+                        Button("Upgrade to Pro") {
+                            store.dismissNotice()
+                            store.pro.presentPaywall(reason)
+                        }
+                    }
+                }
+                Button("OK", role: .cancel) { store.dismissNotice() }
             } message: {
                 Text(store.notice ?? "")
             }
+            .sheet(
+                item: Binding(
+                    get: { !interface.expanded ? store.pro.paywallContext : nil },
+                    set: { if $0 == nil { store.pro.dismissPaywall() } })
+            ) { context in
+                ProPaywallView(context: context)
+                    .environment(store)
+                    .environment(\.appTheme, appearance.theme.library(for: store.effectiveColorTheme))
+            }
             // Song menus in the player's sheets present their own prompts.
             .songPrompts(isActive: !interface.expanded)
-            .environment(\.appTheme, appearance.theme.oled)
-            .tint(appearance.theme.oled.accent)
+            .environment(\.appTheme, appearance.theme.library(for: store.effectiveColorTheme))
+            .tint(appearance.theme.library(for: store.effectiveColorTheme).accent)
             .task(id: "\(interface.expanded):\(store.sessionID):\(interface.current?.coverArt ?? "")") {
                 guard !interface.expanded else { return }
                 await appearance.update(
@@ -108,8 +133,27 @@ struct RootView: View {
             if page != nil, selection == .settings { selection = .library }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
-        .tabViewBottomAccessory(isEnabled: interface.current != nil) {
-            MiniPlayer()
+        .modifier(BottomMiniPlayerAccessory(enabled: interface.current != nil))
+    }
+}
+
+private struct BottomMiniPlayerAccessory: ViewModifier {
+    let enabled: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.1, *) {
+            content.tabViewBottomAccessory(isEnabled: enabled) {
+                MiniPlayer()
+            }
+        } else {
+            content.overlay(alignment: .bottom) {
+                if enabled {
+                    MiniPlayer()
+                        .glassEffect(.regular, in: .capsule)
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 64)
+                }
+            }
         }
     }
 }

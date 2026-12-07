@@ -13,7 +13,7 @@ config = json.loads((icon / "icon.json").read_text())
 ET.register_namespace("", "http://www.w3.org/2000/svg")
 ns = "{http://www.w3.org/2000/svg}"
 svg = ET.Element(ns + "svg", width="1024", height="1024", viewBox="0 0 1024 1024")
-ET.SubElement(svg, ns + "title").text = "MeloRoam — musical note"
+ET.SubElement(svg, ns + "title").text = "MeloRoam — vinyl emblem"
 defs = ET.SubElement(svg, ns + "defs")
 gradient = ET.SubElement(defs, ns + "linearGradient", id="background", x1="0", y1="0", x2="1", y2="1")
 default_fill = config.get("fill")

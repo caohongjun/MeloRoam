@@ -2,14 +2,15 @@ import SwiftUI
 import MeloRoamCore
 
 enum Theme {
-    static let background = Color(red: 0.035, green: 0.045, blue: 0.05)
-    static let surface = Color(red: 0.075, green: 0.09, blue: 0.10)
-    static let elevated = Color(red: 0.115, green: 0.13, blue: 0.14)
+    static let background = Color(red: 0.063, green: 0.063, blue: 0.063)
+    static let surface = Color(red: 0.106, green: 0.106, blue: 0.106)
+    static let elevated = Color(red: 0.145, green: 0.145, blue: 0.145)
+    static let brandIndigo = Color(red: 0.384, green: 0.349, blue: 0.788)  // #6259C9
     static let defaultAccent = Color.white
     static let secondary = Color(red: 0.59, green: 0.65, blue: 0.63)
     static let border = Color.white.opacity(0.08)
-    static let artworkCornerRadius: CGFloat = 3
-    static let playerArtworkCornerRadius: CGFloat = 8
+    static let artworkCornerRadius: CGFloat = 12
+    static let playerArtworkCornerRadius: CGFloat = 18
 }
 
 extension View {
@@ -20,12 +21,23 @@ extension View {
 
 private struct PageBackground: ViewModifier {
     func body(content: Content) -> some View {
-        content.background(AppBackground()).scrollContentBackground(.hidden).scrollEdgeEffectStyle(.soft, for: .all)
-            .toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
-            // Bars still shrink on scroll, but the page's insets stay put. Otherwise a swipe back that starts
-            // with shrunk bars loops forever (iOS 27): new insets move the scroll offset, which resizes the bars.
-            .toolbarMinimizationSafeAreaAdjustment(.disabled, for: .navigationBar)
-            .toolbarMinimizationSafeAreaAdjustment(.disabled, for: .tabBar)
+        #if compiler(>=6.4)
+            if #available(iOS 27.0, *) {
+                content.background(AppBackground()).scrollContentBackground(.hidden).scrollEdgeEffectStyle(
+                    .soft, for: .all
+                )
+                .toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
+                // Bars still shrink on scroll, but the page's insets stay put. Otherwise a swipe back that starts
+                // with shrunk bars loops forever (iOS 27): new insets move the scroll offset, which resizes the bars.
+                .toolbarMinimizationSafeAreaAdjustment(.disabled, for: .navigationBar)
+                .toolbarMinimizationSafeAreaAdjustment(.disabled, for: .tabBar)
+            } else {
+                content.background(AppBackground()).scrollContentBackground(.hidden).scrollEdgeEffectStyle(
+                    .soft, for: .all)
+            }
+        #else
+            content.background(AppBackground()).scrollContentBackground(.hidden).scrollEdgeEffectStyle(.soft, for: .all)
+        #endif
     }
 }
 
@@ -212,9 +224,62 @@ struct GlassCircle: View {
 /// "12 songs · 48 min" under an album or playlist.
 enum SongSummary {
     static func text(_ songs: [Song]) -> String {
-        guard !songs.isEmpty else { return "Empty" }
-        let duration = TimeLabel.duration(songs.reduce(0) { $0 + ($1.duration ?? 0) })
-        return "\(counted(songs.count, "song")) · \(duration)"
+        guard !songs.isEmpty else { return String(localized: "Empty") }
+        let duration = TimeLabel.localizedDuration(songs.reduce(0) { $0 + ($1.duration ?? 0) })
+        return "\(countedSongs(songs.count)) · \(duration)"
+    }
+}
+
+extension TimeLabel {
+    static func localizedDuration(_ seconds: Int) -> String {
+        guard seconds > 0 else { return String(localized: "0 min") }
+        let minutes = max(1, Int((Double(seconds) / 60).rounded()))
+        if minutes < 60 {
+            return String(localized: "\(minutes) min")
+        }
+        let hours = minutes / 60
+        let rem = minutes % 60
+        if rem == 0 {
+            return String(localized: "\(hours) hr")
+        }
+        return String(localized: "\(hours) hr \(rem) min")
+    }
+}
+
+extension AlbumOrder {
+    var localizedTitle: String {
+        switch self {
+        case .alphabeticalByName: String(localized: "A–Z")
+        case .newest: String(localized: "Recently added")
+        }
+    }
+}
+
+extension SongSortOrder {
+    var localizedTitle: String {
+        switch self {
+        case .title: String(localized: "Title")
+        case .artist: String(localized: "Artist")
+        case .album: String(localized: "Album")
+        case .recentlyAdded: String(localized: "Recently added")
+        case .duration: String(localized: "Duration")
+        }
+    }
+
+    var localizedForwardLabel: String {
+        switch self {
+        case .title, .artist, .album: String(localized: "A–Z")
+        case .recentlyAdded: String(localized: "Newest first")
+        case .duration: String(localized: "Shortest first")
+        }
+    }
+
+    var localizedReverseLabel: String {
+        switch self {
+        case .title, .artist, .album: String(localized: "Z–A")
+        case .recentlyAdded: String(localized: "Oldest first")
+        case .duration: String(localized: "Longest first")
+        }
     }
 }
 
@@ -276,7 +341,7 @@ struct PlayingIndicator: View {
             settling = false
         }
         .accessibilityElement()
-        .accessibilityLabel(interface.isPlaying ? "Now playing" : "Paused")
+        .accessibilityLabel(interface.isPlaying ? String(localized: "Now playing") : String(localized: "Paused"))
     }
 }
 
@@ -392,7 +457,7 @@ struct AddToPlaylistItems: View {
     @Environment(AppStore.self) private var store
     let songs: [Song]
     var body: some View {
-        Button("New Playlist…", systemImage: "plus") { store.newPlaylistRequest = songs }
+        Button("New Playlist…", systemImage: "plus") { store.requestNewPlaylist(songs: songs) }
         if !store.playlists.isEmpty {
             Section {
                 ForEach(store.playlists.reversed()) { playlist in
@@ -408,9 +473,9 @@ struct AddToPlaylistItems: View {
 /// Centered empty page with a direct way to import music.
 struct LibraryEmptyState: View {
     @Environment(AppStore.self) private var store
-    let title: String
+    let title: LocalizedStringKey
     let symbol: String
-    let message: String
+    let message: LocalizedStringKey
     var body: some View {
         if store.library == nil {
             ContentUnavailableView(
@@ -432,7 +497,7 @@ struct ImportMusicButton: View {
     @Environment(AppStore.self) private var store
     var body: some View {
         Button {
-            store.importMode = .files
+            store.requestImportFiles()
         } label: {
             if store.importing {
                 HStack(spacing: 8) {
@@ -449,7 +514,7 @@ struct ImportMusicButton: View {
 }
 
 struct SectionTitle: View {
-    let title: String
+    let title: LocalizedStringKey
     var body: some View {
         Text(title).font(.title3.weight(.bold)).frame(maxWidth: .infinity, alignment: .leading)
     }

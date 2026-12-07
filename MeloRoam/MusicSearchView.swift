@@ -12,7 +12,15 @@ struct MusicSearchView: View {
     @State private var searching = false
     private var term: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
     private enum SearchFilter: String, CaseIterable {
-        case all = "All", albums = "Albums", artists = "Artists", songs = "Tracks"
+        case all, albums, artists, songs
+        var title: String {
+            switch self {
+            case .all: String(localized: "All")
+            case .albums: String(localized: "Albums")
+            case .artists: String(localized: "Artists")
+            case .songs: String(localized: "Tracks")
+            }
+        }
     }
 
     var body: some View {
@@ -29,7 +37,7 @@ struct MusicSearchView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         Picker("Search filter", selection: $filter) {
-                            ForEach(SearchFilter.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                            ForEach(SearchFilter.allCases, id: \.self) { Text($0.title).tag($0) }
                         }.pickerStyle(.segmented)
                         if !visibleResultsEmpty {
                             resultContent

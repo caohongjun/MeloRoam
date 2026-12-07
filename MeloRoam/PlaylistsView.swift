@@ -7,8 +7,8 @@ enum PlaylistOrder: String, CaseIterable, Identifiable {
     var id: Self { self }
     var title: String {
         switch self {
-        case .newest: "Recently added"
-        case .name: "A–Z"
+        case .newest: String(localized: "Recently added")
+        case .name: String(localized: "A–Z")
         }
     }
 }
@@ -38,10 +38,10 @@ struct PlaylistsView: View {
                 } description: {
                     Text(
                         store.songs.isEmpty
-                            ? "Import music, then gather songs into playlists."
-                            : "Create a playlist, then add songs from any song’s menu.")
+                            ? String(localized: "Import music, then gather songs into playlists.")
+                            : String(localized: "Create a playlist, then add songs from any song’s menu."))
                 } actions: {
-                    Button("New Playlist", systemImage: "plus") { store.newPlaylistRequest = [] }
+                    Button("New Playlist", systemImage: "plus") { store.requestNewPlaylist() }
                         .buttonStyle(.glass).controlSize(.large)
                     if store.songs.isEmpty { ImportMusicButton() }
                 }
@@ -63,7 +63,7 @@ struct PlaylistsView: View {
                     .accessibilityLabel("Sort playlists")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("New Playlist", systemImage: "plus") { store.newPlaylistRequest = [] }
+                    Button("New Playlist", systemImage: "plus") { store.requestNewPlaylist() }
                 }
             }
         }

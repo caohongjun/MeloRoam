@@ -28,7 +28,7 @@ struct TrackInfoView: View {
                         field("Duration", metadata.duration.map(TimeLabel.clock))
                         field("Sample rate", metadata.sampleRate.map { "\($0) Hz" })
                         field("Channels", metadata.channels.map(String.init))
-                        field("Bit depth", metadata.bitsPerSample.map { "\($0) bit" })
+                        field("Bit depth", metadata.bitsPerSample.map { String(localized: "\($0) bit") })
                         field(
                             "File size",
                             metadata.fileSize.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) })
@@ -51,7 +51,7 @@ struct TrackInfoView: View {
             if let track { TrackEditView(track: track) }
         }
     }
-    @ViewBuilder private func field(_ label: String, _ value: String?) -> some View {
+    @ViewBuilder private func field(_ label: LocalizedStringKey, _ value: String?) -> some View {
         if let value, !value.isEmpty {
             LabeledContent(label) { Text(value).textSelection(.enabled).multilineTextAlignment(.trailing) }
         }
@@ -97,9 +97,9 @@ private struct TrackEditView: View {
                     text("Genre", $fields.genre)
                 }.listRowBackground(theme.surface)
                 Section {
-                    number("Year", $year)
-                    number("Track", $trackNumber)
-                    number("Disc", $disc)
+                    number("Year", $year, maxDigits: 4)
+                    number("Track", $trackNumber, maxDigits: 3)
+                    number("Disc", $disc, maxDigits: 3)
                 } footer: {
                     Text(
                         "MeloRoam keeps your edits when you refresh metadata. The audio file isn’t modified.")
@@ -132,19 +132,22 @@ private struct TrackEditView: View {
         }
     }
 
-    private func text(_ label: String, _ value: Binding<String>, placeholder: String = "") -> some View {
+    private func text(_ label: LocalizedStringKey, _ value: Binding<String>, placeholder: String = "") -> some View {
         LabeledContent(label) {
-            TextField(label, text: value, prompt: Text(placeholder.isEmpty ? "None" : placeholder))
-                .multilineTextAlignment(.trailing)
+            TextField(
+                label, text: value,
+                prompt: Text(placeholder.isEmpty ? String(localized: "None") : placeholder)
+            )
+            .multilineTextAlignment(.trailing)
         }
     }
 
-    private func number(_ label: String, _ value: Binding<String>) -> some View {
+    private func number(_ label: LocalizedStringKey, _ value: Binding<String>, maxDigits: Int) -> some View {
         LabeledContent(label) {
             TextField(label, text: value, prompt: Text("None")).keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
                 .onChange(of: value.wrappedValue) { _, new in
-                    let digits = String(new.filter(\.isNumber).prefix(label == "Year" ? 4 : 3))
+                    let digits = String(new.filter(\.isNumber).prefix(maxDigits))
                     if digits != new { value.wrappedValue = digits }
                 }
         }

@@ -81,11 +81,21 @@ struct ArtworkHeaderView: View {
 
 struct ArtworkScrollEdges: ViewModifier {
     func body(content: Content) -> some View {
-        content
-            // Full-bleed artwork handles the top edge itself. Keep its viewport fixed as
-            // navigation controls minimize, and avoid switching a second edge backdrop.
-            .toolbarMinimizationSafeAreaAdjustment(.disabled, for: .navigationBar)
-            .scrollEdgeEffectHidden(true, for: .top)
+        #if compiler(>=6.4)
+            if #available(iOS 27.0, *) {
+                content
+                    // Full-bleed artwork handles the top edge itself. Keep its viewport fixed as
+                    // navigation controls minimize, and avoid switching a second edge backdrop.
+                    .toolbarMinimizationSafeAreaAdjustment(.disabled, for: .navigationBar)
+                    .scrollEdgeEffectHidden(true, for: .top)
+            } else {
+                content
+                    .scrollEdgeEffectHidden(true, for: .top)
+            }
+        #else
+            content
+                .scrollEdgeEffectHidden(true, for: .top)
+        #endif
     }
 }
 

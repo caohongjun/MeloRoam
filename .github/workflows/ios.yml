@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -26,7 +26,7 @@ jobs:
           set -euo pipefail
           device=$(xcrun simctl list devices available --json | jq -er '
             [.devices | to_entries[]
-              | select(.key | startswith("com.apple.CoreSimulator.SimRuntime.iOS-27-"))
+              | select(.key | startswith("com.apple.CoreSimulator.SimRuntime.iOS-26-"))
               | .value[] | select(.name | startswith("iPhone")) | .udid][0]')
           xcodebuild -project MeloRoam.xcodeproj -scheme MeloRoam -configuration Debug \
             -destination "id=$device" -derivedDataPath build/simulator \

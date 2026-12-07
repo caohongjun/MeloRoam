@@ -39,8 +39,12 @@ private struct PlayerQueueView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text(queue.upcoming.isEmpty ? "Up next" : "\(counted(queue.upcoming.count, "song")) up next")
-                        .font(.caption).foregroundStyle(theme.secondary)
+                    Text(
+                        queue.upcoming.isEmpty
+                            ? String(localized: "Up next")
+                            : String(localized: "\(countedSongs(queue.upcoming.count)) up next")
+                    )
+                    .font(.caption).foregroundStyle(theme.secondary)
                     Spacer()
                     Button {
                         player.toggleShuffle()
@@ -54,7 +58,7 @@ private struct PlayerQueueView: View {
                     }
                     .buttonStyle(.plain)
                     .disabled(interface.current == nil)
-                    .accessibilityValue(queue.shuffled ? "On" : "Off")
+                    .accessibilityValue(queue.shuffled ? String(localized: "On") : String(localized: "Off"))
                 }
                 .padding(.bottom, 8)
                 if let song = interface.current {
@@ -84,7 +88,9 @@ private struct PlayerQueueView: View {
                         VStack(spacing: 0) {
                             SongRow(
                                 song: song,
-                                removal: SongRemoval(title: "Remove from Queue") { player.removeFromUpNext(at: index) }
+                                removal: SongRemoval(title: String(localized: "Remove from Queue")) {
+                                    player.removeFromUpNext(at: index)
+                                }
                             ) {
                                 player.select(index)
                                 onSelect()

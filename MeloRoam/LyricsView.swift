@@ -164,7 +164,8 @@ struct LyricsView: View {
     }
 
     private func versionLabel(_ index: Int) -> String {
-        "Lyrics · \(versions[index].synced ? "Synced" : "Text") · \(index + 1)"
+        let kind = versions[index].synced ? String(localized: "Synced") : String(localized: "Text")
+        return String(localized: "Lyrics · \(kind) · \(index + 1)")
     }
 
     private func load() async {

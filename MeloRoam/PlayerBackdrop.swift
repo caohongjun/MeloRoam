@@ -13,13 +13,13 @@ struct PlayerBackdrop: View {
                 if let image = appearance.image {
                     Image(uiImage: image).resizable().scaledToFill()
                         .frame(width: geometry.size.width, height: geometry.size.height)
-                        .saturation(1.8).blur(radius: 65).opacity(0.55)
+                        .saturation(1.35).blur(radius: 65).opacity(0.45)
                 }
                 LinearGradient(
                     stops: [
-                        .init(color: .black.opacity(0.12), location: 0),
-                        .init(color: .black.opacity(0.35), location: 0.5),
-                        .init(color: .black.opacity(0.72), location: 1),
+                        .init(color: .black.opacity(0.22), location: 0),
+                        .init(color: .black.opacity(0.46), location: 0.5),
+                        .init(color: .black.opacity(0.78), location: 1),
                     ], startPoint: .top, endPoint: .bottom)
             }.frame(width: geometry.size.width, height: geometry.size.height).clipped()
         }.allowsHitTesting(false).accessibilityHidden(true)

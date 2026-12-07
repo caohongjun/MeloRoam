@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   testflight:
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 60
     env:
       TEAM_ID: ${{ vars.ASC_TEAM_ID }}

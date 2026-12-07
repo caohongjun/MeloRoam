@@ -292,13 +292,23 @@ struct HostedPlayerView: View {
     }
 
     var body: some View {
+        let playerTheme = appearance.theme.player(for: store.effectiveColorTheme)
         NowPlayingView(safeAreaInsets: safeAreaInsets, motion: motion, onClose: onClose)
             .environment(store).environmentObject(store.player).environmentObject(appearance)
             .environmentObject(store.player.interface)
-            .environment(\.appTheme, appearance.theme).environment(\.colorScheme, .dark)
+            .environment(\.appTheme, playerTheme).environment(\.colorScheme, .dark)
             // The player and its sheets show no scroll bars, like the rest of the app.
             .scrollIndicators(.never)
-            .tint(appearance.theme.accent).ignoresSafeArea()
+            .tint(playerTheme.accent).ignoresSafeArea()
+            .sheet(
+                item: Binding(
+                    get: { interface.expanded ? store.pro.paywallContext : nil },
+                    set: { if $0 == nil { store.pro.dismissPaywall() } })
+            ) { context in
+                ProPaywallView(context: context)
+                    .environment(store)
+                    .environment(\.appTheme, appearance.theme.library(for: store.effectiveColorTheme))
+            }
             .task(id: "\(store.sessionID):\(interface.current?.coverArt ?? "")") {
                 await appearance.update(
                     coverArt: interface.current?.coverArt, library: store.library,

@@ -1,6 +1,6 @@
 # Building MeloRoam
 
-Use Xcode 27 and Swift 6.4 or later. Open `MeloRoam.xcodeproj`, choose a signing team, and run the MeloRoam scheme on an iPhone with iOS 27 or later.
+Use Xcode 26.3 and Swift 6.2 or later. Open `MeloRoam.xcodeproj`, choose a signing team, and run the MeloRoam scheme on an iPhone with iOS 26 or later.
 
 Regenerate the project after adding Swift files or changing the version in `MeloRoam/Info.plist`:
 
@@ -13,7 +13,7 @@ On macOS, `bash Scripts/BuildIPA.sh` builds and verifies an unsigned `dist/MeloR
 On Linux, use xtool with a compatible iOS 27 SDK:
 
 ```sh
-xtool dev build -c release --triple arm64-apple-ios27.0 --ipa
+xtool dev build -c release --triple arm64-apple-ios26.0 --ipa
 ```
 
 This writes `xtool/MeloRoam.ipa`. Linux uses `AppIcon.png`; Xcode uses the `MeloRoamIcon.icon` source. The bundle identifier is `app.meloroam.music`.
@@ -33,12 +33,12 @@ Device validation:
 4. Verify an unsupported or damaged file reports an import error while other selected files still import.
 5. Share a track, then remove its imported copy; verify the source file remains unchanged.
 6. Update a library imported by build 1 or 2 and verify missing embedded artwork, artist/album tags, and lyrics are recovered without reimporting.
-7. Pull down on artist pages and verify the portrait stretches to cover the top edge without a black refresh gap. Check artist rows and pages for portraits, biographies, attribution links, and offline cached photos. Disable online artist details in Settings and verify that library playback remains available.
+7. Pull down on artist pages and verify the portrait stretches to cover the top edge without a black refresh gap. Check artist rows and pages for local album artwork or unified placeholder.
 8. Open an audio file through Files → Share → MeloRoam and confirm it imports.
 
-Core tests cover FLAC comments, legacy library upgrades, LRC timestamps/offsets, grouping, disc/track ordering, persistence, search, deletion, queue behavior, playback timing, now-playing publication, and player dismissal. UI, file provider, metadata extraction, and audio output checks require a device.
+Core tests cover FLAC comments, legacy library upgrades, LRC timestamps/offsets, grouping, disc/track ordering, persistence, search, deletion, queue behavior, playback timing, now-playing publication, player dismissal, entitlement policy, and recently played history. UI, file provider, metadata extraction, and audio output checks require a device.
 
-The **Build iOS IPA** GitHub Actions workflow also builds and launches MeloRoam on an iOS 27 iPhone simulator.
+The **Build iOS IPA** GitHub Actions workflow also builds and launches MeloRoam on an iOS 26 iPhone simulator.
 
 The picker uses the system document picker in copy mode and permits generic files because some providers do not classify audio correctly. AVFoundation validates each selected file before adding it to the library. No iCloud container or custom document-access entitlement is required by this import path.
 

@@ -33,6 +33,8 @@ final class AppStore {
         }
     }
     var notice: String?
+    var noticeUpgradeReason: ProUpgradeReason?
+    var backgroundQuotaWarning: String?
     var importMode: MusicImportMode?
     private(set) var importing = false
     private(set) var refreshingMetadata = false
@@ -53,6 +55,7 @@ final class AppStore {
     private struct ImportSummary {
         var added = 0
         var duplicates = 0
+        var quotaSkipped = 0
         /// Identical copies deleted from MeloRoam's own folder during a refresh.
         var removedCopies = 0
         var missing = 0
@@ -63,6 +66,7 @@ final class AppStore {
         mutating func merge(_ other: ImportSummary) {
             added += other.added
             duplicates += other.duplicates
+            quotaSkipped += other.quotaSkipped
             removedCopies += other.removedCopies
             missing += other.missing
             moved += other.moved
@@ -86,6 +90,9 @@ final class AppStore {
     var newPlaylistRequest: [Song]?
     /// Starred albums, artists and playlists, saved in Favorites.json beside the library.
     private(set) var favorites = Favorites()
+    private(set) var recentlyPlayed = RecentlyPlayedHistory()
+    @ObservationIgnored private var recentlyPlayedDirty = false
+    @ObservationIgnored private var recentlyPlayedSaveTask: Task<Void, Never>?
     /// A page the player asked to open. The current tab pushes it once the player has closed.
     var pageRequest: LibraryPage?
     /// A song waiting for the user to confirm "Remove from MeloRoam".
@@ -101,26 +108,52 @@ final class AppStore {
     let player: PlayerStore
     let artwork: ArtworkCache
     let appearance = ArtworkAppearance()
-    let artistProfiles = ArtistProfileStore()
+    let pro = ProEntitlementStore()
+
+    var selectedPlayerStyle =
+        PlayerStyleOption(rawValue: UserDefaults.standard.string(forKey: "playerStyle") ?? "") ?? .classic
+    {
+        didSet { UserDefaults.standard.set(selectedPlayerStyle.rawValue, forKey: "playerStyle") }
+    }
+    var selectedColorTheme =
+        AppColorThemeOption(rawValue: UserDefaults.standard.string(forKey: "colorTheme") ?? "") ?? .systemDefault
+    {
+        didSet { UserDefaults.standard.set(selectedColorTheme.rawValue, forKey: "colorTheme") }
+    }
+
+    var effectivePlayerStyle: PlayerStyleOption {
+        FeatureAccessPolicy.effectivePlayerStyle(selected: selectedPlayerStyle, status: pro.status)
+    }
+    var effectiveColorTheme: AppColorThemeOption {
+        FeatureAccessPolicy.effectiveColorTheme(selected: selectedColorTheme, status: pro.status)
+    }
 
     init() {
         let artwork = ArtworkCache()
         self.artwork = artwork
         self.player = PlayerStore(artwork: artwork)
+        self.pro.start()
         // Earlier versions kept these beside the music, where Files showed them.
         do { try LibraryLocations.moveSavedData() } catch {
-            notice = "MeloRoam’s folders couldn’t be set up: \(error.localizedDescription)"
+            notice = String(localized: "MeloRoam’s folders couldn’t be set up: \(error.localizedDescription)")
         }
         let playlistLibrary = try? PlaylistLibrary()
         self.playlistLibrary = playlistLibrary
         playlists = playlistLibrary?.collection.playlists ?? []
         if let error = playlistLibrary?.loadError {
-            notice = "Your playlists couldn't be read: \(error.localizedDescription)"
+            notice = String(localized: "Your playlists couldn’t be read: \(error.localizedDescription)")
         }
         favorites =
             (try? Data(contentsOf: LibraryLocations.favorites)).flatMap {
                 try? JSONDecoder().decode(Favorites.self, from: $0)
             } ?? Favorites()
+        recentlyPlayed =
+            (try? Data(contentsOf: LibraryLocations.recentlyPlayed)).flatMap {
+                try? JSONDecoder().decode(RecentlyPlayedHistory.self, from: $0)
+            } ?? RecentlyPlayedHistory()
+        self.player.onTrackStartedPlaying = { [weak self] song in
+            self?.recordRecentlyPlayed(song)
+        }
         // Reading a large library takes a moment, so the first screen doesn't wait for it.
         loading = Task { await loadLibrary() }
     }
@@ -137,7 +170,10 @@ final class AppStore {
             }.value
             let library = LocalMusicLibrary(stored)
             library.onSaveFailure = { [weak self] error in
-                self?.notice = "Your library couldn't be saved: \(error.localizedDescription)"
+                self?.notice = String(localized: "Your library couldn’t be saved: \(error.localizedDescription)")
+            }
+            library.entitlementStatusProvider = { [weak self] in
+                self?.pro.status ?? .free
             }
             self.library = library
             player.configure(library: library)
@@ -145,7 +181,7 @@ final class AppStore {
             apply(catalog)
             // The order may have changed while the library was read.
             if songOrder != order || songSortReversed != reversed { refreshSongOrder() }
-        } catch { notice = "Your library couldn't be opened: \(error.localizedDescription)" }
+        } catch { notice = String(localized: "Your library couldn’t be opened: \(error.localizedDescription)") }
         isLibraryLoaded = true
     }
     /// Waits until the library has been read; library work started before then waits here.
@@ -169,9 +205,10 @@ final class AppStore {
             // The launch-time check stays silent; a requested refresh reports files it couldn't read.
             if force, !result.failures.isEmpty {
                 notice =
-                    "Couldn’t refresh \(counted(result.failures.count, "song")).\n\n" + Self.list(result.failures)
+                    String(localized: "Couldn’t refresh \(countedSongs(result.failures.count)).")
+                    + "\n\n" + Self.list(result.failures)
             }
-        } catch { notice = "Music metadata couldn't be refreshed: \(error.localizedDescription)" }
+        } catch { notice = String(localized: "Music metadata couldn’t be refreshed: \(error.localizedDescription)") }
     }
     func refreshLibraryFromDisk() async {
         await waitUntilLoaded()
@@ -181,11 +218,13 @@ final class AppStore {
         defer { refreshingLibrary = false; importProgress = ""; Task { await processImports() } }
         var missing: [LocalTrack] = []
         do {
-            importProgress = "Finding music…"
+            importProgress = String(localized: "Finding music…")
             // Songs deleted from the folder in Files would otherwise only fail when played.
             missing = try await library.removeMissingFiles()
-            player.removeFromQueue(Set(missing.map(\.id)))
-            syncPlaylists { $0.removeSongs(Set(missing.map(\.id))) }
+            let missingIDs = Set(missing.map(\.id))
+            player.removeFromQueue(missingIDs)
+            syncPlaylists { $0.removeSongs(missingIDs) }
+            if recentlyPlayed.removeTracks(missingIDs) { scheduleSaveRecentlyPlayed() }
             let scan = try await library.filesForRefresh()
             var summary = await importBatch(library.unindexedFiles(scan.files), into: library, inPlace: true)
             summary.missing += missing.count
@@ -194,10 +233,10 @@ final class AppStore {
                 summary.merge(await syncFolder(folder.id, in: library))
             }
             if summary.changedLibrary { libraryDidChange() }
-            showImportSummary(summary, emptyMessage: "MeloRoam’s music folder is up to date.")
+            showImportSummary(summary, emptyMessage: String(localized: "MeloRoam’s music folder is up to date."))
         } catch {
             if !missing.isEmpty { libraryDidChange() }
-            notice = "MeloRoam’s music folder couldn’t be scanned: \(error.localizedDescription)"
+            notice = String(localized: "MeloRoam’s music folder couldn’t be scanned: \(error.localizedDescription)")
         }
     }
     func refreshLibrary() {
@@ -215,6 +254,7 @@ final class AppStore {
     /// Writes library changes still waiting, for example from a long import, before the app is
     /// suspended. The write runs in the background, so the app asks for time to finish it.
     func saveLibrary() {
+        flushRecentlyPlayed()
         guard let library else { return }
         library.flush()
         if savingInBackground == .invalid {
@@ -260,6 +300,10 @@ final class AppStore {
     func songs(by artist: Artist) -> [Song] {
         albums.filter { $0.artistId == artist.id }.flatMap(\.songs)
     }
+    /// Local cover art for an artist, derived from their albums in the library.
+    func artistCoverArt(for artist: Artist) -> String? {
+        artist.coverArt ?? catalog.albums.first { $0.artistId == artist.id && $0.coverArt != nil }?.coverArt
+    }
     /// Searches off the main thread, since matching every song takes a moment in a large library.
     func search(_ query: String) async -> SearchResults {
         let albums = catalog.albums, artists = artists, songs = songs
@@ -283,6 +327,44 @@ final class AppStore {
     var favoriteAlbums: [Album] { favorites.albums.reversed().compactMap { album($0) } }
     var favoriteArtists: [Artist] { favorites.artists.reversed().compactMap { artist($0) } }
     var favoritePlaylists: [Playlist] { favorites.playlists.reversed().compactMap { playlist($0) } }
+
+    // MARK: Recently Played
+
+    var recentlyPlayedSongs: [Song] {
+        _ = libraryRevision
+        let existing = Set(catalog.songsByID.keys)
+        return recentlyPlayed.resolvedTrackIDs(existingTrackIDs: existing, limit: 8).compactMap {
+            catalog.songsByID[$0]
+        }
+    }
+
+    private func recordRecentlyPlayed(_ song: Song) {
+        recentlyPlayed.recordPlay(trackID: song.id)
+        scheduleSaveRecentlyPlayed()
+    }
+
+    private func scheduleSaveRecentlyPlayed() {
+        recentlyPlayedDirty = true
+        recentlyPlayedSaveTask?.cancel()
+        recentlyPlayedSaveTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            self?.flushRecentlyPlayed()
+        }
+    }
+
+    private func flushRecentlyPlayed() {
+        recentlyPlayedSaveTask?.cancel()
+        recentlyPlayedSaveTask = nil
+        guard recentlyPlayedDirty else { return }
+        recentlyPlayedDirty = false
+        let snapshot = recentlyPlayed
+        Task.detached(priority: .utility) {
+            if let data = try? JSONEncoder().encode(snapshot) {
+                try? data.write(to: LibraryLocations.recentlyPlayed, options: .atomic)
+            }
+        }
+    }
 
     // MARK: Playlists
 
@@ -322,9 +404,80 @@ final class AppStore {
         }
     }
 
+    // MARK: Commercialization & Entitlement Actions
+
+    func dismissNotice() {
+        notice = nil
+        noticeUpgradeReason = nil
+    }
+
+    var currentTrackCount: Int {
+        _ = libraryRevision
+        return library?.index.tracks.count ?? songs.count
+    }
+
+    func requestImportFiles() {
+        guard !libraryBusy else { return }
+        guard FeatureAccessPolicy.canCommitNewTrack(existingTrackCount: currentTrackCount, status: pro.status) else {
+            pro.presentPaywall(.songLimit)
+            return
+        }
+        importMode = .files
+    }
+
+    func requestNewPlaylist(songs: [Song] = []) {
+        guard FeatureAccessPolicy.canCreatePlaylist(existingPlaylistCount: playlists.count, status: pro.status) else {
+            pro.presentPaywall(.playlistLimit) { [weak self] in
+                self?.newPlaylistRequest = songs
+            }
+            return
+        }
+        newPlaylistRequest = songs
+    }
+
+    func requestLinkFolder(reconnecting id: String? = nil) {
+        guard !libraryBusy else { return }
+        if id == nil,
+            !FeatureAccessPolicy.canLinkFolder(
+                existingFolderCount: linkedFolders.count,
+                isReconnectingExisting: false,
+                matchesExistingFolder: false,
+                status: pro.status)
+        {
+            pro.presentPaywall(.folderLimit)
+            return
+        }
+        reconnectingFolderID = id
+        importMode = .link
+    }
+
+    func selectPlayerStyle(_ style: PlayerStyleOption) {
+        guard FeatureAccessPolicy.canApplyPlayerStyle(style, status: pro.status) else {
+            pro.presentPaywall(.playerStyle) { [weak self] in
+                self?.selectedPlayerStyle = style
+            }
+            return
+        }
+        selectedPlayerStyle = style
+    }
+
+    func selectColorTheme(_ theme: AppColorThemeOption) {
+        guard FeatureAccessPolicy.canApplyColorTheme(theme, status: pro.status) else {
+            pro.presentPaywall(.theme) { [weak self] in
+                self?.selectedColorTheme = theme
+            }
+            return
+        }
+        selectedColorTheme = theme
+    }
+
     @discardableResult
     func createPlaylist(name: String, songs: [Song] = []) -> Playlist? {
-        changePlaylists { $0.create(name: name, songIDs: songs.map(\.id)) }
+        guard FeatureAccessPolicy.canCreatePlaylist(existingPlaylistCount: playlists.count, status: pro.status) else {
+            pro.presentPaywall(.playlistLimit)
+            return nil
+        }
+        return changePlaylists { $0.create(name: name, songIDs: songs.map(\.id)) }
     }
     func renamePlaylist(_ playlist: Playlist, to name: String) {
         changePlaylists { $0.rename(playlist.id, to: name) }
@@ -350,7 +503,7 @@ final class AppStore {
     @discardableResult
     private func changePlaylists<Result>(_ change: (inout PlaylistCollection) -> Result) -> Result? {
         guard let playlistLibrary else {
-            notice = "Playlists are unavailable. Restart MeloRoam to try again."
+            notice = String(localized: "Playlists are unavailable. Restart MeloRoam to try again.")
             return nil
         }
         do {
@@ -358,7 +511,7 @@ final class AppStore {
             playlists = playlistLibrary.collection.playlists
             return result
         } catch {
-            notice = "Your playlists couldn't be saved: \(error.localizedDescription)"
+            notice = String(localized: "Your playlists couldn’t be saved: \(error.localizedDescription)")
             return nil
         }
     }
@@ -384,7 +537,7 @@ final class AppStore {
         defer { importing = false; importShowsProgress = false; importProgress = "" }
         var summary = ImportSummary()
         var requested = false
-        var emptyMessage = "No songs were selected."
+        var emptyMessage = String(localized: "No songs were selected.")
         while !pendingImports.isEmpty {
             let selection = pendingImports.removeFirst()
             if case .sync(_, quiet: true) = selection {
@@ -398,9 +551,20 @@ final class AppStore {
             case .link(let url, let replacing):
                 // An already linked folder is recognised by its open URL.
                 await library.openLinkedFolders()
+                let matchesExisting = library.matchesLinkedFolder(url)
+                guard
+                    FeatureAccessPolicy.canLinkFolder(
+                        existingFolderCount: library.index.folders.count,
+                        isReconnectingExisting: replacing != nil,
+                        matchesExistingFolder: matchesExisting,
+                        status: pro.status)
+                else {
+                    pro.presentPaywall(.folderLimit)
+                    continue
+                }
                 do {
                     let folder = try library.link(url, replacing: replacing)
-                    emptyMessage = "“\(folder.name)” is linked and up to date."
+                    emptyMessage = String(localized: "“\(folder.name)” is linked and up to date.")
                     summary.merge(await syncFolder(folder.id, in: library))
                 } catch {
                     summary.failures.append("\(url.lastPathComponent): \(error.localizedDescription)")
@@ -409,37 +573,94 @@ final class AppStore {
             }
         }
         // Launch-time rescans that found nothing stay out of the way.
+        if !requested {
+            if summary.quotaSkipped > 0 {
+                backgroundQuotaWarning = String(
+                    localized: "Free limit of 100 songs reached. Upgrade to Pro to sync the remaining songs.")
+            } else if FeatureAccessPolicy.canCommitNewTrack(
+                existingTrackCount: currentTrackCount, status: pro.status)
+            {
+                backgroundQuotaWarning = nil
+            }
+        }
         guard requested || summary.changedLibrary else { return }
         libraryDidChange()
         if requested { showImportSummary(summary, emptyMessage: emptyMessage) }
     }
     private func showImportSummary(_ summary: ImportSummary, emptyMessage: String) {
         guard
-            summary.changedLibrary || summary.duplicates > 0 || summary.downloading > 0 || !summary.failures.isEmpty
+            summary.changedLibrary || summary.duplicates > 0 || summary.quotaSkipped > 0
+                || summary.downloading > 0 || !summary.failures.isEmpty
         else {
+            noticeUpgradeReason = nil
             notice = emptyMessage
             return
         }
-        var parts = ["Added \(summary.added)."]
-        if summary.duplicates > 0 { parts.append("Skipped \(counted(summary.duplicates, "duplicate")).") }
-        if summary.removedCopies > 0 {
-            parts.append("Removed \(counted(summary.removedCopies, "identical copy", "identical copies")).")
+        var parts: [String] = []
+        if summary.added > 0 || summary.quotaSkipped == 0 {
+            parts.append(String(localized: "Added \(summary.added)."))
         }
-        if summary.moved > 0 { parts.append("Updated \(counted(summary.moved, "moved song")).") }
-        if summary.missing > 0 { parts.append("Removed \(counted(summary.missing, "missing song")).") }
+        if summary.duplicates > 0 {
+            parts.append(
+                summary.duplicates == 1
+                    ? String(localized: "Skipped 1 duplicate.")
+                    : String(localized: "Skipped \(summary.duplicates) duplicates."))
+        }
+        if summary.quotaSkipped > 0 {
+            if pro.status == .unknown {
+                parts.append(
+                    String(
+                        localized:
+                            "\(countedSongs(summary.quotaSkipped)) couldn’t be added because Pro verification is currently unavailable."
+                    ))
+            } else {
+                parts.append(
+                    String(
+                        localized:
+                            "\(countedSongs(summary.quotaSkipped)) not added (free library limit: \(FeatureAccessPolicy.maxFreeTracks) songs)."
+                    ))
+            }
+            noticeUpgradeReason = .songLimit
+        } else {
+            noticeUpgradeReason = nil
+        }
+        if summary.removedCopies > 0 {
+            parts.append(
+                summary.removedCopies == 1
+                    ? String(localized: "Removed 1 identical copy.")
+                    : String(localized: "Removed \(summary.removedCopies) identical copies."))
+        }
+        if summary.moved > 0 {
+            parts.append(
+                summary.moved == 1
+                    ? String(localized: "Updated 1 moved song.")
+                    : String(localized: "Updated \(summary.moved) moved songs."))
+        }
+        if summary.missing > 0 {
+            parts.append(
+                summary.missing == 1
+                    ? String(localized: "Removed 1 missing song.")
+                    : String(localized: "Removed \(summary.missing) missing songs."))
+        }
         if summary.downloading > 0 {
             parts.append(
-                "Downloading \(counted(summary.downloading, "song")) from iCloud; they’ll be added on the next scan.")
+                String(
+                    localized:
+                        "Downloading \(countedSongs(summary.downloading)) from iCloud; they’ll be added on the next scan."
+                ))
         }
         var message = parts.joined(separator: " ")
         if !summary.failures.isEmpty {
-            message += " Failed \(summary.failures.count).\n\n" + Self.list(summary.failures)
+            message +=
+                " " + String(localized: "Failed \(summary.failures.count).") + "\n\n" + Self.list(summary.failures)
         }
         notice = message
     }
     private static func list(_ failures: [String]) -> String {
         var text = failures.prefix(5).joined(separator: "\n\n")
-        if failures.count > 5 { text += "\n\nAnd \(failures.count - 5) more items couldn’t be read." }
+        if failures.count > 5 {
+            text += "\n\n" + String(localized: "And \(failures.count - 5) more items couldn’t be read.")
+        }
         return text
     }
     /// `inPlace` indexes files already in MeloRoam's folder instead of copying them in.
@@ -447,18 +668,19 @@ final class AppStore {
         -> ImportSummary
     {
         var summary = ImportSummary()
-        importProgress = "Checking existing songs…"
+        importProgress = String(localized: "Checking existing songs…")
         do { summary.failures += try await library.refreshFingerprints() } catch {
-            summary.failures.append("Couldn’t check existing songs: \(error.localizedDescription)")
+            summary.failures.append(String(localized: "Couldn’t check existing songs: \(error.localizedDescription)"))
             return summary
         }
         for (index, url) in urls.enumerated() {
-            importProgress = "Importing \(index + 1) of \(urls.count)…"
+            importProgress = String(localized: "Importing \(index + 1) of \(urls.count)…")
             do {
                 switch try await inPlace ? library.addExistingFile(url) : library.importFile(url) {
                 case .added: summary.added += 1
                 case .duplicate where inPlace: summary.removedCopies += 1
                 case .duplicate: summary.duplicates += 1
+                case .quotaReached: summary.quotaSkipped += 1
                 }
             } catch {
                 summary.failures.append("\(url.lastPathComponent): \(error.localizedDescription)")
@@ -515,17 +737,17 @@ final class AppStore {
         await processImports()
     }
     func unlinkFolder(_ id: String) {
-        guard !libraryBusy else { notice = "Wait for the library operation to finish."; return }
+        guard !libraryBusy else { notice = String(localized: "Wait for the library operation to finish."); return }
         guard let library else { return }
         do {
             let removed = Set(try library.unlink(id).map(\.id))
             player.removeFromQueue(removed)
             // Playlists keep these songs, hidden until the folder is linked again (see RetiredTrack).
             libraryDidChange()
-        } catch { notice = "The folder couldn’t be unlinked: \(error.localizedDescription)" }
+        } catch { notice = String(localized: "The folder couldn’t be unlinked: \(error.localizedDescription)") }
     }
     func showHiddenSongs(inFolder id: String) async {
-        guard !libraryBusy else { notice = "Wait for the library operation to finish."; return }
+        guard !libraryBusy else { notice = String(localized: "Wait for the library operation to finish."); return }
         do { try library?.showHidden(in: id) } catch { notice = error.localizedDescription; return }
         await rescanFolder(id)
     }
@@ -536,8 +758,10 @@ final class AppStore {
             let removed = Set(result.removed.map(\.id))
             player.removeFromQueue(removed)
             syncPlaylists { $0.removeSongs(removed) }
+            if recentlyPlayed.removeTracks(removed) { scheduleSaveRecentlyPlayed() }
             summary.added = result.added
             summary.duplicates = result.duplicates
+            summary.quotaSkipped = result.quotaSkipped
             summary.moved = result.moved
             summary.missing = result.removed.count
             summary.downloading = result.downloading
@@ -553,6 +777,7 @@ final class AppStore {
     /// Returns false when another library operation is running and the scan didn't start.
     @discardableResult func scanDuplicates() async -> Bool {
         await waitUntilLoaded()
+        guard FeatureAccessPolicy.canUseDuplicateReview(status: pro.status) else { return false }
         guard !libraryBusy, let library else { return false }
         reviewingDuplicates = true
         duplicateResult = nil
@@ -563,7 +788,7 @@ final class AppStore {
         await library.openLinkedFolders()
         do {
             duplicateWarnings = try await library.refreshFingerprints { checked, total in
-                self.duplicateProgress = "Checked \(checked) of \(total) songs"
+                self.duplicateProgress = String(localized: "Checked \(checked) of \(total) songs")
             }
             duplicateGroups = library.index.duplicateGroups
             similarGroups = library.index.similarGroups
@@ -573,6 +798,7 @@ final class AppStore {
     /// A nil selection removes every duplicate after a fresh scan, keeping the oldest copy.
     func removeDuplicates(_ ids: Set<String>? = nil) async {
         await waitUntilLoaded()
+        guard FeatureAccessPolicy.canUseDuplicateReview(status: pro.status) else { return }
         guard !libraryBusy, let library, ids?.isEmpty != true else { return }
         reviewingDuplicates = true
         removingDuplicates = true
@@ -582,7 +808,7 @@ final class AppStore {
         await library.openLinkedFolders()
         do {
             duplicateWarnings = try await library.refreshFingerprints { checked, total in
-                self.duplicateProgress = "Rechecking \(checked) of \(total) songs"
+                self.duplicateProgress = String(localized: "Rechecking \(checked) of \(total) songs")
             }
             // "Remove all" only touches identical files; similar ones need the user's choice.
             let currentGroups = library.index.duplicateGroups + (ids == nil ? [] : library.index.similarGroups)
@@ -603,21 +829,30 @@ final class AppStore {
                         try library.remove(track.id)
                         player.removeFromQueue([], replacements: [track.id: kept.song])
                         syncPlaylists { $0.replaceSong(track.id, with: kept.id) }
+                        if recentlyPlayed.replaceTrack(track.id, with: kept.id) { scheduleSaveRecentlyPlayed() }
                         removed += 1
                         // Linked songs are only hidden, so they free no space.
                         if track.folderID == nil { removedBytes += track.fingerprint?.size ?? 0 }
                     } catch { duplicateWarnings.append("\(track.song.title): \(error.localizedDescription)") }
-                    duplicateProgress = "Removed \(counted(removed, "copy", "copies"))"
+                    duplicateProgress =
+                        removed == 1
+                        ? String(localized: "Removed 1 copy")
+                        : String(localized: "Removed \(removed) copies")
                     await Task.yield()
                 }
             }
             duplicateGroups = library.index.duplicateGroups
             similarGroups = library.index.similarGroups
             if removed > 0 { libraryDidChange() }
-            duplicateResult =
-                removed == 0
-                ? "No copies removed. The library may have changed."
-                : "Removed \(counted(removed, "duplicate")) · \(ByteCountFormatter.string(fromByteCount: removedBytes, countStyle: .file)) freed"
+            if removed == 0 {
+                duplicateResult = String(localized: "No copies removed. The library may have changed.")
+            } else {
+                let freed = ByteCountFormatter.string(fromByteCount: removedBytes, countStyle: .file)
+                duplicateResult =
+                    removed == 1
+                    ? String(localized: "Removed 1 duplicate · \(freed) freed")
+                    : String(localized: "Removed \(removed) duplicates · \(freed) freed")
+            }
         } catch { duplicateWarnings = [error.localizedDescription]; duplicateScanFailed = true }
     }
 
@@ -630,34 +865,48 @@ final class AppStore {
     }
     /// Saves edited tags. Open pages stay put, so the session (and navigation) isn't reset.
     func editTrack(_ id: String, fields: TrackFields) -> Bool {
-        guard !libraryBusy else { notice = "Wait for the library operation to finish."; return false }
+        guard !libraryBusy else {
+            notice = String(localized: "Wait for the library operation to finish.")
+            return false
+        }
         do {
             try library?.edit(id, fields: fields)
             refreshLibrary()
             player.refreshMetadata(songs)
             return true
         } catch {
-            notice = "The song couldn’t be updated: \(error.localizedDescription)"
+            notice = String(localized: "The song couldn’t be updated: \(error.localizedDescription)")
             return false
         }
     }
     /// What "Remove from MeloRoam" does to this song's file, for the confirmation.
     func removalMessage(for song: Song) -> String {
         guard let folderID = track(song.id)?.folderID else {
-            return "Its file is deleted from MeloRoam’s music folder."
+            return String(localized: "Its file is deleted from MeloRoam’s music folder.")
         }
-        let name = library?.index.folder(folderID)?.name ?? "its folder"
-        return "The file stays in “\(name)”. You can bring it back from Music Folders in Settings."
+        let name = library?.index.folder(folderID)?.name ?? String(localized: "its folder")
+        return String(localized: "The file stays in “\(name)”. You can bring it back from Music Folders in Settings.")
     }
     func removeSong(_ song: Song) {
-        guard !libraryBusy else { notice = "Wait for the library operation to finish."; return }
+        guard !libraryBusy else {
+            notice = String(localized: "Wait for the library operation to finish.")
+            return
+        }
         do {
             try library?.remove(song.id)
             player.removeFromQueue([song.id])
             syncPlaylists { $0.removeSongs([song.id]) }
+            if recentlyPlayed.removeTracks([song.id]) { scheduleSaveRecentlyPlayed() }
             libraryDidChange()
+            if FeatureAccessPolicy.canCommitNewTrack(existingTrackCount: currentTrackCount, status: pro.status) {
+                backgroundQuotaWarning = nil
+            }
         } catch { notice = error.localizedDescription }
     }
+}
+
+func countedSongs(_ count: Int) -> String {
+    count == 1 ? String(localized: "1 song") : String(localized: "\(count) songs")
 }
 
 /// "1 song", "2 songs": a count with its noun.

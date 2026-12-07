@@ -26,12 +26,34 @@ struct DuplicateReviewView: View {
     }
     private var warningsTitle: String {
         let count = store.duplicateWarnings.count
-        return "\(counted(count, "file")) couldn’t be checked"
+        return count == 1
+            ? String(localized: "1 file couldn’t be checked")
+            : String(localized: "\(count) files couldn’t be checked")
     }
 
     var body: some View {
         Group {
-            if store.duplicateGroups.isEmpty && store.similarGroups.isEmpty {
+            if !FeatureAccessPolicy.canUseDuplicateReview(status: store.pro.status) {
+                ContentUnavailableView {
+                    Label("Duplicate Review", systemImage: "square.on.square")
+                } description: {
+                    Text("Find identical files and reclaim storage with MeloRoam Pro.")
+                } actions: {
+                    Button(
+                        store.pro.status == .unknown
+                            ? String(localized: "Retry Verification")
+                            : String(localized: "Unlock Pro")
+                    ) {
+                        if store.pro.status == .unknown {
+                            Task { await store.pro.refreshEntitlements() }
+                        } else {
+                            store.pro.presentPaywall(.duplicateReview)
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(theme.accent)
+                }
+            } else if store.duplicateGroups.isEmpty && store.similarGroups.isEmpty {
                 emptyState
             } else {
                 groupList
@@ -41,25 +63,34 @@ struct DuplicateReviewView: View {
         .navigationBarTitleDisplayMode(.inline)
         .pageBackground()
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button("Scan again", systemImage: "arrow.clockwise") { Task { await scan() } }
-                    .disabled(store.libraryBusy || store.songs.isEmpty)
+            if FeatureAccessPolicy.canUseDuplicateReview(status: store.pro.status) {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Scan again", systemImage: "arrow.clockwise") { Task { await scan() } }
+                        .disabled(store.libraryBusy || store.songs.isEmpty)
+                }
             }
         }
         .safeAreaInset(edge: .bottom) {
-            if !selected.isEmpty && !store.libraryBusy {
+            if FeatureAccessPolicy.canUseDuplicateReview(status: store.pro.status),
+                !selected.isEmpty, !store.libraryBusy
+            {
                 Button(role: .destructive) {
                     removeAll = false; confirming = true
                 } label: {
                     Text(
-                        "Remove \(counted(selected.count, "copy", "copies")) · \(size(selectedTracks))"
+                        selected.count == 1
+                            ? String(localized: "Remove 1 copy · \(size(selectedTracks))")
+                            : String(localized: "Remove \(selected.count) copies · \(size(selectedTracks))")
                     )
                     .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.glassProminent).tint(.red).controlSize(.large).padding()
             }
         }
-        .alert(removeAll ? "Remove all duplicates?" : "Remove selected copies?", isPresented: $confirming) {
+        .alert(
+            removeAll ? String(localized: "Remove all duplicates?") : String(localized: "Remove selected copies?"),
+            isPresented: $confirming
+        ) {
             Button("Remove", role: .destructive) {
                 let ids: Set<String>? = removeAll ? nil : selected
                 selected.removeAll()
@@ -69,13 +100,21 @@ struct DuplicateReviewView: View {
         } message: {
             Text(
                 removeAll
-                    ? "Keep the oldest copy of each identical file and remove the extras."
-                    : "Copies in MeloRoam are deleted. Copies in linked folders are only hidden from your library.")
+                    ? String(localized: "Keep the oldest copy of each identical file and remove the extras.")
+                    : String(
+                        localized:
+                            "Copies in MeloRoam are deleted. Copies in linked folders are only hidden from your library."
+                    ))
         }
         .sheet(isPresented: $showingWarnings) { warningsSheet }
-        .task { await scan() }
+        .task(id: store.pro.isPro) {
+            guard FeatureAccessPolicy.canUseDuplicateReview(status: store.pro.status) else { return }
+            await scan()
+        }
         .onChange(of: store.libraryBusy) { _, busy in
-            if !busy && !scanned { Task { await scan() } }
+            if !busy && !scanned && FeatureAccessPolicy.canUseDuplicateReview(status: store.pro.status) {
+                Task { await scan() }
+            }
         }
         .onChange(of: (store.duplicateGroups + store.similarGroups).flatMap { $0.map(\.id) }) { _, ids in
             selected.formIntersection(Set(ids))
@@ -89,18 +128,24 @@ struct DuplicateReviewView: View {
             ContentUnavailableView {
                 VStack(spacing: 16) {
                     ProgressView().controlSize(.large)
-                    Text(store.removingDuplicates ? "Removing duplicates" : "Checking for duplicates")
-                        .font(.title3.weight(.semibold))
+                    Text(
+                        store.removingDuplicates
+                            ? String(localized: "Removing duplicates")
+                            : String(localized: "Checking for duplicates")
+                    )
+                    .font(.title3.weight(.semibold))
                 }
             } description: {
-                Text(store.duplicateProgress.isEmpty ? "Preparing…" : store.duplicateProgress)
+                Text(store.duplicateProgress.isEmpty ? String(localized: "Preparing…") : store.duplicateProgress)
                     .monospacedDigit().contentTransition(.numericText())
             }
         } else if store.duplicateScanFailed {
             ContentUnavailableView {
                 Label("Couldn’t check duplicates", systemImage: "exclamationmark.triangle")
             } description: {
-                Text(store.duplicateWarnings.first ?? "Something went wrong while reading your library.")
+                Text(
+                    store.duplicateWarnings.first
+                        ?? String(localized: "Something went wrong while reading your library."))
             } actions: {
                 Button("Try again", systemImage: "arrow.clockwise") { Task { await scan() } }
                     .buttonStyle(.glass).controlSize(.large).disabled(store.libraryBusy)
@@ -112,7 +157,9 @@ struct DuplicateReviewView: View {
         } else {
             ContentUnavailableView {
                 Label(
-                    store.duplicateResult == nil ? "No duplicates" : "All clean",
+                    store.duplicateResult == nil
+                        ? String(localized: "No duplicates")
+                        : String(localized: "All clean"),
                     systemImage: "checkmark.circle")
             } description: {
                 Text(cleanDescription)
@@ -128,9 +175,10 @@ struct DuplicateReviewView: View {
     private var cleanDescription: String {
         let unique =
             store.duplicateWarnings.isEmpty
-            ? "No song in your library has a second copy." : "No song MeloRoam could read has a second copy."
+            ? String(localized: "No song in your library has a second copy.")
+            : String(localized: "No song MeloRoam could read has a second copy.")
         guard let result = store.duplicateResult else { return unique }
-        return result + ".\n" + unique
+        return "\(result)\n\(unique)"
     }
 
     private var warningsSheet: some View {
@@ -155,7 +203,7 @@ struct DuplicateReviewView: View {
                 Section {
                     HStack(spacing: 12) {
                         ProgressView()
-                        Text(store.duplicateProgress.isEmpty ? "Checking…" : store.duplicateProgress)
+                        Text(store.duplicateProgress.isEmpty ? String(localized: "Checking…") : store.duplicateProgress)
                             .foregroundStyle(theme.secondary).monospacedDigit()
                     }
                 }.listRowBackground(theme.surface)
@@ -168,7 +216,9 @@ struct DuplicateReviewView: View {
                 Section {
                     ForEach(store.duplicateGroups, id: \.first!.id) { group in groupRows(group) }
                     Button(
-                        "Remove \(counted(extraCopies.count, "extra copy", "extra copies")) · \(size(extraCopies))",
+                        extraCopies.count == 1
+                            ? String(localized: "Remove 1 extra copy · \(size(extraCopies))")
+                            : String(localized: "Remove \(extraCopies.count) extra copies · \(size(extraCopies))"),
                         role: .destructive
                     ) {
                         removeAll = true; confirming = true
@@ -230,7 +280,9 @@ struct DuplicateReviewView: View {
         .buttonStyle(.plain)
         .disabled(store.libraryBusy || keep)
         .accessibilityLabel("\(location), \(details(track))")
-        .accessibilityValue(isSelected ? "Will be removed" : keep ? "Kept" : "")
+        .accessibilityValue(
+            isSelected ? String(localized: "Will be removed") : keep ? String(localized: "Kept") : ""
+        )
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 

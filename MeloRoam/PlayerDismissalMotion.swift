@@ -142,7 +142,6 @@ final class PlayerDismissalMotion: ObservableObject {
         withTransaction(transaction) { offset = CGFloat(value) }
     }
 
-    deinit { displayLink?.invalidate() }
 }
 
 @MainActor

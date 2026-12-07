@@ -52,8 +52,8 @@ struct PlaylistDetailView: View {
             CollectionInfoView(
                 title: playlist.name, songs: songs,
                 details: [
-                    ("Created", playlist.created.formatted(date: .abbreviated, time: .omitted)),
-                    ("Updated", playlist.modified.formatted(date: .abbreviated, time: .omitted)),
+                    (String(localized: "Created"), playlist.created.formatted(date: .abbreviated, time: .omitted)),
+                    (String(localized: "Updated"), playlist.modified.formatted(date: .abbreviated, time: .omitted)),
                 ])
         }
         .playlistNameAlert(
@@ -90,7 +90,7 @@ struct PlaylistDetailView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     AlbumTrackRow(
                         song: entry.song, number: index + 1, showArtist: true,
-                        removal: SongRemoval(title: "Remove from Playlist") {
+                        removal: SongRemoval(title: String(localized: "Remove from Playlist")) {
                             store.removeFromPlaylist(playlist, at: IndexSet(integer: index), entries: entries)
                         }
                     ) {
@@ -126,8 +126,8 @@ struct PlaylistDetailView: View {
         } description: {
             Text(
                 store.songs.isEmpty
-                    ? "Import music first, then add songs here."
-                    : "Add songs here, or choose Add to Playlist from any song’s menu.")
+                    ? String(localized: "Import music first, then add songs here.")
+                    : String(localized: "Add songs here, or choose Add to Playlist from any song’s menu."))
         } actions: {
             if !store.songs.isEmpty {
                 Button("Add Songs", systemImage: "plus") { addingSongs = true }
@@ -218,7 +218,7 @@ private struct PlaylistSongPicker: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(selected.isEmpty ? "Add" : "Add \(selected.count)") {
+                    Button(selected.isEmpty ? String(localized: "Add") : String(localized: "Add \(selected.count)")) {
                         let byID = Dictionary(store.songs.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
                         store.addToPlaylist(selected.compactMap { byID[$0] }, playlist)
                         dismiss()

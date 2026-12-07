@@ -16,7 +16,7 @@ struct FavoriteButton: View {
         }
         .sensoryFeedback(.selection, trigger: favorite)
         .accessibilityLabel("Favorite")
-        .accessibilityValue(favorite ? "On" : "Off")
+        .accessibilityValue(favorite ? String(localized: "On") : String(localized: "Off"))
     }
 }
 
@@ -35,9 +35,15 @@ struct CollectionInfoView: View {
         NavigationStack {
             List {
                 Section {
-                    ForEach(Array(details.enumerated()), id: \.offset) { _, row in field(row.label, row.value) }
+                    ForEach(Array(details.enumerated()), id: \.offset) { _, row in
+                        if let value = row.value, !value.isEmpty {
+                            LabeledContent(row.label) {
+                                Text(value).textSelection(.enabled).multilineTextAlignment(.trailing)
+                            }
+                        }
+                    }
                     field("Songs", String(songs.count))
-                    field("Duration", TimeLabel.duration(songs.reduce(0) { $0 + ($1.duration ?? 0) }))
+                    field("Duration", TimeLabel.localizedDuration(songs.reduce(0) { $0 + ($1.duration ?? 0) }))
                 }
                 .listRowBackground(theme.surface)
                 if !tracks.isEmpty {
@@ -62,7 +68,7 @@ struct CollectionInfoView: View {
         .presentationDragIndicator(.visible)
     }
 
-    @ViewBuilder private func field(_ label: String, _ value: String?) -> some View {
+    @ViewBuilder private func field(_ label: LocalizedStringKey, _ value: String?) -> some View {
         if let value, !value.isEmpty {
             LabeledContent(label) { Text(value).textSelection(.enabled).multilineTextAlignment(.trailing) }
         }
@@ -102,7 +108,9 @@ struct CollectionInfoView: View {
     private func location(_ tracks: [LocalTrack]) -> String {
         var seen = Set<String>()
         return tracks.map { track in
-            track.folderID.map { id in store.linkedFolders.first { $0.id == id }?.name ?? "Linked folder" }
+            track.folderID.map { id in
+                store.linkedFolders.first { $0.id == id }?.name ?? String(localized: "Linked folder")
+            }
                 ?? "MeloRoam"
         }
         .filter { seen.insert($0).inserted }

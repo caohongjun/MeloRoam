@@ -27,7 +27,7 @@ with zipfile.ZipFile(ipa) as archive:
         assert icon.get("CFBundleIconFiles") == ["AppIcon"], "Unexpected PNG icon selection"
         assert archive.read(app + "AppIcon.png") == Path("AppIcon.png").read_bytes(), "Unexpected PNG icon"
         icon_kind = "PNG icon"
-    assert info["MinimumOSVersion"] == "27.0", "Unexpected minimum iOS version"
+    assert info["MinimumOSVersion"] == "26.0", "Unexpected minimum iOS version"
     assert info.get("UIBackgroundModes") == ["audio"], "Background playback missing"
     assert info.get("UIFileSharingEnabled") is True, "Files access missing"
     assert info.get("LSSupportsOpeningDocumentsInPlace") is True, "Document access missing"

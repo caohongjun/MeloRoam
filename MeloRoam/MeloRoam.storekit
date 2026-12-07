@@ -1,0 +1,89 @@
+{
+  "identifier" : "A6B29C34-4D1E-4A9A-9A01-8F5D3A7D2026",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "6.99",
+      "familyShareable" : true,
+      "internalID" : "67500001",
+      "localizations" : [
+        {
+          "description" : "Unlock unlimited songs, playlists, music folders, exclusive player styles, and themes forever.",
+          "displayName" : "MeloRoam Pro",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "曲数・プレイリスト・音楽フォルダの上限を解除し、限定プレーヤースタイルやテーマを永久に利用できます。",
+          "displayName" : "MeloRoam Pro",
+          "locale" : "ja"
+        }
+      ],
+      "productID" : "app.meloroam.music.pro.lifetime",
+      "referenceName" : "MeloRoam Pro Lifetime",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "67500000",
+    "_developerTeamID" : "",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Load Products"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Purchase"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Verification"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Store Sync"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Subscription Status"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Transaction"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Manage Subscriptions Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Refund Request Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Offer Code Redeem Sheet"
+      }
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

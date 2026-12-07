@@ -10,22 +10,116 @@ struct AppTheme {
     let border: Color
     let playerPrimary: Color
     let playerSecondary: Color
-    let usesOLEDBackground: Bool
+    let usesSolidPageBackground: Bool
 
     // Native switch thumbs stay light, so their tracks need a darker accent.
     var switchTint: Color { accent.mix(with: .black, by: 0.45) }
 
-    /// The library's pages: black in dark mode and white in light mode. Each colour follows the
-    /// colour scheme it's drawn in, so artwork pages and the player can stay dark.
-    var oled: AppTheme {
-        AppTheme(
-            background: Self.adaptive(dark: .black, light: .white),
-            surface: Self.adaptive(dark: UIColor(white: 0.055, alpha: 1), light: UIColor(white: 0.955, alpha: 1)),
-            elevated: Self.adaptive(dark: UIColor(white: 0.095, alpha: 1), light: UIColor(white: 0.915, alpha: 1)),
-            accent: Self.adaptive(dark: .white, light: .black),
-            secondary: Self.adaptive(dark: UIColor(white: 0.67, alpha: 1), light: UIColor(white: 0.44, alpha: 1)),
-            border: Self.adaptive(dark: UIColor(white: 1, alpha: 0.08), light: UIColor(white: 0, alpha: 0.1)),
-            playerPrimary: playerPrimary, playerSecondary: playerSecondary, usesOLEDBackground: true)
+    /// The library pages' theme according to the selected color theme.
+    func library(for option: AppColorThemeOption) -> AppTheme {
+        switch option {
+        case .systemDefault:
+            AppTheme(
+                background: Self.adaptive(
+                    dark: UIColor(red: 0.063, green: 0.063, blue: 0.063, alpha: 1),  // #101010
+                    light: .white),  // #FFFFFF
+                surface: Self.adaptive(
+                    dark: UIColor(red: 0.106, green: 0.106, blue: 0.106, alpha: 1),  // #1B1B1B
+                    light: UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1)),  // #F5F5F5
+                elevated: Self.adaptive(
+                    dark: UIColor(red: 0.145, green: 0.145, blue: 0.145, alpha: 1),  // #252525
+                    light: UIColor(red: 0.918, green: 0.918, blue: 0.918, alpha: 1)),
+                accent: Self.adaptive(
+                    dark: UIColor(red: 0.490, green: 0.459, blue: 0.859, alpha: 1),  // #7D75DB
+                    light: UIColor(red: 0.384, green: 0.349, blue: 0.788, alpha: 1)),  // #6259C9
+                secondary: Self.adaptive(
+                    dark: UIColor(white: 0.64, alpha: 1),
+                    light: UIColor(white: 0.42, alpha: 1)),
+                border: Self.adaptive(
+                    dark: UIColor(white: 1, alpha: 0.09),
+                    light: UIColor(white: 0, alpha: 0.08)),
+                playerPrimary: playerPrimary,
+                playerSecondary: playerSecondary,
+                usesSolidPageBackground: true)
+
+        case .warmPaper:
+            AppTheme(
+                background: Self.adaptive(
+                    dark: UIColor(red: 0.094, green: 0.082, blue: 0.071, alpha: 1),  // #181512
+                    light: UIColor(red: 0.969, green: 0.949, blue: 0.906, alpha: 1)),  // #F7F2E7
+                surface: Self.adaptive(
+                    dark: UIColor(red: 0.133, green: 0.114, blue: 0.094, alpha: 1),  // #221D18
+                    light: UIColor(red: 0.929, green: 0.898, blue: 0.835, alpha: 1)),  // #EDE5D5
+                elevated: Self.adaptive(
+                    dark: UIColor(red: 0.176, green: 0.149, blue: 0.122, alpha: 1),
+                    light: UIColor(red: 0.886, green: 0.843, blue: 0.757, alpha: 1)),
+                accent: Self.adaptive(
+                    dark: UIColor(red: 0.871, green: 0.494, blue: 0.376, alpha: 1),  // #DE7E60
+                    light: UIColor(red: 0.714, green: 0.325, blue: 0.212, alpha: 1)),  // #B65336
+                secondary: Self.adaptive(
+                    dark: UIColor(red: 0.690, green: 0.643, blue: 0.580, alpha: 1),
+                    light: UIColor(red: 0.416, green: 0.380, blue: 0.329, alpha: 1)),
+                border: Self.adaptive(
+                    dark: UIColor(red: 0.957, green: 0.922, blue: 0.867, alpha: 0.10),
+                    light: UIColor(red: 0.176, green: 0.141, blue: 0.094, alpha: 0.10)),
+                playerPrimary: Self.color(hue: 0.09, saturation: 0.36, brightness: 0.30),
+                playerSecondary: Self.color(hue: 0.70, saturation: 0.28, brightness: 0.22),
+                usesSolidPageBackground: true)
+
+        case .midnight:
+            AppTheme(
+                background: Self.adaptive(
+                    dark: UIColor(red: 0.043, green: 0.063, blue: 0.106, alpha: 1),  // #0B101B
+                    light: UIColor(red: 0.929, green: 0.945, blue: 0.973, alpha: 1)),  // #EDF1F8
+                surface: Self.adaptive(
+                    dark: UIColor(red: 0.075, green: 0.106, blue: 0.173, alpha: 1),  // #131B2C
+                    light: UIColor(red: 0.878, green: 0.906, blue: 0.953, alpha: 1)),  // #E0E7F3
+                elevated: Self.adaptive(
+                    dark: UIColor(red: 0.106, green: 0.149, blue: 0.239, alpha: 1),
+                    light: UIColor(red: 0.824, green: 0.863, blue: 0.925, alpha: 1)),
+                accent: Self.adaptive(
+                    dark: UIColor(red: 0.494, green: 0.608, blue: 0.878, alpha: 1),  // #7E9BE0
+                    light: UIColor(red: 0.267, green: 0.369, blue: 0.608, alpha: 1)),  // #445E9B
+                secondary: Self.adaptive(
+                    dark: UIColor(red: 0.565, green: 0.627, blue: 0.741, alpha: 1),
+                    light: UIColor(red: 0.310, green: 0.365, blue: 0.471, alpha: 1)),
+                border: Self.adaptive(
+                    dark: UIColor(red: 0.647, green: 0.737, blue: 0.922, alpha: 0.12),
+                    light: UIColor(red: 0.114, green: 0.169, blue: 0.282, alpha: 0.10)),
+                playerPrimary: Self.color(hue: 0.61, saturation: 0.50, brightness: 0.36),
+                playerSecondary: Self.color(hue: 0.64, saturation: 0.58, brightness: 0.18),
+                usesSolidPageBackground: true)
+        }
+    }
+
+    /// Player backdrop and controls theme, combining cover colors with any active Pro theme.
+    func player(for option: AppColorThemeOption) -> AppTheme {
+        switch option {
+        case .systemDefault:
+            return self
+        case .warmPaper:
+            return AppTheme(
+                background: Color(red: 0.11, green: 0.095, blue: 0.08),
+                surface: Color(red: 0.16, green: 0.14, blue: 0.115),
+                elevated: Color(red: 0.22, green: 0.19, blue: 0.155),
+                accent: Color(red: 0.86, green: 0.81, blue: 0.72),
+                secondary: Color(red: 0.74, green: 0.69, blue: 0.61),
+                border: Color.white.opacity(0.14),
+                playerPrimary: playerPrimary.mix(with: Color(red: 0.46, green: 0.36, blue: 0.26), by: 0.45),
+                playerSecondary: playerSecondary.mix(with: Color(red: 0.22, green: 0.17, blue: 0.13), by: 0.55),
+                usesSolidPageBackground: false)
+        case .midnight:
+            return AppTheme(
+                background: Color(red: 0.043, green: 0.063, blue: 0.106),
+                surface: Color(red: 0.075, green: 0.106, blue: 0.173),
+                elevated: Color(red: 0.11, green: 0.155, blue: 0.245),
+                accent: Color(red: 0.62, green: 0.73, blue: 0.96),
+                secondary: Color(red: 0.64, green: 0.71, blue: 0.84),
+                border: Color.white.opacity(0.13),
+                playerPrimary: playerPrimary.mix(with: Color(red: 0.16, green: 0.25, blue: 0.45), by: 0.50),
+                playerSecondary: playerSecondary.mix(with: Color(red: 0.07, green: 0.10, blue: 0.19), by: 0.60),
+                usesSolidPageBackground: false)
+        }
     }
 
     private static func adaptive(dark: UIColor, light: UIColor) -> Color {
@@ -36,38 +130,39 @@ struct AppTheme {
     /// so they stay visible and take on the colour beneath, as in Apple Music.
     var onCoverColor: AppTheme {
         AppTheme(
-            background: background, surface: surface, elevated: elevated, accent: accent,
-            secondary: .white.opacity(0.6), border: .white.opacity(0.2), playerPrimary: playerPrimary,
-            playerSecondary: playerSecondary, usesOLEDBackground: usesOLEDBackground)
+            background: background, surface: surface, elevated: elevated, accent: .white,
+            secondary: .white.opacity(0.64), border: .white.opacity(0.2), playerPrimary: playerPrimary,
+            playerSecondary: playerSecondary, usesSolidPageBackground: usesSolidPageBackground)
     }
 
     static let fallback = AppTheme(
         background: Theme.background, surface: Theme.surface, elevated: Theme.elevated,
-        accent: Theme.defaultAccent, secondary: Theme.secondary, border: Theme.border,
-        playerPrimary: Theme.elevated, playerSecondary: Theme.background)
+        accent: Theme.brandIndigo, secondary: Theme.secondary, border: Theme.border,
+        playerPrimary: Color(red: 0.22, green: 0.20, blue: 0.46),
+        playerSecondary: Color(red: 0.08, green: 0.08, blue: 0.14))
 
     private static func color(hue: CGFloat, saturation: CGFloat, brightness: CGFloat) -> Color {
         Color(uiColor: UIColor(hue: hue, saturation: saturation, brightness: brightness, alpha: 1))
     }
 
     init(hue: CGFloat, secondaryHue: CGFloat, saturation: CGFloat, brightness: CGFloat) {
-        usesOLEDBackground = false
-        let chroma = saturation < 0.12 ? 0 : min(0.95, max(0.65, saturation * 1.4))
-        background = Self.color(hue: hue, saturation: chroma * 0.95, brightness: 0.13)
-        surface = Self.color(hue: hue, saturation: chroma * 0.85, brightness: 0.22)
-        elevated = Self.color(hue: hue, saturation: chroma * 0.95, brightness: 0.34)
-        // The accent is always white; backgrounds and borders still take the artwork's hue.
+        usesSolidPageBackground = false
+        // Lower saturation slightly compared to raw cover colors so white player foreground stays clear.
+        let chroma = saturation < 0.12 ? 0 : min(0.82, max(0.45, saturation * 1.15))
+        background = Self.color(hue: hue, saturation: chroma * 0.85, brightness: 0.12)
+        surface = Self.color(hue: hue, saturation: chroma * 0.78, brightness: 0.20)
+        elevated = Self.color(hue: hue, saturation: chroma * 0.85, brightness: 0.30)
         accent = Theme.defaultAccent
-        secondary = Self.color(hue: hue, saturation: chroma * 0.14, brightness: 0.8)
-        border = Self.color(hue: hue, saturation: chroma * 0.55, brightness: 1).opacity(0.13)
+        secondary = Self.color(hue: hue, saturation: chroma * 0.14, brightness: 0.82)
+        border = Self.color(hue: hue, saturation: chroma * 0.55, brightness: 1).opacity(0.14)
         playerPrimary = Self.color(
-            hue: hue, saturation: chroma, brightness: chroma == 0 ? 0.38 : min(0.9, max(0.65, brightness)))
-        playerSecondary = Self.color(hue: secondaryHue, saturation: chroma, brightness: chroma == 0 ? 0.18 : 0.65)
+            hue: hue, saturation: chroma, brightness: chroma == 0 ? 0.34 : min(0.80, max(0.50, brightness)))
+        playerSecondary = Self.color(hue: secondaryHue, saturation: chroma, brightness: chroma == 0 ? 0.16 : 0.52)
     }
 
     private init(
         background: Color, surface: Color, elevated: Color, accent: Color, secondary: Color, border: Color,
-        playerPrimary: Color, playerSecondary: Color, usesOLEDBackground: Bool = false
+        playerPrimary: Color, playerSecondary: Color, usesSolidPageBackground: Bool = false
     ) {
         self.background = background
         self.surface = surface
@@ -77,7 +172,7 @@ struct AppTheme {
         self.border = border
         self.playerPrimary = playerPrimary
         self.playerSecondary = playerSecondary
-        self.usesOLEDBackground = usesOLEDBackground
+        self.usesSolidPageBackground = usesSolidPageBackground
     }
 
     init(image: UIImage) {
@@ -121,7 +216,7 @@ struct AppTheme {
             brightnesses[bucket] += brightness * weight
         }
         guard let dominant = weights.indices.max(by: { weights[$0] < weights[$1] }), weights[dominant] > 0 else {
-            self.init(hue: 0, secondaryHue: 0, saturation: 0, brightness: 0.38)
+            self.init(hue: 0, secondaryHue: 0, saturation: 0, brightness: 0.34)
             return
         }
         let contrasting =
@@ -188,7 +283,7 @@ struct AppBackground: View {
     @Environment(\.appTheme) private var theme
     var body: some View {
         Group {
-            if theme.usesOLEDBackground {
+            if theme.usesSolidPageBackground {
                 theme.background
             } else {
                 LinearGradient(
@@ -202,15 +297,15 @@ struct AppBackground: View {
     }
 }
 
-/// The look chosen in Settings. MeloRoam started out dark only, so dark is the default.
+/// The appearance chosen in Settings. Defaults to following the system on fresh installs.
 enum AppearanceMode: String, CaseIterable, Identifiable {
-    case dark, light, system
+    case system, light, dark
     var id: Self { self }
     var title: String {
         switch self {
-        case .dark: "Dark"
-        case .light: "Light"
-        case .system: "Automatic"
+        case .system: String(localized: "System")
+        case .light: String(localized: "Light")
+        case .dark: String(localized: "Dark")
         }
     }
     var interfaceStyle: UIUserInterfaceStyle {

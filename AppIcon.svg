@@ -1,11 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <title>MeloRoam — musical note</title>
+  <title>MeloRoam — vinyl emblem</title>
   <defs>
     <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0.0" stop-color="#3e4dc7" />
-      <stop offset="1.0" stop-color="#7e3dba" />
+      <stop offset="0.0" stop-color="#342e7a" />
+      <stop offset="1.0" stop-color="#7c73e6" />
     </linearGradient>
   </defs>
   <rect width="1024" height="1024" fill="url(#background)" />
-  <path fill="#FFFFFF" d="M486 252h64c0 86 178 94 178 213 0 58-28 103-72 133 18-37 19-70 1-98-24-37-65-46-107-68v238c0 64-62 116-134 116-60 0-104-31-104-76 0-64 66-116 138-116 12 0 24 1 36 4Z" />
+  <path fill="#FFFFFF" d="M 802.52 460.77 A 295.00 295.00 0 1 1 563.23 221.48 A 27.00 27.00 0 1 1 553.85 274.66 A 241.00 241.00 0 1 0 749.34 470.15 A 27.00 27.00 0 1 1 802.52 460.77 Z" />
+  <path fill="#FFFFFF" d="M 387.02 671.97 A 203.00 203.00 0 0 1 476.75 312.08 A 21.00 21.00 0 1 1 484.04 353.45 A 161.00 161.00 0 0 0 412.88 638.87 A 21.00 21.00 0 1 1 387.02 671.97 Z" />
+  <path fill="#FFFFFF" d="M 667.50 322.50 A 34.00 34.00 0 1 0 735.50 322.50 A 34.00 34.00 0 1 0 667.50 322.50 Z" />
+  <path fill="#FFFFFF" fill-rule="evenodd" d="M 400.00 512.00 A 112.00 112.00 0 1 1 624.00 512.00 A 112.00 112.00 0 1 1 400.00 512.00 Z M 470.00 512.00 A 42.00 42.00 0 1 0 554.00 512.00 A 42.00 42.00 0 1 0 470.00 512.00 Z" />
 </svg>

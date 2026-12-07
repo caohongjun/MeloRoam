@@ -1,22 +1,23 @@
 # MeloRoam Privacy Policy
 
-*Last updated: 5 December 2026*
+*Last updated: 7 December 2026*
 
-MeloRoam is an offline music player. It does not collect, store or share personal data.
+MeloRoam is an offline personal music collection player. It does not require an account, run third-party analytics, or display ads.
 
 ## On your device
 
-- Your music, library, playlists and settings stay on your device.
-- MeloRoam has no accounts, ads, analytics or tracking.
+- Your music files, library index, playlists, favorites, recently played history, and appearance preferences stay on your device.
+- MeloRoam does not upload your music, file names, tags, artist names, lyrics, or playback history to any server.
+- MeloRoam has no user accounts, advertising SDKs, or tracking SDKs.
 
-## Artist information
+## Your files and linked folders
 
-When **Fetch artist info** is on in Settings, MeloRoam sends the name of an artist to [Deezer](https://www.deezer.com/legal/privacy) and, as a fallback, [TheAudioDB](https://www.theaudiodb.com) to load a photo and biography. Nothing else is sent. Turn this off in Settings to keep MeloRoam fully offline.
+MeloRoam reads only the music files and folders you import or link. Files in linked folders play from where you store them and are never modified or deleted by MeloRoam.
 
-## Your files
+## In-app purchases
 
-MeloRoam reads only the music files and folders you import or link. It does not upload them anywhere.
+Optional one-time Pro purchases and purchase restoration use Apple StoreKit 2 directly with the App Store. Apple handles purchase verification and billing according to Apple’s privacy policy.
 
 ## Contact
 
-Questions about this policy? [Open an issue](https://github.com/caohongjun/MeloRoam/issues).
+For questions or support, please check the project repository or contact the developer via the support channels listed on the App Store page.

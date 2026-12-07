@@ -3,8 +3,8 @@
     {
       "value": {
         "linear-gradient": [
-          "srgb:0.24314,0.30196,0.78039,1.00000",
-          "srgb:0.49412,0.23922,0.72941,1.00000"
+          "srgb:0.20392,0.18039,0.47843,1.00000",
+          "srgb:0.48627,0.45098,0.90196,1.00000"
         ]
       }
     },
@@ -22,8 +22,8 @@
       "name": "MeloRoam",
       "layers": [
         {
-          "name": "Musical note",
-          "image-name": "MusicNote.svg",
+          "name": "Vinyl emblem",
+          "image-name": "MeloRoamMark.svg",
           "fill-specializations": [
             {
               "value": {
@@ -42,7 +42,7 @@
       "specular": true,
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.1
+        "opacity": 0.12
       },
       "translucency": {
         "enabled": true,

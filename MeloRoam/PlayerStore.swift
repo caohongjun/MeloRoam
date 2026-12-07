@@ -42,6 +42,9 @@ final class PlayerStore: ObservableObject {
             if interface.expanded != expanded { interface.expanded = expanded }
         }
     }
+    /// Called once per playback session when a track genuinely starts playing.
+    var onTrackStartedPlaying: (@MainActor (Song) -> Void)?
+    private var recordedPlaybackID: UUID?
     private let player = AVPlayer()
     private var library: LocalMusicLibrary?
     private var periodic: Any?
@@ -87,6 +90,10 @@ final class PlayerStore: ObservableObject {
                 let buffering = player.timeControlStatus == .waitingToPlayAtSpecifiedRate
                 if self.isPlaying != playing { self.isPlaying = playing }
                 if self.buffering != buffering { self.buffering = buffering }
+                if playing, let song = self.current, self.recordedPlaybackID != self.playbackID {
+                    self.recordedPlaybackID = self.playbackID
+                    self.onTrackStartedPlaying?(song)
+                }
                 self.tick()
                 self.updateNowPlaying()
             }
@@ -95,8 +102,9 @@ final class PlayerStore: ObservableObject {
             NotificationCenter.default.addObserver(
                 forName: AVPlayerItem.didPlayToEndTimeNotification, object: nil, queue: .main
             ) { [weak self] event in
-                Task { @MainActor in
-                    guard let self, let item = event.object as? AVPlayerItem, item === self.player.currentItem else {
+                let item = event.object as? AVPlayerItem
+                MainActor.assumeIsolated {
+                    guard let self, let item, item === self.player.currentItem else {
                         return
                     }
                     self.didReachEnd(item)
@@ -106,8 +114,9 @@ final class PlayerStore: ObservableObject {
             NotificationCenter.default.addObserver(
                 forName: AVPlayerItem.timeJumpedNotification, object: nil, queue: .main
             ) { [weak self] event in
-                Task { @MainActor in
-                    guard let self, let item = event.object as? AVPlayerItem, item === self.player.currentItem,
+                let item = event.object as? AVPlayerItem
+                MainActor.assumeIsolated {
+                    guard let self, let item, item === self.player.currentItem,
                         self.timeline.pendingSeek == nil
                     else { return }
                     self.tick()
@@ -118,54 +127,96 @@ final class PlayerStore: ObservableObject {
             NotificationCenter.default.addObserver(
                 forName: AVPlayerItem.failedToPlayToEndTimeNotification, object: nil, queue: .main
             ) { [weak self] event in
-                Task { @MainActor in
-                    guard let self, let item = event.object as? AVPlayerItem, item === self.player.currentItem else {
+                let item = event.object as? AVPlayerItem
+                MainActor.assumeIsolated {
+                    guard let self, let item, item === self.player.currentItem else {
                         return
                     }
-                    self.fail("Playback was interrupted. Try this track again.")
+                    self.fail(String(localized: "Playback was interrupted. Try this track again."))
                 }
             })
     }
 
     private func configureAudioObservation() {
-        notifications.append(
-            NotificationCenter.default.addObserver(
-                forName: AVAudioSession.didBecomeInactiveNotification, object: nil, queue: .main
-            ) { [weak self] event in
-                guard
-                    let context = event.userInfo?[AVAudioSession.deactivationContextKey]
-                        as? AVAudioSession.DeactivationContext,
-                    context.source == .system
-                else { return }
-                Task { @MainActor in
-                    guard let self else { return }
-                    self.resumeAfterInterruption = self.resumeAfterInterruption || self.wantsPlayback
-                    self.wantsPlayback = false
-                    self.player.pause()
-                }
-            })
-        notifications.append(
-            NotificationCenter.default.addObserver(
-                forName: AVAudioSession.resumptionRecommendationNotification, object: nil, queue: .main
-            ) { [weak self] event in
-                guard
-                    let context = event.userInfo?[AVAudioSession.resumptionContextKey]
-                        as? AVAudioSession.ResumptionContext
-                else { return }
-                let shouldResume = context.recommendation == .shouldResume
-                Task { @MainActor in
-                    guard let self, self.resumeAfterInterruption else { return }
-                    self.resumeAfterInterruption = false
-                    if shouldResume { self.resume() } else { self.wantsPlayback = false }
-                }
-            })
+        #if compiler(>=6.4)
+            if #available(iOS 27.0, *) {
+                notifications.append(
+                    NotificationCenter.default.addObserver(
+                        forName: AVAudioSession.didBecomeInactiveNotification, object: nil, queue: .main
+                    ) { [weak self] event in
+                        guard
+                            let context = event.userInfo?[AVAudioSession.deactivationContextKey]
+                                as? AVAudioSession.DeactivationContext,
+                            context.source == .system
+                        else { return }
+                        MainActor.assumeIsolated {
+                            guard let self else { return }
+                            self.resumeAfterInterruption = self.resumeAfterInterruption || self.wantsPlayback
+                            self.wantsPlayback = false
+                            self.player.pause()
+                        }
+                    })
+                notifications.append(
+                    NotificationCenter.default.addObserver(
+                        forName: AVAudioSession.resumptionRecommendationNotification, object: nil, queue: .main
+                    ) { [weak self] event in
+                        guard
+                            let context = event.userInfo?[AVAudioSession.resumptionContextKey]
+                                as? AVAudioSession.ResumptionContext
+                        else { return }
+                        let shouldResume = context.recommendation == .shouldResume
+                        MainActor.assumeIsolated {
+                            guard let self, self.resumeAfterInterruption else { return }
+                            self.resumeAfterInterruption = false
+                            if shouldResume { self.resume() } else { self.wantsPlayback = false }
+                        }
+                    })
+            } else {
+                observeStandardAudioInterruptions()
+            }
+        #else
+            observeStandardAudioInterruptions()
+        #endif
         notifications.append(
             NotificationCenter.default.addObserver(
                 forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main
             ) { [weak self] event in
                 let reason = event.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
                 if reason == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue {
-                    Task { @MainActor in self?.pause() }
+                    MainActor.assumeIsolated { self?.pause() }
+                }
+            })
+    }
+
+    private func observeStandardAudioInterruptions() {
+        notifications.append(
+            NotificationCenter.default.addObserver(
+                forName: AVAudioSession.interruptionNotification, object: nil, queue: .main
+            ) { [weak self] event in
+                let typeValue = event.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+                let optionsValue = event.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt
+                MainActor.assumeIsolated {
+                    guard let self, let typeValue,
+                        let type = AVAudioSession.InterruptionType(rawValue: typeValue)
+                    else { return }
+                    switch type {
+                    case .began:
+                        self.resumeAfterInterruption = self.resumeAfterInterruption || self.wantsPlayback
+                        self.wantsPlayback = false
+                        self.player.pause()
+                        self.tick()
+                        self.updateNowPlaying()
+                    case .ended:
+                        guard self.resumeAfterInterruption else { return }
+                        self.resumeAfterInterruption = false
+                        let options = AVAudioSession.InterruptionOptions(rawValue: optionsValue ?? 0)
+                        if options.contains(.shouldResume) {
+                            self.resume()
+                        } else {
+                            self.wantsPlayback = false
+                        }
+                    @unknown default: break
+                    }
                 }
             })
     }
@@ -236,7 +287,7 @@ final class PlayerStore: ObservableObject {
             wantsPlayback = true
             player.play()
             updateNowPlaying()
-        } catch { fail("Audio playback could not start. Try again.") }
+        } catch { fail(String(localized: "Audio playback could not start. Try again.")) }
     }
 
     func retry() { loadCurrent() }
@@ -353,6 +404,7 @@ final class PlayerStore: ObservableObject {
         guard let song = current, let library else { return }
         let playbackID = UUID()
         self.playbackID = playbackID
+        if start > 0 { recordedPlaybackID = playbackID }
         timeline.reset(duration: Double(song.duration ?? 0))
         publishTimeline()
         error = nil
@@ -387,7 +439,10 @@ final class PlayerStore: ObservableObject {
                     }
                     if item.status == .failed {
                         self.fail(
-                            "This audio format could not be played. Import a supported file and try again."
+                            String(
+                                localized:
+                                    "This audio format could not be played. Import a supported file and try again."
+                            )
                         )
                     }
                 }
@@ -412,7 +467,9 @@ final class PlayerStore: ObservableObject {
         } catch let error as LocalLibraryError {
             // Linked-folder problems say what to do (reconnect the folder, or wait for iCloud).
             fail(error.localizedDescription)
-        } catch { fail("Playback could not start. Check that the imported file is still available.") }
+        } catch {
+            fail(String(localized: "Playback could not start. Check that the imported file is still available."))
+        }
     }
 
     /// Feeds the item's audio to the visualizer. It's set once the audio track has loaded, which
@@ -533,10 +590,4 @@ final class PlayerStore: ObservableObject {
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
 
-    deinit {
-        if let periodic { player.removeTimeObserver(periodic) }
-        notifications.forEach { NotificationCenter.default.removeObserver($0) }
-        artworkTask?.cancel()
-        assetTimingTask?.cancel()
-    }
 }

@@ -12,18 +12,34 @@ struct MusicFoldersView: View {
             Section {
                 ForEach(store.linkedFolders) { folder in row(folder) }
                 Button("Link Folder…", systemImage: "folder.badge.plus") {
-                    store.reconnectingFolderID = nil
-                    store.importMode = .link
+                    store.requestLinkFolder()
                 }
                 .disabled(store.libraryBusy)
             } footer: {
                 Text(
-                    "Songs in a linked folder play from where they are, so nothing is copied into MeloRoam. "
-                        + "New, moved and deleted files are picked up when you open MeloRoam. "
-                        + "For iCloud Drive, choose Keep Downloaded on the folder in Files so songs play offline. "
-                        + "MeloRoam never changes or deletes files in a linked folder.")
+                    "Songs in a linked folder play from where they are, so nothing is copied into MeloRoam. New, moved and deleted files are picked up when you open MeloRoam. For iCloud Drive, choose Keep Downloaded on the folder in Files so songs play offline. MeloRoam never changes or deletes files in a linked folder."
+                )
             }
             .listRowBackground(theme.surface)
+            if let quotaWarning = store.backgroundQuotaWarning, !store.pro.isPro {
+                Section {
+                    HStack(spacing: 12) {
+                        Image(systemName: "info.circle.fill")
+                            .foregroundStyle(theme.accent)
+                        Text(quotaWarning)
+                            .font(.subheadline)
+                            .foregroundStyle(theme.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Button("Pro") {
+                            store.pro.presentPaywall(.songLimit)
+                        }
+                        .font(.caption.weight(.semibold))
+                        .buttonStyle(.borderedProminent)
+                        .tint(theme.accent)
+                    }
+                }
+                .listRowBackground(theme.surface)
+            }
             if store.importing || store.refreshingLibrary {
                 Section { LibraryProgressRow() }.listRowBackground(theme.surface)
             }
@@ -50,13 +66,14 @@ struct MusicFoldersView: View {
                 Button("Rescan", systemImage: "arrow.clockwise") { Task { await store.rescanFolder(folder.id) } }
             } else {
                 Button("Reconnect…", systemImage: "link") {
-                    store.reconnectingFolderID = folder.id
-                    store.importMode = .link
+                    store.requestLinkFolder(reconnecting: folder.id)
                 }
             }
             if !folder.hidden.isEmpty {
                 Button(
-                    "Show \(counted(folder.hidden.count, "Removed Song"))",
+                    folder.hidden.count == 1
+                        ? String(localized: "Show 1 Removed Song")
+                        : String(localized: "Show \(folder.hidden.count) Removed Songs"),
                     systemImage: "eye"
                 ) {
                     Task { await store.showHiddenSongs(inFolder: folder.id) }
@@ -82,10 +99,11 @@ struct MusicFoldersView: View {
     }
 
     private func detail(_ folder: LinkedFolder, count: Int, available: Bool) -> String {
-        guard available else { return "Can’t be opened. Tap to reconnect it." }
-        var parts = [counted(count, "song")]
+        guard available else { return String(localized: "Can’t be opened. Tap to reconnect it.") }
+        var parts = [countedSongs(count)]
         if let scanned = folder.lastScan {
-            parts.append("scanned \(scanned.formatted(.relative(presentation: .named)))")
+            let formatted = scanned.formatted(.relative(presentation: .named))
+            parts.append(String(localized: "scanned \(formatted)"))
         }
         return parts.joined(separator: " · ")
     }

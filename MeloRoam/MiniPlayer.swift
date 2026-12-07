@@ -17,12 +17,14 @@ struct MiniPlayer: View {
                             .frame(width: 40, height: 40)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(song.title).font(.subheadline.weight(.semibold)).foregroundStyle(.primary).lineLimit(1)
-                            Text(interface.error == nil ? song.artistName : "Playback needs attention")
-                                .font(.caption2).foregroundStyle(theme.secondary).lineLimit(1)
+                            Text(
+                                interface.error == nil ? song.artistName : String(localized: "Playback needs attention")
+                            )
+                            .font(.caption2).foregroundStyle(theme.secondary).lineLimit(1)
                         }.frame(maxWidth: .infinity, alignment: .leading)
                     }.frame(minHeight: 44).contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityLabel(
-                    "Now playing: \(song.title) by \(song.artistName). Open player")
+                    String(localized: "Now playing: \(song.title) by \(song.artistName). Open player"))
                 Button {
                     player.toggle()
                 } label: {
@@ -34,7 +36,7 @@ struct MiniPlayer: View {
                         }
                     }.frame(width: 44, height: 44)
                 }.buttonStyle(.plain).foregroundStyle(.primary).accessibilityLabel(
-                    interface.isPlaying || interface.buffering ? "Pause" : "Play")
+                    interface.isPlaying || interface.buffering ? String(localized: "Pause") : String(localized: "Play"))
                 Button {
                     player.next()
                 } label: {
