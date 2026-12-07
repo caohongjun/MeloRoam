@@ -4,6 +4,7 @@ import MeloRoamCore
 struct SettingsView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.appTheme) private var theme
+    @Environment(\.openURL) private var openURL
     @AppStorage("appearance") private var appearance = AppearanceMode.system
 
     @State private var showingStylePicker = false
@@ -259,11 +260,13 @@ struct SettingsView: View {
             .disabled(store.pro.isRestoring || store.pro.isPurchasing)
 
             Button {
+                openURL(LegalLinks.privacyPolicy)
             } label: {
                 Label("Privacy Policy", systemImage: "hand.raised")
                     .foregroundStyle(.primary)
             }
             Button {
+                openURL(LegalLinks.termsOfUse)
             } label: {
                 Label("Terms of Use", systemImage: "doc.text")
                     .foregroundStyle(.primary)

@@ -3,6 +3,7 @@ import MeloRoamCore
 
 struct ProPaywallView: View {
     @Environment(\.appTheme) private var theme
+    @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
     @Environment(AppStore.self) private var store
     let context: PaywallPresentationContext
@@ -220,10 +221,10 @@ struct ProPaywallView: View {
             .disabled(pro.isRestoring || pro.isPurchasing)
 
             HStack(spacing: 18) {
-                Button("Privacy Policy") {}
+                Button("Privacy Policy") { openURL(LegalLinks.privacyPolicy) }
                     .frame(minHeight: 44)
                 Text("·").foregroundStyle(theme.secondary.opacity(0.6))
-                Button("Terms of Use") {}
+                Button("Terms of Use") { openURL(LegalLinks.termsOfUse) }
                     .frame(minHeight: 44)
             }
             .font(.caption)

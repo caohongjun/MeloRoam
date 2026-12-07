@@ -13,6 +13,11 @@ enum Theme {
     static let playerArtworkCornerRadius: CGFloat = 18
 }
 
+enum LegalLinks {
+    static let privacyPolicy = URL(string: "https://caohongjun.github.io/MeloRoam_official_website/privacy.html")!
+    static let termsOfUse = URL(string: "https://caohongjun.github.io/MeloRoam_official_website/terms.html")!
+}
+
 extension View {
     func pageBackground() -> some View {
         modifier(PageBackground())
