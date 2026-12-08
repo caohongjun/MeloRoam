@@ -292,6 +292,16 @@
         }
       }
     },
+    "Add from Library" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリから追加"
+          }
+        }
+      }
+    },
     "Add songs here, or choose Add to Playlist from any song’s menu." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -347,6 +357,16 @@
         }
       }
     },
+    "Added %@ to your library." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@をライブラリに追加しました。"
+          }
+        }
+      }
+    },
     "Added %lld." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -354,6 +374,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 曲を追加しました。"
+          }
+        }
+      }
+    },
+    "Added to “%@”." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」に追加しました。"
           }
         }
       }
@@ -803,6 +833,16 @@
         }
       }
     },
+    "Confirm internet access to play songs from linked folders." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連携フォルダの曲を再生するには、インターネットへのアクセスを確認してください。"
+          }
+        }
+      }
+    },
     "Contact / Feedback" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -886,6 +926,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "プレイリストを作成して、任意の曲のメニューから曲を追加しましょう。"
+          }
+        }
+      }
+    },
+    "Create a playlist to import music or add songs from your library." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリストを作成して、音楽を読み込むかライブラリから曲を追加します。"
+          }
+        }
+      }
+    },
+    "Create Playlist" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリストを作成"
           }
         }
       }
@@ -1124,28 +1184,6 @@
         }
       }
     },
-    "Favorite" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "お気に入り"
-          }
-        }
-      }
-    },
-    "Favorites" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "お気に入り"
-          }
-        }
-      }
-    },
     "File size" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1352,12 +1390,42 @@
         }
       }
     },
+    "Got It" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "わかりました"
+          }
+        }
+      }
+    },
     "Identical files" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "同一ファイル"
+          }
+        }
+      }
+    },
+    "Import audio files from Files or add songs from your library." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ファイル」から音楽を読み込むか、ライブラリから曲を追加します。"
+          }
+        }
+      }
+    },
+    "Import audio files from Files to add them to this playlist." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ファイル」から音楽を読み込んで、このプレイリストに追加します。"
           }
         }
       }
@@ -1500,6 +1568,16 @@
         }
       }
     },
+    "Internet Access" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インターネットへのアクセス"
+          }
+        }
+      }
+    },
     "Its file is deleted from MeloRoam’s music folder." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1627,6 +1705,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "連携フォルダ"
+          }
+        }
+      }
+    },
+    "Linked folders may use the internet to download songs and stay up to date, including when you reopen MeloRoam." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連携フォルダでは、曲のダウンロードや最新の状態への更新にインターネットを使用する場合があります。MeloRoamを開き直したときも同様です。"
           }
         }
       }
@@ -1778,6 +1866,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MeloRoam Pro が復元されました。"
+          }
+        }
+      }
+    },
+    "MeloRoam will connect to the App Store for this action." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この操作ではMeloRoamがApp Storeに接続します。"
           }
         }
       }
@@ -1956,17 +2054,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重複なし"
-          }
-        }
-      }
-    },
-    "No favorites yet" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "お気に入りがありません"
           }
         }
       }
@@ -2419,7 +2506,6 @@
       }
     },
     "Playlists" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ja" : {
           "stringUnit" : {
@@ -3374,6 +3460,16 @@
         }
       }
     },
+    "Tap the heart on a playlist to keep it here." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリストのハートをタップすると、ここに表示されます。"
+          }
+        }
+      }
+    },
     "Tap the star on an album, artist or playlist to keep it here." : {
       "localizations" : {
         "ja" : {
@@ -3520,6 +3616,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "このファイルは MeloRoam 内にありません。「ファイル」から再度読み込んでください。"
+          }
+        }
+      }
+    },
+    "This link opens outside MeloRoam and may use the internet." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このリンクはMeloRoamの外で開き、インターネットを使用する場合があります。"
+          }
+        }
+      }
+    },
+    "This playlist is empty" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このプレイリストは空です"
           }
         }
       }
@@ -3824,6 +3940,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "すべて表示"
+          }
+        }
+      }
+    },
+    "View App Store Price" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Storeの価格を表示"
+          }
+        }
+      }
+    },
+    "View Songs" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲を表示"
           }
         }
       }

@@ -1,7 +1,7 @@
 import Foundation
 
 /// Where MeloRoam keeps its files. The Files app shows the Documents folder, so it holds only music;
-/// the library's index, playlists, favorites and saved covers live in Application Support instead.
+/// the library's index, playlists and saved covers live in Application Support instead.
 enum LibraryLocations {
     /// Imported songs, shown in Files as MeloRoam › Music.
     static var music: URL { URL.documentsDirectory.appendingPathComponent("Music", isDirectory: true) }
@@ -10,22 +10,32 @@ enum LibraryLocations {
     }
     static var index: URL { data.appendingPathComponent("Library.json") }
     static var playlists: URL { data.appendingPathComponent("Playlists.json") }
-    static var favorites: URL { data.appendingPathComponent("Favorites.json") }
     static var recentlyPlayed: URL { data.appendingPathComponent("RecentlyPlayed.json") }
     /// Covers saved from songs' tags, one file per song.
     static var artwork: URL { data.appendingPathComponent("Artwork", isDirectory: true) }
 
-    /// Moves the index, playlists and favorites that earlier versions kept beside the music. It's
-    /// a few renames, so it runs at launch before any of them is read.
+    /// Moves the index and playlists that earlier versions kept beside the music. It's a few
+    /// renames, so it runs at launch before either of them is read.
     static func moveSavedData() throws {
         let files = FileManager.default
         try files.createDirectory(at: music, withIntermediateDirectories: true)
         try files.createDirectory(at: artwork, withIntermediateDirectories: true)
-        for destination in [index, playlists, favorites] {
+        for destination in [index, playlists] {
             move(music.appendingPathComponent(destination.lastPathComponent), to: destination)
         }
         removeEmptyInbox()
+        removeLegacyFavorites()
         removeLegacyOnlineArtistCache()
+    }
+
+    /// Deletes the favorites file earlier versions wrote. MeloRoam no longer has favorites, so the
+    /// file only took up space; a copy beside the music would also show in the Files app.
+    static func removeLegacyFavorites() {
+        let files = FileManager.default
+        for url in [data.appendingPathComponent("Favorites.json"), music.appendingPathComponent("Favorites.json")] {
+            guard files.fileExists(atPath: url.path) else { continue }
+            try? files.removeItem(at: url)
+        }
     }
 
     /// Removes only the legacy online artist cache directory (`Application Support/ArtistProfiles`)

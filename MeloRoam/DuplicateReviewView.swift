@@ -44,11 +44,7 @@ struct DuplicateReviewView: View {
                             ? String(localized: "Retry Verification")
                             : String(localized: "Unlock Pro")
                     ) {
-                        if store.pro.status == .unknown {
-                            Task { await store.pro.refreshEntitlements() }
-                        } else {
-                            store.pro.presentPaywall(.duplicateReview)
-                        }
+                        store.pro.presentPaywall(.duplicateReview)
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(theme.accent)

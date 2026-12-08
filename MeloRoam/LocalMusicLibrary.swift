@@ -191,12 +191,13 @@ final class LocalMusicLibrary {
     }
 
     private(set) var foldersOpened = false
+    var allowsLinkedFolderAccess = false
     private var opening: Task<Void, Never>?
 
     /// Reopens linked folders from their bookmarks. Resolving a bookmark asks the Files provider, which
     /// can block for seconds (iCloud Drive), so it never runs on the main thread or during launch.
     func openLinkedFolders() async {
-        if foldersOpened { return }
+        guard allowsLinkedFolderAccess, !foldersOpened else { return }
         if let opening {
             await opening.value
             return
@@ -728,6 +729,7 @@ final class LocalMusicLibrary {
     }
     func fileURL(_ id: String) throws -> URL {
         guard let track = track(id) else { throw LocalLibraryError.missing }
+        if track.folderID != nil && !allowsLinkedFolderAccess { throw LocalLibraryError.linkedFolderAccessRequired }
         guard let url = url(for: track) else {
             throw LocalLibraryError.folderUnavailable(track.folderID.flatMap(index.folder)?.name ?? "Linked folder")
         }
@@ -782,6 +784,7 @@ final class LocalMusicLibrary {
 enum LocalLibraryError: LocalizedError {
     case missing, unsupported(String), folderUnavailable(String), downloading(String), ownFolder
     case missingFromFolder(String)
+    case linkedFolderAccessRequired
     var errorDescription: String? {
         switch self {
         case .missing:
@@ -790,6 +793,8 @@ enum LocalLibraryError: LocalizedError {
             String(localized: "\(name) could not be imported. Choose an audio file supported by your device.")
         case .folderUnavailable(let name):
             String(localized: "MeloRoam can’t open “\(name)”. Reconnect it in Settings → Music Folders.")
+        case .linkedFolderAccessRequired:
+            String(localized: "Confirm internet access to play songs from linked folders.")
         case .downloading(let title):
             String(localized: "“\(title)” is downloading from iCloud. Try again in a moment.")
         case .missingFromFolder(let name):

@@ -73,14 +73,8 @@ struct MiniPlayer: View {
             }
             .padding(.horizontal, Theme.Spacing.gutterMD)
             .padding(.vertical, Theme.Spacing.gutterSM)
-            .background {
-                Capsule()
-                    .fill(.ultraThinMaterial)
-                    .overlay(Capsule().fill(theme.surfaceContainerHigh.opacity(0.92)))
-            }
-            .overlay {
-                Capsule().strokeBorder(theme.outlineVariant, lineWidth: 1)
-            }
+            // Clear glass, so the page scrolling underneath is blurred rather than tinted.
+            .glassEffect(.regular, in: Capsule())
             .transaction { transaction in
                 transaction.animation = nil
                 transaction.disablesAnimations = true

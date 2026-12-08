@@ -45,8 +45,7 @@ struct AlbumDetailView: View {
     }
 
     private func header(shown: Album, songs: [Song], exists: Bool) -> some View {
-        let isFav = store.isFavorite(album.id, as: .album)
-        return HStack(spacing: Theme.Spacing.gutterMD) {
+        HStack(spacing: Theme.Spacing.gutterMD) {
             CarbonIconButton(
                 systemName: "chevron.left",
                 accessibilityLabel: "Back",
@@ -59,31 +58,20 @@ struct AlbumDetailView: View {
             Spacer()
 
             if exists {
-                HStack(spacing: Theme.Spacing.gutterSM) {
-                    CarbonIconButton(
-                        systemName: isFav ? "heart.fill" : "heart",
-                        accessibilityLabel: isFav ? "Remove album from favorites" : "Favorite album",
-                        size: 44,
-                        foreground: isFav ? theme.accent : theme.onSurfaceVariant
-                    ) {
-                        store.toggleFavorite(album.id, as: .album)
-                    }
-
-                    Menu {
-                        SongCollectionActions(songs: songs)
-                        Button("Album Info", systemImage: "info.circle") { showingInfo = true }
-                    } label: {
-                        Image(systemName: "text.badge.plus")
-                            .font(.system(size: 18, weight: .medium))
-                            .foregroundStyle(theme.onSurface)
-                            .frame(width: 44, height: 44)
-                            .background(Circle().fill(theme.surfaceContainer))
-                            .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 1))
-                            .contentShape(.circle)
-                    }
-                    .disabled(songs.isEmpty)
-                    .accessibilityLabel("Album actions")
+                Menu {
+                    SongCollectionActions(songs: songs)
+                    Button("Album Info", systemImage: "info.circle") { showingInfo = true }
+                } label: {
+                    Image(systemName: "text.badge.plus")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(theme.onSurface)
+                        .frame(width: 44, height: 44)
+                        .background(Circle().fill(theme.surfaceContainer))
+                        .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 1))
+                        .contentShape(.circle)
                 }
+                .disabled(songs.isEmpty)
+                .accessibilityLabel("Album actions")
             }
         }
     }
@@ -132,48 +120,8 @@ struct AlbumDetailView: View {
             }
 
             if exists {
-                HStack(spacing: Theme.Spacing.gutterSM) {
-                    Button {
-                        store.player.play(songs)
-                    } label: {
-                        HStack(spacing: Theme.Spacing.gutterSM) {
-                            Image(systemName: "play.fill")
-                                .font(.system(size: 14, weight: .semibold))
-                            Text("Play Album")
-                                .font(Theme.Typography.labelLg)
-                        }
-                        .foregroundStyle(theme.inverseOnSurface)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .background(Capsule().fill(theme.inverseSurface))
-                        .contentShape(.capsule)
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(songs.isEmpty)
-                    .opacity(songs.isEmpty ? 0.5 : 1)
-
-                    Button {
-                        store.player.shuffle(songs)
-                    } label: {
-                        HStack(spacing: Theme.Spacing.gutterSM) {
-                            Image(systemName: "shuffle")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(theme.accent)
-                            Text("Shuffle")
-                                .font(Theme.Typography.labelLg)
-                                .foregroundStyle(theme.onSurface)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .background(Capsule().fill(theme.surfaceContainerHigh))
-                        .overlay(Capsule().strokeBorder(theme.outlineVariant, lineWidth: 1))
-                        .contentShape(.capsule)
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(songs.isEmpty)
-                    .opacity(songs.isEmpty ? 0.5 : 1)
-                }
-                .padding(.top, Theme.Spacing.gutterXS)
+                ListPlayControls(songs: songs)
+                    .padding(.top, Theme.Spacing.gutterXS)
             }
         }
     }
@@ -237,7 +185,8 @@ struct AlbumDetailView: View {
                                 showArtist: song.artistName != albumArtist,
                                 showsAlbum: false
                             ) {
-                                store.player.play(songs, at: songIndex)
+                                store.player.playRow(songs, at: songIndex)
+                                store.player.expanded = true
                             }
                         }
                     }
@@ -265,9 +214,8 @@ struct AlbumTrackRow: View {
                 HStack(spacing: Theme.Spacing.gutterMD) {
                     Group {
                         if isPlaying {
-                            Image(systemName: "waveform")
-                                .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(theme.accent)
+                            // Bars that move with the music, instead of a still waveform glyph.
+                            PlayingIndicator()
                         } else {
                             Text(String(format: "%02d", number))
                                 .font(Theme.Typography.monoMd)

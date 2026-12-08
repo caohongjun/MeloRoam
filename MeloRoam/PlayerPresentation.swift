@@ -294,6 +294,12 @@ struct HostedPlayerView: View {
     var body: some View {
         let playerTheme = appearance.theme.player(for: store.effectiveColorTheme)
         NowPlayingView(safeAreaInsets: safeAreaInsets, motion: motion, onClose: onClose)
+            // The player has its own window, so it needs its own keyboard dismissal.
+            .background {
+                if store.newPlaylistRequest == nil {
+                    KeyboardDismissalLayer().frame(width: 0, height: 0)
+                }
+            }
             .environment(store).environmentObject(store.player).environmentObject(appearance)
             .environmentObject(store.player.interface)
             .environment(\.appTheme, playerTheme).environment(\.colorScheme, .dark)

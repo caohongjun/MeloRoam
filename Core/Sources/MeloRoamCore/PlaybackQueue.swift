@@ -5,7 +5,8 @@ public enum RepeatMode: String, CaseIterable, Sendable { case off, all, one }
 public struct PlaybackQueue: Sendable {
     public private(set) var songs: [Song] = []
     public private(set) var index: Int = 0
-    public var repeatMode: RepeatMode = .off
+    /// In order, cycling back to the first song after the last, as the play-mode button shows.
+    public var repeatMode: RepeatMode = .all
     public private(set) var shuffled = false
     private var original: [Song] = []
     public var current: Song? { songs.indices.contains(index) ? songs[index] : nil }

@@ -15,7 +15,7 @@ struct ArtistDetailView: View {
         let songs = store.songs(by: artist)
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.gutterXL) {
-                header(songs: songs, hasAlbums: !albums.isEmpty)
+                header()
                 hero(albums: albums, songs: songs)
 
                 if !albums.isEmpty {
@@ -49,9 +49,8 @@ struct ArtistDetailView: View {
         }
     }
 
-    private func header(songs: [Song], hasAlbums: Bool) -> some View {
-        let isFav = store.isFavorite(artist.id, as: .artist)
-        return HStack(spacing: Theme.Spacing.gutterMD) {
+    private func header() -> some View {
+        HStack(spacing: Theme.Spacing.gutterMD) {
             CarbonIconButton(
                 systemName: "chevron.left",
                 accessibilityLabel: "Back",
@@ -62,29 +61,6 @@ struct ArtistDetailView: View {
             }
 
             Spacer()
-
-            if hasAlbums {
-                HStack(spacing: Theme.Spacing.gutterSM) {
-                    CarbonIconButton(
-                        systemName: isFav ? "heart.fill" : "heart",
-                        accessibilityLabel: isFav ? "Remove artist from favorites" : "Favorite artist",
-                        size: 44,
-                        foreground: isFav ? theme.accent : theme.onSurfaceVariant
-                    ) {
-                        store.toggleFavorite(artist.id, as: .artist)
-                    }
-
-                    CarbonIconButton(
-                        systemName: "shuffle",
-                        accessibilityLabel: "Shuffle artist tracks",
-                        size: 44,
-                        foreground: theme.accent
-                    ) {
-                        store.player.shuffle(songs)
-                    }
-                    .disabled(songs.isEmpty)
-                }
-            }
         }
     }
 
@@ -115,42 +91,8 @@ struct ArtistDetailView: View {
             }
 
             if !songs.isEmpty {
-                HStack(spacing: Theme.Spacing.gutterSM) {
-                    Button {
-                        store.player.play(songs)
-                    } label: {
-                        HStack(spacing: Theme.Spacing.gutterSM) {
-                            Image(systemName: "play.fill")
-                                .font(.system(size: 14, weight: .semibold))
-                            Text("Play All")
-                                .font(Theme.Typography.labelLg)
-                        }
-                        .foregroundStyle(theme.inverseOnSurface)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .background(Capsule().fill(theme.inverseSurface))
-                    }
-                    .buttonStyle(.plain)
-
-                    Button {
-                        store.player.shuffle(songs)
-                    } label: {
-                        HStack(spacing: Theme.Spacing.gutterSM) {
-                            Image(systemName: "shuffle")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(theme.accent)
-                            Text("Shuffle")
-                                .font(Theme.Typography.labelLg)
-                                .foregroundStyle(theme.onSurface)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .background(Capsule().fill(theme.surfaceContainerHigh))
-                        .overlay(Capsule().strokeBorder(theme.outlineVariant, lineWidth: 1))
-                    }
-                    .buttonStyle(.plain)
-                }
-                .padding(.top, Theme.Spacing.gutterXS)
+                ListPlayControls(songs: songs)
+                    .padding(.top, Theme.Spacing.gutterXS)
             }
         }
         .frame(maxWidth: .infinity)
@@ -192,14 +134,14 @@ struct ArtistDetailView: View {
 
         return HStack(spacing: Theme.Spacing.gutterMD) {
             Button {
-                store.player.play(allSongs, at: index)
+                store.player.playRow(allSongs, at: index)
+                store.player.expanded = true
             } label: {
                 HStack(spacing: Theme.Spacing.gutterMD) {
                     Group {
                         if isPlaying {
-                            Image(systemName: "waveform")
-                                .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(theme.accent)
+                            // Bars that move with the music, instead of a still waveform glyph.
+                            PlayingIndicator()
                         } else {
                             Text(String(format: "%02d", index + 1))
                                 .font(Theme.Typography.monoMd)

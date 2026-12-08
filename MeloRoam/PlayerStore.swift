@@ -11,7 +11,8 @@ enum PlayMode: CaseIterable, Identifiable, Sendable {
     var symbol: String {
         switch self {
         case .shuffle: "shuffle"
-        case .sequential: "arrow.right"
+        // Loop arrows: the list plays in order and starts over after the last song.
+        case .sequential: "repeat"
         case .repeatOne: "repeat.1"
         }
     }
@@ -72,6 +73,7 @@ final class PlayerStore: ObservableObject {
     }
     /// Called once per playback session when a track genuinely starts playing.
     var onTrackStartedPlaying: (@MainActor (Song) -> Void)?
+    var onLinkedFolderAccessRequired: (@MainActor (@escaping @MainActor () -> Void) -> Void)?
     private var recordedPlaybackID: UUID?
     private let player = AVPlayer()
     private var library: LocalMusicLibrary?
@@ -265,6 +267,21 @@ final class PlayerStore: ObservableObject {
         loadCurrent()
     }
 
+    /// Playing a song from a list, as its row does. Tapping the song that's already playing keeps
+    /// it where it is (resuming if paused) instead of starting it over.
+    func playRow(_ songs: [Song], at index: Int) {
+        guard songs.indices.contains(index) else { return }
+        guard !carriesOn(with: songs[index]) else { return }
+        play(songs, at: index)
+    }
+
+    /// True when `song` is the current one, so the taps that pick it needn't load it again.
+    private func carriesOn(with song: Song) -> Bool {
+        guard current?.id == song.id else { return false }
+        if !wantsPlayback { resume() }
+        return true
+    }
+
     /// Plays the songs in random order, starting from a random one.
     func shuffle(_ songs: [Song]) {
         guard !songs.isEmpty else { return }
@@ -329,6 +346,8 @@ final class PlayerStore: ObservableObject {
 
     func select(_ index: Int) {
         guard queue.songs.indices.contains(index) else { return }
+        // Picking the song that's already playing lets it carry on, as a list row does.
+        guard !carriesOn(with: queue.songs[index]) else { return }
         queue.select(index)
         loadCurrent()
     }
@@ -522,6 +541,12 @@ final class PlayerStore: ObservableObject {
             meterAudio(of: asset, item: item)
             if let id = song.coverArt {
                 loadArtwork(id: id, library: library, playbackID: playbackID)
+            }
+        } catch LocalLibraryError.linkedFolderAccessRequired {
+            fail(LocalLibraryError.linkedFolderAccessRequired.localizedDescription)
+            onLinkedFolderAccessRequired? { [weak self] in
+                guard let self, self.playbackID == playbackID else { return }
+                self.loadCurrent(autoplay: autoplay, at: start)
             }
         } catch LocalLibraryError.folderUnavailable where !library.foldersOpened {
             // Linked folders open in the background at launch; try once more when they're ready.

@@ -6,7 +6,7 @@ MeloRoam is an offline personal music collection player. It does not require an 
 
 ## On your device
 
-- Your music files, library index, playlists, favorites, recently played history, and appearance preferences stay on your device.
+- Your music files, library index, playlists, recently played history, and appearance preferences stay on your device.
 - MeloRoam does not upload your music, file names, tags, artist names, lyrics, or playback history to any server.
 - MeloRoam has no user accounts, advertising SDKs, or tracking SDKs.
 

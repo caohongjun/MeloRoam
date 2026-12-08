@@ -34,8 +34,10 @@ private struct SongPrompts: ViewModifier {
             .playlistNameAlert(
                 "New Playlist", item: isActive ? $store.newPlaylistRequest : .constant(nil),
                 initialName: { _ in "" }, confirmTitle: "Create"
-            ) { songs, name in
-                store.createPlaylist(name: name, songs: songs)
+            ) { request, name in
+                if let playlist = store.createPlaylist(name: name, songs: request.songs) {
+                    request.onCreated?(playlist)
+                }
             }
             .confirmationDialog(
                 "Remove “\(removing?.title ?? "")” from MeloRoam?",

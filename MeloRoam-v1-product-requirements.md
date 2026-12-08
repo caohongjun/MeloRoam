@@ -190,7 +190,7 @@
 1. 原生大标题 `Library`（日语：ライブラリ），右上 `+` 导入入口；可通过菜单选择 Import Music / Link Music Folder，复用当前文件选择器。
 2. `Recently Played`：最近播放的有效曲目/专辑，横向滚动或紧凑列表，最多展示 8 项；点击直接播放对应曲目，或进入专辑详情。没有记录则隐藏。
 3. `Recently Added`：以专辑封面卡片作为主要视觉元素，使用现有专辑网格或横向卡片，附 View All（当存在更多数据时）。
-4. `Your Collection`：Albums / Artists / Songs / Playlists / Favorites，保留完整导航，显示真实数量或简洁图标，不重复展示相同卡片。
+4. `Your Collection`：Albums / Artists / Songs / Playlists，保留完整导航，显示真实数量或简洁图标，不重复展示相同卡片。
 5. 播放存在时保持底部 MiniPlayer，内容不能被其遮挡；不改变当前播放状态。
 
 最近播放属于新增轻量数据：通过实际成功进入播放状态记录曲目 ID + 最后播放时间，按最近顺序去重，最多存储 100 条（所有用户相同）。不保存音频副本，不记录暂停、seek 或单纯浏览；清理已经删除的 ID。数据本地持久化，写入节流，不高频监听进度。继续使用现有播放器及导航状态，避免新增第二套队列。
@@ -317,7 +317,6 @@ Free 在设置或导入界面显示 `X / 100 songs`（超额保留时显示真�
 | Artists | アーティスト |
 | Songs | 曲 |
 | Playlists | プレイリスト |
-| Favorites | お気に入り |
 | Import Music | 音楽を追加 |
 | Link a Folder | フォルダを連携 |
 | Music Folders | 音楽フォルダ |

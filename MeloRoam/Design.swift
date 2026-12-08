@@ -150,7 +150,47 @@ enum LegalLinks {
     static let contact = URL(string: "mailto:caohongjun666@gmail.com")!
 }
 
+struct NetworkAccessPrompt {
+    enum Purpose {
+        case appStore, linkedFolders, externalLink
+
+        var message: String {
+            switch self {
+            case .appStore:
+                String(localized: "MeloRoam will connect to the App Store for this action.")
+            case .linkedFolders:
+                String(localized: "Linked folders may use the internet to download songs and stay up to date, including when you reopen MeloRoam.")
+            case .externalLink:
+                String(localized: "This link opens outside MeloRoam and may use the internet.")
+            }
+        }
+    }
+
+    let purpose: Purpose
+    let proceed: @MainActor () -> Void
+}
+
 extension View {
+    func networkAccessAlert(_ request: Binding<NetworkAccessPrompt?>) -> some View {
+        alert(
+            "Internet Access",
+            isPresented: Binding(
+                get: { request.wrappedValue != nil }, set: { if !$0 { request.wrappedValue = nil } }),
+            presenting: request.wrappedValue
+        ) { prompt in
+            Button("Cancel", role: .cancel) {}
+            Button("Got It") {
+                request.wrappedValue = nil
+                Task { @MainActor in
+                    await Task.yield()
+                    prompt.proceed()
+                }
+            }
+        } message: { prompt in
+            Text(prompt.purpose.message)
+        }
+    }
+
     func pageBackground() -> some View {
         modifier(PageBackground())
     }
@@ -313,7 +353,7 @@ struct PlaybackButtons<Trailing: View>: View {
     @Environment(AppStore.self) private var store
     @EnvironmentObject private var interface: PlaybackInterfaceState
     let songs: [Song]
-    /// The round button on the right, such as a `FavoriteButton`.
+    /// A round button shown beside the Play button.
     @ViewBuilder var trailing: Trailing
 
     /// True while the queue is on one of these songs, so the wide button acts on this collection
@@ -349,13 +389,14 @@ struct PlaybackButtons<Trailing: View>: View {
                             store.player.play(songs)
                         }
                     } label: {
-                        Label(showsPause ? "Pause" : "Play", systemImage: showsPause ? "pause.fill" : "play.fill")
-                            .font(.headline).foregroundStyle(.black)
-                            .lineLimit(1).minimumScaleFactor(0.7)
-                            .frame(width: 160, height: GlassCircle.side)
+                        Image(systemName: showsPause ? "pause.fill" : "play.fill")
+                            .font(.system(size: 20, weight: .semibold))
+                            .foregroundStyle(.black)
+                            .frame(width: 96, height: GlassCircle.side)
                             .contentShape(.capsule)
                             .glassEffect(.regular.tint(.white).interactive(), in: .capsule)
                     }
+                    .accessibilityLabel(showsPause ? "Pause" : "Play")
                 }
                 // Nothing to play yet; the trailing button stays available, for example on an empty playlist.
                 .disabled(songs.isEmpty).opacity(songs.isEmpty ? 0.5 : 1)
@@ -459,20 +500,6 @@ extension SongSortOrder {
         case .recentlyAdded: String(localized: "Oldest first")
         case .duration: String(localized: "Longest first")
         }
-    }
-}
-
-extension View {
-    /// The shared look of album, playlist and artist pages: full-bleed artwork under a clear bar.
-    func artworkPage() -> some View {
-        ignoresSafeArea(.container, edges: .top)
-            .navigationTitle("").navigationBarTitleDisplayMode(.inline)
-            .pageBackground()
-            .modifier(ArtworkScrollEdges())
-            .tint(.white)
-            .toolbarBackground(.hidden, for: .navigationBar)
-            // Drawn over artwork and cover colours, so these pages stay dark in light mode.
-            .environment(\.colorScheme, .dark)
     }
 }
 
@@ -696,5 +723,143 @@ struct SectionTitle: View {
     let title: LocalizedStringKey
     var body: some View {
         Text(title).font(.title3.weight(.bold)).frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// The icon-only play pair under a list heading: a play button and the play-mode button, which
+/// cycles shuffle, in order and repeat one. No wording, so the row stays compact.
+struct ListPlayControls: View {
+    @Environment(AppStore.self) private var store
+    @Environment(\.appTheme) private var theme
+    @EnvironmentObject private var interface: PlaybackInterfaceState
+    let songs: [Song]
+
+    private var playMode: PlayMode {
+        if interface.queue.shuffled { return .shuffle }
+        return interface.queue.repeatMode == .one ? .repeatOne : .sequential
+    }
+
+    var body: some View {
+        HStack(spacing: Theme.Spacing.gutterSM) {
+            Button {
+                store.player.play(songs)
+            } label: {
+                Image(systemName: "play.fill")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(theme.inverseOnSurface)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background(Capsule().fill(theme.inverseSurface))
+                    .contentShape(.capsule)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Play")
+
+            Button {
+                store.player.cyclePlayMode(over: songs)
+            } label: {
+                Image(systemName: playMode.symbol)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(playMode == .sequential ? theme.accent : theme.inverseOnSurface)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background(
+                        Capsule().fill(playMode == .sequential ? theme.surfaceContainerHigh : theme.inverseSurface)
+                    )
+                    .overlay(Capsule().strokeBorder(theme.outlineVariant, lineWidth: 1))
+                    .contentShape(.capsule)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Play mode")
+            .accessibilityValue(playMode.localizedName)
+            .accessibilityHint("Tap to cycle, touch and hold to choose")
+            .playModeMenu(playMode) { store.player.setPlayMode($0, over: songs) }
+        }
+        .disabled(songs.isEmpty)
+        .opacity(songs.isEmpty ? 0.5 : 1)
+    }
+}
+
+/// A default cover for a playlist with no cover art yet. One of eight drawn designs is picked
+/// from the playlist's ID, so a playlist keeps the same placeholder every time it's shown.
+struct PlaylistPlaceholderArt: View {
+    let seed: String
+
+    private static let palettes: [(Color, Color)] = [
+        (Color(hex: 0xF96D2B), Color(hex: 0x6C2308)),
+        (Color(hex: 0x6259C9), Color(hex: 0x231D4E)),
+        (Color(hex: 0x2E8C88), Color(hex: 0x0C3534)),
+        (Color(hex: 0xC94F6D), Color(hex: 0x45121F)),
+        (Color(hex: 0xD9A62B), Color(hex: 0x453008)),
+        (Color(hex: 0x4F7BC9), Color(hex: 0x111F38)),
+        (Color(hex: 0x8A5BC9), Color(hex: 0x261A45)),
+        (Color(hex: 0x5B8C3A), Color(hex: 0x182F0D)),
+    ]
+
+    private var index: Int {
+        // A stable choice per playlist, independent of Swift's per-run hash seed.
+        let value = seed.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) % 997 }
+        return abs(value) % Self.palettes.count
+    }
+
+    var body: some View {
+        let palette = Self.palettes[index]
+        let design = index
+        Color.clear
+            .aspectRatio(1, contentMode: .fit)
+            .overlay {
+                LinearGradient(
+                    colors: [palette.0, palette.1], startPoint: .topLeading, endPoint: .bottomTrailing)
+            }
+            .overlay {
+                Canvas { context, size in
+                    let side = min(size.width, size.height)
+                    let center = CGPoint(x: size.width / 2, y: size.height / 2)
+                    switch design % 4 {
+                    case 0:
+                        for step in 0..<5 {
+                            let diameter = side * (0.34 + CGFloat(step) * 0.17)
+                            context.stroke(
+                                Path(
+                                    ellipseIn: CGRect(
+                                        x: center.x - diameter / 2, y: center.y - diameter / 2,
+                                        width: diameter, height: diameter)),
+                                with: .color(.white.opacity(0.12)), lineWidth: side * 0.012)
+                        }
+                    case 1:
+                        for step in 0..<7 {
+                            var band = Path()
+                            let x = side * (CGFloat(step) * 0.22 - 0.4)
+                            band.move(to: CGPoint(x: x, y: size.height))
+                            band.addLine(to: CGPoint(x: x + side * 0.16, y: 0))
+                            context.stroke(band, with: .color(.white.opacity(0.10)), lineWidth: side * 0.05)
+                        }
+                    case 2:
+                        let gap = side / 6
+                        for row in 1..<6 {
+                            for column in 1..<6 where (row + column) % 2 == 0 {
+                                let rect = CGRect(
+                                    x: CGFloat(column) * gap - side * 0.03,
+                                    y: CGFloat(row) * gap - side * 0.03,
+                                    width: side * 0.06, height: side * 0.06)
+                                context.fill(Circle().path(in: rect), with: .color(.white.opacity(0.16)))
+                            }
+                        }
+                    default:
+                        context.fill(
+                            Path(ellipseIn: CGRect(x: -side * 0.3, y: size.height * 0.45, width: side, height: side)),
+                            with: .color(.white.opacity(0.10)))
+                        context.fill(
+                            Path(ellipseIn: CGRect(x: size.width * 0.5, y: -side * 0.2, width: side * 0.7, height: side * 0.7)),
+                            with: .color(.black.opacity(0.16)))
+                    }
+                }
+            }
+            .overlay {
+                Image(systemName: "music.note.list")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.85))
+            }
+            .clipped()
     }
 }

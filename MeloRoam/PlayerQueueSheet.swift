@@ -34,6 +34,12 @@ private struct PlayerQueueView: View {
     @EnvironmentObject private var interface: PlaybackInterfaceState
     private var player: PlayerStore { store.player }
     let onSelect: () -> Void
+
+    private var playMode: PlayMode {
+        if interface.queue.shuffled { return .shuffle }
+        return interface.queue.repeatMode == .one ? .repeatOne : .sequential
+    }
+
     var body: some View {
         let queue = interface.queue
         ScrollView {
@@ -46,19 +52,23 @@ private struct PlayerQueueView: View {
                     )
                     .font(.caption).foregroundStyle(theme.secondary)
                     Spacer()
+                    // The same three-state play mode as everywhere else, so shuffle lives in one place.
                     Button {
-                        player.toggleShuffle()
+                        player.cyclePlayMode(over: queue.songs)
                     } label: {
-                        Label("Shuffle", systemImage: "shuffle").font(.subheadline.weight(.semibold))
-                            .foregroundStyle(queue.shuffled ? .black : .white)
-                            .padding(.horizontal, 14).frame(height: 36)
+                        Image(systemName: playMode.symbol).font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(playMode == .sequential ? theme.onSurface : .black)
+                            .frame(width: 36, height: 36)
                             .glassEffect(
-                                queue.shuffled ? .regular.tint(.white).interactive() : .regular.interactive(),
-                                in: .capsule)
+                                playMode == .sequential ? .regular.interactive() : .regular.tint(.white).interactive(),
+                                in: .circle)
                     }
                     .buttonStyle(.plain)
                     .disabled(interface.current == nil)
-                    .accessibilityValue(queue.shuffled ? String(localized: "On") : String(localized: "Off"))
+                    .accessibilityLabel("Play mode")
+                    .accessibilityValue(playMode.localizedName)
+                    .accessibilityHint("Tap to cycle, touch and hold to choose")
+                    .playModeMenu(playMode) { player.setPlayMode($0, over: queue.songs) }
                 }
                 .padding(.bottom, 8)
                 if let song = interface.current {

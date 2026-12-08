@@ -13,50 +13,36 @@ enum PlaylistOrder: String, CaseIterable, Identifiable {
     }
 }
 
-private enum PlaylistFilter: Hashable {
-    case all
-    case favorites
-    case playlist(String)
-}
-
-private enum CarouselSelection: Hashable {
-    case queue
-    case playlist(String)
-}
-
 struct PlaylistsView: View {
     @Environment(\.appTheme) private var theme
     @Environment(AppStore.self) private var store
     @EnvironmentObject private var interface: PlaybackInterfaceState
-    @State private var filter: PlaylistFilter = .all
-    @State private var activeSelection: CarouselSelection = .queue
+    /// The selected playlist, if the user has chosen one.
+    @State private var selectedID: String?
+    /// The card the carousel centres. Set whenever the selection changes, so the chosen playlist
+    /// grows around the middle of the row.
+    @State private var carouselAnchor: Playlist.ID?
+    @State private var openedPlaylistID: String?
     @State private var renaming: Playlist?
     @State private var deleting: Playlist?
+    /// The playlist whose "Add from Library" picker is open.
+    @State private var addingSongsTo: Playlist?
 
-    private var filteredPlaylists: [Playlist] {
-        let base = Array(store.playlists.reversed())
-        switch filter {
-        case .all:
-            return base
-        case .favorites:
-            return base.filter { store.isFavorite($0.id, as: .playlist) }
-        case .playlist(let id):
-            return base.filter { $0.id == id }
-        }
+    /// Newest first, matching the carousel's left-to-right order.
+    private var visiblePlaylists: [Playlist] {
+        store.playlists.reversed()
     }
 
-    private var selectedPlaylist: Playlist? {
-        if case .playlist(let id) = activeSelection {
-            return store.playlist(id)
+    /// The selected playlist, or the first visible playlist.
+    private var displayedPlaylist: Playlist? {
+        if let selectedID, let match = visiblePlaylists.first(where: { $0.id == selectedID }) {
+            return match
         }
-        return nil
+        return visiblePlaylists.first
     }
 
     private var displayedSongs: [Song] {
-        if let playlist = selectedPlaylist {
-            return store.songs(in: playlist)
-        }
-        return interface.queue.songs
+        displayedPlaylist.map { store.songs(in: $0) } ?? []
     }
 
     var body: some View {
@@ -67,14 +53,23 @@ struct PlaylistsView: View {
                 if store.library == nil {
                     LibraryEmptyState(title: "No playlists yet", symbol: "music.note.list", message: "")
                         .padding(.top, 48)
+                } else if store.playlists.isEmpty {
+                    ContentUnavailableView {
+                        Label("No playlists yet", systemImage: "music.note.list")
+                    } description: {
+                        Text("Create a playlist to import music or add songs from your library.")
+                    } actions: {
+                        Button("Create Playlist", action: createPlaylist)
+                            .buttonStyle(.glass)
+                            .controlSize(.large)
+                    }
+                    .padding(.top, 48)
                 } else {
                     filterPills
-                    if store.songs.isEmpty {
-                        importGuideSection
-                    } else {
+                    if let playlist = displayedPlaylist {
                         carouselSection
+                        tracksSection(playlist)
                     }
-                    tracksSection
                 }
             }
             .padding(.horizontal, Theme.Spacing.pageMargin)
@@ -85,19 +80,14 @@ struct PlaylistsView: View {
         .scrollIndicators(.never)
         .toolbar(.hidden, for: .navigationBar)
         .pageBackground()
-        .onChange(of: filter) { _, newFilter in
-            switch newFilter {
-            case .playlist(let id):
-                activeSelection = .playlist(id)
-            case .favorites:
-                if let first = filteredPlaylists.first {
-                    activeSelection = .playlist(first.id)
-                }
-            case .all:
-                if case .playlist(let id) = activeSelection, store.playlist(id) == nil {
-                    activeSelection = .queue
-                }
-            }
+        .navigationDestination(item: $openedPlaylistID) { playlistID in
+            PlaylistDetailView(playlistID: playlistID)
+        }
+        .sheet(item: $addingSongsTo) { playlist in
+            PlaylistSongPicker(playlist: playlist)
+        }
+        .onChange(of: store.playlists.isEmpty) { _, isEmpty in
+            if isEmpty { selectedID = nil }
         }
         .playlistNameAlert(
             "Rename Playlist", item: $renaming, initialName: { $0.name }, confirmTitle: "Save"
@@ -116,67 +106,54 @@ struct PlaylistsView: View {
     }
 
     private var header: some View {
-        HStack(spacing: Theme.Spacing.gutterMD) {
-            Text("Playlist")
-                .font(Theme.Typography.displayLgMobile)
-                .foregroundStyle(theme.onSurface)
-                .accessibilityAddTraits(.isHeader)
-            Spacer()
-            CarbonIconButton(
-                systemName: "plus",
-                accessibilityLabel: "New playlist",
-                size: 44
-            ) {
-                store.requestNewPlaylist()
-            }
+        Text("Playlists")
+            .font(Theme.Typography.displayLgMobile)
+            .foregroundStyle(theme.onSurface)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func createPlaylist() {
+        store.requestNewPlaylist { playlist in
+            selectedID = playlist.id
+            carouselAnchor = playlist.id
+            openedPlaylistID = playlist.id
         }
     }
 
     private var filterPills: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: Theme.Spacing.gutterSM) {
-                pillButton(
-                    title: String(localized: "All"),
-                    systemImage: nil,
-                    selected: filter == .all
-                ) {
-                    withAnimation(Theme.Motion.stateChange) { filter = .all }
-                }
+        HStack(spacing: Theme.Spacing.gutterSM) {
+            // Stays put while the pills scroll, sitting ahead of the playlists.
+            CarbonIconButton(
+                systemName: "plus",
+                accessibilityLabel: "New playlist",
+                size: 36
+            ) {
+                createPlaylist()
+            }
+            .frame(height: 36)
 
-                pillButton(
-                    title: String(localized: "Favorites"),
-                    systemImage: "heart.fill",
-                    selected: filter == .favorites
-                ) {
-                    withAnimation(Theme.Motion.stateChange) { filter = .favorites }
-                }
-
-                ForEach(store.playlists.reversed()) { playlist in
-                    pillButton(
-                        title: playlist.name,
-                        systemImage: nil,
-                        selected: filter == .playlist(playlist.id)
-                    ) {
-                        withAnimation(Theme.Motion.stateChange) {
-                            filter = .playlist(playlist.id)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: Theme.Spacing.gutterSM) {
+                    ForEach(store.playlists.reversed()) { playlist in
+                        pillButton(
+                            title: playlist.name,
+                            selected: displayedPlaylist?.id == playlist.id
+                        ) {
+                            withAnimation(Theme.Motion.stateChange) {
+                                selectedID = playlist.id
+                                carouselAnchor = playlist.id
+                            }
                         }
                     }
                 }
+                .padding(.vertical, 2)
             }
-            .padding(.vertical, 2)
         }
     }
 
-    private func pillButton(
-        title: String, systemImage: String?, selected: Bool, action: @escaping () -> Void
-    ) -> some View {
+    private func pillButton(title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                if let systemImage {
-                    Image(systemName: systemImage)
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(selected ? theme.inverseOnSurface : theme.accent)
-                }
                 Text(title)
                     .font(Theme.Typography.labelLg)
                     .lineLimit(1)
@@ -195,250 +172,156 @@ struct PlaylistsView: View {
         .buttonStyle(.plain)
     }
 
-    private var importGuideSection: some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
-            Text("Get Started")
-                .font(Theme.Typography.titleLg)
-                .foregroundStyle(theme.onSurface)
-
-            CarbonCard(padding: Theme.Spacing.gutterXL, cornerRadius: Theme.Radius.xl) {
-                VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
-                    HStack(alignment: .top) {
-                        ZStack {
-                            Circle()
-                                .fill(theme.accent.opacity(0.16))
-                                .frame(width: 48, height: 48)
-                            Image(systemName: "plus.rectangle.on.rectangle")
-                                .font(.system(size: 18, weight: .semibold))
-                                .foregroundStyle(theme.accent)
-                        }
-                        Spacer()
-                        Image(systemName: "arrow.right")
-                            .font(.system(size: 16, weight: .medium))
-                            .foregroundStyle(theme.onSurfaceVariant)
-                    }
-
-                    VStack(alignment: .leading, spacing: Theme.Spacing.gutterXS) {
-                        Text("Import Your Music")
-                            .font(Theme.Typography.titleLg)
-                            .foregroundStyle(theme.onSurface)
-                        Text("Add local audio files or link a music folder to start building playlists.")
-                            .font(Theme.Typography.bodyMd)
-                            .foregroundStyle(theme.onSurfaceVariant)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-
-                    Button {
-                        store.requestImportFiles()
-                    } label: {
-                        HStack(spacing: Theme.Spacing.gutterSM) {
-                            if store.importing {
-                                ProgressView()
-                                    .tint(theme.inverseOnSurface)
-                                Text("Importing…")
-                            } else {
-                                Image(systemName: "plus")
-                                    .font(.system(size: 13, weight: .semibold))
-                                Text("Import Music")
-                            }
-                        }
-                        .font(Theme.Typography.labelLg)
-                        .foregroundStyle(theme.inverseOnSurface)
-                        .padding(.horizontal, Theme.Spacing.gutterXL)
-                        .padding(.vertical, 12)
-                        .background(Capsule().fill(theme.inverseSurface))
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(store.importing || store.refreshingLibrary || store.refreshingMetadata)
-                    .padding(.top, Theme.Spacing.gutterXS)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous))
-            .onTapGesture {
-                guard !(store.importing || store.refreshingLibrary || store.refreshingMetadata) else { return }
-                store.requestImportFiles()
-            }
-        }
-    }
-
     private var carouselSection: some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
-            HStack {
-                Text("Now & Groups")
-                    .font(Theme.Typography.titleLg)
-                    .foregroundStyle(theme.onSurface)
-                Spacer()
-                HStack(spacing: Theme.Spacing.gutterSM) {
-                    Button {
-                        if !displayedSongs.isEmpty {
-                            store.player.play(displayedSongs)
+        ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(spacing: Theme.Spacing.gutterMD) {
+                ForEach(visiblePlaylists) { playlist in
+                    let songs = store.songs(in: playlist)
+                    carouselCard(
+                        title: playlist.name,
+                        songCount: songs.count,
+                        mosaicIDs: store.playlistCovers(songs),
+                        placeholderSeed: playlist.id,
+                        isActive: displayedPlaylist?.id == playlist.id
+                    ) {
+                        withAnimation(Theme.Motion.stateChange) {
+                            selectedID = playlist.id
+                            carouselAnchor = playlist.id
                         }
-                    } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: "play.fill")
-                                .font(.system(size: 12, weight: .semibold))
-                            Text("Play")
-                                .font(Theme.Typography.labelMd)
-                        }
-                        .foregroundStyle(theme.inverseOnSurface)
-                        .padding(.horizontal, Theme.Spacing.gutterMD)
-                        .padding(.vertical, 6)
-                        .background(Capsule().fill(theme.inverseSurface))
                     }
-                    .buttonStyle(.plain)
-                    .disabled(displayedSongs.isEmpty)
-                    .opacity(displayedSongs.isEmpty ? 0.5 : 1)
-
-                    Button {
-                        if !displayedSongs.isEmpty {
-                            store.player.shuffle(displayedSongs)
-                        }
-                    } label: {
-                        Image(systemName: "shuffle")
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(theme.accent)
-                            .frame(width: 32, height: 32)
-                            .background(Circle().fill(theme.surfaceContainer))
-                            .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 1))
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(displayedSongs.isEmpty)
-                    .opacity(displayedSongs.isEmpty ? 0.5 : 1)
-                    .accessibilityLabel("Shuffle")
+                    .id(playlist.id)
                 }
             }
-
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: Theme.Spacing.gutterMD) {
-                    if filter == .all {
-                        carouselCard(
-                            title: String(localized: "Queue"),
-                            songCount: interface.queue.songs.count,
-                            coverID: interface.current?.coverArt ?? interface.queue.songs.first?.coverArt,
-                            mosaicIDs: nil,
-                            isActive: activeSelection == .queue,
-                            favoriteState: nil,
-                            onTap: {
-                                withAnimation(Theme.Motion.stateChange) { activeSelection = .queue }
-                            },
-                            onFavorite: nil
-                        )
-                    }
-
-                    ForEach(filteredPlaylists) { playlist in
-                        let songs = store.songs(in: playlist)
-                        let isFav = store.isFavorite(playlist.id, as: .playlist)
-                        carouselCard(
-                            title: playlist.name,
-                            songCount: songs.count,
-                            coverID: nil,
-                            mosaicIDs: store.playlistCovers(songs),
-                            isActive: activeSelection == .playlist(playlist.id),
-                            favoriteState: isFav
-                        ) {
-                            withAnimation(Theme.Motion.stateChange) {
-                                activeSelection = .playlist(playlist.id)
-                            }
-                        } onFavorite: {
-                            store.toggleFavorite(playlist.id, as: .playlist)
-                        }
-                        .contextMenu {
-                            SongCollectionActions(songs: songs)
-                            Section {
-                                Button("Rename", systemImage: "pencil") { renaming = playlist }
-                                Button("Delete", systemImage: "trash", role: .destructive) { deleting = playlist }
-                            }
-                        }
-                    }
-                }
-                .padding(.vertical, Theme.Spacing.gutterXS)
-            }
+            .padding(.vertical, Theme.Spacing.gutterXS)
+            .scrollTargetLayout()
         }
+        // The selected card is brought to the middle through `carouselAnchor`, set wherever the
+        // selection changes. Driving the scroll from a binding, rather than scrollTo from onChange,
+        // keeps it in one animation with the card growing, so the tap can't land on a stale frame.
+        .scrollPosition(id: $carouselAnchor, anchor: .center)
     }
 
     private func carouselCard(
         title: String,
         songCount: Int,
-        coverID: String?,
-        mosaicIDs: [String]?,
+        mosaicIDs: [String],
+        placeholderSeed: String,
         isActive: Bool,
-        favoriteState: Bool?,
-        onTap: @escaping () -> Void,
-        onFavorite: (() -> Void)?
+        onTap: @escaping () -> Void
     ) -> some View {
-        Button(action: onTap) {
-            VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
-                Group {
-                    if let mosaicIDs {
-                        ArtworkMosaic(ids: mosaicIDs, tileSize: 256)
-                            .aspectRatio(1, contentMode: .fit)
-                            .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
-                    } else {
-                        ArtworkView(id: coverID, size: 320, cornerRadius: Theme.Radius.lg)
-                    }
-                }
-
-                HStack(alignment: .bottom, spacing: Theme.Spacing.gutterXS) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(title)
-                            .font(Theme.Typography.titleMd)
-                            .foregroundStyle(theme.onSurface)
-                            .lineLimit(1)
-                        Text(countedSongs(songCount))
-                            .font(Theme.Typography.labelSm)
-                            .foregroundStyle(theme.onSurfaceVariant)
-                            .monospacedDigit()
-                            .lineLimit(1)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                    if let favoriteState, let onFavorite {
-                        Button(action: onFavorite) {
-                            Image(systemName: favoriteState ? "heart.fill" : "heart")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(favoriteState ? theme.accent : theme.onSurfaceVariant)
-                                .frame(width: 34, height: 34)
-                                .background(
-                                    Circle().fill(isActive ? theme.surfaceContainer : theme.surfaceContainerHigh)
-                                )
-                                .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-                    }
+        let shape = RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
+        // A tap gesture on the card itself rather than a Button: inside a horizontal scroll view a
+        // button's own recogniser is the thing that kept losing taps to the scroll view, and a
+        // neighbour's menu swallowed them. The card's whole rectangle answers the tap, transparent
+        // placeholder cover included.
+        return VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
+            Group {
+                if mosaicIDs.isEmpty {
+                    PlaylistPlaceholderArt(seed: placeholderSeed)
+                } else {
+                    ArtworkMosaic(ids: mosaicIDs, tileSize: 256)
                 }
             }
-            .padding(isActive ? Theme.Spacing.gutterMD : Theme.Spacing.gutterSM)
-            .frame(width: isActive ? 192 : 152)
-            .background(
-                RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
-                    .fill(isActive ? theme.surfaceContainerHigh : theme.surfaceContainer)
-            )
-            .overlay {
-                RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
-                    .strokeBorder(isActive ? theme.accent : theme.outlineVariant, lineWidth: 1)
+            .aspectRatio(1, contentMode: .fit)
+            .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(Theme.Typography.titleMd)
+                    .foregroundStyle(theme.onSurface)
+                    .lineLimit(1)
+                Text(countedSongs(songCount))
+                    .font(Theme.Typography.labelSm)
+                    .foregroundStyle(theme.onSurfaceVariant)
+                    .monospacedDigit()
+                    .lineLimit(1)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .buttonStyle(.plain)
+        .padding(isActive ? Theme.Spacing.gutterMD : Theme.Spacing.gutterSM)
+        .frame(width: isActive ? 192 : 152)
+        .background(shape.fill(isActive ? theme.surfaceContainerHigh : theme.surfaceContainer))
+        .overlay {
+            shape.strokeBorder(isActive ? theme.accent : theme.outlineVariant, lineWidth: 1)
+        }
+        .contentShape(shape)
+        .onTapGesture(perform: onTap)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 
-    private var tracksSection: some View {
+    private func tracksSection(_ playlist: Playlist) -> some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
-            HStack {
-                Text(selectedPlaylist?.name ?? String(localized: "Queue & Tracks"))
+            HStack(spacing: Theme.Spacing.gutterSM) {
+                Text(playlist.name)
                     .font(Theme.Typography.titleLg)
                     .foregroundStyle(theme.onSurface)
-                Spacer()
-                if let playlist = selectedPlaylist {
-                    NavigationLink {
-                        PlaylistDetailView(playlistID: playlist.id)
-                    } label: {
-                        Text("See All")
-                            .font(Theme.Typography.labelMd)
-                            .foregroundStyle(theme.accent)
-                    }
-                    .buttonStyle(.plain)
+                Spacer(minLength: Theme.Spacing.gutterSM)
+                // Play and the play-mode button sit on the songs' own row, icons only.
+                Button {
+                    if !displayedSongs.isEmpty { store.player.play(displayedSongs) }
+                } label: {
+                    Image(systemName: "play.fill")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(theme.inverseOnSurface)
+                        .frame(width: 34, height: 34)
+                        .background(Circle().fill(theme.inverseSurface))
+                        .contentShape(.circle)
                 }
+                .buttonStyle(.plain)
+                .disabled(displayedSongs.isEmpty)
+                .opacity(displayedSongs.isEmpty ? 0.5 : 1)
+                .accessibilityLabel("Play")
+
+                Button {
+                    store.player.cyclePlayMode(over: displayedSongs)
+                } label: {
+                    Image(systemName: currentPlayMode.symbol)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(currentPlayMode == .sequential ? theme.accent : theme.inverseOnSurface)
+                        .frame(width: 34, height: 34)
+                        .background(
+                            Circle().fill(
+                                currentPlayMode == .sequential ? theme.surfaceContainer : theme.inverseSurface)
+                        )
+                        .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 1))
+                        .contentShape(.circle)
+                }
+                .buttonStyle(.plain)
+                .disabled(displayedSongs.isEmpty)
+                .opacity(displayedSongs.isEmpty ? 0.5 : 1)
+                .accessibilityLabel("Play mode")
+                .accessibilityValue(currentPlayMode.localizedName)
+                .accessibilityHint("Tap to cycle, touch and hold to choose")
+                .playModeMenu(currentPlayMode) { store.player.setPlayMode($0, over: displayedSongs) }
+
+                NavigationLink {
+                    PlaylistDetailView(playlistID: playlist.id)
+                } label: {
+                    Text("See All")
+                        .font(Theme.Typography.labelMd)
+                        .foregroundStyle(theme.accent)
+                }
+                .buttonStyle(.plain)
+
+                // The playlist's own actions, since the cards no longer carry a long-press menu.
+                Menu {
+                    SongCollectionActions(songs: displayedSongs)
+                    Section {
+                        Button("Rename", systemImage: "pencil") { renaming = playlist }
+                        Button("Delete Playlist", systemImage: "trash", role: .destructive) {
+                            deleting = playlist
+                        }
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(theme.onSurfaceVariant)
+                        .frame(width: 34, height: 34)
+                        .contentShape(.circle)
+                }
+                .accessibilityLabel("Playlist actions")
             }
 
             if displayedSongs.isEmpty {
@@ -447,72 +330,58 @@ struct PlaylistsView: View {
                         Image(systemName: "music.note.list")
                             .font(.system(size: 28))
                             .foregroundStyle(theme.onSurfaceVariant)
-                        Text(
-                            selectedPlaylist == nil
-                                ? String(localized: "Nothing in the queue yet")
-                                : String(localized: "This playlist is empty")
-                        )
-                        .font(Theme.Typography.titleMd)
-                        .foregroundStyle(theme.onSurface)
+                        Text("This playlist is empty")
+                            .font(Theme.Typography.titleMd)
+                            .foregroundStyle(theme.onSurface)
                         Text(
                             store.songs.isEmpty
-                                ? String(localized: "Import music from Library to start playing.")
-                                : String(localized: "Pick songs from Library or create a new playlist.")
+                                ? String(localized: "Import audio files from Files to add them to this playlist.")
+                                : String(localized: "Import audio files from Files or add songs from your library.")
                         )
                         .font(Theme.Typography.bodyMd)
                         .foregroundStyle(theme.onSurfaceVariant)
                         .multilineTextAlignment(.center)
+
+                        VStack(spacing: Theme.Spacing.gutterSM) {
+                            Button("Import Music", systemImage: "square.and.arrow.down") {
+                                store.requestImportFiles(into: playlist)
+                            }
+                            .buttonStyle(.glass)
+                            .disabled(store.libraryBusy)
+
+                            if !store.songs.isEmpty {
+                                Button("Add from Library", systemImage: "plus") {
+                                    addingSongsTo = playlist
+                                }
+                                .buttonStyle(.glass)
+                            }
+                        }
+                        .controlSize(.large)
                     }
                     .frame(maxWidth: .infinity)
                 }
             } else {
                 CarbonGroupedList {
-                    ForEach(Array(displayedSongs.enumerated()), id: \.element.id) { index, song in
+                    // Rows are identified by position: a playlist may hold the same song twice.
+                    ForEach(Array(displayedSongs.enumerated()), id: \.offset) { index, song in
                         if index > 0 {
                             Divider().overlay(theme.outlineVariant)
                         }
-                        playlistTrackRow(song: song, index: index)
+                        // Same numbered row as the playlist's own page.
+                        AlbumTrackRow(song: song, number: index + 1, showArtist: true) {
+                            store.player.playRow(displayedSongs, at: index)
+                            // Playing a row opens the song's page, like the player's own list.
+                            store.player.expanded = true
+                        }
                     }
                 }
             }
         }
     }
 
-    private func playlistTrackRow(song: Song, index: Int) -> some View {
-        let isPlaying = interface.current?.id == song.id
-        return HStack(spacing: Theme.Spacing.gutterMD) {
-            Button {
-                if selectedPlaylist != nil {
-                    store.player.play(displayedSongs, at: index)
-                } else {
-                    store.player.select(index)
-                }
-            } label: {
-                HStack(spacing: Theme.Spacing.gutterMD) {
-                    ArtworkView(id: song.coverArt, size: 128, cornerRadius: Theme.Radius.md)
-                        .frame(width: 44, height: 44)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(song.title)
-                            .font(Theme.Typography.titleMd)
-                            .foregroundStyle(isPlaying ? theme.accent : theme.onSurface)
-                            .lineLimit(1)
-                        Text("\(song.artistName) · \(TimeLabel.clock(Double(song.duration ?? 0)))")
-                            .font(Theme.Typography.labelSm)
-                            .foregroundStyle(isPlaying ? theme.accent : theme.onSurfaceVariant)
-                            .monospacedDigit()
-                            .lineLimit(1)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-
-            SongMenu(song: song)
-        }
-        .padding(.horizontal, Theme.Spacing.gutterLG)
-        .padding(.vertical, Theme.Spacing.gutterMD)
-        .background(isPlaying ? theme.surfaceContainerHigh : Color.clear)
+    private var currentPlayMode: PlayMode {
+        if interface.queue.shuffled { return .shuffle }
+        return interface.queue.repeatMode == .one ? .repeatOne : .sequential
     }
 }
 
@@ -559,11 +428,15 @@ private struct PlaylistNameAlert<Item>: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .alert(title, isPresented: Binding(get: { item != nil }, set: { if !$0 { item = nil } })) {
+            .alert(
+                title,
+                isPresented: Binding(get: { item != nil }, set: { if !$0 { item = nil } }),
+                presenting: item
+            ) { presentedItem in
                 TextField("Playlist name", text: $name)
                 Button("Cancel", role: .cancel) { item = nil }
                 Button(confirmTitle) {
-                    if let item { action(item, name) }
+                    action(presentedItem, name)
                     item = nil
                 }
             }

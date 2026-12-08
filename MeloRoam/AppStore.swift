@@ -2,6 +2,11 @@ import SwiftUI
 import Observation
 import MeloRoamCore
 
+struct NewPlaylistRequest {
+    let songs: [Song]
+    let onCreated: (@MainActor (Playlist) -> Void)?
+}
+
 @MainActor
 @Observable
 final class AppStore {
@@ -32,8 +37,20 @@ final class AppStore {
             refreshSongOrder()
         }
     }
-    var notice: String?
+    var notice: String? {
+        didSet { noticeShowsSongs = false }
+    }
+    private(set) var noticeShowsSongs = false
     var noticeUpgradeReason: ProUpgradeReason?
+    var networkAccessPrompt: NetworkAccessPrompt?
+    private var allowsLinkedFolderAccess = UserDefaults.standard.bool(forKey: "allowsLinkedFolderAccess") {
+        didSet {
+            UserDefaults.standard.set(allowsLinkedFolderAccess, forKey: "allowsLinkedFolderAccess")
+            library?.allowsLinkedFolderAccess = allowsLinkedFolderAccess
+        }
+    }
+    /// The playlist an import was started from, so the new songs land there without asking.
+    var importPlaylistID: String?
     var backgroundQuotaWarning: String?
     var importMode: MusicImportMode?
     private(set) var importing = false
@@ -54,6 +71,8 @@ final class AppStore {
     private(set) var importShowsProgress = false
     private struct ImportSummary {
         var added = 0
+        /// IDs added by a file batch, for imports started from a playlist.
+        var addedIDs: [String] = []
         var duplicates = 0
         var quotaSkipped = 0
         /// Identical copies deleted from MeloRoam's own folder during a refresh.
@@ -75,7 +94,7 @@ final class AppStore {
         }
     }
     private enum ImportSelection {
-        case files([URL])
+        case files([URL], playlistID: String?)
         /// Links a folder, or reconnects the linked folder with the given ID.
         case link(URL, replacing: String?)
         /// Rescans a linked folder. Quiet rescans (at launch) only report through the library.
@@ -86,10 +105,7 @@ final class AppStore {
     private var pendingImports: [ImportSelection] = []
     private let playlistLibrary: PlaylistLibrary?
     private(set) var playlists: [Playlist] = []
-    /// Songs waiting for a name from the "New Playlist" prompt; an empty list makes an empty playlist.
-    var newPlaylistRequest: [Song]?
-    /// Starred albums, artists and playlists, saved in Favorites.json beside the library.
-    private(set) var favorites = Favorites()
+    var newPlaylistRequest: NewPlaylistRequest?
     private(set) var recentlyPlayed = RecentlyPlayedHistory()
     @ObservationIgnored private var recentlyPlayedDirty = false
     @ObservationIgnored private var recentlyPlayedSaveTask: Task<Void, Never>?
@@ -132,7 +148,6 @@ final class AppStore {
         let artwork = ArtworkCache()
         self.artwork = artwork
         self.player = PlayerStore(artwork: artwork)
-        self.pro.start()
         // Earlier versions kept these beside the music, where Files showed them.
         do { try LibraryLocations.moveSavedData() } catch {
             notice = String(localized: "MeloRoam’s folders couldn’t be set up: \(error.localizedDescription)")
@@ -143,16 +158,15 @@ final class AppStore {
         if let error = playlistLibrary?.loadError {
             notice = String(localized: "Your playlists couldn’t be read: \(error.localizedDescription)")
         }
-        favorites =
-            (try? Data(contentsOf: LibraryLocations.favorites)).flatMap {
-                try? JSONDecoder().decode(Favorites.self, from: $0)
-            } ?? Favorites()
         recentlyPlayed =
             (try? Data(contentsOf: LibraryLocations.recentlyPlayed)).flatMap {
                 try? JSONDecoder().decode(RecentlyPlayedHistory.self, from: $0)
             } ?? RecentlyPlayedHistory()
         self.player.onTrackStartedPlaying = { [weak self] song in
             self?.recordRecentlyPlayed(song)
+        }
+        self.player.onLinkedFolderAccessRequired = { [weak self] retry in
+            self?.withLinkedFolderAccess(retry)
         }
         // Reading a large library takes a moment, so the first screen doesn't wait for it.
         loading = Task { await loadLibrary() }
@@ -169,6 +183,7 @@ final class AppStore {
                 return (stored, LibraryCatalog(index: stored.index, songOrder: order, reversed: reversed))
             }.value
             let library = LocalMusicLibrary(stored)
+            library.allowsLinkedFolderAccess = allowsLinkedFolderAccess
             library.onSaveFailure = { [weak self] error in
                 self?.notice = String(localized: "Your library couldn’t be saved: \(error.localizedDescription)")
             }
@@ -229,8 +244,10 @@ final class AppStore {
             var summary = await importBatch(library.unindexedFiles(scan.files), into: library, inPlace: true)
             summary.missing += missing.count
             summary.failures.insert(contentsOf: scan.warnings, at: 0)
-            for folder in library.index.folders {
-                summary.merge(await syncFolder(folder.id, in: library))
+            if allowsLinkedFolderAccess {
+                for folder in library.index.folders {
+                    summary.merge(await syncFolder(folder.id, in: library))
+                }
             }
             if summary.changedLibrary { libraryDidChange() }
             showImportSummary(summary, emptyMessage: String(localized: "MeloRoam’s music folder is up to date."))
@@ -312,22 +329,6 @@ final class AppStore {
         }.value
     }
 
-    // MARK: Favorites
-
-    func isFavorite(_ id: String, as kind: Favorites.Kind) -> Bool { favorites.contains(id, as: kind) }
-    func toggleFavorite(_ id: String, as kind: Favorites.Kind) {
-        var updated = favorites
-        updated.toggle(id, as: kind)
-        do {
-            try JSONEncoder().encode(updated).write(to: LibraryLocations.favorites, options: .atomic)
-            favorites = updated
-        } catch { notice = "Your favorites couldn't be saved: \(error.localizedDescription)" }
-    }
-    /// Favorites still in the library, most recently starred first.
-    var favoriteAlbums: [Album] { favorites.albums.reversed().compactMap { album($0) } }
-    var favoriteArtists: [Artist] { favorites.artists.reversed().compactMap { artist($0) } }
-    var favoritePlaylists: [Playlist] { favorites.playlists.reversed().compactMap { playlist($0) } }
-
     // MARK: Recently Played
 
     var recentlyPlayedSongs: [Song] {
@@ -369,6 +370,12 @@ final class AppStore {
     // MARK: Playlists
 
     func playlist(_ id: String) -> Playlist? { playlists.first { $0.id == id } }
+    /// The playlist with this name, ignoring case and surrounding spaces.
+    func playlist(named name: String) -> Playlist? {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        return playlists.first { $0.name.localizedCaseInsensitiveCompare(trimmed) == .orderedSame }
+    }
     /// Entries whose songs are still in the library; songs removed elsewhere are hidden.
     func entries(in playlist: Playlist) -> [PlaylistEntry] {
         PlaylistCollection.entries(in: playlist, songs: catalog.songsByID)
@@ -416,23 +423,25 @@ final class AppStore {
         return library?.index.tracks.count ?? songs.count
     }
 
-    func requestImportFiles() {
+    func requestImportFiles(into playlist: Playlist? = nil) {
         guard !libraryBusy else { return }
         guard FeatureAccessPolicy.canCommitNewTrack(existingTrackCount: currentTrackCount, status: pro.status) else {
             pro.presentPaywall(.songLimit)
             return
         }
+        importPlaylistID = playlist?.id
         importMode = .files
     }
 
-    func requestNewPlaylist(songs: [Song] = []) {
+    func requestNewPlaylist(songs: [Song] = [], onCreated: (@MainActor (Playlist) -> Void)? = nil) {
+        let request = NewPlaylistRequest(songs: songs, onCreated: onCreated)
         guard FeatureAccessPolicy.canCreatePlaylist(existingPlaylistCount: playlists.count, status: pro.status) else {
             pro.presentPaywall(.playlistLimit) { [weak self] in
-                self?.newPlaylistRequest = songs
+                self?.newPlaylistRequest = request
             }
             return
         }
-        newPlaylistRequest = songs
+        newPlaylistRequest = request
     }
 
     func requestLinkFolder(reconnecting id: String? = nil) {
@@ -447,8 +456,11 @@ final class AppStore {
             pro.presentPaywall(.folderLimit)
             return
         }
-        reconnectingFolderID = id
-        importMode = .link
+        withLinkedFolderAccess { [weak self] in
+            guard let self, !libraryBusy else { return }
+            reconnectingFolderID = id
+            importMode = .link
+        }
     }
 
     func selectPlayerStyle(_ style: PlayerStyleOption) {
@@ -473,6 +485,20 @@ final class AppStore {
 
     @discardableResult
     func createPlaylist(name: String, songs: [Song] = []) -> Playlist? {
+        // A name already in use never makes a second playlist; its songs join the existing one.
+        if let existing = playlist(named: name) {
+            if !songs.isEmpty { addToPlaylist(songs, existing) }
+            let message =
+                songs.isEmpty
+                ? String(localized: "“\(existing.name)” already exists.")
+                : String(localized: "“\(existing.name)” already exists. The songs were added to it.")
+            // The prompt that asked for the name is still closing, so wait before showing this.
+            Task {
+                try? await Task.sleep(for: .milliseconds(350))
+                notice = message
+            }
+            return nil
+        }
         guard FeatureAccessPolicy.canCreatePlaylist(existingPlaylistCount: playlists.count, status: pro.status) else {
             pro.presentPaywall(.playlistLimit)
             return nil
@@ -526,8 +552,8 @@ final class AppStore {
 
     // MARK: Imports
 
-    func importFiles(_ urls: [URL]) async {
-        pendingImports.append(.files(urls))
+    func importFiles(_ urls: [URL], playlistID: String? = nil) async {
+        pendingImports.append(.files(urls, playlistID: playlistID))
         await processImports()
     }
     private func processImports() async {
@@ -537,6 +563,8 @@ final class AppStore {
         defer { importing = false; importShowsProgress = false; importProgress = "" }
         var summary = ImportSummary()
         var requested = false
+        var showsSongs = false
+        var playlistNotes: [String] = []
         var emptyMessage = String(localized: "No songs were selected.")
         while !pendingImports.isEmpty {
             let selection = pendingImports.removeFirst()
@@ -547,7 +575,21 @@ final class AppStore {
                 importShowsProgress = true
             }
             switch selection {
-            case .files(let urls): summary.merge(await importBatch(urls, into: library))
+            case .files(let urls, let playlistID):
+                let batch = await importBatch(urls, into: library)
+                summary.merge(batch)
+                guard !batch.addedIDs.isEmpty else { continue }
+                if let playlistID, let playlist = playlist(playlistID) {
+                    let saved: Void? = changePlaylists { $0.add(batch.addedIDs, to: playlistID) }
+                    if saved != nil {
+                        playlistNotes.append(String(localized: "Added to “\(playlist.name)”."))
+                    } else {
+                        if let notice { playlistNotes.append(notice) }
+                        showsSongs = true
+                    }
+                } else {
+                    showsSongs = true
+                }
             case .link(let url, let replacing):
                 // An already linked folder is recognised by its open URL.
                 await library.openLinkedFolders()
@@ -585,9 +627,12 @@ final class AppStore {
         }
         guard requested || summary.changedLibrary else { return }
         libraryDidChange()
-        if requested { showImportSummary(summary, emptyMessage: emptyMessage) }
+        guard requested else { return }
+        showImportSummary(summary, emptyMessage: emptyMessage, playlistNotes: playlistNotes, showsSongs: showsSongs)
     }
-    private func showImportSummary(_ summary: ImportSummary, emptyMessage: String) {
+    private func showImportSummary(
+        _ summary: ImportSummary, emptyMessage: String, playlistNotes: [String] = [], showsSongs: Bool = false
+    ) {
         guard
             summary.changedLibrary || summary.duplicates > 0 || summary.quotaSkipped > 0
                 || summary.downloading > 0 || !summary.failures.isEmpty
@@ -597,7 +642,9 @@ final class AppStore {
             return
         }
         var parts: [String] = []
-        if summary.added > 0 || summary.quotaSkipped == 0 {
+        if showsSongs {
+            parts.append(String(localized: "Added \(countedSongs(summary.added)) to your library."))
+        } else if summary.added > 0 || summary.quotaSkipped == 0 {
             parts.append(String(localized: "Added \(summary.added)."))
         }
         if summary.duplicates > 0 {
@@ -649,12 +696,13 @@ final class AppStore {
                         "Downloading \(countedSongs(summary.downloading)) from iCloud; they’ll be added on the next scan."
                 ))
         }
-        var message = parts.joined(separator: " ")
+        var message = (parts + playlistNotes).joined(separator: " ")
         if !summary.failures.isEmpty {
             message +=
                 " " + String(localized: "Failed \(summary.failures.count).") + "\n\n" + Self.list(summary.failures)
         }
         notice = message
+        noticeShowsSongs = showsSongs
     }
     private static func list(_ failures: [String]) -> String {
         var text = failures.prefix(5).joined(separator: "\n\n")
@@ -677,7 +725,9 @@ final class AppStore {
             importProgress = String(localized: "Importing \(index + 1) of \(urls.count)…")
             do {
                 switch try await inPlace ? library.addExistingFile(url) : library.importFile(url) {
-                case .added: summary.added += 1
+                case .added(let id):
+                    summary.added += 1
+                    summary.addedIDs.append(id)
                 case .duplicate where inPlace: summary.removedCopies += 1
                 case .duplicate: summary.duplicates += 1
                 case .quotaReached: summary.quotaSkipped += 1
@@ -693,6 +743,18 @@ final class AppStore {
     }
 
     // MARK: Linked folders
+
+    private func withLinkedFolderAccess(_ action: @escaping @MainActor () -> Void) {
+        if allowsLinkedFolderAccess {
+            action()
+        } else {
+            networkAccessPrompt = NetworkAccessPrompt(purpose: .linkedFolders) { [weak self] in
+                guard let self else { return }
+                allowsLinkedFolderAccess = true
+                action()
+            }
+        }
+    }
 
     /// Linked folders, refreshed with the library.
     var linkedFolders: [LinkedFolder] {
@@ -712,17 +774,22 @@ final class AppStore {
         reconnectingFolderID = nil
         await processImports()
     }
-    func rescanFolder(_ id: String) async {
-        await waitUntilLoaded()
-        await library?.openLinkedFolders()
-        pendingImports.append(.sync(id, quiet: false))
-        await processImports()
+    func rescanFolder(_ id: String) {
+        withLinkedFolderAccess { [weak self] in
+            guard let self else { return }
+            Task {
+                await self.waitUntilLoaded()
+                await self.library?.openLinkedFolders()
+                self.pendingImports.append(.sync(id, quiet: false))
+                await self.processImports()
+            }
+        }
     }
     /// Picks up changes made in Files while MeloRoam was away. Folders scanned within the last
     /// `minimumInterval` are skipped, so returning to the app often stays cheap.
     func rescanLinkedFolders(minimumInterval: TimeInterval = 120) async {
         await waitUntilLoaded()
-        guard let library else { return }
+        guard allowsLinkedFolderAccess, let library else { return }
         await library.openLinkedFolders()
         let queued = pendingImports.contains {
             if case .sync = $0 { return true }
@@ -749,7 +816,7 @@ final class AppStore {
     func showHiddenSongs(inFolder id: String) async {
         guard !libraryBusy else { notice = String(localized: "Wait for the library operation to finish."); return }
         do { try library?.showHidden(in: id) } catch { notice = error.localizedDescription; return }
-        await rescanFolder(id)
+        rescanFolder(id)
     }
     private func syncFolder(_ id: String, in library: LocalMusicLibrary) async -> ImportSummary {
         var summary = ImportSummary()
@@ -774,6 +841,11 @@ final class AppStore {
 
     // MARK: Duplicates
 
+    private func accessibleDuplicateGroups(_ groups: [[LocalTrack]]) -> [[LocalTrack]] {
+        if allowsLinkedFolderAccess { return groups }
+        return groups.filter { $0.allSatisfy { $0.folderID == nil } }
+    }
+
     /// Returns false when another library operation is running and the scan didn't start.
     @discardableResult func scanDuplicates() async -> Bool {
         await waitUntilLoaded()
@@ -790,8 +862,8 @@ final class AppStore {
             duplicateWarnings = try await library.refreshFingerprints { checked, total in
                 self.duplicateProgress = String(localized: "Checked \(checked) of \(total) songs")
             }
-            duplicateGroups = library.index.duplicateGroups
-            similarGroups = library.index.similarGroups
+            duplicateGroups = accessibleDuplicateGroups(library.index.duplicateGroups)
+            similarGroups = accessibleDuplicateGroups(library.index.similarGroups)
         } catch { duplicateWarnings = [error.localizedDescription]; duplicateScanFailed = true }
         return true
     }
@@ -811,7 +883,8 @@ final class AppStore {
                 self.duplicateProgress = String(localized: "Rechecking \(checked) of \(total) songs")
             }
             // "Remove all" only touches identical files; similar ones need the user's choice.
-            let currentGroups = library.index.duplicateGroups + (ids == nil ? [] : library.index.similarGroups)
+            let currentGroups = accessibleDuplicateGroups(
+                library.index.duplicateGroups + (ids == nil ? [] : library.index.similarGroups))
             var removed = 0
             var removedBytes: Int64 = 0
             for group in currentGroups {
@@ -841,8 +914,8 @@ final class AppStore {
                     await Task.yield()
                 }
             }
-            duplicateGroups = library.index.duplicateGroups
-            similarGroups = library.index.similarGroups
+            duplicateGroups = accessibleDuplicateGroups(library.index.duplicateGroups)
+            similarGroups = accessibleDuplicateGroups(library.index.similarGroups)
             if removed > 0 { libraryDidChange() }
             if removed == 0 {
                 duplicateResult = String(localized: "No copies removed. The library may have changed.")

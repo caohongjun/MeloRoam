@@ -63,7 +63,7 @@ struct MusicFoldersView: View {
         let count = store.songCount(inFolder: folder.id)
         return Menu {
             if available {
-                Button("Rescan", systemImage: "arrow.clockwise") { Task { await store.rescanFolder(folder.id) } }
+                Button("Rescan", systemImage: "arrow.clockwise") { store.rescanFolder(folder.id) }
             } else {
                 Button("Reconnect…", systemImage: "link") {
                     store.requestLinkFolder(reconnecting: folder.id)

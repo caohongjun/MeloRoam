@@ -118,9 +118,15 @@ final class QueueAndLyricsTests: XCTestCase {
         XCTAssertEqual(queue.songs.map(\.id), ["1", "k", "k"])
     }
 
+    func testQueueStartsRepeatingTheList() {
+        // The play-mode button reads "in order, cycling at the end" until the user changes it.
+        XCTAssertEqual(PlaybackQueue().repeatMode, .all)
+    }
+
     func testPreviousWrapsOnlyWithRepeatAll() throws {
         let songs = try decodeSongs()
         var queue = PlaybackQueue()
+        queue.repeatMode = .off
         queue.replace(songs)
         XCTAssertFalse(queue.previous())
         XCTAssertEqual(queue.current?.id, "1")

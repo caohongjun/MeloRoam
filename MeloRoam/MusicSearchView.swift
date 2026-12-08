@@ -7,10 +7,13 @@ struct MusicSearchView: View {
     @EnvironmentObject private var interface: PlaybackInterfaceState
     private var player: PlayerStore { store.player }
     @Binding var query: String
+    let isActive: Bool
+    let onFocusChange: (Bool) -> Void
     @State private var results = SearchResults()
     @State private var filter = SearchFilter.all
     @State private var searching = false
     @FocusState private var searchFocused: Bool
+    @State private var requestedInitialFocus = false
 
     private var term: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -80,6 +83,7 @@ struct MusicSearchView: View {
                         .background { NativeScrollToTop().frame(width: 0, height: 0) }
                     }
                     .scrollIndicators(.never)
+                    .scrollDismissesKeyboard(.interactively)
                 } else if searching {
                     ProgressView()
                         .tint(theme.accent)
@@ -93,6 +97,17 @@ struct MusicSearchView: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .pageBackground()
+        .task(id: isActive) {
+            guard isActive, !requestedInitialFocus else { return }
+            await Task.yield()
+            guard !Task.isCancelled else { return }
+            requestedInitialFocus = true
+            searchFocused = true
+        }
+        .onChange(of: isActive) { _, active in
+            if !active { searchFocused = false }
+        }
+        .onChange(of: searchFocused) { _, focused in onFocusChange(focused) }
         .task(id: "\(store.sessionID):\(term)") {
             guard !term.isEmpty else {
                 results = SearchResults()
@@ -136,6 +151,8 @@ struct MusicSearchView: View {
             )
             .font(Theme.Typography.bodyMd)
             .foregroundStyle(theme.onSurface)
+            .autocorrectionDisabled()
+            .textInputAutocapitalization(.never)
             .submitLabel(.search)
             .focused($searchFocused)
             if !query.isEmpty {
@@ -301,7 +318,8 @@ struct MusicSearchView: View {
 
         return HStack(spacing: Theme.Spacing.gutterMD) {
             Button {
-                player.play(results.songs, at: index)
+                player.playRow(results.songs, at: index)
+                store.player.expanded = true
             } label: {
                 HStack(spacing: Theme.Spacing.gutterMD) {
                     ArtworkView(id: song.coverArt, size: 128, cornerRadius: Theme.Radius.md)

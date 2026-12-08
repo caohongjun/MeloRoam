@@ -327,6 +327,7 @@ private struct TrackEditView: View {
             }
             .scrollIndicators(.never)
             .scrollContentBackground(.hidden)
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Edit Track").navigationBarTitleDisplayMode(.inline)
             .pageBackground()
             .toolbar {

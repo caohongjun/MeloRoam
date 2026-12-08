@@ -6,6 +6,7 @@ struct ProPaywallView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
     @Environment(AppStore.self) private var store
+    @State private var networkAccessPrompt: NetworkAccessPrompt?
     let context: PaywallPresentationContext
 
     private var pro: ProEntitlementStore { store.pro }
@@ -42,11 +43,7 @@ struct ProPaywallView: View {
         }
         .scrollIndicators(.never)
         .background(theme.background.ignoresSafeArea())
-        .task {
-            if pro.product == nil && !pro.isLoadingProduct {
-                await pro.loadProduct()
-            }
-        }
+        .networkAccessAlert($networkAccessPrompt)
     }
 
     private var heroHeader: some View {
@@ -127,6 +124,14 @@ struct ProPaywallView: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
+            } else if pro.isLoadingProduct {
+                HStack(spacing: Theme.Spacing.gutterSM) {
+                    ProgressView().tint(theme.accent)
+                    Text("Loading price…")
+                        .font(Theme.Typography.bodyMd)
+                        .foregroundStyle(theme.onSurfaceVariant)
+                }
+                .frame(maxWidth: .infinity, minHeight: 52)
             } else if pro.status == .unknown {
                 VStack(spacing: Theme.Spacing.gutterMD) {
                     Text("Unable to confirm your purchase status right now.")
@@ -134,7 +139,7 @@ struct ProPaywallView: View {
                         .foregroundStyle(theme.onSurfaceVariant)
                         .multilineTextAlignment(.center)
                     Button {
-                        Task { await pro.refreshEntitlements() }
+                        confirmAppStore { await pro.loadPurchaseOptions() }
                     } label: {
                         Text("Retry Verification")
                             .font(Theme.Typography.titleMd)
@@ -148,7 +153,7 @@ struct ProPaywallView: View {
                 }
             } else if let price = pro.displayPrice {
                 Button {
-                    Task { await pro.purchase() }
+                    confirmAppStore { await pro.purchase() }
                 } label: {
                     HStack(spacing: Theme.Spacing.gutterSM) {
                         if pro.isPurchasing {
@@ -170,24 +175,20 @@ struct ProPaywallView: View {
                     .font(Theme.Typography.labelMd)
                     .foregroundStyle(theme.onSurfaceVariant)
                     .multilineTextAlignment(.center)
-            } else if pro.isLoadingProduct {
-                HStack(spacing: Theme.Spacing.gutterSM) {
-                    ProgressView().tint(theme.accent)
-                    Text("Loading price…")
-                        .font(Theme.Typography.bodyMd)
-                        .foregroundStyle(theme.onSurfaceVariant)
-                }
-                .frame(maxWidth: .infinity, minHeight: 52)
             } else {
                 VStack(spacing: Theme.Spacing.gutterMD) {
-                    Text("Unable to load App Store price.")
-                        .font(Theme.Typography.bodyMd)
-                        .foregroundStyle(theme.onSurfaceVariant)
-                        .multilineTextAlignment(.center)
+                    if pro.productLoadFailed {
+                        Text("Unable to load App Store price.")
+                            .font(Theme.Typography.bodyMd)
+                            .foregroundStyle(theme.onSurfaceVariant)
+                            .multilineTextAlignment(.center)
+                    }
                     Button {
-                        Task { await pro.loadProduct() }
+                        confirmAppStore { await pro.loadPurchaseOptions() }
                     } label: {
-                        Text("Retry")
+                        Text(
+                            pro.productLoadFailed ? String(localized: "Retry") : String(localized: "View App Store Price")
+                        )
                             .font(Theme.Typography.titleMd)
                             .foregroundStyle(theme.inverseOnSurface)
                             .frame(maxWidth: .infinity)
@@ -195,6 +196,7 @@ struct ProPaywallView: View {
                             .background(Capsule().fill(theme.accent))
                     }
                     .buttonStyle(.plain)
+                    .disabled(pro.isRestoring || pro.isPurchasing)
                 }
             }
 
@@ -211,7 +213,7 @@ struct ProPaywallView: View {
     private var footerLinks: some View {
         VStack(spacing: Theme.Spacing.gutterLG) {
             Button {
-                Task { await pro.restorePurchases() }
+                confirmAppStore { await pro.restorePurchases() }
             } label: {
                 HStack(spacing: 6) {
                     if pro.isRestoring {
@@ -223,18 +225,28 @@ struct ProPaywallView: View {
                 }
             }
             .buttonStyle(.plain)
-            .disabled(pro.isRestoring || pro.isPurchasing)
+            .disabled(pro.isRestoring || pro.isPurchasing || pro.isLoadingProduct)
 
             HStack(spacing: Theme.Spacing.gutterMD) {
-                Button("Privacy Policy") { openURL(LegalLinks.privacyPolicy) }
+                Button("Privacy Policy") { confirmExternalLink(LegalLinks.privacyPolicy) }
                 Text("·").foregroundStyle(theme.onSurfaceVariant.opacity(0.6))
-                Button("Terms of Use") { openURL(LegalLinks.termsOfUse) }
+                Button("Terms of Use") { confirmExternalLink(LegalLinks.termsOfUse) }
             }
             .font(Theme.Typography.labelMd)
             .foregroundStyle(theme.onSurfaceVariant)
             .buttonStyle(.plain)
         }
         .padding(.top, Theme.Spacing.gutterSM)
+    }
+
+    private func confirmAppStore(_ action: @escaping @MainActor () async -> Void) {
+        networkAccessPrompt = NetworkAccessPrompt(purpose: .appStore) {
+            Task { await action() }
+        }
+    }
+
+    private func confirmExternalLink(_ url: URL) {
+        networkAccessPrompt = NetworkAccessPrompt(purpose: .externalLink) { openURL(url) }
     }
 
     private var contextMessage: String? {

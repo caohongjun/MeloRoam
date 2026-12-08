@@ -227,7 +227,6 @@ struct NowPlayingView: View {
 
     private func trackMetaRow(_ song: Song) -> some View {
         let badge = audioSpecBadge(for: song)
-        let isAlbumFav = song.albumId.map { store.isFavorite($0, as: .album) } ?? false
         return HStack(alignment: .top, spacing: Theme.Spacing.gutterMD) {
             VStack(alignment: .leading, spacing: 4) {
                 if let badge {
@@ -256,17 +255,6 @@ struct NowPlayingView: View {
                 .buttonStyle(.plain)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-
-            if let albumId = song.albumId {
-                CarbonIconButton(
-                    systemName: isAlbumFav ? "heart.fill" : "heart",
-                    accessibilityLabel: isAlbumFav ? "Remove album from favorites" : "Favorite album",
-                    size: 44,
-                    foreground: isAlbumFav ? theme.accent : theme.onSurfaceVariant
-                ) {
-                    store.toggleFavorite(albumId, as: .album)
-                }
-            }
         }
     }
 
@@ -398,13 +386,17 @@ struct NowPlayingView: View {
                                 Circle()
                                     .fill(theme.inverseSurface)
                                     .frame(width: 64, height: 64)
+                                // The player's accent comes from the cover and can be white, which would
+                                // vanish on this white circle; the button always uses the ember accent.
                                 if interface.buffering {
-                                    ProgressView().tint(theme.accent)
+                                    ProgressView().tint(Theme.accent)
+                                } else if interface.isPlaying {
+                                    PlayStateBars()
                                 } else {
-                                    Image(systemName: interface.isPlaying ? "pause.fill" : "play.fill")
+                                    Image(systemName: "play.fill")
                                         .font(.system(size: 26, weight: .semibold))
-                                        .foregroundStyle(theme.accent)
-                                        .offset(x: interface.isPlaying ? 0 : 2)
+                                        .foregroundStyle(Theme.accent)
+                                        .offset(x: 2)
                                 }
                             }
                         }
@@ -444,5 +436,34 @@ struct NowPlayingView: View {
             return
         }
         open(.artist(artist))
+    }
+}
+
+/// The player's main button while a song plays: the song's own levels as five bars, on the white
+/// circle, so it reads as the music moving rather than a pause icon. Still a pause button: tapping
+/// it pauses. With Reduce Motion the bars hold their current heights.
+private struct PlayStateBars: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @EnvironmentObject private var interface: PlaybackInterfaceState
+    private let height: CGFloat = 26
+
+    var body: some View {
+        TimelineView(.animation(paused: reduceMotion)) { context in
+            let levels = interface.levels.levels
+            let time = context.date.timeIntervalSinceReferenceDate
+            HStack(spacing: height * 0.18) {
+                ForEach(0..<AudioLevelMeter.bands, id: \.self) { band in
+                    let reading = band < levels.count ? CGFloat(levels[band]) : 0
+                    // A slow wobble keeps the bars moving between the meter's readings.
+                    let wobble = reduceMotion ? 0 : 0.16 * sin(time * 2.6 + Double(band))
+                    let filled = min(1, max(0.16, reading + wobble))
+                    Capsule()
+                        .fill(Theme.accent)
+                        .frame(width: height * 0.15, height: max(height * 0.14, height * filled))
+                }
+            }
+            .frame(height: height)
+        }
+        .accessibilityHidden(true)
     }
 }

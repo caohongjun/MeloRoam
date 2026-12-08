@@ -9,6 +9,7 @@ struct SettingsView: View {
 
     @State private var showingStylePicker = false
     @State private var restoreAlertMessage: String?
+    @State private var networkAccessPrompt: NetworkAccessPrompt?
 
     private var shortVersion: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
@@ -48,6 +49,7 @@ struct SettingsView: View {
         } message: {
             Text(restoreAlertMessage ?? "")
         }
+        .networkAccessAlert($networkAccessPrompt)
     }
 
     private var header: some View {
@@ -74,20 +76,23 @@ struct SettingsView: View {
                 cornerRadius: Theme.Radius.xl,
                 borderColor: theme.accent.opacity(0.5)
             ) {
-                HStack(spacing: Theme.Spacing.gutterMD) {
-                    Image(systemName: "checkmark.seal.fill")
-                        .font(.system(size: 26))
-                        .foregroundStyle(theme.accent)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("MeloRoam Pro")
-                            .font(Theme.Typography.titleLg)
-                            .foregroundStyle(theme.onSurface)
-                        Text(String(localized: "Lifetime active · \(countedSongs(store.currentTrackCount))"))
-                            .font(Theme.Typography.labelMd)
-                            .monospacedDigit()
-                            .foregroundStyle(theme.onSurfaceVariant)
+                VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
+                    HStack(spacing: Theme.Spacing.gutterMD) {
+                        Image(systemName: "checkmark.seal.fill")
+                            .font(.system(size: 26))
+                            .foregroundStyle(theme.accent)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("MeloRoam Pro")
+                                .font(Theme.Typography.titleLg)
+                                .foregroundStyle(theme.onSurface)
+                            Text(String(localized: "Lifetime active · \(countedSongs(store.currentTrackCount))"))
+                                .font(Theme.Typography.labelMd)
+                                .monospacedDigit()
+                                .foregroundStyle(theme.onSurfaceVariant)
+                        }
+                        Spacer()
                     }
-                    Spacer()
+                    restorePurchasesButton
                 }
             }
         } else {
@@ -139,7 +144,7 @@ struct SettingsView: View {
 
                 if store.pro.status == .unknown {
                     Button {
-                        Task { await store.pro.refreshEntitlements() }
+                        store.pro.presentPaywall(.manualUpgrade)
                     } label: {
                         Text("Retry Verification")
                             .font(Theme.Typography.labelLg)
@@ -150,48 +155,27 @@ struct SettingsView: View {
                     }
                     .buttonStyle(.plain)
                 } else {
-                    VStack(spacing: Theme.Spacing.gutterSM) {
-                        Button {
-                            store.pro.presentPaywall(.manualUpgrade)
-                        } label: {
-                            HStack(spacing: Theme.Spacing.gutterSM) {
-                                Text(
-                                    store.pro.displayPrice.map { String(localized: "Unlock Pro · \($0)") }
-                                        ?? String(localized: "Unlock Pro")
-                                )
-                                .font(Theme.Typography.labelLg)
-                                .monospacedDigit()
-                                Image(systemName: "arrow.right")
-                                    .font(.system(size: 14, weight: .semibold))
-                            }
-                            .foregroundStyle(theme.inverseOnSurface)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
-                            .background(Capsule().fill(theme.accent))
+                    Button {
+                        store.pro.presentPaywall(.manualUpgrade)
+                    } label: {
+                        HStack(spacing: Theme.Spacing.gutterSM) {
+                            Text(
+                                store.pro.displayPrice.map { String(localized: "Unlock Pro · \($0)") }
+                                    ?? String(localized: "Unlock Pro")
+                            )
+                            .font(Theme.Typography.labelLg)
+                            .monospacedDigit()
+                            Image(systemName: "arrow.right")
+                                .font(.system(size: 14, weight: .semibold))
                         }
-                        .buttonStyle(.plain)
-
-                        Button {
-                            Task {
-                                await store.pro.restorePurchases()
-                                if let message = store.pro.statusMessage {
-                                    restoreAlertMessage = message
-                                    store.pro.clearStatusMessage()
-                                }
-                            }
-                        } label: {
-                            HStack(spacing: 6) {
-                                if store.pro.isRestoring { ProgressView().controlSize(.small) }
-                                Text("Restore Purchases")
-                                    .font(Theme.Typography.labelMd)
-                                    .foregroundStyle(theme.onSurfaceVariant)
-                            }
-                            .padding(.vertical, 4)
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(store.pro.isRestoring || store.pro.isPurchasing)
+                        .foregroundStyle(theme.inverseOnSurface)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .background(Capsule().fill(theme.accent))
                     }
+                    .buttonStyle(.plain)
                 }
+                restorePurchasesButton
             }
             .padding(Theme.Spacing.gutterXL)
             .background(
@@ -207,6 +191,30 @@ struct SettingsView: View {
                     .strokeBorder(theme.accent.opacity(0.5), lineWidth: 1)
             }
         }
+    }
+
+    private var restorePurchasesButton: some View {
+        Button {
+            networkAccessPrompt = NetworkAccessPrompt(purpose: .appStore) {
+                Task {
+                    await store.pro.restorePurchases()
+                    if let message = store.pro.statusMessage {
+                        restoreAlertMessage = message
+                        store.pro.clearStatusMessage()
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: 6) {
+                if store.pro.isRestoring { ProgressView().controlSize(.small) }
+                Text("Restore Purchases")
+                    .font(Theme.Typography.labelMd)
+                    .foregroundStyle(theme.onSurfaceVariant)
+            }
+            .padding(.vertical, 4)
+        }
+        .buttonStyle(.plain)
+        .disabled(store.pro.isRestoring || store.pro.isPurchasing || store.pro.isLoadingProduct)
     }
 
     private func proBullet(_ text: LocalizedStringKey) -> some View {
@@ -342,35 +350,6 @@ struct SettingsView: View {
                 .buttonStyle(.plain)
                 .disabled(store.libraryBusy)
 
-                Divider().overlay(theme.outlineVariant)
-
-                if FeatureAccessPolicy.canUseDuplicateReview(status: store.pro.status) {
-                    NavigationLink {
-                        DuplicateReviewView()
-                    } label: {
-                        settingsRow(title: "Duplicate Review", trailing: nil)
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(store.libraryBusy)
-                } else {
-                    Button {
-                        store.pro.presentPaywall(.duplicateReview)
-                    } label: {
-                        HStack {
-                            Text("Duplicate Review")
-                                .font(Theme.Typography.bodyMd)
-                                .foregroundStyle(theme.onSurface)
-                            Spacer()
-                            proPill
-                        }
-                        .padding(.horizontal, Theme.Spacing.gutterLG)
-                        .padding(.vertical, Theme.Spacing.gutterMD)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(store.libraryBusy)
-                }
-
                 if store.importing || store.refreshingLibrary {
                     Divider().overlay(theme.outlineVariant)
                     LibraryProgressRow()
@@ -390,13 +369,17 @@ struct SettingsView: View {
 
     // MARK: 4. Support & Legal
 
+    private func confirmExternalLink(_ url: URL) {
+        networkAccessPrompt = NetworkAccessPrompt(purpose: .externalLink) { openURL(url) }
+    }
+
     private var supportSection: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
             sectionHeader("SUPPORT & LEGAL")
 
             CarbonGroupedList {
                 Button {
-                    openURL(LegalLinks.contact)
+                    confirmExternalLink(LegalLinks.contact)
                 } label: {
                     settingsRow(title: "Contact & Feedback", trailing: nil)
                 }
@@ -405,7 +388,7 @@ struct SettingsView: View {
                 Divider().overlay(theme.outlineVariant)
 
                 Button {
-                    openURL(LegalLinks.privacyPolicy)
+                    confirmExternalLink(LegalLinks.privacyPolicy)
                 } label: {
                     settingsRow(title: "Privacy Policy", trailing: nil)
                 }
@@ -414,7 +397,7 @@ struct SettingsView: View {
                 Divider().overlay(theme.outlineVariant)
 
                 Button {
-                    openURL(LegalLinks.termsOfUse)
+                    confirmExternalLink(LegalLinks.termsOfUse)
                 } label: {
                     settingsRow(title: "Terms of Use", trailing: nil)
                 }

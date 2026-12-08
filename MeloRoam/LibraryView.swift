@@ -397,31 +397,23 @@ struct LibraryHomeView: View {
             }
 
             CarbonGroupedList {
-                collectionRow(
-                    String(localized: "Songs"), symbol: "music.note", count: store.songs.count
-                ) { LibraryView(category: .songs) }
+                collectionRow(.songs, symbol: "music.note", count: store.songs.count)
                 Divider().overlay(theme.outlineVariant)
-                collectionRow(
-                    String(localized: "Albums"), symbol: "opticaldisc", count: store.albums.count
-                ) { LibraryView(category: .albums) }
+                collectionRow(.albums, symbol: "opticaldisc", count: store.albums.count)
                 Divider().overlay(theme.outlineVariant)
-                collectionRow(
-                    String(localized: "Artists"), symbol: "person.2", count: store.artists.count
-                ) { LibraryView(category: .artists) }
+                collectionRow(.artists, symbol: "person.2", count: store.artists.count)
             }
         }
     }
 
-    private func collectionRow<Destination: View>(
-        _ title: String, symbol: String, count: Int, @ViewBuilder destination: () -> Destination
-    ) -> some View {
-        NavigationLink(destination: destination) {
+    private func collectionRow(_ category: LibraryCategory, symbol: String, count: Int) -> some View {
+        NavigationLink(value: category) {
             HStack(spacing: Theme.Spacing.gutterMD) {
                 Image(systemName: symbol)
                     .font(.system(size: 18, weight: .medium))
                     .foregroundStyle(theme.accent)
                     .frame(width: 24)
-                Text(title)
+                Text(category.title)
                     .font(Theme.Typography.titleMd)
                     .foregroundStyle(theme.onSurface)
                 Spacer()
@@ -513,7 +505,7 @@ struct LibraryHomeView: View {
                     .monospacedDigit()
                 Button {
                     if available {
-                        Task { await store.rescanFolder(folder.id) }
+                        store.rescanFolder(folder.id)
                     } else {
                         store.requestLinkFolder(reconnecting: folder.id)
                     }
@@ -534,7 +526,7 @@ struct LibraryHomeView: View {
         .padding(.vertical, Theme.Spacing.gutterMD)
         .contextMenu {
             if available {
-                Button("Rescan", systemImage: "arrow.clockwise") { Task { await store.rescanFolder(folder.id) } }
+                Button("Rescan", systemImage: "arrow.clockwise") { store.rescanFolder(folder.id) }
             } else {
                 Button("Reconnect…", systemImage: "link") { store.requestLinkFolder(reconnecting: folder.id) }
             }
@@ -821,41 +813,7 @@ struct LibraryView: View {
         case .songs:
             VStack(alignment: .leading, spacing: Theme.Spacing.gutterXL) {
                 VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
-                    HStack(spacing: Theme.Spacing.gutterSM) {
-                        Button {
-                            player.play(songs)
-                        } label: {
-                            HStack(spacing: Theme.Spacing.gutterSM) {
-                                Image(systemName: "play.fill")
-                                    .font(.system(size: 14, weight: .semibold))
-                                Text("Play All")
-                                    .font(Theme.Typography.labelLg)
-                            }
-                            .foregroundStyle(theme.inverseOnSurface)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
-                            .background(Capsule().fill(theme.inverseSurface))
-                        }
-                        .buttonStyle(.plain)
-
-                        Button {
-                            player.shuffle(songs)
-                        } label: {
-                            HStack(spacing: Theme.Spacing.gutterSM) {
-                                Image(systemName: "shuffle")
-                                    .font(.system(size: 14, weight: .semibold))
-                                    .foregroundStyle(theme.accent)
-                                Text("Shuffle")
-                                    .font(Theme.Typography.labelLg)
-                                    .foregroundStyle(theme.onSurface)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
-                            .background(Capsule().fill(theme.surfaceContainerHigh))
-                            .overlay(Capsule().strokeBorder(theme.outlineVariant, lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-                    }
+                    ListPlayControls(songs: songs)
 
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: Theme.Spacing.gutterSM) {
@@ -914,7 +872,9 @@ struct LibraryView: View {
 
         return HStack(spacing: Theme.Spacing.gutterMD) {
             Button {
-                player.play(songs, at: index)
+                player.playRow(songs, at: index)
+                // Playing a song opens its page.
+                store.player.expanded = true
             } label: {
                 HStack(spacing: Theme.Spacing.gutterMD) {
                     ArtworkView(id: song.coverArt, size: 128, cornerRadius: Theme.Radius.md)

@@ -1,7 +1,9 @@
 import SwiftUI
 import MeloRoamCore
 
-/// Laid out like `AlbumDetailView`: full-bleed cover, centered heading, play buttons, numbered tracks.
+/// Laid out like `AlbumDetailView`: round back button, cover hero, collection controls, then the
+/// numbered tracks in the same Carbon surfaces. Every colour comes from `appTheme`, so the page
+/// follows the app's light and dark appearance like the album and artist pages do.
 struct PlaylistDetailView: View {
     @Environment(\.appTheme) private var theme
     @Environment(AppStore.self) private var store
@@ -16,36 +18,36 @@ struct PlaylistDetailView: View {
     private var playlist: Playlist? { store.playlist(playlistID) }
 
     var body: some View {
-        if let playlist {
-            content(playlist, entries: store.entries(in: playlist))
-        } else {
-            ContentUnavailableView("Playlist deleted", systemImage: "music.note.list").pageBackground()
+        Group {
+            if let playlist {
+                content(playlist, entries: store.entries(in: playlist))
+            } else {
+                ContentUnavailableView("Playlist deleted", systemImage: "music.note.list")
+                    .pageBackground()
+            }
         }
     }
 
     private func content(_ playlist: Playlist, entries: [PlaylistEntry]) -> some View {
         let songs = entries.map(\.song)
         return ScrollView {
-            VStack(spacing: 0) {
-                CoverHeaderView(id: nil, mosaic: store.playlistCovers(songs))
-                VStack(spacing: 24) {
-                    VStack(spacing: 16) {
-                        heading(playlist)
-                        PlaybackButtons(songs: songs) {
-                            FavoriteButton(id: playlist.id, kind: .playlist)
-                        }
-                    }
-                    if entries.isEmpty { emptyPlaylist } else { trackList(playlist, entries: entries) }
-                }.padding(.horizontal, 20).padding(.top, 10).padding(.bottom, 28)
-            }.frame(maxWidth: 640).frame(maxWidth: .infinity)
-                .background { NativeScrollToTop().frame(width: 0, height: 0) }
+            VStack(alignment: .leading, spacing: Theme.Spacing.gutterXL) {
+                header(playlist, songs: songs)
+                hero(playlist, songs: songs)
+                if entries.isEmpty {
+                    emptyPlaylist(playlist)
+                } else {
+                    trackList(playlist, entries: entries)
+                }
+            }
+            .padding(.horizontal, Theme.Spacing.pageMargin)
+            .padding(.top, Theme.Spacing.gutterXL)
+            .padding(.bottom, Theme.Spacing.section)
+            .background { NativeScrollToTop().frame(width: 0, height: 0) }
         }
         .scrollIndicators(.never)
-        .modifier(CoverPageBackground(id: store.playlistCovers(songs).first))
-        .artworkPage()
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { actions(playlist, songs: songs) }
-        }
+        .toolbar(.hidden, for: .navigationBar)
+        .pageBackground()
         .sheet(isPresented: $addingSongs) { PlaylistSongPicker(playlist: playlist) }
         .sheet(isPresented: $editing) { PlaylistEditor(playlistID: playlist.id) }
         .sheet(isPresented: $showingInfo) {
@@ -73,33 +75,101 @@ struct PlaylistDetailView: View {
         }
     }
 
-    private func heading(_ playlist: Playlist) -> some View {
-        VStack(spacing: 10) {
-            Text(playlist.name).font(.title2.weight(.bold)).foregroundStyle(.white)
-                .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-            Text("Updated \(playlist.modified.formatted(date: .abbreviated, time: .omitted))")
-                .font(.footnote.weight(.semibold)).foregroundStyle(.white.opacity(0.6))
-        }.multilineTextAlignment(.center).frame(maxWidth: .infinity)
+    private func header(_ playlist: Playlist, songs: [Song]) -> some View {
+        HStack(spacing: Theme.Spacing.gutterMD) {
+            CarbonIconButton(
+                systemName: "chevron.left",
+                accessibilityLabel: "Back",
+                size: 44,
+                foreground: theme.onSurface
+            ) {
+                dismiss()
+            }
+
+            Spacer()
+
+            actions(playlist, songs: songs)
+        }
+    }
+
+    private func hero(_ playlist: Playlist, songs: [Song]) -> some View {
+        let covers = store.playlistCovers(songs)
+        let meta = metaLine(playlist, songs: songs)
+        return VStack(spacing: Theme.Spacing.gutterMD) {
+            Group {
+                if covers.isEmpty {
+                    PlaylistPlaceholderArt(seed: playlist.id)
+                } else {
+                    ArtworkMosaic(ids: covers, tileSize: 300)
+                }
+            }
+            .frame(width: 224, height: 224)
+            .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
+                    .strokeBorder(theme.outlineVariant, lineWidth: 1)
+            }
+            .accessibilityHidden(true)
+
+            VStack(spacing: 4) {
+                Text(playlist.name)
+                    .font(Theme.Typography.headlineLg)
+                    .foregroundStyle(theme.onSurface)
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+
+                if !meta.isEmpty {
+                    Text(meta)
+                        .font(Theme.Typography.monoMd)
+                        .monospacedDigit()
+                        .foregroundStyle(theme.onSurfaceVariant)
+                        .multilineTextAlignment(.center)
+                }
+            }
+
+            if !songs.isEmpty {
+                ListPlayControls(songs: songs)
+                    .padding(.top, Theme.Spacing.gutterXS)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func metaLine(_ playlist: Playlist, songs: [Song]) -> String {
+        var parts: [String] = []
+        if !songs.isEmpty {
+            parts.append(countedSongs(songs.count))
+            let totalSeconds = songs.reduce(0) { $0 + ($1.duration ?? 0) }
+            if totalSeconds > 0 { parts.append(TimeLabel.clock(Double(totalSeconds))) }
+        }
+        let updated = playlist.modified.formatted(date: .abbreviated, time: .omitted)
+        parts.append(String(localized: "Updated \(updated)"))
+        return parts.joined(separator: " · ")
     }
 
     private func trackList(_ playlist: Playlist, entries: [PlaylistEntry]) -> some View {
         let songs = entries.map(\.song)
-        return LazyVStack(alignment: .leading, spacing: 0) {
-            Divider().overlay(theme.border)
-            ForEach(Array(entries.enumerated()), id: \.element.position) { index, entry in
-                VStack(alignment: .leading, spacing: 0) {
+        return VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
+            CarbonGroupedList {
+                ForEach(Array(entries.enumerated()), id: \.element.position) { index, entry in
+                    if index > 0 { Divider().overlay(theme.outlineVariant) }
                     AlbumTrackRow(
                         song: entry.song, number: index + 1, showArtist: true,
                         removal: SongRemoval(title: String(localized: "Remove from Playlist")) {
                             store.removeFromPlaylist(playlist, at: IndexSet(integer: index), entries: entries)
                         }
                     ) {
-                        store.player.play(songs, at: index)
+                        store.player.playRow(songs, at: index)
+                        store.player.expanded = true
                     }
-                    Divider().overlay(theme.border).padding(.leading, 38)
                 }
             }
-            Text(SongSummary.text(songs)).font(.caption).foregroundStyle(theme.secondary).padding(.top, 20)
+
+            Text(SongSummary.text(songs))
+                .font(Theme.Typography.labelMd)
+                .monospacedDigit()
+                .foregroundStyle(theme.onSurfaceVariant)
+                .padding(.leading, Theme.Spacing.gutterXS)
         }
     }
 
@@ -109,30 +179,59 @@ struct PlaylistDetailView: View {
             Section {
                 Button("Playlist Info", systemImage: "info.circle") { showingInfo = true }
                 Button("Add Songs", systemImage: "plus") { addingSongs = true }
+                Button("Import Music", systemImage: "square.and.arrow.down") {
+                    store.requestImportFiles(into: playlist)
+                }
                 Button("Edit Order", systemImage: "arrow.up.arrow.down") { editing = true }
                     .disabled(songs.isEmpty)
                 Button("Rename", systemImage: "pencil") { renaming = playlist }
                 Button("Delete Playlist", systemImage: "trash", role: .destructive) { confirmingDelete = true }
             }
         } label: {
-            Image(systemName: "ellipsis").foregroundStyle(.white)
+            Image(systemName: "ellipsis")
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(theme.onSurface)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(theme.surfaceContainer))
+                .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 1))
+                .contentShape(.circle)
         }
         .accessibilityLabel("Playlist actions")
     }
 
-    private var emptyPlaylist: some View {
-        ContentUnavailableView {
-            Label("No songs yet", systemImage: "music.note")
-        } description: {
-            Text(
-                store.songs.isEmpty
-                    ? String(localized: "Import music first, then add songs here.")
-                    : String(localized: "Add songs here, or choose Add to Playlist from any song’s menu."))
-        } actions: {
-            if !store.songs.isEmpty {
-                Button("Add Songs", systemImage: "plus") { addingSongs = true }
-                    .buttonStyle(.glass).controlSize(.large)
+    private func emptyPlaylist(_ playlist: Playlist) -> some View {
+        CarbonCard(padding: Theme.Spacing.gutterXL, cornerRadius: Theme.Radius.xl) {
+            VStack(spacing: Theme.Spacing.gutterMD) {
+                Image(systemName: "music.note.list")
+                    .font(.system(size: 28))
+                    .foregroundStyle(theme.onSurfaceVariant)
+                Text("This playlist is empty")
+                    .font(Theme.Typography.titleMd)
+                    .foregroundStyle(theme.onSurface)
+                Text(
+                    store.songs.isEmpty
+                        ? String(localized: "Import audio files from Files to add them to this playlist.")
+                        : String(localized: "Import audio files from Files or add songs from your library.")
+                )
+                .font(Theme.Typography.bodyMd)
+                .foregroundStyle(theme.onSurfaceVariant)
+                .multilineTextAlignment(.center)
+
+                VStack(spacing: Theme.Spacing.gutterSM) {
+                    Button("Import Music", systemImage: "square.and.arrow.down") {
+                        store.requestImportFiles(into: playlist)
+                    }
+                    .buttonStyle(.glass)
+                    .disabled(store.libraryBusy)
+
+                    if !store.songs.isEmpty {
+                        Button("Add from Library", systemImage: "plus") { addingSongs = true }
+                            .buttonStyle(.glass)
+                    }
+                }
+                .controlSize(.large)
             }
+            .frame(maxWidth: .infinity)
         }
     }
 }
@@ -154,7 +253,8 @@ private struct PlaylistEditor: View {
                             HStack(spacing: 10) {
                                 ArtworkView(id: entry.song.coverArt, size: 192).frame(width: 40, height: 40)
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(entry.song.title).font(.subheadline.weight(.medium)).lineLimit(1)
+                                    Text(entry.song.title).font(.subheadline.weight(.medium))
+                                        .foregroundStyle(theme.onSurface).lineLimit(1)
                                     Text(entry.song.artistName).font(.caption).foregroundStyle(theme.secondary)
                                         .lineLimit(1)
                                 }
@@ -182,7 +282,7 @@ private struct PlaylistEditor: View {
 }
 
 /// Picks library songs to append to a playlist, in the order they were tapped.
-private struct PlaylistSongPicker: View {
+struct PlaylistSongPicker: View {
     @Environment(\.appTheme) private var theme
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -210,6 +310,7 @@ private struct PlaylistSongPicker: View {
                     ContentUnavailableView.search(text: query)
                 } else {
                     List(results) { song in row(song) }.scrollIndicators(.never).listStyle(.plain)
+                        .scrollDismissesKeyboard(.interactively)
                 }
             }
             .searchable(text: $query, prompt: "Songs, artists, albums")
@@ -237,7 +338,7 @@ private struct PlaylistSongPicker: View {
             HStack(spacing: 10) {
                 ArtworkView(id: song.coverArt, size: 192).frame(width: 44, height: 44)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(song.title).font(.subheadline.weight(.medium)).foregroundStyle(.primary).lineLimit(1)
+                    Text(song.title).font(.subheadline.weight(.medium)).foregroundStyle(theme.onSurface).lineLimit(1)
                     Text(song.artistName).font(.caption).foregroundStyle(theme.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 4)

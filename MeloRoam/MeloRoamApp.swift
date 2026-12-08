@@ -28,18 +28,33 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var selection = AppTab.library
     @State private var searchQuery = ""
-    @State private var searchPresented = false
+    @State private var searchRequest = 0
+    @State private var searchFieldFocused = false
+    /// Picked once, after the music and playlists have loaded.
+    @State private var choseStartTab = false
 
     var body: some View {
         @Bindable var store = store
         appContent
             .musicImporter()
-            .task { await store.launch() }
+            .task {
+                await store.launch()
+                guard !choseStartTab else { return }
+                choseStartTab = true
+                withAnimation(Theme.Motion.stateChange) {
+                    selection = store.songs.isEmpty || store.playlists.isEmpty ? .library : .playlist
+                }
+            }
+            // Tapping anywhere that isn't a text field closes the keyboard, buttons included.
+            .background {
+                if store.newPlaylistRequest == nil {
+                    KeyboardDismissalLayer().frame(width: 0, height: 0)
+                }
+            }
             .onChange(of: scenePhase) { _, phase in
                 switch phase {
                 // Pick up files added to linked folders (for example in iCloud Drive) while away.
                 case .active:
-                    store.pro.handleSceneDidBecomeActive()
                     Task { await store.rescanLinkedFolders() }
                 // A long import may be suspended with the app; keep what it has added so far.
                 case .background: store.saveLibrary()
@@ -65,11 +80,19 @@ struct RootView: View {
                 "MeloRoam",
                 isPresented: Binding(get: { store.notice != nil }, set: { if !$0 { store.dismissNotice() } })
             ) {
+                if store.noticeShowsSongs {
+                    Button("View Songs") {
+                        store.dismissNotice()
+                        store.player.expanded = false
+                        selection = .library
+                        store.pageRequest = .songs
+                    }
+                }
                 if let reason = store.noticeUpgradeReason {
                     if store.pro.status == .unknown {
                         Button("Retry Verification") {
                             store.dismissNotice()
-                            Task { await store.pro.refreshEntitlements() }
+                            store.pro.presentPaywall(reason)
                         }
                     } else if !store.pro.isPro {
                         Button("Upgrade to Pro") {
@@ -82,6 +105,7 @@ struct RootView: View {
             } message: {
                 Text(store.notice ?? "")
             }
+            .networkAccessAlert($store.networkAccessPrompt)
             .sheet(
                 item: Binding(
                     get: { !interface.expanded ? store.pro.paywallContext : nil },
@@ -104,13 +128,25 @@ struct RootView: View {
     }
 
     private var showsMiniPlayer: Bool {
-        interface.current != nil && selection != .library
+        interface.current != nil && selection != .library && !(selection == .search && searchFieldFocused)
     }
 
     private var appContent: some View {
+        // The bar and mini player float over the pages rather than sitting below them, so lists run
+        // beneath the glass and it blurs whatever it covers. The inset keeps the last row reachable.
+        tabContent.frame(maxWidth: .infinity, maxHeight: .infinity)
+            .safeAreaInset(edge: .bottom, spacing: 0) { bottomControls }
+            .onChange(of: selection) { choseStartTab = true }
+            // Settings has no library pages, so pages opened from the player go to Library.
+            .onChange(of: store.pageRequest) { _, page in
+                if page != nil, selection == .settings { selection = .library }
+            }
+    }
+
+    private var tabContent: some View {
         ZStack {
             tabLayer(.library) {
-                AlbumNavigationStack(isActive: selection == .library && !interface.expanded) {
+                AlbumNavigationStack(isActive: selection == .library && !interface.expanded, isLibraryTab: true) {
                     LibraryHomeView()
                 }
             }
@@ -124,28 +160,30 @@ struct RootView: View {
             }
             tabLayer(.search) {
                 AlbumNavigationStack(isActive: selection == .search && !interface.expanded) {
-                    MusicSearchView(query: $searchQuery)
+                    MusicSearchView(query: $searchQuery, isActive: selection == .search && !interface.expanded) {
+                        searchFieldFocused = $0
+                    }
                 }
+                .id(searchRequest)
             }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: Theme.Spacing.gutterSM) {
-                if showsMiniPlayer {
-                    MiniPlayer()
-                }
-                FloatingTabBar(selection: $selection)
+    }
+
+    private var bottomControls: some View {
+        VStack(spacing: Theme.Spacing.gutterSM) {
+            if showsMiniPlayer {
+                MiniPlayer()
             }
-            .padding(.horizontal, Theme.Spacing.pageMargin)
-            .padding(.top, Theme.Spacing.gutterSM)
-            .padding(.bottom, Theme.Spacing.gutterSM)
+            FloatingTabBar(selection: $selection) {
+                choseStartTab = true
+                searchRequest += 1
+                withAnimation(Theme.Motion.stateChange) { selection = .search }
+            }
         }
-        .onChange(of: selection) { _, tab in
-            if tab != .search { searchPresented = false }
-        }
-        // Settings has no library pages, so pages opened from the player go to Library.
-        .onChange(of: store.pageRequest) { _, page in
-            if page != nil, selection == .settings { selection = .library }
-        }
+        .padding(.horizontal, Theme.Spacing.pageMargin)
+        .padding(.vertical, Theme.Spacing.gutterSM)
+        .frame(maxWidth: .infinity)
+        .zIndex(1)
     }
 
     @ViewBuilder
@@ -156,5 +194,58 @@ struct RootView: View {
             .allowsHitTesting(active)
             .accessibilityHidden(!active)
             .zIndex(active ? 1 : 0)
+    }
+}
+
+/// Puts the keyboard away, used by the tap-anywhere dismissal on pages with text fields.
+@MainActor
+func dismissKeyboard() {
+    UIApplication.shared.sendAction(
+        #selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+}
+
+/// Closes the keyboard when a tap lands outside a text field, including on buttons. A tap
+/// gesture on a SwiftUI container never fires over a ScrollView or a button, so this installs a
+/// window-wide tap recognizer that runs alongside the touched control instead of swallowing it.
+struct KeyboardDismissalLayer: UIViewRepresentable {
+    func makeUIView(context: Context) -> HostView { HostView() }
+    func updateUIView(_ uiView: HostView, context: Context) {}
+
+    final class HostView: UIView, UIGestureRecognizerDelegate {
+        private var keyBoardDismisser: UITapGestureRecognizer?
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            guard let window else {
+                if let keyBoardDismisser { keyBoardDismisser.view?.removeGestureRecognizer(keyBoardDismisser) }
+                keyBoardDismisser = nil
+                return
+            }
+            guard keyBoardDismisser == nil else { return }
+            let tap = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboardAction))
+            tap.cancelsTouchesInView = false
+            tap.delegate = self
+            window.addGestureRecognizer(tap)
+            keyBoardDismisser = tap
+        }
+
+        @objc private func dismissKeyboardAction() { dismissKeyboard() }
+
+        /// Taps inside a field (or a field's own controls) must focus it, not close it.
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            var view = touch.view
+            while let current = view {
+                if current is UITextField || current is UITextView || current is UISearchBar {
+                    return false
+                }
+                view = current.superview
+            }
+            return true
+        }
+
+        func gestureRecognizer(
+            _ gestureRecognizer: UIGestureRecognizer,
+            shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
+        ) -> Bool { true }
     }
 }

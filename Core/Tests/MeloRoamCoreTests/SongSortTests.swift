@@ -54,6 +54,7 @@ final class SongSortTests: XCTestCase {
         ])
         let songs = library.songs(sortedBy: .title, reversed: true)
         var queue = PlaybackQueue()
+        queue.repeatMode = .off
         queue.replace(songs, startingAt: 1)
         XCTAssertEqual(queue.current?.id, "b")
         XCTAssertTrue(queue.advance())

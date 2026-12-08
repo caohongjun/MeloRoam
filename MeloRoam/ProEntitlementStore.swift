@@ -14,8 +14,9 @@ struct PaywallPresentationContext: Identifiable {
 @Observable
 final class ProEntitlementStore {
     static let productID = "app.meloroam.music.pro.lifetime"
+    private static let verifiedProKey = "hasVerifiedLifetimePro"
 
-    private(set) var status: ProEntitlementStatus = .checking
+    private(set) var status: ProEntitlementStatus
     private(set) var product: Product?
     private(set) var isLoadingProduct = false
     private(set) var productLoadFailed = false
@@ -26,43 +27,40 @@ final class ProEntitlementStore {
     private(set) var statusIsError = false
     var paywallContext: PaywallPresentationContext?
 
-    /// Tracks whether StoreKit verified an active entitlement during this process so transient
-    /// product fetch or network failures never silently downgrade an active offline Pro user.
-    @ObservationIgnored private var hasVerifiedEntitlementThisSession = false
     @ObservationIgnored private var transactionUpdatesTask: Task<Void, Never>?
-    @ObservationIgnored private var started = false
+
+    init() {
+        status = UserDefaults.standard.bool(forKey: Self.verifiedProKey) ? .pro : .free
+    }
 
     var isPro: Bool { status.isPro }
     var displayPrice: String? { product?.displayPrice }
 
-    func start() {
-        guard !started else { return }
-        started = true
+    /// Start StoreKit only after the user confirms an App Store action.
+    private func startListening() {
+        guard transactionUpdatesTask == nil else { return }
         transactionUpdatesTask = Task { [weak self] in
             for await verification in Transaction.updates {
                 await self?.handleTransactionUpdate(verification)
             }
         }
-        Task {
-            await refreshEntitlements()
+    }
+
+    func loadPurchaseOptions() async {
+        guard !isLoadingProduct, !isPurchasing, !isRestoring else { return }
+        startListening()
+        isLoadingProduct = true
+        defer { isLoadingProduct = false }
+        await refreshEntitlements()
+        if isPro {
+            completeUnlockIfNeeded()
+        } else if status != .unknown {
             await loadProduct()
         }
     }
 
-    func handleSceneDidBecomeActive() {
-        Task {
-            await refreshEntitlements()
-            if product == nil && !isLoadingProduct {
-                await loadProduct()
-            }
-        }
-    }
-
-    func loadProduct() async {
-        guard !isLoadingProduct else { return }
-        isLoadingProduct = true
+    private func loadProduct() async {
         productLoadFailed = false
-        defer { isLoadingProduct = false }
         do {
             let products = try await Product.products(for: [Self.productID])
             if let loaded = products.first(where: { $0.id == Self.productID }) {
@@ -79,7 +77,7 @@ final class ProEntitlementStore {
         }
     }
 
-    func refreshEntitlements() async {
+    private func refreshEntitlements() async {
         var foundVerifiedActive = false
         var sawUnverifiedFailure = false
         var sawRevocation = false
@@ -105,35 +103,27 @@ final class ProEntitlementStore {
                 foundVerifiedActive: foundVerifiedActive,
                 sawRevocation: sawRevocation,
                 sawUnverifiedFailure: sawUnverifiedFailure,
-                hadVerifiedInSession: hasVerifiedEntitlementThisSession
+                hadVerifiedInSession: isPro
             )
         )
         status = resolved
         switch resolved {
         case .pro:
-            hasVerifiedEntitlementThisSession = true
+            UserDefaults.standard.set(true, forKey: Self.verifiedProKey)
             isPendingPurchase = false
         case .free:
-            hasVerifiedEntitlementThisSession = false
+            UserDefaults.standard.removeObject(forKey: Self.verifiedProKey)
         case .unknown, .checking:
             break
         }
     }
 
     func purchase() async {
-        guard !isPurchasing, !isRestoring else { return }
+        guard !isPurchasing, !isRestoring, !isLoadingProduct, let product else { return }
+        startListening()
         statusMessage = nil
         statusIsError = false
         isPendingPurchase = false
-
-        if product == nil {
-            await loadProduct()
-        }
-        guard let product else {
-            statusMessage = String(localized: "Unable to load purchase details. Check your connection and try again.")
-            statusIsError = true
-            return
-        }
 
         isPurchasing = true
         defer { isPurchasing = false }
@@ -175,7 +165,8 @@ final class ProEntitlementStore {
     }
 
     func restorePurchases() async {
-        guard !isRestoring, !isPurchasing else { return }
+        guard !isRestoring, !isPurchasing, !isLoadingProduct else { return }
+        startListening()
         isRestoring = true
         statusMessage = nil
         statusIsError = false
@@ -200,7 +191,7 @@ final class ProEntitlementStore {
                 break
             }
         } catch {
-            if !hasVerifiedEntitlementThisSession && status != .pro {
+            if !isPro {
                 status = .unknown
             }
             statusMessage = String(localized: "Couldn’t restore purchases. Check your connection and try again.")
@@ -215,9 +206,6 @@ final class ProEntitlementStore {
         statusIsError = false
         paywallContext = PaywallPresentationContext(
             reason: reason, detailMessage: detailMessage, onUnlocked: onUnlocked)
-        if product == nil && !isLoadingProduct {
-            Task { await loadProduct() }
-        }
     }
 
     func dismissPaywall() {
@@ -244,7 +232,7 @@ final class ProEntitlementStore {
                 completeUnlockIfNeeded()
             }
         case .unverified(let transaction, _):
-            if transaction.productID == Self.productID, !hasVerifiedEntitlementThisSession {
+            if transaction.productID == Self.productID, !isPro {
                 status = .unknown
             }
         }

@@ -64,16 +64,19 @@ private struct MusicImporter: ViewModifier {
         @Bindable var store = store
         content.sheet(item: $store.importMode) { mode in
             MusicFilePicker(mode: mode) { urls in
+                let playlistID = store.importPlaylistID
+                store.importPlaylistID = nil
                 store.importMode = nil
                 Task {
                     switch mode {
-                    case .files: await store.importFiles(urls)
+                    case .files: await store.importFiles(urls, playlistID: playlistID)
                     case .link: if let url = urls.first { await store.linkFolder(url) }
                     }
                 }
             } onCancel: {
                 store.importMode = nil
                 store.reconnectingFolderID = nil
+                store.importPlaylistID = nil
             }
         }
     }
