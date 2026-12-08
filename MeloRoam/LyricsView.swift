@@ -5,6 +5,7 @@ import MeloRoamCore
 struct LyricsView: View {
     @Environment(\.appTheme) private var theme
     @Environment(AppStore.self) private var store
+    @EnvironmentObject private var player: PlayerStore
     @EnvironmentObject private var interface: PlaybackInterfaceState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
@@ -16,40 +17,89 @@ struct LyricsView: View {
     @State private var revision = UUID()
     @State private var activeLine: Int?
 
-    private let horizontalPadding: CGFloat = 28
-    private let lyricAnchor = UnitPoint(x: 0.5, y: 0.38)
-    private var player: PlayerStore { store.player }
+    private let lyricAnchor = UnitPoint(x: 0.5, y: 0.40)
     private var lyrics: StructuredLyrics? { versions.indices.contains(selection) ? versions[selection] : nil }
     private var requestID: String { "\(store.sessionID):\(interface.current?.id ?? "")" }
-    private var lyricAnimation: Animation? { reduceMotion ? nil : .smooth(duration: 0.75, extraBounce: 0) }
+    private var lyricAnimation: Animation? { reduceMotion ? nil : .smooth(duration: 0.45, extraBounce: 0) }
 
     var body: some View {
-        NavigationStack {
-            content
-                .background { LyricsBackdrop() }
-                .navigationTitle("").navigationBarTitleDisplayMode(.inline)
-                .toolbarBackground(.hidden, for: .navigationBar)
+        VStack(spacing: Theme.Spacing.gutterXL) {
+            header
+            lyricsBody
+            transportPill
         }
-        .presentationBackground(.clear)
+        .padding(.horizontal, Theme.Spacing.pageMargin)
+        .padding(.top, Theme.Spacing.gutterXL)
+        .padding(.bottom, Theme.Spacing.gutterXL)
+        .background(theme.background.ignoresSafeArea())
         .preferredColorScheme(.dark)
-        .tint(.white)
+        .onReceive(player.$elapsed.removeDuplicates()) { updateActiveLine(at: $0) }
+        .onChange(of: versions) { _, _ in updateActiveLine(at: player.elapsed) }
+        .task(id: requestID) { await load() }
     }
 
-    private var content: some View {
+    private var header: some View {
+        HStack(spacing: Theme.Spacing.gutterMD) {
+            if let song = interface.current {
+                ArtworkView(id: song.coverArt, size: 128, cornerRadius: Theme.Radius.md)
+                    .frame(width: 44, height: 44)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(song.title)
+                        .font(Theme.Typography.titleMd)
+                        .foregroundStyle(theme.onSurface)
+                        .lineLimit(1)
+                    Text(song.artistName)
+                        .font(Theme.Typography.labelMd)
+                        .foregroundStyle(theme.onSurfaceVariant)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                Spacer()
+            }
+
+            if versions.count > 1 {
+                Menu {
+                    Picker("Lyrics version", selection: $selection) {
+                        ForEach(versions.indices, id: \.self) { index in
+                            Text(versionLabel(index)).tag(index)
+                        }
+                    }
+                } label: {
+                    Image(systemName: "globe")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundStyle(theme.onSurface)
+                        .frame(width: 40, height: 40)
+                        .background(Circle().fill(theme.surfaceContainer))
+                        .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 1))
+                }
+                .accessibilityLabel("Choose lyrics version")
+            }
+
+            CarbonIconButton(
+                systemName: "xmark",
+                accessibilityLabel: "Close lyrics",
+                size: 44,
+                foreground: theme.onSurface
+            ) {
+                dismiss()
+            }
+        }
+    }
+
+    private var lyricsBody: some View {
         GeometryReader { geometry in
             ScrollViewReader { proxy in
                 ScrollView {
-                    scrollContent(width: max(1, geometry.size.width - 2 * horizontalPadding), proxy: proxy)
-                        .padding(.horizontal, horizontalPadding).padding(.vertical, 16)
-                        .frame(maxWidth: .infinity)
+                    scrollContent(proxy: proxy)
+                        .padding(.vertical, Theme.Spacing.gutterMD)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .scrollIndicators(.never)
                 .contentMargins(
                     .bottom, lyrics?.synced == true ? geometry.size.height * (1 - lyricAnchor.y) : 0,
                     for: .scrollContent
                 )
-                .scrollContentBackground(.hidden)
-                .scrollEdgeEffectStyle(.soft, for: .vertical)
                 .onScrollPhaseChange { _, phase in
                     if phase == .tracking || phase == .interacting { following = false }
                 }
@@ -60,26 +110,48 @@ struct LyricsView: View {
                     following = true
                     if activeLine == nil { proxy.scrollTo(0, anchor: .top) } else { followActiveLine(using: proxy) }
                 }
-                .toolbar { lyricsToolbar(proxy: proxy) }
+                .overlay(alignment: .bottomTrailing) {
+                    if lyrics?.synced == true && !following {
+                        Button {
+                            following = true
+                            followActiveLine(using: proxy)
+                        } label: {
+                            Label("Follow", systemImage: "location.fill")
+                                .font(Theme.Typography.labelMd)
+                                .foregroundStyle(theme.inverseOnSurface)
+                                .padding(.horizontal, Theme.Spacing.gutterMD)
+                                .padding(.vertical, 8)
+                                .background(Capsule().fill(theme.inverseSurface))
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.bottom, Theme.Spacing.gutterSM)
+                    }
+                }
             }
         }
-        .onReceive(player.$elapsed.removeDuplicates()) { updateActiveLine(at: $0) }
-        .onChange(of: versions) { _, _ in updateActiveLine(at: player.elapsed) }
-        .task(id: requestID) { await load() }
     }
 
-    @ViewBuilder private func scrollContent(width: CGFloat, proxy: ScrollViewProxy) -> some View {
+    @ViewBuilder
+    private func scrollContent(proxy: ScrollViewProxy) -> some View {
         if loading {
-            ProgressView().frame(maxWidth: .infinity).padding(.vertical, 40).accessibilityLabel("Loading lyrics")
+            ProgressView()
+                .tint(theme.accent)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 40)
+                .accessibilityLabel("Loading lyrics")
         } else if let message {
             VStack(alignment: .leading, spacing: 10) {
-                Text("Couldn't load lyrics").font(.headline)
-                Text(message).foregroundStyle(theme.secondary)
+                Text("Couldn't load lyrics")
+                    .font(Theme.Typography.titleLg)
+                    .foregroundStyle(theme.onSurface)
+                Text(message)
+                    .font(Theme.Typography.bodyMd)
+                    .foregroundStyle(theme.onSurfaceVariant)
                 Button("Try again", systemImage: "arrow.clockwise") { Task { await load() } }
                     .buttonStyle(.bordered)
             }
         } else if let lyrics {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.gutterXL) {
                 ForEach(lyrics.line.indices, id: \.self) { index in
                     let line = lyrics.line[index]
                     Group {
@@ -87,23 +159,33 @@ struct LyricsView: View {
                             Color.clear.frame(height: 8).accessibilityHidden(true)
                         } else {
                             let seekTime = lyrics.seekTime(for: index)
-                            let text = LyricsText(
-                                text: line.value, synced: seekTime != nil, active: activeLine == index,
-                                adjacent: activeLine.map { abs($0 - index) == 1 } ?? false, width: width)
+                            let isActive = activeLine == index
+                            let isNext = activeLine.map { index == $0 + 1 } ?? false
+                            let lineView = Text(line.value)
+                                .font(isActive ? Theme.Typography.headlineLg : Theme.Typography.headlineMd)
+                                .foregroundStyle(
+                                    isActive
+                                        ? theme.accent
+                                        : (isNext || !lyrics.synced ? theme.onSurface : theme.onSurfaceVariant)
+                                )
+                                .multilineTextAlignment(.leading)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .fixedSize(horizontal: false, vertical: true)
                             if let seekTime {
                                 Button {
                                     seek(to: seekTime, line: index, proxy: proxy)
                                 } label: {
-                                    text
+                                    lineView
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityHint("Seek to this line")
-                                .accessibilityAddTraits(activeLine == index ? .isSelected : [])
+                                .accessibilityAddTraits(isActive ? .isSelected : [])
                             } else {
-                                text
+                                lineView
                             }
                         }
-                    }.id(index)
+                    }
+                    .id(index)
                 }
             }
             .animation(lyricAnimation, value: activeLine)
@@ -115,31 +197,62 @@ struct LyricsView: View {
         }
     }
 
-    @ToolbarContentBuilder private func lyricsToolbar(proxy: ScrollViewProxy) -> some ToolbarContent {
-        if versions.count > 1 {
-            ToolbarItem(placement: .topBarLeading) {
-                Menu {
-                    Picker("Lyrics version", selection: $selection) {
-                        ForEach(versions.indices, id: \.self) { index in Text(versionLabel(index)).tag(index) }
-                    }
+    private var transportPill: some View {
+        HStack(spacing: Theme.Spacing.gutterMD) {
+            Text("\(TimeLabel.clock(player.elapsed)) / \(TimeLabel.clock(player.duration))")
+                .font(Theme.Typography.monoMd)
+                .monospacedDigit()
+                .foregroundStyle(theme.onSurfaceVariant)
+
+            Spacer()
+
+            HStack(spacing: Theme.Spacing.gutterSM) {
+                Button {
+                    player.previous()
                 } label: {
-                    Image(systemName: "globe")
-                }.accessibilityLabel("Choose lyrics version")
-            }
-        }
-        if lyrics?.synced == true && !following {
-            ToolbarItem(placement: .bottomBar) {
-                Button("Follow lyrics", systemImage: "location.fill") {
-                    following = true
-                    followActiveLine(using: proxy)
+                    Image(systemName: "backward.end.fill")
+                        .font(.system(size: 18))
+                        .foregroundStyle(theme.accent)
+                        .frame(width: 40, height: 40)
                 }
+                .accessibilityLabel("Previous track")
+
+                Button {
+                    player.toggle()
+                } label: {
+                    ZStack {
+                        Circle()
+                            .fill(theme.inverseSurface)
+                            .frame(width: 44, height: 44)
+                        if interface.buffering {
+                            ProgressView().tint(theme.accent)
+                        } else {
+                            Image(systemName: interface.isPlaying ? "pause.fill" : "play.fill")
+                                .font(.system(size: 18, weight: .semibold))
+                                .foregroundStyle(theme.accent)
+                        }
+                    }
+                }
+                .accessibilityLabel(
+                    interface.isPlaying || interface.buffering
+                        ? String(localized: "Pause") : String(localized: "Play"))
+
+                Button {
+                    player.next()
+                } label: {
+                    Image(systemName: "forward.end.fill")
+                        .font(.system(size: 18))
+                        .foregroundStyle(theme.accent)
+                        .frame(width: 40, height: 40)
+                }
+                .accessibilityLabel("Next track")
             }
+            .buttonStyle(.plain)
         }
-        // Swiping down also closes the sheet; the system draws this as a Liquid Glass ✕ for
-        // VoiceOver, Switch Control and anyone who doesn't know to swipe.
-        ToolbarItem(placement: .topBarTrailing) {
-            Button(role: .close) { dismiss() }
-        }
+        .padding(.horizontal, Theme.Spacing.gutterLG)
+        .padding(.vertical, Theme.Spacing.gutterSM)
+        .background(Capsule().fill(theme.surfaceContainer))
+        .overlay(Capsule().strokeBorder(theme.outlineVariant, lineWidth: 1))
     }
 
     private func updateActiveLine(at seconds: Double) {
@@ -193,85 +306,5 @@ struct LyricsView: View {
             message = error.localizedDescription
         }
         if revision == request { loading = false }
-    }
-}
-
-private struct LyricsText: View {
-    @ScaledMetric(relativeTo: .title2) private var lyricSize: CGFloat = 22
-    @ScaledMetric(relativeTo: .largeTitle) private var highlightedLyricSize: CGFloat = 34
-    let text: String
-    let synced: Bool
-    let active: Bool
-    let adjacent: Bool
-    let width: CGFloat
-
-    private var highlighted: Bool { synced && active }
-    private var blur: CGFloat { !synced || highlighted ? 0 : (adjacent ? 1.5 : 2.5) }
-    private var opacity: Double { !synced || highlighted ? 1 : (adjacent ? 0.6 : 0.45) }
-
-    var body: some View {
-        Text(text)
-            .font(.system(size: highlighted ? highlightedLyricSize : lyricSize, weight: synced ? .bold : .semibold))
-            .foregroundStyle(.white.opacity(opacity))
-            .contentTransition(transition)
-            .fixedSize(horizontal: false, vertical: true)
-            .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 2).frame(minHeight: 44, alignment: .leading)
-            .geometryGroup()
-            .blur(radius: blur)
-    }
-
-    private var transition: ContentTransition {
-        guard synced else { return .interpolate }
-        let font = UIFont.systemFont(ofSize: highlightedLyricSize, weight: .bold)
-        let bounds = (text as NSString).boundingRect(
-            with: CGSize(width: width, height: .greatestFiniteMagnitude),
-            options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: [.font: font], context: nil)
-        // Wrapped lines dissolve without reshaping glyphs between different line breaks.
-        return bounds.height > font.lineHeight + 1 ? .opacity : .interpolate
-    }
-}
-
-private struct LyricsBackdrop: View {
-    @Environment(\.appTheme) private var theme
-    @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @EnvironmentObject private var interface: PlaybackInterfaceState
-
-    private var moving: Bool { interface.isPlaying && scenePhase == .active && !reduceMotion }
-
-    var body: some View {
-        ZStack {
-            if moving {
-                mesh(shifted: false)
-                    .phaseAnimator([false, true]) { _, shifted in
-                        mesh(shifted: shifted)
-                    } animation: { _ in
-                        .easeInOut(duration: 9)
-                    }
-            } else {
-                mesh(shifted: false)
-            }
-            LinearGradient(
-                colors: [.black.opacity(0.28), .black.opacity(0.58)],
-                startPoint: .top, endPoint: .bottom)
-        }
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.4), value: moving)
-        .ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
-    }
-
-    private func mesh(shifted: Bool) -> some View {
-        MeshGradient(
-            width: 3, height: 3,
-            points: [
-                SIMD2<Float>(0, 0), SIMD2<Float>(0.5, 0), SIMD2<Float>(1, 0),
-                SIMD2<Float>(0, 0.5), SIMD2<Float>(shifted ? 0.62 : 0.38, shifted ? 0.42 : 0.6), SIMD2<Float>(1, 0.5),
-                SIMD2<Float>(0, 1), SIMD2<Float>(0.5, 1), SIMD2<Float>(1, 1),
-            ],
-            colors: [
-                theme.playerPrimary, theme.playerSecondary, theme.playerPrimary,
-                theme.playerSecondary, theme.playerPrimary, theme.playerSecondary,
-                theme.playerPrimary, theme.playerSecondary, theme.playerPrimary,
-            ])
     }
 }

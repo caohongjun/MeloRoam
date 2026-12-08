@@ -2,15 +2,146 @@ import SwiftUI
 import MeloRoamCore
 
 enum Theme {
-    static let background = Color(red: 0.063, green: 0.063, blue: 0.063)
-    static let surface = Color(red: 0.106, green: 0.106, blue: 0.106)
-    static let elevated = Color(red: 0.145, green: 0.145, blue: 0.145)
+    // Carbon & Ember dark palette (meloroam_design_system.md)
+    static let accent = Color(hex: 0xF96D2B)
+    static let accentLight = Color(hex: 0xC84B0E)
+    static let accentSoft = Color(hex: 0x3A2014)
+    static let success = Color(hex: 0x34C759)
+    static let warning = Color(hex: 0xFF9F0A)
+    static let error = Color(hex: 0xFF453A)
+
+    static let background = Color(hex: 0x121212)
+    static let surfaceDim = Color(hex: 0x0D0D0D)
+    static let surfaceContainerLow = Color(hex: 0x181818)
+    static let surface = Color(hex: 0x1E1E1E)
+    static let elevated = Color(hex: 0x282828)
+    static let surfaceContainerHighest = Color(hex: 0x333333)
+    static let onSurface = Color(hex: 0xF5F5F5)
+    static let secondary = Color(hex: 0x9A9A9A)
+    static let outline = Color(hex: 0x6E6E73)
+    static let border = Color(hex: 0x2C2C2E)
+    static let inverseSurface = Color(hex: 0xF5F5F5)
+    static let inverseOnSurface = Color(hex: 0x121212)
+
     static let brandIndigo = Color(red: 0.384, green: 0.349, blue: 0.788)  // #6259C9
     static let defaultAccent = Color.white
-    static let secondary = Color(red: 0.59, green: 0.65, blue: 0.63)
-    static let border = Color.white.opacity(0.08)
-    static let artworkCornerRadius: CGFloat = 12
-    static let playerArtworkCornerRadius: CGFloat = 18
+    static let artworkCornerRadius: CGFloat = Radius.md
+    static let playerArtworkCornerRadius: CGFloat = Radius.xl
+
+    enum Radius {
+        static let sm: CGFloat = 6
+        static let md: CGFloat = 12
+        static let lg: CGFloat = 16
+        static let xl: CGFloat = 24
+    }
+
+    enum Spacing {
+        static let gutterXS: CGFloat = 4
+        static let gutterSM: CGFloat = 8
+        static let gutterMD: CGFloat = 12
+        static let gutterLG: CGFloat = 16
+        static let gutterXL: CGFloat = 20
+        static let section: CGFloat = 28
+        static let pageMargin: CGFloat = 20
+    }
+
+    enum Typography {
+        static let displayLg = Font.system(size: 40, weight: .semibold)
+        static let displayLgMobile = Font.system(size: 32, weight: .semibold)
+        static let headlineLg = Font.system(size: 28, weight: .semibold)
+        static let headlineMd = Font.system(size: 22, weight: .semibold)
+        static let titleLg = Font.system(size: 18, weight: .semibold)
+        static let titleMd = Font.system(size: 16, weight: .medium)
+        static let bodyLg = Font.system(size: 15, weight: .regular)
+        static let bodyMd = Font.system(size: 14, weight: .regular)
+        static let labelLg = Font.system(size: 14, weight: .semibold)
+        static let labelMd = Font.system(size: 12, weight: .medium)
+        static let labelSm = Font.system(size: 11, weight: .medium)
+        static let monoMd = Font.system(size: 12, weight: .medium, design: .monospaced)
+    }
+
+    enum Motion {
+        static let stateChange = Animation.easeOut(duration: 0.12)
+        static let surfaceEnter = Animation.timingCurve(0.2, 0, 0, 1, duration: 0.24)
+        static let surfaceExit = Animation.timingCurve(0.3, 0, 1, 1, duration: 0.16)
+    }
+}
+
+extension Color {
+    init(hex: UInt32, alpha: Double = 1) {
+        self.init(
+            .sRGB,
+            red: Double((hex >> 16) & 0xFF) / 255,
+            green: Double((hex >> 8) & 0xFF) / 255,
+            blue: Double(hex & 0xFF) / 255,
+            opacity: alpha)
+    }
+}
+
+/// Reusable Carbon & Ember surface card with tonal layering and 1pt ghost hairline border.
+struct CarbonCard<Content: View>: View {
+    @Environment(\.appTheme) private var theme
+    var padding: CGFloat = Theme.Spacing.gutterXL
+    var cornerRadius: CGFloat = Theme.Radius.xl
+    var elevated: Bool = false
+    var borderColor: Color? = nil
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        content()
+            .padding(padding)
+            .background(
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .fill(elevated ? theme.surfaceContainerHigh : theme.surfaceContainer)
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(borderColor ?? theme.outlineVariant, lineWidth: 1)
+            }
+    }
+}
+
+/// Reusable grouped list container with rounded-xl surface and 1pt outline-variant border.
+struct CarbonGroupedList<Content: View>: View {
+    @Environment(\.appTheme) private var theme
+    var cornerRadius: CGFloat = Theme.Radius.xl
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            content()
+        }
+        .background(theme.surfaceContainer)
+        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .strokeBorder(theme.outlineVariant, lineWidth: 1)
+        }
+    }
+}
+
+/// Reusable circular icon button matching Carbon & Ember's 44pt ghost icon button.
+struct CarbonIconButton: View {
+    @Environment(\.appTheme) private var theme
+    let systemName: String
+    var accessibilityLabel: LocalizedStringKey
+    var size: CGFloat = 44
+    var foreground: Color? = nil
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(foreground ?? theme.accent)
+                .frame(width: size, height: size)
+                .background(Circle().fill(theme.surfaceContainer))
+                .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 1))
+                .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(accessibilityLabel)
+    }
 }
 
 enum LegalLinks {

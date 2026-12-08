@@ -2,7 +2,7 @@ import SwiftUI
 import MeloRoamCore
 
 private enum PlayerSheet: Equatable, Identifiable {
-    case lyrics, queue, stylePicker
+    case lyrics, queue, stylePicker, trackInfo
     var id: Self { self }
 }
 
@@ -15,11 +15,10 @@ struct NowPlayingView: View {
     let safeAreaInsets: EdgeInsets
     let motion: PlayerDismissalMotion
     let onClose: (CGFloat) -> Void
-    @ScaledMetric(relativeTo: .body) private var metadataHeight: CGFloat = 94
-    @ScaledMetric(relativeTo: .caption) private var playbackErrorHeight: CGFloat = 76
     @State private var presentedSheet: PlayerSheet?
     @State private var artistError: String?
     @State private var previewStyle: PlayerStyleOption?
+    @State private var previewLyrics: StructuredLyrics?
 
     private var activeStyle: PlayerStyleOption {
         previewStyle ?? store.effectivePlayerStyle
@@ -27,45 +26,34 @@ struct NowPlayingView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let headerHeight: CGFloat = 44
-            let bodyHeight = max(0, geometry.size.height - safeAreaInsets.top - safeAreaInsets.bottom - 80)
-            let controlsHeight =
-                headerHeight + metadataHeight + 44 + 72 + 44 + (interface.error == nil ? 0 : playbackErrorHeight + 12)
-            let width = max(0, min(640, geometry.size.width - 28, bodyHeight - controlsHeight))
-            ZStack(alignment: .bottom) {
-                PlayerBackdrop()
-                Group {
-                    if let song = interface.current {
-                        VStack(spacing: 12) {
-                            topBar
-                            artworkStage(song: song, size: width)
-                            if previewStyle == .vinyl && !store.pro.isPro {
-                                previewBanner
-                            }
-                            PlayerSeekView()
-                            trackMetadata(song)
-                            transportControls
-                            if let error = interface.error {
-                                VStack(spacing: 6) {
-                                    Text(error).font(.caption).foregroundStyle(.orange).multilineTextAlignment(.center)
-                                    Button("Retry playback", systemImage: "arrow.clockwise") { player.retry() }
-                                        .buttonStyle(.bordered)
-                                }
+            ZStack {
+                theme.background.ignoresSafeArea()
+                if let song = interface.current {
+                    VStack(spacing: Theme.Spacing.gutterLG) {
+                        topBar(song)
+                        artworkStage(song: song, availableWidth: min(geometry.size.width - Theme.Spacing.pageMargin * 2, 420))
+                        if previewStyle == .vinyl && !store.pro.isPro {
+                            previewBanner
+                        }
+                        trackMetaRow(song)
+                        lyricPreviewCard
+                        playerCard
+                        if let error = interface.error {
+                            VStack(spacing: 6) {
+                                Text(error)
+                                    .font(Theme.Typography.labelMd)
+                                    .foregroundStyle(Theme.warning)
+                                    .multilineTextAlignment(.center)
+                                Button("Retry playback", systemImage: "arrow.clockwise") { player.retry() }
+                                    .buttonStyle(.bordered)
                             }
                         }
-                        .frame(minHeight: bodyHeight, alignment: .top)
-                        .padding(.horizontal, 14)
-                        .padding(.top, safeAreaInsets.top + 4)
-                        .padding(.bottom, safeAreaInsets.bottom + 76)
-                        .frame(maxWidth: 664)
-                        .frame(maxWidth: .infinity)
                     }
+                    .padding(.horizontal, Theme.Spacing.pageMargin)
+                    .padding(.top, safeAreaInsets.top + Theme.Spacing.gutterSM)
+                    .padding(.bottom, safeAreaInsets.bottom + Theme.Spacing.gutterLG)
+                    .frame(maxWidth: 460, maxHeight: .infinity, alignment: .top)
                 }
-                bottomControls
-                    .padding(.horizontal, 20)
-                    .frame(maxWidth: 664)
-                    .frame(maxWidth: .infinity)
-                    .padding(.bottom, safeAreaInsets.bottom + 12)
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
             .modifier(PlayerSurfaceMotion(motion: motion, reduceMotion: reduceMotion))
@@ -79,6 +67,13 @@ struct NowPlayingView: View {
         }
         .onChange(of: store.pro.isPro) { _, isPro in
             if isPro { previewStyle = nil }
+        }
+        .task(id: "\(store.sessionID):\(interface.current?.id ?? "")") {
+            previewLyrics = nil
+            guard let library = store.library, let song = interface.current else { return }
+            let loaded = try? await library.lyrics(for: song)
+            guard !Task.isCancelled, interface.current?.id == song.id else { return }
+            previewLyrics = loaded?.first(where: { $0.synced }) ?? loaded?.first
         }
         .onDisappear {
             previewStyle = nil
@@ -97,10 +92,18 @@ struct NowPlayingView: View {
                     PlayerQueueSheet()
                 case .stylePicker:
                     PlayerStylePickerView(coverArt: interface.current?.coverArt, previewStyle: $previewStyle)
+                case .trackInfo:
+                    if let song = interface.current {
+                        NavigationStack {
+                            TrackInfoView(song: song)
+                        }
+                    }
                 }
             }
             .environment(store)
             .environmentObject(player)
+            .environmentObject(interface)
+            .environment(\.appTheme, theme)
             .presentationDetents(sheet == .stylePicker ? [.medium] : [.large])
             .presentationDragIndicator(.visible)
         }
@@ -114,55 +117,91 @@ struct NowPlayingView: View {
         }
     }
 
-    private var topBar: some View {
-        HStack {
-            Button {
+    private func topBar(_ song: Song) -> some View {
+        HStack(spacing: Theme.Spacing.gutterMD) {
+            CarbonIconButton(
+                systemName: "chevron.down",
+                accessibilityLabel: "Minimize player",
+                size: 44,
+                foreground: theme.onSurface
+            ) {
                 close()
-            } label: {
-                Image(systemName: "chevron.down")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.85))
-                    .frame(width: 44, height: 36)
-                    .contentShape(Rectangle())
             }
-            .accessibilityLabel("Close player")
 
-            Spacer()
+            Spacer(minLength: 0)
 
             Button {
-                presentedSheet = .stylePicker
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: activeStyle == .vinyl ? "opticaldisc" : "square.inset.filled")
-                    Text(activeStyle.displayName)
-                        .font(.caption.weight(.semibold))
+                if let destination = store.album(song.albumId) ?? Album(song: song) {
+                    open(.album(destination))
                 }
-                .foregroundStyle(.white.opacity(0.9))
-                .padding(.horizontal, 12)
-                .padding(.vertical, 7)
-                .background(.white.opacity(0.14), in: Capsule())
+            } label: {
+                VStack(spacing: 2) {
+                    Text("NOW PLAYING")
+                        .font(Theme.Typography.labelSm)
+                        .tracking(1)
+                        .foregroundStyle(theme.onSurfaceVariant)
+                    Text(song.album ?? song.artistName)
+                        .font(Theme.Typography.labelLg)
+                        .foregroundStyle(theme.onSurface)
+                        .lineLimit(1)
+                }
             }
-            .accessibilityLabel("Player style")
-            .accessibilityValue(activeStyle.displayName)
+            .buttonStyle(.plain)
+            .disabled(song.albumId == nil)
+
+            Spacer(minLength: 0)
+
+            Menu {
+                Button("Track Info & Tags", systemImage: "info.circle") {
+                    presentedSheet = .trackInfo
+                }
+                Button("Player Style (\(activeStyle.displayName))", systemImage: "opticaldisc") {
+                    presentedSheet = .stylePicker
+                }
+                if let album = store.album(song.albumId) ?? Album(song: song) {
+                    Button("Go to Album", systemImage: "square.stack") {
+                        open(.album(album))
+                    }
+                }
+                if let artist = store.artistPage(for: song) {
+                    Button("Go to Artist", systemImage: "music.microphone") {
+                        open(.artist(artist))
+                    }
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(theme.onSurface)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(theme.surfaceContainer))
+                    .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 1))
+                    .contentShape(.circle)
+            }
+            .accessibilityLabel("Track info and metadata")
         }
-        .buttonStyle(.plain)
     }
 
     @ViewBuilder
-    private func artworkStage(song: Song, size: CGFloat) -> some View {
+    private func artworkStage(song: Song, availableWidth: CGFloat) -> some View {
         switch activeStyle {
         case .classic:
-            ArtworkView(id: song.coverArt, size: 1200, cornerRadius: Theme.playerArtworkCornerRadius)
-                .frame(width: size, height: size)
-                .shadow(color: .black.opacity(0.24), radius: 14, y: 7)
+            ArtworkView(id: song.coverArt, size: 1200, cornerRadius: Theme.Radius.xl, bordered: false)
+                .frame(maxWidth: availableWidth)
+                .aspectRatio(1, contentMode: .fit)
+                .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
+                        .strokeBorder(theme.outlineVariant, lineWidth: 1)
+                }
         case .vinyl:
             VinylArtworkView(
                 coverArt: song.coverArt,
                 isPlaying: interface.isPlaying && !interface.buffering,
                 isExpanded: interface.expanded,
-                diameter: size
+                diameter: min(availableWidth, 320)
             )
-            .frame(width: size, height: size)
+            .frame(maxWidth: availableWidth)
+            .aspectRatio(1, contentMode: .fit)
         }
     }
 
@@ -177,88 +216,130 @@ struct NowPlayingView: View {
                 Image(systemName: "sparkles")
                 Text("Previewing Vinyl · Unlock Pro")
             }
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(.white)
-            .padding(.horizontal, 12)
+            .font(Theme.Typography.labelMd)
+            .foregroundStyle(theme.inverseOnSurface)
+            .padding(.horizontal, Theme.Spacing.gutterMD)
             .padding(.vertical, 6)
-            .background(theme.accent.opacity(0.85), in: Capsule())
+            .background(Capsule().fill(theme.accent))
         }
         .buttonStyle(.plain)
     }
 
-    private func trackMetadata(_ song: Song) -> some View {
-        VStack(spacing: 4) {
-            Button {
-                openArtist(song)
-            } label: {
-                Text(song.artistName).font(.body).foregroundStyle(.white.opacity(0.82)).lineLimit(1)
-            }.buttonStyle(.plain).accessibilityHint("Open artist page")
-
-            Text(song.title)
-                .font(.headline.weight(.bold))
-                .foregroundStyle(.white)
-                .lineLimit(2)
-
-            if let albumName = song.album, !albumName.isEmpty {
+    private func trackMetaRow(_ song: Song) -> some View {
+        let badge = audioSpecBadge(for: song)
+        let isAlbumFav = song.albumId.map { store.isFavorite($0, as: .album) } ?? false
+        return HStack(alignment: .top, spacing: Theme.Spacing.gutterMD) {
+            VStack(alignment: .leading, spacing: 4) {
+                if let badge {
+                    Text(badge)
+                        .font(Theme.Typography.monoMd)
+                        .foregroundStyle(theme.accent)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(
+                            RoundedRectangle(cornerRadius: Theme.Radius.sm, style: .continuous)
+                                .fill(theme.accentSoft)
+                        )
+                }
+                Text(song.title)
+                    .font(Theme.Typography.headlineMd)
+                    .foregroundStyle(theme.onSurface)
+                    .lineLimit(1)
                 Button {
-                    if let destination = store.album(song.albumId) ?? Album(song: song) {
-                        open(.album(destination))
-                    }
+                    openArtist(song)
                 } label: {
-                    Text(albumName).font(.body).foregroundStyle(.white.opacity(0.58)).lineLimit(1)
+                    Text(song.artistName)
+                        .font(Theme.Typography.bodyLg)
+                        .foregroundStyle(theme.onSurfaceVariant)
+                        .lineLimit(1)
                 }
                 .buttonStyle(.plain)
-                .disabled(song.albumId == nil)
-                .accessibilityHint("Open album page")
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            if let albumId = song.albumId {
+                CarbonIconButton(
+                    systemName: isAlbumFav ? "heart.fill" : "heart",
+                    accessibilityLabel: isAlbumFav ? "Remove album from favorites" : "Favorite album",
+                    size: 44,
+                    foreground: isAlbumFav ? theme.accent : theme.onSurfaceVariant
+                ) {
+                    store.toggleFavorite(albumId, as: .album)
+                }
             }
         }
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
-        .frame(height: metadataHeight)
     }
 
-    private var transportControls: some View {
-        HStack(spacing: 32) {
-            Button {
-                player.previous()
-            } label: {
-                Image(systemName: "backward.end.fill").font(.system(size: 24)).frame(width: 56, height: 56)
+    private func audioSpecBadge(for song: Song) -> String? {
+        var parts: [String] = []
+        if let suffix = song.suffix?.trimmingCharacters(in: .whitespacesAndNewlines), !suffix.isEmpty {
+            parts.append(suffix.uppercased())
+        }
+        if let meta = store.track(song.id)?.metadata {
+            var rateParts: [String] = []
+            if let sr = meta.sampleRate, sr > 0 {
+                let khz = Double(sr) / 1000.0
+                rateParts.append(khz.truncatingRemainder(dividingBy: 1) == 0 ? "\(Int(khz))kHz" : String(format: "%.1fkHz", khz))
             }
-            .foregroundStyle(.white)
-            .accessibilityLabel("Previous track")
+            if let bits = meta.bitsPerSample, bits > 0 {
+                rateParts.append("\(bits)-bit")
+            }
+            if !rateParts.isEmpty {
+                parts.append(rateParts.joined(separator: "/"))
+            }
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
 
-            Button {
-                player.toggle()
-            } label: {
-                ZStack {
-                    Circle()
-                        .fill(.white)
-                        .frame(width: 66, height: 66)
-                        .shadow(color: .black.opacity(0.24), radius: 10, y: 4)
-                    if interface.buffering {
-                        ProgressView().tint(.black)
-                    } else {
-                        Image(systemName: interface.isPlaying ? "pause.fill" : "play.fill")
-                            .font(.system(size: 24, weight: .semibold))
-                            .foregroundStyle(.black)
-                            .offset(x: interface.isPlaying ? 0 : 2)
+    private var lyricPreviewCard: some View {
+        let lines = currentLyricLines()
+        return Button {
+            presentedSheet = .lyrics
+        } label: {
+            CarbonCard(padding: Theme.Spacing.gutterMD, cornerRadius: Theme.Radius.xl) {
+                HStack(spacing: Theme.Spacing.gutterMD) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(lines.primary)
+                            .font(Theme.Typography.titleMd)
+                            .foregroundStyle(theme.onSurface)
+                            .lineLimit(1)
+                        if let secondary = lines.secondary {
+                            Text(secondary)
+                                .font(Theme.Typography.bodyMd)
+                                .foregroundStyle(theme.onSurfaceVariant)
+                                .lineLimit(1)
+                        }
                     }
-                }
-                .frame(width: 72, height: 72)
-            }
-            .accessibilityLabel(
-                interface.isPlaying || interface.buffering ? String(localized: "Pause") : String(localized: "Play"))
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
-            Button {
-                player.next()
-            } label: {
-                Image(systemName: "forward.end.fill").font(.system(size: 24)).frame(width: 56, height: 56)
+                    Image(systemName: "quote.bubble")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(theme.accent)
+                }
             }
-            .foregroundStyle(.white)
-            .accessibilityLabel("Next track")
         }
         .buttonStyle(.plain)
-        .frame(maxWidth: .infinity)
+        .accessibilityLabel("Open full synced lyrics")
+    }
+
+    private func currentLyricLines() -> (primary: String, secondary: String?) {
+        guard let lyrics = previewLyrics, !lyrics.line.isEmpty else {
+            return (String(localized: "Lyrics"), String(localized: "Tap to view embedded lyrics"))
+        }
+        let nonEmpty = lyrics.line.enumerated().filter { !$0.element.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        guard !nonEmpty.isEmpty else {
+            return (String(localized: "Lyrics"), String(localized: "Tap to view embedded lyrics"))
+        }
+        if let active = lyrics.activeLineIndex(at: player.elapsed),
+            let pos = nonEmpty.firstIndex(where: { $0.offset >= active })
+        {
+            let first = nonEmpty[pos].element.value
+            let second = pos + 1 < nonEmpty.count ? nonEmpty[pos + 1].element.value : nil
+            return (first, second)
+        }
+        let first = nonEmpty[0].element.value
+        let second = nonEmpty.count > 1 ? nonEmpty[1].element.value : nil
+        return (first, second)
     }
 
     /// Mirrors the player's mode so this button matches the one on album and playlist pages.
@@ -267,46 +348,86 @@ struct NowPlayingView: View {
         return interface.queue.repeatMode == .one ? .repeatOne : .sequential
     }
 
-    private var bottomControls: some View {
-        HStack(spacing: 24) {
-            Button {
-                presentedSheet = .lyrics
-            } label: {
-                Text("LYRICS")
-                    .font(.caption.weight(.semibold)).tracking(2.4)
-                    .lineLimit(1).minimumScaleFactor(0.8)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .foregroundStyle(.white.opacity(0.8))
-            .accessibilityLabel("Lyrics").accessibilityHint("Open lyrics")
+    private var playerCard: some View {
+        CarbonCard(padding: Theme.Spacing.gutterLG, cornerRadius: Theme.Radius.xl) {
+            VStack(spacing: Theme.Spacing.gutterMD) {
+                ZStack {
+                    HStack {
+                        Button {
+                            player.cyclePlayMode()
+                        } label: {
+                            Image(systemName: playMode.symbol)
+                                .font(.system(size: 20, weight: .medium))
+                                .foregroundStyle(theme.accent)
+                                .frame(width: 44, height: 44)
+                                .contentShape(.circle)
+                        }
+                        .accessibilityLabel("Play mode")
+                        .accessibilityValue(playMode.localizedName)
+                        .playModeMenu(playMode) { player.setPlayMode($0) }
 
-            Button {
-                player.cyclePlayMode()
-            } label: {
-                Image(systemName: playMode.symbol).font(.title3)
-                    .foregroundStyle(theme.accent)
-                    .frame(width: 44, height: 44)
-            }
-            .accessibilityLabel("Play mode")
-            .accessibilityValue(playMode.localizedName)
-            .accessibilityHint("Tap to cycle, touch and hold to choose")
-            .playModeMenu(playMode) { player.setPlayMode($0) }
+                        Spacer()
 
-            Button {
-                presentedSheet = .queue
-            } label: {
-                Text("QUEUE")
-                    .font(.caption.weight(.semibold)).tracking(2.4)
-                    .lineLimit(1).minimumScaleFactor(0.8)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .contentShape(Rectangle())
+                        Button {
+                            presentedSheet = .queue
+                        } label: {
+                            Image(systemName: "list.bullet")
+                                .font(.system(size: 20, weight: .medium))
+                                .foregroundStyle(theme.onSurfaceVariant)
+                                .frame(width: 44, height: 44)
+                                .contentShape(.circle)
+                        }
+                        .accessibilityLabel("Open playback queue")
+                    }
+
+                    HStack(spacing: Theme.Spacing.gutterMD) {
+                        Button {
+                            player.previous()
+                        } label: {
+                            Image(systemName: "backward.end.fill")
+                                .font(.system(size: 24))
+                                .foregroundStyle(theme.accent)
+                                .frame(width: 52, height: 52)
+                        }
+                        .accessibilityLabel("Previous track")
+
+                        Button {
+                            player.toggle()
+                        } label: {
+                            ZStack {
+                                Circle()
+                                    .fill(theme.inverseSurface)
+                                    .frame(width: 64, height: 64)
+                                if interface.buffering {
+                                    ProgressView().tint(theme.accent)
+                                } else {
+                                    Image(systemName: interface.isPlaying ? "pause.fill" : "play.fill")
+                                        .font(.system(size: 26, weight: .semibold))
+                                        .foregroundStyle(theme.accent)
+                                        .offset(x: interface.isPlaying ? 0 : 2)
+                                }
+                            }
+                        }
+                        .accessibilityLabel(
+                            interface.isPlaying || interface.buffering
+                                ? String(localized: "Pause") : String(localized: "Play"))
+
+                        Button {
+                            player.next()
+                        } label: {
+                            Image(systemName: "forward.end.fill")
+                                .font(.system(size: 24))
+                                .foregroundStyle(theme.accent)
+                                .frame(width: 52, height: 52)
+                        }
+                        .accessibilityLabel("Next track")
+                    }
+                }
+                .buttonStyle(.plain)
+
+                PlayerSeekView()
             }
-            .foregroundStyle(.white.opacity(0.8))
-            .accessibilityLabel("Queue").accessibilityHint("Open play queue")
         }
-        .buttonStyle(.plain)
-        .frame(maxWidth: 300)
     }
 
     private func close() { onClose(0) }

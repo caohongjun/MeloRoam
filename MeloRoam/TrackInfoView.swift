@@ -4,57 +4,266 @@ import MeloRoamCore
 struct TrackInfoView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.appTheme) private var theme
+    @Environment(\.dismiss) private var dismiss
     let song: Song
     @State private var editing = false
+    @State private var showTagsTip = false
     private var track: LocalTrack? { store.track(song.id) }
+
     var body: some View {
-        List {
-            if let track {
-                Section("Track") {
-                    field("Title", track.song.title)
-                    field("Artist", track.song.artist)
-                    field("Album artist", track.song.albumArtist)
-                    field("Album", track.song.album)
-                    field("Genre", track.genre)
-                    field("Year", track.year.map(String.init))
-                    field("Track", track.song.track.map(String.init))
-                    field("Disc", track.song.discNumber.map(String.init))
-                    field("Filename", track.originalFilename ?? track.filename)
-                    field("Location", store.library?.location(of: track))
-                }.listRowBackground(theme.surface)
-                if let metadata = track.metadata {
-                    Section("Audio") {
-                        field("Format", track.song.suffix?.uppercased())
-                        field("Duration", metadata.duration.map(TimeLabel.clock))
-                        field("Sample rate", metadata.sampleRate.map { "\($0) Hz" })
-                        field("Channels", metadata.channels.map(String.init))
-                        field("Bit depth", metadata.bitsPerSample.map { String(localized: "\($0) bit") })
-                        field(
-                            "File size",
-                            metadata.fileSize.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) })
-                    }.listRowBackground(theme.surface)
+        ScrollView {
+            VStack(alignment: .leading, spacing: Theme.Spacing.gutterXL) {
+                header
+
+                if let track {
+                    summaryCard(track)
+                    metadataSection(track)
+                    audioSpecsSection(track)
+                } else {
+                    ContentUnavailableView("Track no longer available", systemImage: "music.note")
+                        .padding(.top, 48)
                 }
-            } else {
-                ContentUnavailableView("Track no longer available", systemImage: "music.note")
             }
+            .padding(.horizontal, Theme.Spacing.pageMargin)
+            .padding(.top, Theme.Spacing.gutterXL)
+            .padding(.bottom, Theme.Spacing.section)
         }
         .scrollIndicators(.never)
-        .navigationTitle("Track Info").navigationBarTitleDisplayMode(.inline).pageBackground()
-        .toolbar {
-            if track != nil {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Edit") { editing = true }.disabled(store.libraryBusy)
-                }
-            }
-        }
+        .toolbar(.hidden, for: .navigationBar)
+        .pageBackground()
         .sheet(isPresented: $editing) {
             if let track { TrackEditView(track: track) }
         }
     }
-    @ViewBuilder private func field(_ label: LocalizedStringKey, _ value: String?) -> some View {
-        if let value, !value.isEmpty {
-            LabeledContent(label) { Text(value).textSelection(.enabled).multilineTextAlignment(.trailing) }
+
+    private var header: some View {
+        HStack(spacing: Theme.Spacing.gutterMD) {
+            HStack(spacing: Theme.Spacing.gutterSM) {
+                CarbonIconButton(
+                    systemName: "chevron.left",
+                    accessibilityLabel: "Back",
+                    size: 44,
+                    foreground: theme.onSurface
+                ) {
+                    dismiss()
+                }
+                Text("Track Info & Tags")
+                    .font(Theme.Typography.headlineMd)
+                    .foregroundStyle(theme.onSurface)
+                    .lineLimit(1)
+            }
+
+            Spacer(minLength: 0)
+
+            if track != nil {
+                Button {
+                    editing = true
+                } label: {
+                    Text("Edit Tags")
+                        .font(Theme.Typography.labelLg)
+                        .foregroundStyle(theme.inverseOnSurface)
+                        .padding(.horizontal, Theme.Spacing.gutterLG)
+                        .padding(.vertical, Theme.Spacing.gutterSM)
+                        .background(Capsule().fill(theme.inverseSurface))
+                }
+                .buttonStyle(.plain)
+                .disabled(store.libraryBusy)
+            }
         }
+    }
+
+    private func summaryCard(_ track: LocalTrack) -> some View {
+        CarbonCard(padding: Theme.Spacing.gutterLG, cornerRadius: Theme.Radius.xl) {
+            HStack(spacing: Theme.Spacing.gutterMD) {
+                ArtworkView(id: track.song.coverArt, size: 192, cornerRadius: Theme.Radius.lg)
+                    .frame(width: 64, height: 64)
+                VStack(alignment: .leading, spacing: 2) {
+                    let badge = specHeader(track)
+                    if !badge.isEmpty {
+                        Text(badge)
+                            .font(Theme.Typography.monoMd)
+                            .foregroundStyle(theme.accent)
+                            .lineLimit(1)
+                    }
+                    Text(track.song.title)
+                        .font(Theme.Typography.titleLg)
+                        .foregroundStyle(theme.onSurface)
+                        .lineLimit(1)
+                    let sub = [track.song.artistName, track.song.album]
+                        .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+                    Text(sub)
+                        .font(Theme.Typography.bodyMd)
+                        .foregroundStyle(theme.onSurfaceVariant)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    private func specHeader(_ track: LocalTrack) -> String {
+        var parts: [String] = []
+        if let suffix = track.song.suffix, !suffix.isEmpty { parts.append(suffix.uppercased()) }
+        if let sr = track.metadata?.sampleRate, sr > 0 {
+            let khz = Double(sr) / 1000.0
+            let rate = khz.truncatingRemainder(dividingBy: 1) == 0 ? "\(Int(khz))kHz" : String(format: "%.1fkHz", khz)
+            if let bits = track.metadata?.bitsPerSample, bits > 0 {
+                parts.append("\(rate) / \(bits)-bit")
+            } else {
+                parts.append(rate)
+            }
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    private func metadataSection(_ track: LocalTrack) -> some View {
+        let genreYear = [track.genre, track.year.map(String.init)]
+            .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+        let trackDisc = [
+            track.song.track.map { String(format: "%02d", $0) },
+            track.song.discNumber.map { "Disc \($0)" },
+        ].compactMap { $0 }.joined(separator: " · ")
+
+        let rows: [(String, String, Bool)] = [
+            (String(localized: "Title"), track.song.title, false),
+            (String(localized: "Artist"), track.song.artist ?? "", false),
+            (String(localized: "Album"), track.song.album ?? "", false),
+            (String(localized: "Album Artist"), track.song.albumArtist ?? "", false),
+            (String(localized: "Genre · Year"), genreYear, false),
+            (String(localized: "Track · Disc"), trackDisc, true),
+        ].filter { !$0.1.isEmpty }
+
+        return VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
+            HStack {
+                HStack(spacing: Theme.Spacing.gutterXS) {
+                    Text("METADATA TAGS")
+                        .font(Theme.Typography.labelMd)
+                        .tracking(0.8)
+                        .foregroundStyle(theme.onSurfaceVariant)
+                    Button {
+                        withAnimation(Theme.Motion.stateChange) { showTagsTip.toggle() }
+                    } label: {
+                        Image(systemName: "info.circle")
+                            .font(.system(size: 14))
+                            .foregroundStyle(theme.onSurfaceVariant)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Tag editing info")
+                }
+
+                Spacer()
+
+                if track.edits != nil {
+                    Button {
+                        _ = store.editTrack(track.id, fields: track.tagFields)
+                    } label: {
+                        Text("Restore")
+                            .font(Theme.Typography.labelMd)
+                            .foregroundStyle(theme.accent)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(store.libraryBusy)
+                }
+            }
+            .padding(.horizontal, 4)
+
+            if showTagsTip {
+                Text("Edits are saved in MeloRoam’s index and never modify original audio files.")
+                    .font(Theme.Typography.labelMd)
+                    .foregroundStyle(theme.onSurfaceVariant)
+                    .padding(Theme.Spacing.gutterMD)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(
+                        RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
+                            .fill(theme.surfaceContainerHigh)
+                    )
+                    .overlay {
+                        RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
+                            .strokeBorder(theme.outlineVariant, lineWidth: 1)
+                    }
+            }
+
+            CarbonGroupedList {
+                ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                    if index > 0 { Divider().overlay(theme.outlineVariant) }
+                    specRow(label: row.0, value: row.1, mono: row.2)
+                }
+            }
+        }
+    }
+
+    private func audioSpecsSection(_ track: LocalTrack) -> some View {
+        let meta = track.metadata
+        let formatDuration = [
+            track.song.suffix?.uppercased(),
+            meta?.duration.map(TimeLabel.clock) ?? track.song.duration.map { TimeLabel.clock(Double($0)) },
+        ].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+
+        let rateBits = [
+            meta?.sampleRate.map { "\($0.formatted()) Hz" },
+            meta?.bitsPerSample.map { "\($0)-bit" },
+        ].compactMap { $0 }.joined(separator: " · ")
+
+        let sizeChannels = [
+            meta?.fileSize.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) },
+            meta?.channels.map { $0 == 2 ? "2ch Stereo" : "\($0)ch" },
+        ].compactMap { $0 }.joined(separator: " · ")
+
+        let filePath = [store.library?.location(of: track), track.originalFilename ?? track.filename]
+            .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " / ")
+
+        let rows: [(String, String)] = [
+            (String(localized: "Format · Duration"), formatDuration),
+            (String(localized: "Sample Rate · Bit Depth"), rateBits),
+            (String(localized: "File Size · Channels"), sizeChannels),
+        ].filter { !$0.1.isEmpty }
+
+        return VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
+            Text("AUDIO & FILE SPECS")
+                .font(Theme.Typography.labelMd)
+                .tracking(0.8)
+                .foregroundStyle(theme.onSurfaceVariant)
+                .padding(.horizontal, 4)
+
+            CarbonGroupedList {
+                ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                    if index > 0 { Divider().overlay(theme.outlineVariant) }
+                    specRow(label: row.0, value: row.1, mono: true)
+                }
+                if !filePath.isEmpty {
+                    if !rows.isEmpty { Divider().overlay(theme.outlineVariant) }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("File Path")
+                            .font(Theme.Typography.labelMd)
+                            .foregroundStyle(theme.onSurfaceVariant)
+                        Text(filePath)
+                            .font(Theme.Typography.monoMd)
+                            .foregroundStyle(theme.onSurface)
+                            .textSelection(.enabled)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Theme.Spacing.gutterLG)
+                    .padding(.vertical, Theme.Spacing.gutterMD)
+                }
+            }
+        }
+    }
+
+    private func specRow(label: String, value: String, mono: Bool) -> some View {
+        HStack(spacing: Theme.Spacing.gutterMD) {
+            Text(label)
+                .font(Theme.Typography.labelMd)
+                .foregroundStyle(theme.onSurfaceVariant)
+            Spacer(minLength: Theme.Spacing.gutterSM)
+            Text(value)
+                .font(mono ? Theme.Typography.monoMd : Theme.Typography.bodyMd)
+                .monospacedDigit()
+                .foregroundStyle(theme.onSurface)
+                .multilineTextAlignment(.trailing)
+                .textSelection(.enabled)
+        }
+        .padding(.horizontal, Theme.Spacing.gutterLG)
+        .padding(.vertical, Theme.Spacing.gutterMD)
     }
 }
 

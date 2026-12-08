@@ -1,0 +1,291 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>12 · All Songs — MeloRoam</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#F96D2B',
+        'accent-soft': '#3A2014',
+        'success': '#34C759',
+        'warning': '#FF9F0A',
+        'error': '#FF453A',
+        'dark-primary': '#F96D2B',
+        'dark-on-primary': '#121212',
+        'dark-primary-container': '#3A2014',
+        'dark-surface': '#121212',
+        'dark-surface-dim': '#0D0D0D',
+        'dark-surface-container-low': '#181818',
+        'dark-surface-container': '#1E1E1E',
+        'dark-surface-container-high': '#282828',
+        'dark-surface-container-highest': '#333333',
+        'dark-on-surface': '#F5F5F5',
+        'dark-on-surface-variant': '#9A9A9A',
+        'dark-outline': '#6E6E73',
+        'dark-outline-variant': '#2C2C2E',
+        'dark-inverse-surface': '#F5F5F5',
+        'dark-inverse-on-surface': '#121212',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '28px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Text:wght@500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-dark-surface flex flex-col pb-40" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Contextual Header -->
+    <header class="px-page-margin pt-5 pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md min-w-0">
+        <button type="button" aria-label="Back to library" class="w-11 h-11 rounded-full bg-dark-surface-container border border-dark-outline-variant flex items-center justify-center text-dark-on-surface shrink-0">
+          <span class="material-symbols-outlined text-headline-md">chevron_left</span>
+        </button>
+        <div class="flex flex-col min-w-0">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface truncate">Songs</h1>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface-variant tabular-nums">1,428 Tracks · 94h 12m</span>
+        </div>
+      </div>
+      <a href="#search" aria-label="Filter songs" class="w-11 h-11 rounded-full bg-dark-surface-container border border-dark-outline-variant flex items-center justify-center text-dark-on-surface shrink-0">
+        <span class="material-symbols-outlined text-headline-md">search</span>
+      </a>
+    </header>
+
+    <main class="px-page-margin flex flex-col gap-gutter-xl">
+      <!-- Primary Play / Shuffle + Sort Pills -->
+      <section aria-label="Playback and sorting controls" class="flex flex-col gap-gutter-md">
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-dark-inverse-surface text-dark-inverse-on-surface hover:opacity-90">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Play All</span>
+          </button>
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant hover:bg-dark-surface-container-highest">
+            <span class="material-symbols-outlined text-title-md text-accent" aria-hidden="true">shuffle</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Shuffle</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm overflow-x-auto" role="group" aria-label="Sort songs">
+          <button data-sort-chip type="button" aria-pressed="true" class="px-3.5 py-1.5 rounded-full bg-dark-surface-container-high border border-accent text-accent shrink-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Recently Added</span>
+          </button>
+          <button data-sort-chip type="button" aria-pressed="false" class="px-3.5 py-1.5 rounded-full bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface shrink-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Title A–Z</span>
+          </button>
+          <button data-sort-chip type="button" aria-pressed="false" class="px-3.5 py-1.5 rounded-full bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface shrink-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Artist</span>
+          </button>
+          <button data-sort-chip type="button" aria-pressed="false" class="px-3.5 py-1.5 rounded-full bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface shrink-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Hi-Res Only</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Track List (matches 06 Album Detail grouped card style) -->
+      <section aria-label="All tracks" class="flex flex-col gap-gutter-sm">
+        <ul class="rounded-xl bg-dark-surface-container border border-dark-outline-variant divide-y divide-dark-outline-variant overflow-hidden">
+          <li class="px-gutter-lg py-gutter-md bg-dark-surface-container-high flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDcGyiVQy8Nj_b2mVqjub4tutRMCQwjBCiDrTHfFry5tKdSi3Q0Vj4AGGFr5WtnQGGG5OeP32yzFn567a3ArtENdMMwqbqm1uS4ftZZPt63hlveFei4J3E9hJSrKEK2NCUuKtlKapFiRgXMm_9IpSL7A2DDSWFkDginbNYfTULsoYFusk3G7mVJ2w8hWQJ1I2ve5trKNXmPbYOehmAGzyzRlZr3xFpI_bKJHg615CtEuuKhcDTCDRSJHQ" alt="Midnight Echoes cover" class="w-11 h-11 rounded-md object-cover shrink-0">
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-accent truncate">Tokyo Rain (24-bit)</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-accent truncate">Haruki Sato · FLAC · 04:18</span>
+              </div>
+            </div>
+            <button type="button" aria-label="More options for Tokyo Rain" class="w-9 h-9 rounded-full text-accent flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg">more_horiz</span>
+            </button>
+          </li>
+
+          <li class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDvpebGzFNOc8wR5mAvRyDy5B4rMjFTxzQJxaJ3XUBP850MQhJFKmi1WLz6nNOLfDrG4Rb_cvjgEmJin9pZtQ3qPW0JAeajofDuGaRBI0zFqy5VKZArnRTJSSElutDH3pZSFwsg1iN4KbrX5BG6eUWFFk3XVurpppn9EzBTnd7Ly6dY6DHYP80o2Xg1s2YSkTrrnjU3ty0MPqu-DhiY33Z9pxjZl6q0U9dS8X3GhxCd7x8aBRzJR0k28njdFe9n" alt="Analog Dawn cover" class="w-11 h-11 rounded-md object-cover shrink-0">
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface truncate">Koto Reflections</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant truncate">Koto Ensemble · ALAC · 05:06</span>
+              </div>
+            </div>
+            <button type="button" aria-label="More options for Koto Reflections" class="w-9 h-9 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg">more_horiz</span>
+            </button>
+          </li>
+
+          <li class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrABXHLonBMXG_nHN4V-8j1pwjhoq3_wU7Q7K3RGFBuU791lIgJugOW7v-vY3U-i-7U3XKd0vKWcx-wccpKGmyIxu_Hjq6O_MVnZovixsvTYDRYTYR6ZjPAzCMGll-uFuLPpJeYqe564c3R2nlVyWvVKu5HaA5ZJCLnCVf0i6f7tHzUtI8vPSHEXhF31jg_zO4xyje_9PDzDIMbuQbDVlhtWRn1WNZem_PK0emNh71we8VaOx3DrtK8i8imfWjfBow" alt="Night Drive cover" class="w-11 h-11 rounded-md object-cover shrink-0">
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface truncate">Shibuya Static</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant truncate">Rina Takahashi · WAV · 03:49</span>
+              </div>
+            </div>
+            <button type="button" aria-label="More options for Shibuya Static" class="w-9 h-9 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg">more_horiz</span>
+            </button>
+          </li>
+
+          <li class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDcGyiVQy8Nj_b2mVqjub4tutRMCQwjBCiDrTHfFry5tKdSi3Q0Vj4AGGFr5WtnQGGG5OeP32yzFn567a3ArtENdMMwqbqm1uS4ftZZPt63hlveFei4J3E9hJSrKEK2NCUuKtlKapFiRgXMm_9IpSL7A2DDSWFkDginbNYfTULsoYFusk3G7mVJ2w8hWQJ1I2ve5trKNXmPbYOehmAGzyzRlZr3xFpI_bKJHg615CtEuuKhcDTCDRSJHQ" alt="Midnight Echoes cover" class="w-11 h-11 rounded-md object-cover shrink-0">
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface truncate">First Signal</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant truncate">Haruki Sato · FLAC · 03:14</span>
+              </div>
+            </div>
+            <button type="button" aria-label="More options for First Signal" class="w-9 h-9 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg">more_horiz</span>
+            </button>
+          </li>
+
+          <li class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDvpebGzFNOc8wR5mAvRyDy5B4rMjFTxzQJxaJ3XUBP850MQhJFKmi1WLz6nNOLfDrG4Rb_cvjgEmJin9pZtQ3qPW0JAeajofDuGaRBI0zFqy5VKZArnRTJSSElutDH3pZSFwsg1iN4KbrX5BG6eUWFFk3XVurpppn9EzBTnd7Ly6dY6DHYP80o2Xg1s2YSkTrrnjU3ty0MPqu-DhiY33Z9pxjZl6q0U9dS8X3GhxCd7x8aBRzJR0k28njdFe9n" alt="Analog Dawn cover" class="w-11 h-11 rounded-md object-cover shrink-0">
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface truncate">Cedar Room Tape</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant truncate">Koto Ensemble · ALAC · 04:32</span>
+              </div>
+            </div>
+            <button type="button" aria-label="More options for Cedar Room Tape" class="w-9 h-9 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg">more_horiz</span>
+            </button>
+          </li>
+
+          <li class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrABXHLonBMXG_nHN4V-8j1pwjhoq3_wU7Q7K3RGFBuU791lIgJugOW7v-vY3U-i-7U3XKd0vKWcx-wccpKGmyIxu_Hjq6O_MVnZovixsvTYDRYTYR6ZjPAzCMGll-uFuLPpJeYqe564c3R2nlVyWvVKu5HaA5ZJCLnCVf0i6f7tHzUtI8vPSHEXhF31jg_zO4xyje_9PDzDIMbuQbDVlhtWRn1WNZem_PK0emNh71we8VaOx3DrtK8i8imfWjfBow" alt="Night Drive cover" class="w-11 h-11 rounded-md object-cover shrink-0">
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface truncate">Subway Horizon</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant truncate">Haruki Sato · FLAC · 04:42</span>
+              </div>
+            </div>
+            <button type="button" aria-label="More options for Subway Horizon" class="w-9 h-9 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg">more_horiz</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <!-- Persistent Floating Mini Player + Floating Pill Nav + Detached Search -->
+    <div class="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 px-page-margin pb-gutter-lg pt-gutter-sm flex flex-col gap-gutter-sm pointer-events-none">
+      <div class="pointer-events-auto px-gutter-md py-gutter-sm rounded-full bg-dark-surface-container-high/95 backdrop-blur-md border border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDcGyiVQy8Nj_b2mVqjub4tutRMCQwjBCiDrTHfFry5tKdSi3Q0Vj4AGGFr5WtnQGGG5OeP32yzFn567a3ArtENdMMwqbqm1uS4ftZZPt63hlveFei4J3E9hJSrKEK2NCUuKtlKapFiRgXMm_9IpSL7A2DDSWFkDginbNYfTULsoYFusk3G7mVJ2w8hWQJ1I2ve5trKNXmPbYOehmAGzyzRlZr3xFpI_bKJHg615CtEuuKhcDTCDRSJHQ" alt="Tokyo Rain" class="w-10 h-10 rounded-full object-cover shrink-0">
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface truncate">Tokyo Rain (24-bit)</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant truncate">Haruki Sato · FLAC</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button type="button" aria-label="Pause playback" class="w-9 h-9 rounded-full bg-dark-inverse-surface text-accent flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">pause</span>
+          </button>
+          <button type="button" aria-label="Next track" class="w-8 h-8 rounded-full text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg">skip_next</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="pointer-events-auto flex items-center justify-between gap-gutter-md">
+        <nav aria-label="Primary navigation" class="flex-1 p-1.5 rounded-full bg-dark-surface-container/95 backdrop-blur-md border border-dark-outline-variant grid grid-cols-3 gap-1">
+          <a href="#library" aria-current="page" class="flex flex-col items-center gap-0.5 py-1.5 rounded-full bg-dark-surface-container-high text-accent">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">library_music</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Library</span>
+          </a>
+          <a href="#playlist" class="flex flex-col items-center gap-0.5 py-1.5 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-title-lg">queue_music</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Playlist</span>
+          </a>
+          <a href="#settings" class="flex flex-col items-center gap-0.5 py-1.5 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-title-lg">settings</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span>
+          </a>
+        </nav>
+
+        <a href="#search" aria-label="Search library" class="w-14 h-14 rounded-full bg-dark-surface-container/95 backdrop-blur-md border border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container-high flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-headline-md">search</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var chips = document.querySelectorAll('[data-sort-chip]');
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          chips.forEach(function (c) {
+            c.setAttribute('aria-pressed', 'false');
+            c.classList.remove('bg-dark-surface-container-high', 'border-accent', 'text-accent');
+            c.classList.add('bg-dark-surface-container', 'border-dark-outline-variant', 'text-dark-on-surface-variant');
+          });
+          chip.setAttribute('aria-pressed', 'true');
+          chip.classList.remove('bg-dark-surface-container', 'border-dark-outline-variant', 'text-dark-on-surface-variant');
+          chip.classList.add('bg-dark-surface-container-high', 'border-accent', 'text-accent');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

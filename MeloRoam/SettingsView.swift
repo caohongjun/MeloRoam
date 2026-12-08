@@ -10,23 +10,26 @@ struct SettingsView: View {
     @State private var showingStylePicker = false
     @State private var restoreAlertMessage: String?
 
-    private var appVersionText: String {
-        let info = Bundle.main.infoDictionary
-        let short = info?["CFBundleShortVersionString"] as? String ?? "1.0"
-        let build = info?["CFBundleVersion"] as? String ?? "1"
-        return "\(short) (\(build))"
+    private var shortVersion: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
     }
 
     var body: some View {
-        List {
-            proStatusSection
-            musicSection
-            appearanceSection
-            supportSection
+        ScrollView {
+            VStack(alignment: .leading, spacing: Theme.Spacing.gutterXL) {
+                header
+                proCard
+                appearanceSection
+                librarySection
+                supportSection
+            }
+            .padding(.horizontal, Theme.Spacing.pageMargin)
+            .padding(.top, Theme.Spacing.gutterXL)
+            .padding(.bottom, Theme.Spacing.section)
+            .background { NativeScrollToTop().frame(width: 0, height: 0) }
         }
         .scrollIndicators(.never)
-        .listSectionSpacing(.compact)
-        .navigationTitle("Settings")
+        .toolbar(.hidden, for: .navigationBar)
         .pageBackground()
         .sheet(isPresented: $showingStylePicker) {
             PlayerStylePickerView(coverArt: store.player.current?.coverArt)
@@ -47,146 +50,335 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: 1. Pro Status Card
+    private var header: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text("Settings")
+                .font(Theme.Typography.displayLgMobile)
+                .foregroundStyle(theme.onSurface)
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
+            Text("v\(shortVersion)")
+                .font(Theme.Typography.monoMd)
+                .monospacedDigit()
+                .foregroundStyle(theme.onSurfaceVariant)
+        }
+    }
 
-    private var proStatusSection: some View {
-        Section {
-            if store.pro.isPro {
-                HStack(spacing: 14) {
+    // MARK: 1. Pro Unlock Card
+
+    @ViewBuilder
+    private var proCard: some View {
+        if store.pro.isPro {
+            CarbonCard(
+                padding: Theme.Spacing.gutterXL,
+                cornerRadius: Theme.Radius.xl,
+                borderColor: theme.accent.opacity(0.5)
+            ) {
+                HStack(spacing: Theme.Spacing.gutterMD) {
                     Image(systemName: "checkmark.seal.fill")
-                        .font(.title2)
+                        .font(.system(size: 26))
                         .foregroundStyle(theme.accent)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("MeloRoam Pro")
-                            .font(.headline)
-                        Text(String(localized: "One-time purchase active · \(countedSongs(store.currentTrackCount))"))
-                            .font(.caption)
-                            .foregroundStyle(theme.secondary)
+                            .font(Theme.Typography.titleLg)
+                            .foregroundStyle(theme.onSurface)
+                        Text(String(localized: "Lifetime active · \(countedSongs(store.currentTrackCount))"))
+                            .font(Theme.Typography.labelMd)
                             .monospacedDigit()
+                            .foregroundStyle(theme.onSurfaceVariant)
                     }
+                    Spacer()
                 }
-                .padding(.vertical, 4)
-            } else if store.pro.status == .unknown {
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack {
-                        Label("Purchase status unavailable", systemImage: "exclamationmark.triangle")
-                            .font(.subheadline.weight(.semibold))
-                        Spacer()
-                        Button("Retry") {
-                            Task { await store.pro.refreshEntitlements() }
+            }
+        } else {
+            VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
+                HStack(alignment: .top, spacing: Theme.Spacing.gutterMD) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: Theme.Spacing.gutterSM) {
+                            Image(systemName: "seal.fill")
+                                .font(.system(size: 20))
+                                .foregroundStyle(theme.accent)
+                            Text("MeloRoam Pro")
+                                .font(Theme.Typography.titleLg)
+                                .foregroundStyle(theme.onSurface)
                         }
-                        .font(.caption.weight(.semibold))
-                        .buttonStyle(.bordered)
+                        HStack(spacing: Theme.Spacing.gutterSM) {
+                            Text("Lifetime")
+                                .font(Theme.Typography.labelSm)
+                                .foregroundStyle(theme.accent)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 2)
+                                .background(Capsule().fill(theme.accentSoft))
+                                .overlay(Capsule().strokeBorder(theme.accent.opacity(0.4), lineWidth: 1))
+                            Text("Pay once, own forever")
+                                .font(Theme.Typography.labelMd)
+                                .foregroundStyle(theme.onSurfaceVariant)
+                                .lineLimit(1)
+                        }
                     }
-                    trackQuotaBar
-                }
-                .padding(.vertical, 4)
-            } else {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(alignment: .center) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text("Free Plan")
-                                .font(.headline)
-                            Text("\(store.currentTrackCount) / \(FeatureAccessPolicy.maxFreeTracks) songs")
-                                .font(.subheadline)
-                                .foregroundStyle(theme.secondary)
+                    Spacer(minLength: 0)
+                    if let price = store.pro.displayPrice {
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text(price)
+                                .font(Theme.Typography.headlineMd)
                                 .monospacedDigit()
+                                .foregroundStyle(theme.onSurface)
+                            Text("One-time")
+                                .font(Theme.Typography.labelSm)
+                                .foregroundStyle(theme.onSurfaceVariant)
                         }
-                        Spacer()
-                        Button("Upgrade to Pro") {
-                            store.pro.presentPaywall(.manualUpgrade)
-                        }
-                        .font(.subheadline.weight(.semibold))
-                        .buttonStyle(.borderedProminent)
-                        .tint(theme.accent)
                     }
-                    trackQuotaBar
                 }
-                .padding(.vertical, 4)
+
+                Divider().overlay(theme.outlineVariant)
+
+                VStack(alignment: .leading, spacing: Theme.Spacing.gutterXS) {
+                    proBullet("Unlimited songs, playlists & folders")
+                    proBullet("Exclusive player styles & themes")
+                }
+
+                if store.pro.status == .unknown {
+                    Button {
+                        Task { await store.pro.refreshEntitlements() }
+                    } label: {
+                        Text("Retry Verification")
+                            .font(Theme.Typography.labelLg)
+                            .foregroundStyle(theme.inverseOnSurface)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                            .background(Capsule().fill(theme.accent))
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    VStack(spacing: Theme.Spacing.gutterSM) {
+                        Button {
+                            store.pro.presentPaywall(.manualUpgrade)
+                        } label: {
+                            HStack(spacing: Theme.Spacing.gutterSM) {
+                                Text(
+                                    store.pro.displayPrice.map { String(localized: "Unlock Pro · \($0)") }
+                                        ?? String(localized: "Unlock Pro")
+                                )
+                                .font(Theme.Typography.labelLg)
+                                .monospacedDigit()
+                                Image(systemName: "arrow.right")
+                                    .font(.system(size: 14, weight: .semibold))
+                            }
+                            .foregroundStyle(theme.inverseOnSurface)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                            .background(Capsule().fill(theme.accent))
+                        }
+                        .buttonStyle(.plain)
+
+                        Button {
+                            Task {
+                                await store.pro.restorePurchases()
+                                if let message = store.pro.statusMessage {
+                                    restoreAlertMessage = message
+                                    store.pro.clearStatusMessage()
+                                }
+                            }
+                        } label: {
+                            HStack(spacing: 6) {
+                                if store.pro.isRestoring { ProgressView().controlSize(.small) }
+                                Text("Restore Purchases")
+                                    .font(Theme.Typography.labelMd)
+                                    .foregroundStyle(theme.onSurfaceVariant)
+                            }
+                            .padding(.vertical, 4)
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(store.pro.isRestoring || store.pro.isPurchasing)
+                    }
+                }
+            }
+            .padding(Theme.Spacing.gutterXL)
+            .background(
+                RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [theme.accentSoft.opacity(0.65), theme.surfaceContainer, theme.surfaceContainer],
+                            startPoint: .topLeading, endPoint: .bottomTrailing)
+                    )
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
+                    .strokeBorder(theme.accent.opacity(0.5), lineWidth: 1)
             }
         }
-        .listRowBackground(theme.surface)
     }
 
-    private var trackQuotaBar: some View {
-        let ratio = min(1.0, Double(store.currentTrackCount) / Double(FeatureAccessPolicy.maxFreeTracks))
-        return ProgressView(value: ratio)
-            .tint(store.currentTrackCount >= FeatureAccessPolicy.maxFreeTracks ? .orange : theme.accent)
+    private func proBullet(_ text: LocalizedStringKey) -> some View {
+        HStack(spacing: Theme.Spacing.gutterSM) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.system(size: 15))
+                .foregroundStyle(theme.accent)
+            Text(text)
+                .font(Theme.Typography.bodyMd)
+                .foregroundStyle(theme.onSurface)
+        }
     }
 
-    // MARK: 2. Music
+    // MARK: 2. Appearance
 
-    private var musicSection: some View {
-        Section("Music") {
-            Button {
-                store.requestImportFiles()
-            } label: {
-                Label("Import Music", systemImage: "plus")
-                    .foregroundStyle(.primary)
-            }
-            .disabled(store.libraryBusy)
+    private var appearanceSection: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
+            sectionHeader("APPEARANCE")
 
-            NavigationLink {
-                MusicFoldersView()
-            } label: {
-                HStack {
-                    Label("Music Folders", systemImage: "folder")
+            CarbonGroupedList {
+                HStack(spacing: Theme.Spacing.gutterMD) {
+                    Text("Theme")
+                        .font(Theme.Typography.bodyMd)
+                        .foregroundStyle(theme.onSurface)
                     Spacer()
-                    Text(folderLimitLabel)
-                        .font(.subheadline)
-                        .foregroundStyle(theme.secondary)
-                        .monospacedDigit()
+                    HStack(spacing: 4) {
+                        ForEach([AppearanceMode.dark, .light, .system]) { mode in
+                            let selected = appearance == mode
+                            Button {
+                                withAnimation(Theme.Motion.stateChange) { appearance = mode }
+                            } label: {
+                                Text(mode.title)
+                                    .font(Theme.Typography.labelSm)
+                                    .foregroundStyle(selected ? theme.inverseOnSurface : theme.onSurfaceVariant)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 6)
+                                    .background {
+                                        if selected { Capsule().fill(theme.inverseSurface) }
+                                    }
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(4)
+                    .background(Capsule().fill(theme.surfaceContainerHigh))
+                    .overlay(Capsule().strokeBorder(theme.outlineVariant, lineWidth: 1))
                 }
-            }
+                .padding(.horizontal, Theme.Spacing.gutterLG)
+                .padding(.vertical, Theme.Spacing.gutterMD)
 
-            Button {
-                Task { await store.refreshLibraryFromDisk() }
-            } label: {
-                HStack {
-                    Label("Refresh Library", systemImage: "arrow.clockwise")
-                        .foregroundStyle(.primary)
-                    Spacer()
-                    if store.refreshingLibrary { ProgressView() }
-                }
-            }
-            .disabled(store.libraryBusy)
+                Divider().overlay(theme.outlineVariant)
 
-            Button {
-                Task { await store.refreshImportedMetadata(force: true) }
-            } label: {
-                HStack {
-                    Label("Refresh Metadata", systemImage: "arrow.clockwise")
-                        .foregroundStyle(.primary)
-                    Spacer()
-                    if store.refreshingMetadata { ProgressView() }
-                }
-            }
-            .disabled(store.libraryBusy)
-
-            if FeatureAccessPolicy.canUseDuplicateReview(status: store.pro.status) {
                 NavigationLink {
-                    DuplicateReviewView()
+                    ThemePickerView()
                 } label: {
-                    Label("Duplicate Review", systemImage: "square.on.square")
+                    settingsRow(title: "Color Theme", trailing: store.effectiveColorTheme.displayName)
                 }
-                .disabled(store.libraryBusy)
-            } else {
+                .buttonStyle(.plain)
+
+                Divider().overlay(theme.outlineVariant)
+
                 Button {
-                    store.pro.presentPaywall(.duplicateReview)
+                    showingStylePicker = true
+                } label: {
+                    settingsRow(title: "Player Style", trailing: store.effectivePlayerStyle.displayName)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    // MARK: 3. Library
+
+    private var librarySection: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
+            sectionHeader("LIBRARY")
+
+            CarbonGroupedList {
+                NavigationLink {
+                    MusicFoldersView()
+                } label: {
+                    settingsRow(title: "Music Folders", trailing: folderLimitLabel)
+                }
+                .buttonStyle(.plain)
+
+                Divider().overlay(theme.outlineVariant)
+
+                Button {
+                    Task { await store.refreshLibraryFromDisk() }
                 } label: {
                     HStack {
-                        Label("Duplicate Review", systemImage: "square.on.square")
-                            .foregroundStyle(.primary)
+                        Text("Refresh Library")
+                            .font(Theme.Typography.bodyMd)
+                            .foregroundStyle(theme.onSurface)
                         Spacer()
-                        proPill
+                        if store.refreshingLibrary {
+                            ProgressView().controlSize(.small).tint(theme.accent)
+                        } else {
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(theme.onSurfaceVariant)
+                        }
                     }
+                    .padding(.horizontal, Theme.Spacing.gutterLG)
+                    .padding(.vertical, Theme.Spacing.gutterMD)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
                 .disabled(store.libraryBusy)
-            }
 
-            LibraryProgressRow()
+                Divider().overlay(theme.outlineVariant)
+
+                Button {
+                    Task { await store.refreshImportedMetadata(force: true) }
+                } label: {
+                    HStack {
+                        Text("Refresh Metadata")
+                            .font(Theme.Typography.bodyMd)
+                            .foregroundStyle(theme.onSurface)
+                        Spacer()
+                        if store.refreshingMetadata {
+                            ProgressView().controlSize(.small).tint(theme.accent)
+                        } else {
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(theme.onSurfaceVariant)
+                        }
+                    }
+                    .padding(.horizontal, Theme.Spacing.gutterLG)
+                    .padding(.vertical, Theme.Spacing.gutterMD)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(store.libraryBusy)
+
+                Divider().overlay(theme.outlineVariant)
+
+                if FeatureAccessPolicy.canUseDuplicateReview(status: store.pro.status) {
+                    NavigationLink {
+                        DuplicateReviewView()
+                    } label: {
+                        settingsRow(title: "Duplicate Review", trailing: nil)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(store.libraryBusy)
+                } else {
+                    Button {
+                        store.pro.presentPaywall(.duplicateReview)
+                    } label: {
+                        HStack {
+                            Text("Duplicate Review")
+                                .font(Theme.Typography.bodyMd)
+                                .foregroundStyle(theme.onSurface)
+                            Spacer()
+                            proPill
+                        }
+                        .padding(.horizontal, Theme.Spacing.gutterLG)
+                        .padding(.vertical, Theme.Spacing.gutterMD)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(store.libraryBusy)
+                }
+
+                if store.importing || store.refreshingLibrary {
+                    Divider().overlay(theme.outlineVariant)
+                    LibraryProgressRow()
+                        .padding(.horizontal, Theme.Spacing.gutterLG)
+                        .padding(.vertical, Theme.Spacing.gutterMD)
+                }
+            }
         }
-        .listRowBackground(theme.surface)
     }
 
     private var folderLimitLabel: String {
@@ -196,112 +388,86 @@ struct SettingsView: View {
         return "\(store.linkedFolders.count) / \(FeatureAccessPolicy.maxFreeLinkedFolders)"
     }
 
-    // MARK: 3. Appearance
-
-    private var appearanceSection: some View {
-        Section("Appearance") {
-            Picker("Appearance Mode", selection: $appearance) {
-                ForEach(AppearanceMode.allCases) { Text($0.title).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-
-            NavigationLink {
-                ThemePickerView()
-            } label: {
-                HStack {
-                    Label("Color Theme", systemImage: "paintpalette")
-                    Spacer()
-                    Text(store.effectiveColorTheme.displayName)
-                        .font(.subheadline)
-                        .foregroundStyle(theme.secondary)
-                }
-            }
-
-            Button {
-                showingStylePicker = true
-            } label: {
-                HStack {
-                    Label("Player Style", systemImage: "opticaldisc")
-                        .foregroundStyle(.primary)
-                    Spacer()
-                    Text(store.effectivePlayerStyle.displayName)
-                        .font(.subheadline)
-                        .foregroundStyle(theme.secondary)
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(theme.secondary.opacity(0.6))
-                }
-            }
-        }
-        .listRowBackground(theme.surface)
-    }
-
-    // MARK: 4. Support & About
+    // MARK: 4. Support & Legal
 
     private var supportSection: some View {
-        Section("Support & About") {
-            Button {
-                Task {
-                    await store.pro.restorePurchases()
-                    if let message = store.pro.statusMessage {
-                        restoreAlertMessage = message
-                        store.pro.clearStatusMessage()
-                    }
+        VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
+            sectionHeader("SUPPORT & LEGAL")
+
+            CarbonGroupedList {
+                Button {
+                    openURL(LegalLinks.contact)
+                } label: {
+                    settingsRow(title: "Contact & Feedback", trailing: nil)
                 }
-            } label: {
-                HStack {
-                    Label("Restore Purchases", systemImage: "arrow.counterclockwise")
-                        .foregroundStyle(.primary)
-                    Spacer()
-                    if store.pro.isRestoring { ProgressView() }
+                .buttonStyle(.plain)
+
+                Divider().overlay(theme.outlineVariant)
+
+                Button {
+                    openURL(LegalLinks.privacyPolicy)
+                } label: {
+                    settingsRow(title: "Privacy Policy", trailing: nil)
                 }
-            }
-            .disabled(store.pro.isRestoring || store.pro.isPurchasing)
+                .buttonStyle(.plain)
 
-            Button {
-                openURL(LegalLinks.privacyPolicy)
-            } label: {
-                Label("Privacy Policy", systemImage: "hand.raised")
-                    .foregroundStyle(.primary)
-            }
-            Button {
-                openURL(LegalLinks.termsOfUse)
-            } label: {
-                Label("Terms of Use", systemImage: "doc.text")
-                    .foregroundStyle(.primary)
-            }
-            Button {
-                openURL(LegalLinks.contact)
-            } label: {
-                Label("Contact / Feedback", systemImage: "envelope")
-                    .foregroundStyle(.primary)
-            }
+                Divider().overlay(theme.outlineVariant)
 
-            NavigationLink {
-                OpenSourceLicensesView()
-            } label: {
-                Label("Open-source Licenses", systemImage: "doc.plaintext")
-            }
+                Button {
+                    openURL(LegalLinks.termsOfUse)
+                } label: {
+                    settingsRow(title: "Terms of Use", trailing: nil)
+                }
+                .buttonStyle(.plain)
 
-            HStack {
-                Label("Version", systemImage: "info.circle")
-                Spacer()
-                Text(appVersionText)
-                    .font(.subheadline)
-                    .foregroundStyle(theme.secondary)
-                    .monospacedDigit()
+                Divider().overlay(theme.outlineVariant)
+
+                NavigationLink {
+                    OpenSourceLicensesView()
+                } label: {
+                    settingsRow(title: "Open-source Licenses", trailing: nil)
+                }
+                .buttonStyle(.plain)
             }
         }
-        .listRowBackground(theme.surface)
+    }
+
+    private func sectionHeader(_ title: LocalizedStringKey) -> some View {
+        Text(title)
+            .font(Theme.Typography.labelMd)
+            .tracking(0.8)
+            .foregroundStyle(theme.onSurfaceVariant)
+            .padding(.horizontal, 4)
+    }
+
+    private func settingsRow(title: LocalizedStringKey, trailing: String?) -> some View {
+        HStack(spacing: Theme.Spacing.gutterMD) {
+            Text(title)
+                .font(Theme.Typography.bodyMd)
+                .foregroundStyle(theme.onSurface)
+            Spacer()
+            if let trailing {
+                Text(trailing)
+                    .font(Theme.Typography.labelMd)
+                    .monospacedDigit()
+                    .foregroundStyle(theme.onSurfaceVariant)
+            }
+            Image(systemName: "chevron.right")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(theme.onSurfaceVariant)
+        }
+        .padding(.horizontal, Theme.Spacing.gutterLG)
+        .padding(.vertical, Theme.Spacing.gutterMD)
+        .contentShape(Rectangle())
     }
 
     private var proPill: some View {
         Text("PRO")
-            .font(.caption2.weight(.bold))
-            .padding(.horizontal, 7)
+            .font(Theme.Typography.labelSm)
+            .padding(.horizontal, 8)
             .padding(.vertical, 3)
-            .background(theme.accent.opacity(0.18), in: Capsule())
+            .background(Capsule().fill(theme.accentSoft))
+            .overlay(Capsule().strokeBorder(theme.accent.opacity(0.4), lineWidth: 1))
             .foregroundStyle(theme.accent)
     }
 }
@@ -312,9 +478,13 @@ struct LibraryProgressRow: View {
     @Environment(\.appTheme) private var theme
     var body: some View {
         if store.importing || store.refreshingLibrary {
-            HStack {
+            HStack(spacing: Theme.Spacing.gutterSM) {
                 ProgressView()
-                Text(store.importProgress).foregroundStyle(theme.secondary)
+                    .controlSize(.small)
+                    .tint(theme.accent)
+                Text(store.importProgress)
+                    .font(Theme.Typography.labelMd)
+                    .foregroundStyle(theme.onSurfaceVariant)
             }
         }
     }

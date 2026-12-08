@@ -20,10 +20,6 @@ struct MeloRoamApp: App {
     }
 }
 
-private enum AppTab: Hashable {
-    case library, settings, search
-}
-
 struct RootView: View {
     @Environment(AppStore.self) private var store
     @EnvironmentObject private var interface: PlaybackInterfaceState
@@ -107,24 +103,42 @@ struct RootView: View {
             }
     }
 
+    private var showsMiniPlayer: Bool {
+        interface.current != nil && selection != .library
+    }
+
     private var appContent: some View {
-        TabView(selection: $selection) {
-            Tab("Library", systemImage: "music.note.square.stack", value: AppTab.library) {
-                AlbumNavigationStack(isActive: selection == .library && !interface.expanded) { LibraryHomeView() }
+        ZStack {
+            tabLayer(.library) {
+                AlbumNavigationStack(isActive: selection == .library && !interface.expanded) {
+                    LibraryHomeView()
+                }
             }
-            Tab("Settings", systemImage: "gearshape", value: .settings) {
+            tabLayer(.playlist) {
+                AlbumNavigationStack(isActive: selection == .playlist && !interface.expanded) {
+                    PlaylistsView()
+                }
+            }
+            tabLayer(.settings) {
                 NavigationStack { SettingsView() }
             }
-            Tab("Search", systemImage: "magnifyingglass", value: .search, role: .search) {
+            tabLayer(.search) {
                 AlbumNavigationStack(isActive: selection == .search && !interface.expanded) {
                     MusicSearchView(query: $searchQuery)
                 }
-                .searchable(
-                    text: $searchQuery, isPresented: $searchPresented, prompt: "Albums, artists, tracks"
-                )
             }
         }
-        .tabViewSearchActivation(.searchTabSelection)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: Theme.Spacing.gutterSM) {
+                if showsMiniPlayer {
+                    MiniPlayer()
+                }
+                FloatingTabBar(selection: $selection)
+            }
+            .padding(.horizontal, Theme.Spacing.pageMargin)
+            .padding(.top, Theme.Spacing.gutterSM)
+            .padding(.bottom, Theme.Spacing.gutterSM)
+        }
         .onChange(of: selection) { _, tab in
             if tab != .search { searchPresented = false }
         }
@@ -132,28 +146,15 @@ struct RootView: View {
         .onChange(of: store.pageRequest) { _, page in
             if page != nil, selection == .settings { selection = .library }
         }
-        .tabBarMinimizeBehavior(.onScrollDown)
-        .modifier(BottomMiniPlayerAccessory(enabled: interface.current != nil))
     }
-}
 
-private struct BottomMiniPlayerAccessory: ViewModifier {
-    let enabled: Bool
-
-    func body(content: Content) -> some View {
-        if #available(iOS 26.1, *) {
-            content.tabViewBottomAccessory(isEnabled: enabled) {
-                MiniPlayer()
-            }
-        } else {
-            content.overlay(alignment: .bottom) {
-                if enabled {
-                    MiniPlayer()
-                        .glassEffect(.regular, in: .capsule)
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 64)
-                }
-            }
-        }
+    @ViewBuilder
+    private func tabLayer<Content: View>(_ tab: AppTab, @ViewBuilder content: () -> Content) -> some View {
+        let active = selection == tab
+        content()
+            .opacity(active ? 1 : 0)
+            .allowsHitTesting(active)
+            .accessibilityHidden(!active)
+            .zIndex(active ? 1 : 0)
     }
 }

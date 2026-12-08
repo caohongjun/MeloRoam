@@ -12,21 +12,30 @@ enum LibraryCategory: String {
     }
 }
 
-/// The Library tab: curated empty onboarding or Recently Played -> Recently Added -> Your Collection.
+/// The Library tab: Carbon & Ember empty onboarding or Add -> Recently Added -> Your Collection -> Folders.
 struct LibraryHomeView: View {
     @Environment(\.appTheme) private var theme
     @Environment(AppStore.self) private var store
-    @EnvironmentObject private var interface: PlaybackInterfaceState
+    @State private var showImportTip = false
+    @State private var showFolderTip = false
+    @State private var unlinkingFolder: LinkedFolder?
+
+    private var isScanning: Bool {
+        store.importing || store.refreshingLibrary || store.refreshingMetadata
+    }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.gutterXL) {
+                header
+
                 if let quotaWarning = store.backgroundQuotaWarning, !store.pro.isPro {
                     backgroundQuotaBanner(quotaWarning)
                 }
 
                 if !store.isLibraryLoaded {
                     ProgressView()
+                        .tint(theme.accent)
                         .frame(maxWidth: .infinity)
                         .padding(.top, 72)
                 } else if store.library == nil {
@@ -37,237 +46,394 @@ struct LibraryHomeView: View {
                     )
                     .padding(.top, 48)
                 } else if store.songs.isEmpty {
-                    emptyLibraryState
-                        .padding(.top, 36)
+                    emptyLibraryCard
+                        .padding(.top, Theme.Spacing.gutterLG)
                 } else {
-                    if !store.recentlyPlayedSongs.isEmpty {
-                        recentlyPlayedSection
-                    }
+                    addMusicCard
                     if !store.recentAlbums.isEmpty {
                         recentlyAddedSection
                     }
                     collectionSection
+                    if !store.linkedFolders.isEmpty {
+                        foldersSection
+                    }
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 12)
-            .padding(.bottom, bottomScrollClearance)
+            .padding(.horizontal, Theme.Spacing.pageMargin)
+            .padding(.top, Theme.Spacing.gutterXL)
+            .padding(.bottom, Theme.Spacing.section)
             .background { NativeScrollToTop().frame(width: 0, height: 0) }
         }
         .scrollIndicators(.never)
-        .navigationTitle("Library")
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button("Import Music", systemImage: "plus") {
+        .toolbar(.hidden, for: .navigationBar)
+        .pageBackground()
+        .confirmationDialog(
+            "Unlink “\(unlinkingFolder?.name ?? "")”?",
+            isPresented: Binding(get: { unlinkingFolder != nil }, set: { if !$0 { unlinkingFolder = nil } }),
+            titleVisibility: .visible, presenting: unlinkingFolder
+        ) { folder in
+            Button("Unlink Folder", role: .destructive) { store.unlinkFolder(folder.id) }
+        } message: { _ in
+            Text("Its songs are removed from MeloRoam and from your playlists. The files stay in the folder.")
+        }
+    }
+
+    @ViewBuilder
+    private var header: some View {
+        if store.isLibraryLoaded && store.library != nil && store.songs.isEmpty {
+            VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
+                HStack {
+                    Spacer()
+                    CarbonIconButton(
+                        systemName: "plus",
+                        accessibilityLabel: "Import music",
+                        size: 48
+                    ) {
                         store.requestImportFiles()
                     }
-                    Button("Link Folder", systemImage: "folder.badge.plus") {
-                        store.requestLinkFolder()
-                    }
-                } label: {
-                    Image(systemName: "plus")
+                    .disabled(store.libraryBusy)
+                }
+                Text("Library")
+                    .font(Theme.Typography.displayLgMobile)
+                    .foregroundStyle(theme.onSurface)
+                    .accessibilityAddTraits(.isHeader)
+            }
+        } else {
+            HStack(spacing: Theme.Spacing.gutterMD) {
+                Text("Library")
+                    .font(Theme.Typography.displayLgMobile)
+                    .foregroundStyle(theme.onSurface)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                CarbonIconButton(
+                    systemName: "arrow.triangle.2.circlepath",
+                    accessibilityLabel: "Refresh all folders",
+                    size: 44
+                ) {
+                    Task { await store.refreshLibraryFromDisk() }
                 }
                 .disabled(store.libraryBusy)
-                .accessibilityLabel("Add music")
             }
         }
-        .pageBackground()
     }
 
-    private var bottomScrollClearance: CGFloat {
-        if #available(iOS 26.1, *) {
-            return 20
+    private var emptyLibraryCard: some View {
+        CarbonCard(padding: Theme.Spacing.gutterXL, cornerRadius: Theme.Radius.xl) {
+            VStack(spacing: Theme.Spacing.gutterXL) {
+                vinylBrandEmblem
+
+                VStack(spacing: Theme.Spacing.gutterSM) {
+                    Text("Your music starts here.")
+                        .font(Theme.Typography.headlineMd)
+                        .foregroundStyle(theme.onSurface)
+                        .multilineTextAlignment(.center)
+                    Text("Import local audio files or link a music folder to listen offline.")
+                        .font(Theme.Typography.bodyMd)
+                        .foregroundStyle(theme.onSurfaceVariant)
+                        .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: 280)
+
+                VStack(spacing: Theme.Spacing.gutterMD) {
+                    Button {
+                        store.requestImportFiles()
+                    } label: {
+                        HStack(spacing: Theme.Spacing.gutterSM) {
+                            if store.importing {
+                                ProgressView()
+                                    .tint(theme.inverseOnSurface)
+                                Text("Importing…")
+                            } else {
+                                Image(systemName: "plus")
+                                    .font(.system(size: 16, weight: .semibold))
+                                Text("Import Music")
+                            }
+                        }
+                        .font(Theme.Typography.labelLg)
+                        .foregroundStyle(theme.inverseOnSurface)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .padding(.horizontal, Theme.Spacing.gutterXL)
+                        .background(Capsule().fill(theme.inverseSurface))
+                        .contentShape(.capsule)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(store.libraryBusy)
+
+                    Button {
+                        store.requestLinkFolder()
+                    } label: {
+                        Text("Link a Folder")
+                            .font(Theme.Typography.labelLg)
+                            .foregroundStyle(theme.accent)
+                            .padding(.vertical, Theme.Spacing.gutterXS)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(store.libraryBusy)
+                }
+
+                Text("MP3 · FLAC · M4A · WAV · ALAC")
+                    .font(Theme.Typography.monoMd)
+                    .foregroundStyle(theme.onSurfaceVariant)
+                    .padding(.top, Theme.Spacing.gutterXS)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, Theme.Spacing.gutterSM)
         }
-        return interface.current == nil ? 20 : 88
     }
 
-    private var emptyLibraryState: some View {
-        VStack(spacing: 22) {
-            ZStack {
-                Circle()
-                    .fill(theme.accent.opacity(0.14))
-                    .frame(width: 88, height: 88)
-                Image(systemName: "opticaldisc.fill")
-                    .font(.system(size: 40, weight: .medium))
-                    .foregroundStyle(theme.accent)
-            }
-            .accessibilityHidden(true)
+    private var vinylBrandEmblem: some View {
+        ZStack {
+            Circle()
+                .fill(
+                    RadialGradient(
+                        colors: [Color(hex: 0x262626), Color(hex: 0x0E0E0E)],
+                        center: .center, startRadius: 8, endRadius: 40)
+                )
+            Circle()
+                .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
+                .padding(8)
+            Circle()
+                .strokeBorder(Color.white.opacity(0.06), lineWidth: 1)
+                .padding(16)
+            Circle()
+                .fill(theme.accent)
+                .frame(width: 28, height: 28)
+            Circle()
+                .fill(theme.background)
+                .frame(width: 6, height: 6)
+        }
+        .frame(width: 80, height: 80)
+        .accessibilityHidden(true)
+    }
 
-            VStack(spacing: 8) {
-                Text("Your music starts here.")
-                    .font(.title2.weight(.bold))
-                    .multilineTextAlignment(.center)
-                Text("Import local audio files or link a music folder to listen offline.")
-                    .font(.subheadline)
-                    .foregroundStyle(theme.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 12)
-            }
+    private var addMusicCard: some View {
+        CarbonCard(padding: Theme.Spacing.gutterXL, cornerRadius: Theme.Radius.xl) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
+                HStack(spacing: Theme.Spacing.gutterMD) {
+                    Text("Add")
+                        .font(Theme.Typography.titleLg)
+                        .foregroundStyle(theme.onSurface)
+                    Spacer()
+                    Button {
+                        withAnimation(Theme.Motion.stateChange) {
+                            showImportTip.toggle()
+                        }
+                    } label: {
+                        Image(systemName: "questionmark")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(theme.onSurfaceVariant)
+                            .frame(width: 32, height: 32)
+                            .background(Circle().fill(theme.surfaceContainerHigh))
+                            .contentShape(.circle)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Supported formats info")
+                }
 
-            VStack(spacing: 12) {
-                Button {
-                    store.requestImportFiles()
-                } label: {
-                    HStack(spacing: 8) {
-                        if store.importing {
-                            ProgressView().tint(.white)
-                            Text("Importing…")
-                        } else {
-                            Image(systemName: "plus")
-                            Text("Import Music")
+                if showImportTip {
+                    Text("FLAC, ALAC, WAV, AIFF, MP3, AAC, M4A. Covers & LRC lyrics extracted automatically.")
+                        .font(Theme.Typography.labelMd)
+                        .foregroundStyle(theme.onSurfaceVariant)
+                        .padding(Theme.Spacing.gutterMD)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(
+                            RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
+                                .fill(theme.surfaceContainerHigh)
+                        )
+                        .overlay {
+                            RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
+                                .strokeBorder(theme.outlineVariant, lineWidth: 1)
+                        }
+                }
+
+                HStack(spacing: Theme.Spacing.gutterSM) {
+                    Button {
+                        store.requestImportFiles()
+                    } label: {
+                        HStack(spacing: Theme.Spacing.gutterSM) {
+                            Image(systemName: "doc.badge.plus")
+                                .font(.system(size: 14, weight: .semibold))
+                            Text("Select Files")
+                                .font(Theme.Typography.labelLg)
+                        }
+                        .foregroundStyle(theme.inverseOnSurface)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .padding(.horizontal, Theme.Spacing.gutterLG)
+                        .background(Capsule().fill(theme.inverseSurface))
+                        .contentShape(.capsule)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(store.libraryBusy)
+
+                    Button {
+                        store.requestLinkFolder()
+                    } label: {
+                        HStack(spacing: Theme.Spacing.gutterSM) {
+                            Image(systemName: "folder.badge.plus")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(theme.accent)
+                            Text("Link Folder")
+                                .font(Theme.Typography.labelLg)
+                                .foregroundStyle(theme.onSurface)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .padding(.horizontal, Theme.Spacing.gutterLG)
+                        .background(Capsule().fill(theme.surfaceContainerHigh))
+                        .overlay(Capsule().strokeBorder(theme.outlineVariant, lineWidth: 1))
+                        .contentShape(.capsule)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(store.libraryBusy)
+                }
+
+                Divider().overlay(theme.outlineVariant)
+
+                VStack(alignment: .leading, spacing: Theme.Spacing.gutterXS) {
+                    if isScanning {
+                        HStack(spacing: Theme.Spacing.gutterSM) {
+                            ProgressView()
+                                .controlSize(.small)
+                                .tint(theme.accent)
+                            Text(store.importProgress.isEmpty ? String(localized: "Scanning…") : store.importProgress)
+                                .font(Theme.Typography.labelMd)
+                                .foregroundStyle(theme.onSurface)
+                                .lineLimit(1)
+                        }
+                        ProgressView()
+                            .progressViewStyle(.linear)
+                            .tint(theme.accent)
+                    } else {
+                        HStack(spacing: Theme.Spacing.gutterSM) {
+                            Image(systemName: "checkmark.circle.fill")
+                                .font(.system(size: 15))
+                                .foregroundStyle(Theme.success)
+                            Text("Library Ready · \(countedSongs(store.songs.count))")
+                                .font(Theme.Typography.labelMd)
+                                .foregroundStyle(theme.onSurface)
+                                .lineLimit(1)
+                            Spacer()
                         }
                     }
-                    .font(.headline)
-                    .frame(maxWidth: 260, minHeight: 48)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(theme.accent)
-                .disabled(store.libraryBusy)
-
-                Button("Link a Folder") {
-                    store.requestLinkFolder()
-                }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(theme.accent)
-                .frame(minHeight: 44)
-                .disabled(store.libraryBusy)
             }
-
-            Text("MP3 · FLAC · M4A · WAV · ALAC")
-                .font(.caption.weight(.medium))
-                .tracking(0.8)
-                .foregroundStyle(theme.secondary.opacity(0.85))
-                .padding(.top, 2)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 28)
-        .padding(.horizontal, 20)
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .strokeBorder(theme.border, lineWidth: 1)
         }
     }
 
     private func backgroundQuotaBanner(_ message: String) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: "info.circle.fill")
-                .foregroundStyle(theme.accent)
-            Text(message)
-                .font(.caption)
-                .foregroundStyle(theme.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Button("Upgrade") {
-                store.pro.presentPaywall(.songLimit)
-            }
-            .font(.caption.weight(.semibold))
-            .buttonStyle(.borderedProminent)
-            .tint(theme.accent)
-        }
-        .padding(12)
-        .background(theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(theme.border, lineWidth: 1)
-        }
-    }
-
-    private var recentlyPlayedSection: some View {
-        let songs = store.recentlyPlayedSongs
-        return VStack(alignment: .leading, spacing: 12) {
-            Text("Recently Played")
-                .font(.title3.weight(.bold))
-                .foregroundStyle(.primary)
-                .accessibilityAddTraits(.isHeader)
-
-            ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(alignment: .top, spacing: 12) {
-                    ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
-                        RecentlyPlayedCard(song: song, isCurrent: interface.current?.id == song.id) {
-                            store.player.play(songs, at: index)
-                        }
-                    }
+        CarbonCard(padding: Theme.Spacing.gutterMD, cornerRadius: Theme.Radius.lg) {
+            HStack(spacing: Theme.Spacing.gutterMD) {
+                Image(systemName: "info.circle.fill")
+                    .foregroundStyle(theme.accent)
+                Text(message)
+                    .font(Theme.Typography.labelMd)
+                    .foregroundStyle(theme.onSurfaceVariant)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button("Upgrade") {
+                    store.pro.presentPaywall(.songLimit)
                 }
-                .padding(.vertical, 2)
+                .font(Theme.Typography.labelMd)
+                .foregroundStyle(theme.inverseOnSurface)
+                .padding(.horizontal, Theme.Spacing.gutterMD)
+                .padding(.vertical, 6)
+                .background(Capsule().fill(theme.inverseSurface))
+                .buttonStyle(.plain)
             }
         }
     }
 
     private var recentlyAddedSection: some View {
-        let albums = Array(store.recentAlbums.prefix(12))
-        return VStack(alignment: .leading, spacing: 12) {
+        let albums = Array(store.recentAlbums.prefix(2))
+        return VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Recently Added")
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(.primary)
+                    .font(Theme.Typography.titleLg)
+                    .foregroundStyle(theme.onSurface)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 NavigationLink {
                     RecentlyAddedAlbumsView()
                 } label: {
                     Text("View All")
-                        .font(.subheadline.weight(.medium))
+                        .font(Theme.Typography.labelMd)
                         .foregroundStyle(theme.accent)
                 }
+                .buttonStyle(.plain)
             }
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(alignment: .top, spacing: 12) {
-                    ForEach(albums) { album in
-                        NavigationLink {
-                            AlbumDetailView(album: album)
-                        } label: {
-                            AlbumCard(album: album)
-                                .frame(width: 146)
-                        }
-                        .buttonStyle(.plain)
-                        .contextMenu {
-                            SongCollectionActions(songs: store.album(album.id)?.songs ?? album.songs)
-                        } preview: {
-                            AlbumPreview(album: album).environment(store).environment(\.appTheme, theme)
+            LazyVGrid(
+                columns: [
+                    GridItem(.flexible(), spacing: Theme.Spacing.gutterMD, alignment: .top),
+                    GridItem(.flexible(), spacing: Theme.Spacing.gutterMD, alignment: .top),
+                ],
+                spacing: Theme.Spacing.gutterMD
+            ) {
+                ForEach(albums) { album in
+                    NavigationLink {
+                        AlbumDetailView(album: album)
+                    } label: {
+                        CarbonCard(padding: Theme.Spacing.gutterMD, cornerRadius: Theme.Radius.xl) {
+                            VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
+                                ArtworkView(id: album.coverArt, cornerRadius: Theme.Radius.lg)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(album.name)
+                                        .font(Theme.Typography.titleMd)
+                                        .foregroundStyle(theme.onSurface)
+                                        .lineLimit(1)
+                                    Text(albumSubtitle(album))
+                                        .font(Theme.Typography.labelMd)
+                                        .foregroundStyle(theme.onSurfaceVariant)
+                                        .lineLimit(1)
+                                }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
+                    .buttonStyle(.plain)
+                    .contextMenu {
+                        SongCollectionActions(songs: store.album(album.id)?.songs ?? album.songs)
+                    } preview: {
+                        AlbumPreview(album: album).environment(store).environment(\.appTheme, theme)
+                    }
                 }
-                .padding(.vertical, 2)
             }
         }
     }
 
-    private var collectionSection: some View {
-        let favoriteCount =
-            store.favoriteAlbums.count + store.favoriteArtists.count + store.favoritePlaylists.count
-        return VStack(alignment: .leading, spacing: 12) {
-            Text("Your Collection")
-                .font(.title3.weight(.bold))
-                .foregroundStyle(.primary)
-                .accessibilityAddTraits(.isHeader)
+    private func albumSubtitle(_ album: Album) -> String {
+        if let suffix = album.songs.first?.suffix?.trimmingCharacters(in: .whitespacesAndNewlines), !suffix.isEmpty {
+            return "\(album.artistName) · \(suffix.uppercased())"
+        }
+        return album.artistName
+    }
 
-            VStack(spacing: 0) {
+    private var collectionSection: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
+            HStack {
+                Text("Your Collection")
+                    .font(Theme.Typography.titleLg)
+                    .foregroundStyle(theme.onSurface)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Text("Local Library")
+                    .font(Theme.Typography.labelMd)
+                    .foregroundStyle(theme.onSurfaceVariant)
+            }
+
+            CarbonGroupedList {
                 collectionRow(
                     String(localized: "Songs"), symbol: "music.note", count: store.songs.count
                 ) { LibraryView(category: .songs) }
-                Divider().overlay(theme.border).padding(.leading, 52)
+                Divider().overlay(theme.outlineVariant)
                 collectionRow(
-                    String(localized: "Albums"), symbol: "square.stack", count: store.albums.count
+                    String(localized: "Albums"), symbol: "opticaldisc", count: store.albums.count
                 ) { LibraryView(category: .albums) }
-                Divider().overlay(theme.border).padding(.leading, 52)
+                Divider().overlay(theme.outlineVariant)
                 collectionRow(
                     String(localized: "Artists"), symbol: "person.2", count: store.artists.count
                 ) { LibraryView(category: .artists) }
-                Divider().overlay(theme.border).padding(.leading, 52)
-                collectionRow(
-                    String(localized: "Playlists"), symbol: "music.note.list", count: store.playlists.count
-                ) { PlaylistsView() }
-                Divider().overlay(theme.border).padding(.leading, 52)
-                collectionRow(
-                    String(localized: "Favorites"), symbol: "star", count: favoriteCount
-                ) { FavoritesView() }
-            }
-            .background(theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(theme.border, lineWidth: 1)
             }
         }
     }
@@ -276,116 +442,243 @@ struct LibraryHomeView: View {
         _ title: String, symbol: String, count: Int, @ViewBuilder destination: () -> Destination
     ) -> some View {
         NavigationLink(destination: destination) {
-            HStack(spacing: 14) {
+            HStack(spacing: Theme.Spacing.gutterMD) {
                 Image(systemName: symbol)
-                    .font(.body.weight(.medium))
+                    .font(.system(size: 18, weight: .medium))
                     .foregroundStyle(theme.accent)
-                    .frame(width: 26)
+                    .frame(width: 24)
                 Text(title)
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(.primary)
+                    .font(Theme.Typography.titleMd)
+                    .foregroundStyle(theme.onSurface)
                 Spacer()
-                Text("\(count)")
-                    .font(.subheadline)
-                    .foregroundStyle(theme.secondary)
-                    .monospacedDigit()
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(theme.secondary.opacity(0.75))
+                HStack(spacing: Theme.Spacing.gutterSM) {
+                    Text("\(count)")
+                        .font(Theme.Typography.monoMd)
+                        .foregroundStyle(theme.onSurfaceVariant)
+                        .monospacedDigit()
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(theme.onSurfaceVariant)
+                }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
+            .padding(.horizontal, Theme.Spacing.gutterLG)
+            .padding(.vertical, Theme.Spacing.gutterMD)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
-}
 
-private struct RecentlyPlayedCard: View {
-    @Environment(\.appTheme) private var theme
-    @Environment(AppStore.self) private var store
-    let song: Song
-    let isCurrent: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 6) {
-                ZStack(alignment: .bottomTrailing) {
-                    ArtworkView(id: song.coverArt, size: 320, cornerRadius: Theme.artworkCornerRadius)
-                        .frame(width: 132, height: 132)
-                    if isCurrent {
-                        PlayingIndicator()
-                            .padding(6)
-                            .background(.ultraThinMaterial, in: Capsule())
-                            .padding(6)
+    private var foldersSection: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
+            HStack {
+                Text("Folders")
+                    .font(Theme.Typography.titleLg)
+                    .foregroundStyle(theme.onSurface)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Button {
+                    withAnimation(Theme.Motion.stateChange) {
+                        showFolderTip.toggle()
                     }
+                } label: {
+                    Image(systemName: "info")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(theme.onSurfaceVariant)
+                        .frame(width: 32, height: 32)
+                        .background(Circle().fill(theme.surfaceContainer))
+                        .contentShape(.circle)
                 }
-                Text(song.title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(isCurrent ? theme.accent : .primary)
-                    .lineLimit(1)
-                Text(song.artistName)
-                    .font(.caption)
-                    .foregroundStyle(theme.secondary)
-                    .lineLimit(1)
+                .buttonStyle(.plain)
+                .accessibilityLabel("Folder unlinking info")
             }
-            .frame(width: 132, alignment: .leading)
-            .contentShape(Rectangle())
+
+            if showFolderTip {
+                Text("Unlinking a folder removes it from MeloRoam without deleting your original files.")
+                    .font(Theme.Typography.labelMd)
+                    .foregroundStyle(theme.onSurfaceVariant)
+                    .padding(Theme.Spacing.gutterMD)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(
+                        RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
+                            .fill(theme.surfaceContainerHigh)
+                    )
+                    .overlay {
+                        RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
+                            .strokeBorder(theme.outlineVariant, lineWidth: 1)
+                    }
+            }
+
+            CarbonGroupedList {
+                ForEach(Array(store.linkedFolders.enumerated()), id: \.element.id) { index, folder in
+                    if index > 0 {
+                        Divider().overlay(theme.outlineVariant)
+                    }
+                    folderRow(folder)
+                }
+            }
         }
-        .buttonStyle(.plain)
+    }
+
+    private func folderRow(_ folder: LinkedFolder) -> some View {
+        let available = store.isFolderAvailable(folder.id)
+        let count = store.songCount(inFolder: folder.id)
+        return HStack(spacing: Theme.Spacing.gutterMD) {
+            Image(systemName: available ? "folder.fill" : "exclamationmark.triangle.fill")
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(available ? theme.accent : Theme.warning)
+                .frame(width: 24)
+            Text(folder.name)
+                .font(Theme.Typography.titleMd)
+                .foregroundStyle(theme.onSurface)
+                .lineLimit(1)
+            Spacer(minLength: Theme.Spacing.gutterSM)
+            HStack(spacing: Theme.Spacing.gutterSM) {
+                Text("\(count)")
+                    .font(Theme.Typography.monoMd)
+                    .foregroundStyle(theme.onSurfaceVariant)
+                    .monospacedDigit()
+                Button {
+                    if available {
+                        Task { await store.rescanFolder(folder.id) }
+                    } else {
+                        store.requestLinkFolder(reconnecting: folder.id)
+                    }
+                } label: {
+                    Text(available ? "Rescan" : "Reconnect")
+                        .font(Theme.Typography.labelMd)
+                        .foregroundStyle(theme.onSurface)
+                        .padding(.horizontal, Theme.Spacing.gutterMD)
+                        .padding(.vertical, 5)
+                        .background(Capsule().fill(theme.surfaceContainerHigh))
+                        .overlay(Capsule().strokeBorder(theme.outlineVariant, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .disabled(store.libraryBusy)
+            }
+        }
+        .padding(.horizontal, Theme.Spacing.gutterLG)
+        .padding(.vertical, Theme.Spacing.gutterMD)
         .contextMenu {
-            Button("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward") {
-                store.player.playNext([song])
+            if available {
+                Button("Rescan", systemImage: "arrow.clockwise") { Task { await store.rescanFolder(folder.id) } }
+            } else {
+                Button("Reconnect…", systemImage: "link") { store.requestLinkFolder(reconnecting: folder.id) }
             }
-            Button("Add to Queue", systemImage: "text.badge.plus") {
-                store.player.addToQueue([song])
-            }
-            AddToPlaylistMenu(songs: [song])
-            if let album = store.album(song.albumId) {
-                Button("Go to Album", systemImage: "square.stack") {
-                    store.pageRequest = .album(album)
+            if !folder.hidden.isEmpty {
+                Button("Show Removed Songs", systemImage: "eye") {
+                    Task { await store.showHiddenSongs(inFolder: folder.id) }
                 }
             }
-            if let artist = store.artistPage(for: song) {
-                Button("Go to Artist", systemImage: "music.microphone") {
-                    store.pageRequest = .artist(artist)
-                }
+            Button("Unlink", systemImage: "folder.badge.minus", role: .destructive) {
+                unlinkingFolder = folder
             }
-            SongFileActions(song: song)
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityHint("Play track")
     }
 }
 
 struct RecentlyAddedAlbumsView: View {
+    @Environment(\.appTheme) private var theme
+    @Environment(\.dismiss) private var dismiss
     @Environment(AppStore.self) private var store
 
     var body: some View {
-        Group {
-            if store.recentAlbums.isEmpty {
-                LibraryEmptyState(
-                    title: "No albums yet", symbol: "square.stack",
-                    message: "Import songs from Files and they’ll appear here, grouped by album.")
-            } else {
-                ScrollView {
-                    AlbumGrid(albums: store.recentAlbums)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 12)
-                        .background { NativeScrollToTop().frame(width: 0, height: 0) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: Theme.Spacing.gutterXL) {
+                HStack(spacing: Theme.Spacing.gutterMD) {
+                    CarbonIconButton(
+                        systemName: "chevron.left",
+                        accessibilityLabel: "Back",
+                        size: 44,
+                        foreground: theme.onSurface
+                    ) {
+                        dismiss()
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Recently Added")
+                            .font(Theme.Typography.headlineMd)
+                            .foregroundStyle(theme.onSurface)
+                        Text(
+                            store.recentAlbums.count == 1
+                                ? String(localized: "1 Album · Local Library")
+                                : String(localized: "\(store.recentAlbums.count) Albums · Local Library")
+                        )
+                        .font(Theme.Typography.monoMd)
+                        .monospacedDigit()
+                        .foregroundStyle(theme.onSurfaceVariant)
+                    }
+                    Spacer()
                 }
-                .scrollIndicators(.never)
+
+                if store.recentAlbums.isEmpty {
+                    LibraryEmptyState(
+                        title: "No albums yet", symbol: "square.stack",
+                        message: "Import songs from Files and they’ll appear here, grouped by album.")
+                        .padding(.top, 36)
+                } else {
+                    carbonAlbumGrid(albums: store.recentAlbums)
+                }
+            }
+            .padding(.horizontal, Theme.Spacing.pageMargin)
+            .padding(.top, Theme.Spacing.gutterXL)
+            .padding(.bottom, Theme.Spacing.section)
+            .background { NativeScrollToTop().frame(width: 0, height: 0) }
+        }
+        .scrollIndicators(.never)
+        .toolbar(.hidden, for: .navigationBar)
+        .pageBackground()
+    }
+
+    private func carbonAlbumGrid(albums: [Album]) -> some View {
+        LazyVGrid(
+            columns: [
+                GridItem(.flexible(), spacing: Theme.Spacing.gutterMD, alignment: .top),
+                GridItem(.flexible(), spacing: Theme.Spacing.gutterMD, alignment: .top),
+            ],
+            spacing: Theme.Spacing.gutterMD
+        ) {
+            ForEach(albums) { album in
+                NavigationLink {
+                    AlbumDetailView(album: album)
+                } label: {
+                    CarbonCard(padding: Theme.Spacing.gutterMD, cornerRadius: Theme.Radius.xl) {
+                        VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
+                            ArtworkView(id: album.coverArt, cornerRadius: Theme.Radius.lg)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(album.name)
+                                    .font(Theme.Typography.titleMd)
+                                    .foregroundStyle(theme.onSurface)
+                                    .lineLimit(1)
+                                Text(albumSubtitle(album))
+                                    .font(Theme.Typography.labelMd)
+                                    .foregroundStyle(theme.onSurfaceVariant)
+                                    .lineLimit(1)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                .buttonStyle(.plain)
+                .contextMenu {
+                    SongCollectionActions(songs: store.album(album.id)?.songs ?? album.songs)
+                } preview: {
+                    AlbumPreview(album: album).environment(store).environment(\.appTheme, theme)
+                }
             }
         }
-        .navigationTitle("Recently Added")
-        .pageBackground()
+    }
+
+    private func albumSubtitle(_ album: Album) -> String {
+        if let suffix = album.songs.first?.suffix?.trimmingCharacters(in: .whitespacesAndNewlines), !suffix.isEmpty {
+            return "\(album.artistName) · \(suffix.uppercased())"
+        }
+        return album.artistName
     }
 }
 
-/// The full list of albums, artists or songs, opened from the Library tab.
+/// The full list of albums, artists or songs, opened from the Library tab (12_all_songs / 13_albums).
 struct LibraryView: View {
     @Environment(\.appTheme) private var theme
+    @Environment(\.dismiss) private var dismiss
     @Environment(AppStore.self) private var store
     @EnvironmentObject private var interface: PlaybackInterfaceState
     private var player: PlayerStore { store.player }
@@ -399,99 +692,288 @@ struct LibraryView: View {
         case .songs: songs.isEmpty
         }
     }
+
+    private var headerSubtitle: String {
+        switch category {
+        case .songs:
+            let totalSeconds = songs.reduce(0) { $0 + ($1.duration ?? 0) }
+            let duration = TimeLabel.localizedDuration(totalSeconds)
+            return "\(countedSongs(songs.count)) · \(duration)"
+        case .albums:
+            return albums.count == 1
+                ? String(localized: "1 Album · Local Library")
+                : String(localized: "\(albums.count) Albums · Local Library")
+        case .artists:
+            return store.artists.count == 1
+                ? String(localized: "1 Artist · Local Library")
+                : String(localized: "\(store.artists.count) Artists · Local Library")
+        }
+    }
+
     var body: some View {
-        @Bindable var store = store
-        Group {
-            if isEmpty {
-                emptyState
-            } else {
-                ScrollView {
-                    content.padding(.horizontal, 16).padding(.vertical, 12)
-                        .background { NativeScrollToTop().frame(width: 0, height: 0) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: Theme.Spacing.gutterXL) {
+                header
+
+                if isEmpty {
+                    emptyState
+                        .padding(.top, 36)
+                } else {
+                    content
                 }
-                .scrollIndicators(.never)
             }
+            .padding(.horizontal, Theme.Spacing.pageMargin)
+            .padding(.top, Theme.Spacing.gutterXL)
+            .padding(.bottom, Theme.Spacing.section)
+            .background { NativeScrollToTop().frame(width: 0, height: 0) }
         }
-        .navigationTitle(category.title)
-        .toolbar {
-            // Sorting has nothing to act on in an empty library.
-            if category == .albums && !isEmpty {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Picker("Sort albums", selection: $store.albumOrder) {
-                            ForEach(AlbumOrder.allCases) { Text($0.localizedTitle).tag($0) }
-                        }
-                    } label: {
-                        Image(systemName: "arrow.up.arrow.down")
-                    }
-                    .accessibilityLabel("Sort albums")
-                }
-            }
-            if category == .songs && !isEmpty {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        if interface.queue.shuffled {
-                            player.toggleShuffle()
-                        } else {
-                            player.shuffle(songs)
-                        }
-                    } label: {
-                        Image(systemName: "shuffle")
-                    }
-                    .tint(interface.queue.shuffled ? theme.accent : nil)
-                    .accessibilityLabel("Shuffle")
-                    .accessibilityValue(interface.queue.shuffled ? String(localized: "On") : String(localized: "Off"))
-                    .accessibilityHint("Toggle shuffled playback")
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Section("Sort by") {
-                            Picker("Sort songs", selection: $store.songOrder) {
-                                ForEach(SongSortOrder.allCases) { order in Text(order.localizedTitle).tag(order) }
-                            }
-                        }
-                        Section("Order") {
-                            Picker("Sort direction", selection: $store.songSortReversed) {
-                                Text(store.songOrder.localizedForwardLabel).tag(false)
-                                Text(store.songOrder.localizedReverseLabel).tag(true)
-                            }
-                        }
-                    } label: {
-                        Image(systemName: "arrow.up.arrow.down")
-                    }.accessibilityLabel("Sort songs")
-                }
-            }
-        }
+        .scrollIndicators(.never)
+        .toolbar(.hidden, for: .navigationBar)
         .pageBackground()
+    }
+
+    private var header: some View {
+        HStack(spacing: Theme.Spacing.gutterMD) {
+            CarbonIconButton(
+                systemName: "chevron.left",
+                accessibilityLabel: "Back to library",
+                size: 44,
+                foreground: theme.onSurface
+            ) {
+                dismiss()
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(category.title)
+                    .font(Theme.Typography.headlineMd)
+                    .foregroundStyle(theme.onSurface)
+                    .lineLimit(1)
+                Text(headerSubtitle)
+                    .font(Theme.Typography.monoMd)
+                    .monospacedDigit()
+                    .foregroundStyle(theme.onSurfaceVariant)
+                    .lineLimit(1)
+            }
+
+            Spacer(minLength: 0)
+        }
     }
 
     @ViewBuilder private var content: some View {
         switch category {
         case .albums:
-            AlbumGrid(albums: albums)
-        case .artists:
-            LazyVStack(spacing: 0) {
-                ForEach(store.artists) { artist in
-                    VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.gutterXL) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: Theme.Spacing.gutterSM) {
+                        ForEach([AlbumOrder.newest, .alphabeticalByName]) { order in
+                            sortChip(
+                                title: order.localizedTitle,
+                                active: store.albumOrder == order
+                            ) {
+                                withAnimation(Theme.Motion.stateChange) {
+                                    store.albumOrder = order
+                                }
+                            }
+                        }
+                    }
+                }
+
+                LazyVGrid(
+                    columns: [
+                        GridItem(.flexible(), spacing: Theme.Spacing.gutterMD, alignment: .top),
+                        GridItem(.flexible(), spacing: Theme.Spacing.gutterMD, alignment: .top),
+                    ],
+                    spacing: Theme.Spacing.gutterMD
+                ) {
+                    ForEach(albums) { album in
                         NavigationLink {
-                            ArtistDetailView(artist: artist)
+                            AlbumDetailView(album: album)
                         } label: {
-                            ArtistRow(artist: artist)
-                        }.buttonStyle(.plain)
-                        Divider().overlay(theme.border).padding(.leading, 74)
+                            CarbonCard(padding: Theme.Spacing.gutterMD, cornerRadius: Theme.Radius.xl) {
+                                VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
+                                    ArtworkView(id: album.coverArt, cornerRadius: Theme.Radius.lg)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(album.name)
+                                            .font(Theme.Typography.titleMd)
+                                            .foregroundStyle(theme.onSurface)
+                                            .lineLimit(1)
+                                        Text(albumSubtitle(album))
+                                            .font(Theme.Typography.labelMd)
+                                            .foregroundStyle(theme.onSurfaceVariant)
+                                            .lineLimit(1)
+                                    }
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .contextMenu {
+                            SongCollectionActions(songs: store.album(album.id)?.songs ?? album.songs)
+                        } preview: {
+                            AlbumPreview(album: album).environment(store).environment(\.appTheme, theme)
+                        }
                     }
                 }
             }
+
+        case .artists:
+            CarbonGroupedList {
+                ForEach(Array(store.artists.enumerated()), id: \.element.id) { index, artist in
+                    if index > 0 { Divider().overlay(theme.outlineVariant) }
+                    NavigationLink {
+                        ArtistDetailView(artist: artist)
+                    } label: {
+                        HStack(spacing: Theme.Spacing.gutterMD) {
+                            ArtistPortraitView(artist: artist, cornerRadius: 22, size: 128)
+                                .frame(width: 44, height: 44)
+                                .clipShape(Circle())
+                            Text(artist.name)
+                                .font(Theme.Typography.titleMd)
+                                .foregroundStyle(theme.onSurface)
+                                .lineLimit(1)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(theme.onSurfaceVariant)
+                        }
+                        .padding(.horizontal, Theme.Spacing.gutterLG)
+                        .padding(.vertical, Theme.Spacing.gutterMD)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
         case .songs:
-            LazyVStack(spacing: 0) {
-                ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
-                    VStack(spacing: 0) {
-                        SongRow(song: song) { player.play(songs, at: index) }
-                        Divider().overlay(theme.border).padding(.leading, 66)
+            VStack(alignment: .leading, spacing: Theme.Spacing.gutterXL) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
+                    HStack(spacing: Theme.Spacing.gutterSM) {
+                        Button {
+                            player.play(songs)
+                        } label: {
+                            HStack(spacing: Theme.Spacing.gutterSM) {
+                                Image(systemName: "play.fill")
+                                    .font(.system(size: 14, weight: .semibold))
+                                Text("Play All")
+                                    .font(Theme.Typography.labelLg)
+                            }
+                            .foregroundStyle(theme.inverseOnSurface)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(Capsule().fill(theme.inverseSurface))
+                        }
+                        .buttonStyle(.plain)
+
+                        Button {
+                            player.shuffle(songs)
+                        } label: {
+                            HStack(spacing: Theme.Spacing.gutterSM) {
+                                Image(systemName: "shuffle")
+                                    .font(.system(size: 14, weight: .semibold))
+                                    .foregroundStyle(theme.accent)
+                                Text("Shuffle")
+                                    .font(Theme.Typography.labelLg)
+                                    .foregroundStyle(theme.onSurface)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(Capsule().fill(theme.surfaceContainerHigh))
+                            .overlay(Capsule().strokeBorder(theme.outlineVariant, lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: Theme.Spacing.gutterSM) {
+                            ForEach([SongSortOrder.recentlyAdded, .title, .artist, .album, .duration]) { order in
+                                let active = store.songOrder == order
+                                sortChip(
+                                    title: order.localizedTitle,
+                                    active: active
+                                ) {
+                                    withAnimation(Theme.Motion.stateChange) {
+                                        if store.songOrder == order {
+                                            store.songSortReversed.toggle()
+                                        } else {
+                                            store.songOrder = order
+                                            store.songSortReversed = false
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                CarbonGroupedList {
+                    LazyVStack(spacing: 0) {
+                        ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
+                            if index > 0 { Divider().overlay(theme.outlineVariant) }
+                            allSongsRow(song: song, index: index)
+                        }
                     }
                 }
             }
         }
+    }
+
+    private func sortChip(title: String, active: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(Theme.Typography.labelMd)
+                .foregroundStyle(active ? theme.accent : theme.onSurfaceVariant)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 6)
+                .background(Capsule().fill(active ? theme.surfaceContainerHigh : theme.surfaceContainer))
+                .overlay(
+                    Capsule().strokeBorder(active ? theme.accent : theme.outlineVariant, lineWidth: 1)
+                )
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func allSongsRow(song: Song, index: Int) -> some View {
+        let isPlaying = interface.current?.id == song.id
+        var metaParts = [song.artistName]
+        if let suffix = song.suffix, !suffix.isEmpty { metaParts.append(suffix.uppercased()) }
+        if let dur = song.duration, dur > 0 { metaParts.append(TimeLabel.clock(Double(dur))) }
+
+        return HStack(spacing: Theme.Spacing.gutterMD) {
+            Button {
+                player.play(songs, at: index)
+            } label: {
+                HStack(spacing: Theme.Spacing.gutterMD) {
+                    ArtworkView(id: song.coverArt, size: 128, cornerRadius: Theme.Radius.md)
+                        .frame(width: 44, height: 44)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(song.title)
+                            .font(Theme.Typography.titleMd)
+                            .foregroundStyle(isPlaying ? theme.accent : theme.onSurface)
+                            .lineLimit(1)
+                        Text(metaParts.joined(separator: " · "))
+                            .font(Theme.Typography.labelSm)
+                            .monospacedDigit()
+                            .foregroundStyle(isPlaying ? theme.accent : theme.onSurfaceVariant)
+                            .lineLimit(1)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            SongMenu(song: song)
+        }
+        .padding(.horizontal, Theme.Spacing.gutterLG)
+        .padding(.vertical, Theme.Spacing.gutterMD)
+        .background(isPlaying ? theme.surfaceContainerHigh : Color.clear)
+    }
+
+    private func albumSubtitle(_ album: Album) -> String {
+        if let suffix = album.songs.first?.suffix?.trimmingCharacters(in: .whitespacesAndNewlines), !suffix.isEmpty {
+            return "\(album.artistName) · \(suffix.uppercased())"
+        }
+        return album.artistName
     }
 
     @ViewBuilder private var emptyState: some View {

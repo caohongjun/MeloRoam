@@ -1,0 +1,252 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Now Playing — MeloRoam</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#F96D2B',
+        'accent-soft': '#3A2014',
+        'success': '#34C759',
+        'warning': '#FF9F0A',
+        'error': '#FF453A',
+        'dark-primary': '#F96D2B',
+        'dark-on-primary': '#121212',
+        'dark-primary-container': '#3A2014',
+        'dark-surface': '#121212',
+        'dark-surface-dim': '#0D0D0D',
+        'dark-surface-container-low': '#181818',
+        'dark-surface-container': '#1E1E1E',
+        'dark-surface-container-high': '#282828',
+        'dark-surface-container-highest': '#333333',
+        'dark-on-surface': '#F5F5F5',
+        'dark-on-surface-variant': '#9A9A9A',
+        'dark-outline': '#6E6E73',
+        'dark-outline-variant': '#2C2C2E',
+        'dark-inverse-surface': '#F5F5F5',
+        'dark-inverse-on-surface': '#121212',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '28px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Text:wght@500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-dark-surface px-page-margin pt-5 pb-8 flex flex-col gap-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Contextual Top Bar -->
+    <header class="flex items-center justify-between gap-gutter-md">
+      <button type="button" aria-label="Minimize player" class="w-11 h-11 rounded-full bg-dark-surface-container border border-dark-outline-variant flex items-center justify-center text-dark-on-surface hover:bg-dark-surface-container-high">
+        <span class="material-symbols-outlined text-headline-md">keyboard_arrow_down</span>
+      </button>
+      <div class="flex flex-col items-center">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant uppercase tracking-wider">Playing From Album</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Midnight Echoes</span>
+      </div>
+      <button type="button" aria-label="Track info and metadata" class="w-11 h-11 rounded-full bg-dark-surface-container border border-dark-outline-variant flex items-center justify-center text-dark-on-surface hover:bg-dark-surface-container-high">
+        <span class="material-symbols-outlined text-headline-md">more_horiz</span>
+      </button>
+    </header>
+
+    <!-- Main Player Body -->
+    <main class="flex-1 flex flex-col justify-between gap-gutter-md">
+      <!-- Album Artwork Card -->
+      <div class="w-full aspect-square rounded-xl overflow-hidden bg-dark-surface-container border border-dark-outline-variant">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDcGyiVQy8Nj_b2mVqjub4tutRMCQwjBCiDrTHfFry5tKdSi3Q0Vj4AGGFr5WtnQGGG5OeP32yzFn567a3ArtENdMMwqbqm1uS4ftZZPt63hlveFei4J3E9hJSrKEK2NCUuKtlKapFiRgXMm_9IpSL7A2DDSWFkDginbNYfTULsoYFusk3G7mVJ2w8hWQJ1I2ve5trKNXmPbYOehmAGzyzRlZr3xFpI_bKJHg615CtEuuKhcDTCDRSJHQ" alt="Midnight Echoes album artwork" class="w-full h-full object-cover">
+      </div>
+
+      <!-- Track Meta & Favorite -->
+      <div class="flex items-start justify-between gap-gutter-md">
+        <div class="flex flex-col gap-1 min-w-0">
+          <div class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md px-2 py-0.5 rounded-sm bg-accent-soft text-accent">FLAC · 96kHz/24-bit</span>
+          </div>
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface truncate">Tokyo Rain (24-bit)</h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-dark-on-surface-variant truncate">Haruki Sato</p>
+        </div>
+        <button id="fav-btn" type="button" aria-label="Favorite track" aria-pressed="true" class="w-11 h-11 rounded-full bg-dark-surface-container border border-dark-outline-variant flex items-center justify-center text-accent shrink-0">
+          <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;">favorite</span>
+        </button>
+      </div>
+
+      <!-- Live Synced Lyric Preview (tap to open full lyrics) -->
+      <a href="#lyrics" aria-label="Open full synced lyrics" class="px-gutter-lg py-gutter-md rounded-xl bg-dark-surface-container border border-dark-outline-variant hover:border-accent transition-colors duration-state-change flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-0.5 min-w-0">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface truncate">Neon reflections on wet asphalt</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant truncate">Every chord fades into midnight</span>
+        </div>
+        <span class="material-symbols-outlined text-title-lg text-accent shrink-0" aria-hidden="true">lyrics</span>
+      </a>
+
+      <!-- Player Card: Transport Controls above Waveform Scrubber -->
+      <section aria-label="Playback controls and progress" class="p-gutter-lg rounded-xl bg-dark-surface-container border border-dark-outline-variant flex flex-col gap-gutter-md">
+        <!-- Transport Controls -->
+        <div class="relative flex items-center justify-center pt-gutter-xs">
+          <button id="play-mode-btn" type="button" data-mode="repeat" aria-label="Playback mode: Repeat all" title="Repeat All" class="absolute left-0 w-11 h-11 rounded-full flex items-center justify-center text-accent hover:bg-dark-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md">repeat</span>
+          </button>
+
+          <div class="flex items-center gap-gutter-md">
+            <button type="button" aria-label="Previous track" class="w-14 h-14 rounded-full flex items-center justify-center text-accent hover:bg-dark-surface-container-high">
+              <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;">skip_previous</span>
+            </button>
+            <button id="main-play-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Pause" class="w-16 h-16 rounded-full bg-dark-inverse-surface text-accent flex items-center justify-center hover:opacity-90 active:scale-95 transition-transform duration-state-change">
+              <span class="material-symbols-outlined text-display-lg-mobile" style="font-variation-settings: &#39;FILL&#39; 1;">pause</span>
+            </button>
+            <button type="button" aria-label="Next track" class="w-14 h-14 rounded-full flex items-center justify-center text-accent hover:bg-dark-surface-container-high">
+              <span class="material-symbols-outlined text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;">skip_next</span>
+            </button>
+          </div>
+
+          <button type="button" aria-label="Open playback queue" title="Queue" class="absolute right-0 w-11 h-11 rounded-full flex items-center justify-center text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md">queue_music</span>
+          </button>
+        </div>
+
+        <!-- Waveform Progress Scrubber -->
+        <div class="flex flex-col gap-gutter-xs">
+          <div id="waveform" class="h-6 flex items-center justify-between gap-1" role="slider" aria-label="Seek position" aria-valuemin="0" aria-valuemax="258" aria-valuenow="102">
+            <span class="w-1 h-2 rounded-full bg-accent"></span>
+            <span class="w-1 h-4 rounded-full bg-accent"></span>
+            <span class="w-1 h-5 rounded-full bg-accent"></span>
+            <span class="w-1 h-3 rounded-full bg-accent"></span>
+            <span class="w-1 h-5 rounded-full bg-accent"></span>
+            <span class="w-1 h-6 rounded-full bg-accent"></span>
+            <span class="w-1 h-3 rounded-full bg-accent"></span>
+            <span class="w-1 h-4 rounded-full bg-accent"></span>
+            <span class="w-1 h-6 rounded-full bg-accent"></span>
+            <span class="w-1 h-4 rounded-full bg-accent"></span>
+            <span class="w-1 h-5 rounded-full bg-accent"></span>
+            <span class="w-1 h-2 rounded-full bg-accent"></span>
+            <span class="w-1 h-4 rounded-full bg-dark-surface-container-highest"></span>
+            <span class="w-1 h-6 rounded-full bg-dark-surface-container-highest"></span>
+            <span class="w-1 h-3 rounded-full bg-dark-surface-container-highest"></span>
+            <span class="w-1 h-5 rounded-full bg-dark-surface-container-highest"></span>
+            <span class="w-1 h-4 rounded-full bg-dark-surface-container-highest"></span>
+            <span class="w-1 h-3 rounded-full bg-dark-surface-container-highest"></span>
+            <span class="w-1 h-5 rounded-full bg-dark-surface-container-highest"></span>
+            <span class="w-1 h-6 rounded-full bg-dark-surface-container-highest"></span>
+            <span class="w-1 h-3 rounded-full bg-dark-surface-container-highest"></span>
+            <span class="w-1 h-4 rounded-full bg-dark-surface-container-highest"></span>
+            <span class="w-1 h-3 rounded-full bg-dark-surface-container-highest"></span>
+            <span class="w-1 h-5 rounded-full bg-dark-surface-container-highest"></span>
+            <span class="w-1 h-4 rounded-full bg-dark-surface-container-highest"></span>
+            <span class="w-1 h-2 rounded-full bg-dark-surface-container-highest"></span>
+            <span class="w-1 h-3 rounded-full bg-dark-surface-container-highest"></span>
+            <span class="w-1 h-2 rounded-full bg-dark-surface-container-highest"></span>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface-variant tabular-nums">01:42</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface-variant tabular-nums">04:18</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var playBtn = document.getElementById('main-play-btn');
+      if (playBtn) {
+        playBtn.addEventListener('click', function () {
+          var icon = playBtn.querySelector('.material-symbols-outlined');
+          var isPaused = icon.textContent.trim() === 'pause';
+          icon.textContent = isPaused ? 'play_arrow' : 'pause';
+          playBtn.setAttribute('aria-label', isPaused ? 'Play' : 'Pause');
+        });
+      }
+      var favBtn = document.getElementById('fav-btn');
+      if (favBtn) {
+        favBtn.addEventListener('click', function () {
+          var pressed = favBtn.getAttribute('aria-pressed') === 'true';
+          favBtn.setAttribute('aria-pressed', pressed ? 'false' : 'true');
+          favBtn.classList.toggle('text-accent', !pressed);
+          favBtn.classList.toggle('text-dark-on-surface-variant', pressed);
+        });
+      }
+      var modeBtn = document.getElementById('play-mode-btn');
+      if (modeBtn) {
+        var modes = [
+          { id: 'repeat', icon: 'repeat', label: 'Playback mode: Repeat all', title: 'Repeat All' },
+          { id: 'shuffle', icon: 'shuffle', label: 'Playback mode: Shuffle', title: 'Shuffle' },
+          { id: 'repeat_one', icon: 'repeat_one', label: 'Playback mode: Repeat one', title: 'Repeat One' }
+        ];
+        modeBtn.addEventListener('click', function () {
+          var current = modeBtn.getAttribute('data-mode') || 'repeat';
+          var idx = modes.findIndex(function (m) { return m.id === current; });
+          var next = modes[(idx + 1) % modes.length];
+          modeBtn.setAttribute('data-mode', next.id);
+          modeBtn.setAttribute('aria-label', next.label);
+          modeBtn.setAttribute('title', next.title);
+          var icon = modeBtn.querySelector('.material-symbols-outlined');
+          if (icon) icon.textContent = next.icon;
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

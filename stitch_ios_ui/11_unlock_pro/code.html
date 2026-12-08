@@ -1,0 +1,172 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unlock Pro — MeloRoam</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#F96D2B',
+        'accent-soft': '#3A2014',
+        'success': '#34C759',
+        'warning': '#FF9F0A',
+        'error': '#FF453A',
+        'dark-primary': '#F96D2B',
+        'dark-on-primary': '#121212',
+        'dark-primary-container': '#3A2014',
+        'dark-surface': '#121212',
+        'dark-surface-dim': '#0D0D0D',
+        'dark-surface-container-low': '#181818',
+        'dark-surface-container': '#1E1E1E',
+        'dark-surface-container-high': '#282828',
+        'dark-surface-container-highest': '#333333',
+        'dark-on-surface': '#F5F5F5',
+        'dark-on-surface-variant': '#9A9A9A',
+        'dark-outline': '#6E6E73',
+        'dark-outline-variant': '#2C2C2E',
+        'dark-inverse-surface': '#F5F5F5',
+        'dark-inverse-on-surface': '#121212',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '28px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Text:wght@500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-dark-surface flex flex-col justify-between px-page-margin pt-6 pb-8" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Dismiss Bar -->
+    <header class="flex items-center justify-end">
+      <button type="button" aria-label="Close Pro unlock screen" class="w-10 h-10 rounded-full bg-dark-surface-container-high border border-dark-outline-variant text-accent hover:bg-dark-surface-container-highest flex items-center justify-center transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-lg">close</span>
+      </button>
+    </header>
+
+    <!-- Main Paywall Content -->
+    <main class="flex flex-col items-center gap-section my-auto py-gutter-lg">
+      <!-- Vinyl Emblem + Title -->
+      <section aria-label="MeloRoam Pro overview" class="flex flex-col items-center text-center gap-gutter-md">
+        <div class="w-24 h-24 rounded-full overflow-hidden flex items-center justify-center">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDVxnRmRH62OrVtAFGzPFfZUG3Y0dEINkK0QAU7I2MQ15fBk6b8Pz5kUjicFtKGWP-BTDWMJHO3PQarEf2h4DsAZFNyiSwijIOhWscYPQ1HMpgVZrhhW2ZD0SvoDRJv9DtwlsxQ4ACWdNepDUIBIS0GRvSg1GtLeKrYk-sHdOTyE_8q5fyr2W40cB1aPsgvxhOUoqZm9X8zRMUP3tAznbpi5TD6h1quur-VoRlg9mgmKfym4RFfMKuAs1s" alt="MeloRoam" class="w-full h-full object-cover object-top scale-125">
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-dark-on-surface">MeloRoam Pro</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant text-pretty">Pay once. Make it yours forever.</p>
+        </div>
+      </section>
+
+      <!-- Pro Features List Card -->
+      <section aria-label="Pro features" class="w-full rounded-xl bg-dark-surface-container border border-dark-outline-variant divide-y divide-dark-outline-variant">
+        <div class="px-gutter-lg py-gutter-lg flex items-center gap-gutter-md">
+          <span class="material-symbols-outlined text-headline-md text-accent shrink-0" aria-hidden="true">queue_music</span>
+          <span data-design-text-token="body-lg" class="font-body text-body-lg text-dark-on-surface">Unlimited songs &amp; playlists</span>
+        </div>
+
+        <div class="px-gutter-lg py-gutter-lg flex items-center gap-gutter-md">
+          <span class="material-symbols-outlined text-headline-md text-accent shrink-0" aria-hidden="true">create_new_folder</span>
+          <span data-design-text-token="body-lg" class="font-body text-body-lg text-dark-on-surface">Unlimited music folders</span>
+        </div>
+
+        <div class="px-gutter-lg py-gutter-lg flex items-center gap-gutter-md">
+          <span class="material-symbols-outlined text-headline-md text-accent shrink-0" aria-hidden="true">palette</span>
+          <span data-design-text-token="body-lg" class="font-body text-body-lg text-dark-on-surface">Exclusive player styles &amp; themes</span>
+        </div>
+
+        <div class="px-gutter-lg py-gutter-lg flex items-center gap-gutter-md">
+          <span class="material-symbols-outlined text-headline-md text-accent shrink-0" aria-hidden="true">filter_none</span>
+          <span data-design-text-token="body-lg" class="font-body text-body-lg text-dark-on-surface">Advanced duplicate management</span>
+        </div>
+      </section>
+
+      <!-- Purchase CTA -->
+      <section aria-label="Unlock action" class="w-full flex flex-col items-center gap-gutter-md">
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full py-4 px-6 rounded-full bg-accent text-dark-on-primary hover:opacity-90 transition-opacity duration-state-change flex items-center justify-center">
+          <span data-design-text-token="title-md" class="font-title text-title-md tabular-nums">Unlock Pro · US$6.99</span>
+        </button>
+
+        <p data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant text-center">One-time purchase. No subscription.</p>
+      </section>
+    </main>
+
+    <!-- Footer Actions -->
+    <footer class="flex flex-col items-center gap-gutter-lg pt-gutter-md">
+      <button type="button" class="text-accent hover:opacity-80 transition-opacity duration-state-change">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Restore Purchases</span>
+      </button>
+
+      <div class="flex items-center gap-gutter-md text-dark-on-surface-variant">
+        <a href="#privacy" class="hover:text-dark-on-surface transition-colors duration-state-change">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Privacy Policy</span>
+        </a>
+        <span aria-hidden="true">·</span>
+        <a href="#terms" class="hover:text-dark-on-surface transition-colors duration-state-change">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Terms of Use</span>
+        </a>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>

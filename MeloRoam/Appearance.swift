@@ -12,6 +12,52 @@ struct AppTheme {
     let playerSecondary: Color
     let usesSolidPageBackground: Bool
 
+    // Carbon & Ember semantic aliases (meloroam_design_system.md)
+    var surfaceDim: Color {
+        Self.adaptive(
+            dark: UIColor(red: 0.051, green: 0.051, blue: 0.051, alpha: 1),  // #0D0D0D
+            light: UIColor(red: 0.941, green: 0.941, blue: 0.949, alpha: 1))  // #F0F0F2
+    }
+    var surfaceContainerLow: Color {
+        Self.adaptive(
+            dark: UIColor(red: 0.094, green: 0.094, blue: 0.094, alpha: 1),  // #181818
+            light: UIColor(red: 0.980, green: 0.980, blue: 0.984, alpha: 1))  // #FAFAFB
+    }
+    var surfaceContainer: Color { surface }
+    var surfaceContainerHigh: Color { elevated }
+    var surfaceContainerHighest: Color {
+        Self.adaptive(
+            dark: UIColor(red: 0.200, green: 0.200, blue: 0.200, alpha: 1),  // #333333
+            light: UIColor(red: 0.898, green: 0.898, blue: 0.918, alpha: 1))  // #E5E5EA
+    }
+    var onSurface: Color {
+        Self.adaptive(
+            dark: UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1),  // #F5F5F5
+            light: UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1))  // #121212
+    }
+    var onSurfaceVariant: Color { secondary }
+    var outline: Color {
+        Self.adaptive(
+            dark: UIColor(red: 0.431, green: 0.431, blue: 0.451, alpha: 1),  // #6E6E73
+            light: UIColor(red: 0.557, green: 0.557, blue: 0.576, alpha: 1))  // #8E8E93
+    }
+    var outlineVariant: Color { border }
+    var inverseSurface: Color {
+        Self.adaptive(
+            dark: UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1),  // #F5F5F5
+            light: UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1))  // #121212
+    }
+    var inverseOnSurface: Color {
+        Self.adaptive(
+            dark: UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1),  // #121212
+            light: UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1))  // #F5F5F5
+    }
+    var accentSoft: Color {
+        Self.adaptive(
+            dark: UIColor(red: 0.227, green: 0.125, blue: 0.078, alpha: 1),  // #3A2014
+            light: UIColor(red: 0.980, green: 0.910, blue: 0.875, alpha: 1))  // soft ember tint
+    }
+
     // Native switch thumbs stay light, so their tracks need a darker accent.
     var switchTint: Color { accent.mix(with: .black, by: 0.45) }
 
@@ -19,25 +65,26 @@ struct AppTheme {
     func library(for option: AppColorThemeOption) -> AppTheme {
         switch option {
         case .systemDefault:
+            // Carbon & Ember Audio (meloroam_design_system.md)
             AppTheme(
                 background: Self.adaptive(
-                    dark: UIColor(red: 0.063, green: 0.063, blue: 0.063, alpha: 1),  // #101010
-                    light: .white),  // #FFFFFF
+                    dark: UIColor(red: 0.071, green: 0.071, blue: 0.071, alpha: 1),  // #121212
+                    light: UIColor(red: 0.969, green: 0.969, blue: 0.973, alpha: 1)),  // #F7F7F8
                 surface: Self.adaptive(
-                    dark: UIColor(red: 0.106, green: 0.106, blue: 0.106, alpha: 1),  // #1B1B1B
-                    light: UIColor(red: 0.961, green: 0.961, blue: 0.961, alpha: 1)),  // #F5F5F5
+                    dark: UIColor(red: 0.118, green: 0.118, blue: 0.118, alpha: 1),  // #1E1E1E
+                    light: .white),  // #FFFFFF
                 elevated: Self.adaptive(
-                    dark: UIColor(red: 0.145, green: 0.145, blue: 0.145, alpha: 1),  // #252525
-                    light: UIColor(red: 0.918, green: 0.918, blue: 0.918, alpha: 1)),
+                    dark: UIColor(red: 0.157, green: 0.157, blue: 0.157, alpha: 1),  // #282828
+                    light: UIColor(red: 0.937, green: 0.937, blue: 0.945, alpha: 1)),  // #EFEFF1
                 accent: Self.adaptive(
-                    dark: UIColor(red: 0.490, green: 0.459, blue: 0.859, alpha: 1),  // #7D75DB
-                    light: UIColor(red: 0.384, green: 0.349, blue: 0.788, alpha: 1)),  // #6259C9
+                    dark: UIColor(red: 0.976, green: 0.427, blue: 0.169, alpha: 1),  // #F96D2B
+                    light: UIColor(red: 0.784, green: 0.294, blue: 0.055, alpha: 1)),  // #C84B0E
                 secondary: Self.adaptive(
-                    dark: UIColor(white: 0.64, alpha: 1),
-                    light: UIColor(white: 0.42, alpha: 1)),
+                    dark: UIColor(red: 0.604, green: 0.604, blue: 0.604, alpha: 1),  // #9A9A9A
+                    light: UIColor(red: 0.388, green: 0.388, blue: 0.400, alpha: 1)),  // #636366
                 border: Self.adaptive(
-                    dark: UIColor(white: 1, alpha: 0.09),
-                    light: UIColor(white: 0, alpha: 0.08)),
+                    dark: UIColor(red: 0.173, green: 0.173, blue: 0.180, alpha: 1),  // #2C2C2E
+                    light: UIColor(red: 0.898, green: 0.898, blue: 0.918, alpha: 1)),  // #E5E5EA
                 playerPrimary: playerPrimary,
                 playerSecondary: playerSecondary,
                 usesSolidPageBackground: true)
@@ -137,9 +184,9 @@ struct AppTheme {
 
     static let fallback = AppTheme(
         background: Theme.background, surface: Theme.surface, elevated: Theme.elevated,
-        accent: Theme.brandIndigo, secondary: Theme.secondary, border: Theme.border,
-        playerPrimary: Color(red: 0.22, green: 0.20, blue: 0.46),
-        playerSecondary: Color(red: 0.08, green: 0.08, blue: 0.14))
+        accent: Theme.accent, secondary: Theme.secondary, border: Theme.border,
+        playerPrimary: Color(hex: 0x3A2014),
+        playerSecondary: Color(hex: 0x121212))
 
     private static func color(hue: CGFloat, saturation: CGFloat, brightness: CGFloat) -> Color {
         Color(uiColor: UIColor(hue: hue, saturation: saturation, brightness: brightness, alpha: 1))

@@ -1,0 +1,285 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings &amp; Pro — MeloRoam</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#F96D2B',
+        'accent-soft': '#3A2014',
+        'success': '#34C759',
+        'warning': '#FF9F0A',
+        'error': '#FF453A',
+        'dark-primary': '#F96D2B',
+        'dark-on-primary': '#121212',
+        'dark-primary-container': '#3A2014',
+        'dark-surface': '#121212',
+        'dark-surface-dim': '#0D0D0D',
+        'dark-surface-container-low': '#181818',
+        'dark-surface-container': '#1E1E1E',
+        'dark-surface-container-high': '#282828',
+        'dark-surface-container-highest': '#333333',
+        'dark-on-surface': '#F5F5F5',
+        'dark-on-surface-variant': '#9A9A9A',
+        'dark-outline': '#6E6E73',
+        'dark-outline-variant': '#2C2C2E',
+        'dark-inverse-surface': '#F5F5F5',
+        'dark-inverse-on-surface': '#121212',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '28px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Text:wght@500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-dark-surface flex flex-col pb-40" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Header -->
+    <header class="px-page-margin pt-6 pb-gutter-md flex items-center justify-between">
+      <h1 data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-dark-on-surface">Settings</h1>
+      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface-variant">v1.0.0</span>
+    </header>
+
+    <main class="px-page-margin flex flex-col gap-gutter-xl">
+      <!-- One-Time Pro Unlock Card (No Subscription) -->
+      <section aria-label="MeloRoam Pro lifetime unlock">
+        <article class="p-gutter-xl rounded-xl bg-gradient-to-br from-dark-primary-container/60 via-dark-surface-container to-dark-surface-container border border-accent/50 flex flex-col gap-gutter-md">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-1 min-w-0">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-headline-md text-accent shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">workspace_premium</span>
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">MeloRoam Pro</h2>
+              </div>
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-accent-soft border border-accent/40 font-label text-label-sm text-accent shrink-0">Lifetime</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant truncate">Pay once, own forever</span>
+              </div>
+            </div>
+            <div class="flex flex-col items-end shrink-0">
+              <span data-design-text-token="headline-md" class="font-mono text-headline-md text-dark-on-surface tabular-nums">US$6.99</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">One-time</span>
+            </div>
+          </div>
+
+          <ul class="flex flex-col gap-gutter-xs pt-gutter-xs border-t border-dark-outline-variant">
+            <li class="flex items-center gap-gutter-sm pt-gutter-xs">
+              <span class="material-symbols-outlined text-title-md text-accent shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Unlimited songs, playlists &amp; folders</span>
+            </li>
+            <li class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md text-accent shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Exclusive player styles &amp; themes</span>
+            </li>
+          </ul>
+
+          <div class="flex flex-col items-center gap-gutter-sm pt-gutter-xs">
+            <a href="#unlock-pro" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full py-3 px-5 rounded-full bg-accent text-dark-on-primary hover:opacity-90 transition-opacity duration-state-change flex items-center justify-center gap-2">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">Unlock Pro · US$6.99</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+            <button type="button" class="text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Restore Purchases</span>
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <!-- Appearance Settings (inspired by reference Settings card) -->
+      <section aria-label="Appearance" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant uppercase tracking-wider px-1">Appearance</h2>
+        <div class="p-gutter-lg rounded-xl bg-dark-surface-container border border-dark-outline-variant flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Theme</span>
+            <div class="p-1 rounded-full bg-dark-surface-container-high border border-dark-outline-variant grid grid-cols-3 gap-1">
+              <button type="button" class="px-3 py-1 rounded-full bg-dark-inverse-surface text-dark-inverse-on-surface">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Dark</span>
+              </button>
+              <button type="button" class="px-3 py-1 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Light</span>
+              </button>
+              <button type="button" class="px-3 py-1 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">System</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="border-t border-dark-outline-variant pt-gutter-md flex items-center justify-between">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Language</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">English</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Playback & Metadata Toggles -->
+      <section aria-label="Library and playback preferences" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant uppercase tracking-wider px-1">Library</h2>
+        <div class="rounded-xl bg-dark-surface-container border border-dark-outline-variant divide-y divide-dark-outline-variant">
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-xs">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Artist Photos &amp; Bios</span>
+              <button id="artist-info-btn" type="button" aria-label="Artist info toggle details" aria-expanded="false" class="w-6 h-6 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md">info</span>
+              </button>
+            </div>
+            <button data-toggle="true" type="button" role="switch" aria-checked="true" aria-label="Artist Photos and Bios" class="relative inline-flex items-center justify-end w-12 h-7 rounded-full bg-accent p-1 shrink-0 transition-colors duration-state-change">
+              <span class="w-5 h-5 rounded-full bg-dark-inverse-surface"></span>
+            </button>
+          </div>
+
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Refresh Metadata</span>
+            <span class="material-symbols-outlined text-title-lg text-dark-on-surface-variant">chevron_right</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Support & Legal -->
+      <section aria-label="About and legal" class="flex flex-col gap-gutter-sm">
+        <div class="rounded-xl bg-dark-surface-container border border-dark-outline-variant divide-y divide-dark-outline-variant">
+          <a href="#rate" class="px-gutter-lg py-gutter-md flex items-center justify-between text-dark-on-surface hover:bg-dark-surface-container-high">
+            <span data-design-text-token="body-md" class="font-body text-body-md">Rate MeloRoam on App Store</span>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant">chevron_right</span>
+          </a>
+          <a href="#feedback" class="px-gutter-lg py-gutter-md flex items-center justify-between text-dark-on-surface hover:bg-dark-surface-container-high">
+            <span data-design-text-token="body-md" class="font-body text-body-md">Contact &amp; Feedback</span>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant">chevron_right</span>
+          </a>
+          <a href="#privacy" class="px-gutter-lg py-gutter-md flex items-center justify-between text-dark-on-surface hover:bg-dark-surface-container-high">
+            <span data-design-text-token="body-md" class="font-body text-body-md">Privacy Policy &amp; Terms</span>
+            <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant">chevron_right</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Persistent Floating Mini Player + Floating Pill Nav + Detached Search -->
+    <div class="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 px-page-margin pb-gutter-lg pt-gutter-sm flex flex-col gap-gutter-sm pointer-events-none">
+      <div class="pointer-events-auto px-gutter-md py-gutter-sm rounded-full bg-dark-surface-container-high/95 backdrop-blur-md border border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDcGyiVQy8Nj_b2mVqjub4tutRMCQwjBCiDrTHfFry5tKdSi3Q0Vj4AGGFr5WtnQGGG5OeP32yzFn567a3ArtENdMMwqbqm1uS4ftZZPt63hlveFei4J3E9hJSrKEK2NCUuKtlKapFiRgXMm_9IpSL7A2DDSWFkDginbNYfTULsoYFusk3G7mVJ2w8hWQJ1I2ve5trKNXmPbYOehmAGzyzRlZr3xFpI_bKJHg615CtEuuKhcDTCDRSJHQ" alt="Tokyo Rain" class="w-10 h-10 rounded-full object-cover shrink-0">
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface truncate">Tokyo Rain (24-bit)</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant truncate">Haruki Sato · FLAC</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button type="button" aria-label="Pause playback" class="w-9 h-9 rounded-full bg-dark-inverse-surface text-accent flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">pause</span>
+          </button>
+          <button type="button" aria-label="Next track" class="w-8 h-8 rounded-full text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg">skip_next</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="pointer-events-auto flex items-center justify-between gap-gutter-md">
+        <nav aria-label="Primary navigation" class="flex-1 p-1.5 rounded-full bg-dark-surface-container/95 backdrop-blur-md border border-dark-outline-variant grid grid-cols-3 gap-1">
+          <a href="#library" class="flex flex-col items-center gap-0.5 py-1.5 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-title-lg">library_music</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Library</span>
+          </a>
+          <a href="#playlist" class="flex flex-col items-center gap-0.5 py-1.5 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-title-lg">queue_music</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Playlist</span>
+          </a>
+          <a href="#settings" aria-current="page" class="flex flex-col items-center gap-0.5 py-1.5 rounded-full bg-dark-surface-container-high text-accent">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">settings</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span>
+          </a>
+        </nav>
+
+        <a href="#search" aria-label="Search library" class="w-14 h-14 rounded-full bg-dark-surface-container/95 backdrop-blur-md border border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container-high flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-headline-md">search</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var switches = document.querySelectorAll('button[data-toggle="true"]');
+      switches.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var isOn = btn.getAttribute('aria-checked') === 'true';
+          btn.setAttribute('aria-checked', isOn ? 'false' : 'true');
+          btn.classList.toggle('bg-accent', !isOn);
+          btn.classList.toggle('justify-end', !isOn);
+          btn.classList.toggle('bg-dark-surface-container-highest', isOn);
+        });
+      });
+      var proBtn = document.getElementById('pro-info-btn');
+      var proTip = document.getElementById('pro-info-tip');
+      if (proBtn && proTip) {
+        proBtn.addEventListener('click', function () {
+          var open = !proTip.hasAttribute('hidden');
+          if (open) proTip.setAttribute('hidden', ''); else proTip.removeAttribute('hidden');
+          proBtn.setAttribute('aria-expanded', open ? 'false' : 'true');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

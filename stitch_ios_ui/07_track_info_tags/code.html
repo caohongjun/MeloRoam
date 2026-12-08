@@ -1,0 +1,211 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>07 · Track Info &amp; Tags — MeloRoam</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#F96D2B',
+        'accent-soft': '#3A2014',
+        'success': '#34C759',
+        'warning': '#FF9F0A',
+        'error': '#FF453A',
+        'dark-primary': '#F96D2B',
+        'dark-on-primary': '#121212',
+        'dark-primary-container': '#3A2014',
+        'dark-surface': '#121212',
+        'dark-surface-dim': '#0D0D0D',
+        'dark-surface-container-low': '#181818',
+        'dark-surface-container': '#1E1E1E',
+        'dark-surface-container-high': '#282828',
+        'dark-surface-container-highest': '#333333',
+        'dark-on-surface': '#F5F5F5',
+        'dark-on-surface-variant': '#9A9A9A',
+        'dark-outline': '#6E6E73',
+        'dark-outline-variant': '#2C2C2E',
+        'dark-inverse-surface': '#F5F5F5',
+        'dark-inverse-on-surface': '#121212',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '28px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Text:wght@500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-dark-surface px-page-margin pt-5 pb-12 flex flex-col gap-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Contextual Top Bar -->
+    <header class="flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <button type="button" aria-label="Back to player" class="w-11 h-11 rounded-full bg-dark-surface-container border border-dark-outline-variant flex items-center justify-center text-dark-on-surface">
+          <span class="material-symbols-outlined text-headline-md">chevron_left</span>
+        </button>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Track Info &amp; Tags</h1>
+      </div>
+      <button type="button" class="px-4 py-2 rounded-full bg-dark-inverse-surface text-dark-inverse-on-surface hover:opacity-90 shrink-0">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Edit Tags</span>
+      </button>
+    </header>
+
+    <main class="flex flex-col gap-gutter-xl">
+      <!-- Track Summary Card -->
+      <section aria-label="Track summary">
+        <article class="p-gutter-lg rounded-xl bg-dark-surface-container border border-dark-outline-variant flex items-center gap-gutter-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDcGyiVQy8Nj_b2mVqjub4tutRMCQwjBCiDrTHfFry5tKdSi3Q0Vj4AGGFr5WtnQGGG5OeP32yzFn567a3ArtENdMMwqbqm1uS4ftZZPt63hlveFei4J3E9hJSrKEK2NCUuKtlKapFiRgXMm_9IpSL7A2DDSWFkDginbNYfTULsoYFusk3G7mVJ2w8hWQJ1I2ve5trKNXmPbYOehmAGzyzRlZr3xFpI_bKJHg615CtEuuKhcDTCDRSJHQ" alt="Tokyo Rain cover" class="w-16 h-16 rounded-lg object-cover shrink-0">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-accent">FLAC · 96kHz / 24-bit</span>
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface truncate">Tokyo Rain (24-bit)</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant truncate">Haruki Sato · Midnight Echoes</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Basic Metadata Tags (Non-destructive) -->
+      <section aria-label="Basic metadata tags" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between px-1">
+          <div class="flex items-center gap-gutter-xs">
+            <h2 data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant uppercase tracking-wider">Metadata Tags</h2>
+            <button id="tags-info-btn" type="button" aria-label="Tag editing info" aria-expanded="false" class="w-6 h-6 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md">info</span>
+            </button>
+          </div>
+          <button type="button" class="text-accent hover:opacity-80">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Restore</span>
+          </button>
+        </div>
+
+        <div id="tags-info-tip" hidden class="p-gutter-md rounded-lg bg-dark-surface-container-high border border-dark-outline-variant">
+          <p data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Edits are saved in MeloRoam&#39;s index and never modify original audio files.</p>
+        </div>
+
+        <ul class="rounded-xl bg-dark-surface-container border border-dark-outline-variant divide-y divide-dark-outline-variant">
+          <li class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Title</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface text-right">Tokyo Rain (24-bit)</span>
+          </li>
+          <li class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Artist</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface text-right">Haruki Sato</span>
+          </li>
+          <li class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Album</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface text-right">Midnight Echoes</span>
+          </li>
+          <li class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Album Artist</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface text-right">Haruki Sato</span>
+          </li>
+          <li class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Genre · Year</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface text-right tabular-nums">Ambient Electronic · 2024</span>
+          </li>
+          <li class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Track · Disc</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface tabular-nums">02 / 10 · Disc 1</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Audio & File Specifications -->
+      <section aria-label="Audio and file specifications" class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant uppercase tracking-wider px-1">Audio &amp; File Specs</h2>
+
+        <ul class="rounded-xl bg-dark-surface-container border border-dark-outline-variant divide-y divide-dark-outline-variant">
+          <li class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Format · Duration</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface tabular-nums">FLAC · 04:18</span>
+          </li>
+          <li class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Sample Rate · Bit Depth</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface tabular-nums">96,000 Hz · 24-bit</span>
+          </li>
+          <li class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Bitrate · Channels</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface tabular-nums">3,142 kbps · 2ch Stereo</span>
+          </li>
+          <li class="px-gutter-lg py-gutter-md flex flex-col gap-1">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">File Path</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface break-all">iCloud Drive / Hi-Res / Midnight Echoes / 02 Tokyo Rain.flac</span>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+  <script>
+    (function () {
+      var btn = document.getElementById('tags-info-btn');
+      var tip = document.getElementById('tags-info-tip');
+      if (btn && tip) {
+        btn.addEventListener('click', function () {
+          var open = !tip.hasAttribute('hidden');
+          if (open) tip.setAttribute('hidden', ''); else tip.removeAttribute('hidden');
+          btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

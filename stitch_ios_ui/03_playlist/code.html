@@ -1,0 +1,383 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Playlist — MeloRoam</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#F96D2B',
+        'accent-soft': '#3A2014',
+        'success': '#34C759',
+        'warning': '#FF9F0A',
+        'error': '#FF453A',
+        'dark-primary': '#F96D2B',
+        'dark-on-primary': '#121212',
+        'dark-primary-container': '#3A2014',
+        'dark-surface': '#121212',
+        'dark-surface-dim': '#0D0D0D',
+        'dark-surface-container-low': '#181818',
+        'dark-surface-container': '#1E1E1E',
+        'dark-surface-container-high': '#282828',
+        'dark-surface-container-highest': '#333333',
+        'dark-on-surface': '#F5F5F5',
+        'dark-on-surface-variant': '#9A9A9A',
+        'dark-outline': '#6E6E73',
+        'dark-outline-variant': '#2C2C2E',
+        'dark-inverse-surface': '#F5F5F5',
+        'dark-inverse-on-surface': '#121212',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '28px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Text:wght@500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-dark-surface flex flex-col pb-40" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Header: Title + New Group/Playlist Button -->
+    <header class="px-page-margin pt-6 pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <h1 data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-dark-on-surface">Playlist</h1>
+      <button data-component-id="button-icon-ghost" data-component-type="button" data-component-variant="icon" type="button" aria-label="New playlist group" class="w-11 h-11 rounded-full bg-dark-surface-container border border-dark-outline-variant text-accent hover:bg-dark-surface-container-high transition-colors duration-state-change flex items-center justify-center">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">add</span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-page-margin flex flex-col gap-gutter-xl">
+      <!-- Top Filter Pills (All, Favorites, Groups) -->
+      <section aria-label="Playlist group filters">
+        <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon">
+          <div role="tablist" aria-label="Filter playlists" class="flex items-center gap-gutter-sm overflow-x-auto pb-1">
+            <button role="tab" aria-selected="true" data-filter="all" class="shrink-0 px-4 py-2 rounded-full bg-dark-inverse-surface text-dark-inverse-on-surface">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">All</span>
+            </button>
+            <button role="tab" aria-selected="false" data-filter="favorites" class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-dark-surface-container text-dark-on-surface-variant border border-dark-outline-variant hover:text-dark-on-surface">
+              <span class="material-symbols-outlined text-title-md text-accent" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">favorite</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Favorites</span>
+            </button>
+            <button role="tab" aria-selected="false" data-filter="late-night" class="shrink-0 px-4 py-2 rounded-full bg-dark-surface-container text-dark-on-surface-variant border border-dark-outline-variant hover:text-dark-on-surface">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Late Night</span>
+            </button>
+            <button role="tab" aria-selected="false" data-filter="acoustic" class="shrink-0 px-4 py-2 rounded-full bg-dark-surface-container text-dark-on-surface-variant border border-dark-outline-variant hover:text-dark-on-surface">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Acoustic</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Middle Section: Featured Song / Playlist Cards -->
+      <section aria-label="Featured collections" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">Now &amp; Groups</h2>
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-dark-inverse-surface text-dark-inverse-on-surface hover:opacity-90">
+              <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Play</span>
+            </button>
+            <button type="button" aria-label="Shuffle queue" class="w-8 h-8 rounded-full bg-dark-surface-container border border-dark-outline-variant text-accent flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">shuffle</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-hidden -mx-page-margin">
+          <div id="group-carousel" class="flex items-center justify-center gap-gutter-md py-gutter-xs">
+            <!-- Left Peeking Card: Late Night -->
+            <article data-carousel-card="true" data-active="false" class="w-36 shrink-0 p-gutter-sm rounded-xl bg-dark-surface-container border border-dark-outline-variant scale-90 transition-transform duration-state-change cursor-pointer flex flex-col gap-gutter-xs">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrABXHLonBMXG_nHN4V-8j1pwjhoq3_wU7Q7K3RGFBuU791lIgJugOW7v-vY3U-i-7U3XKd0vKWcx-wccpKGmyIxu_Hjq6O_MVnZovixsvTYDRYTYR6ZjPAzCMGll-uFuLPpJeYqe564c3R2nlVyWvVKu5HaA5ZJCLnCVf0i6f7tHzUtI8vPSHEXhF31jg_zO4xyje_9PDzDIMbuQbDVlhtWRn1WNZem_PK0emNh71we8VaOx3DrtK8i8imfWjfBow" alt="Late Night cover" class="w-full aspect-square object-cover rounded-lg">
+              <div class="flex items-end justify-between gap-gutter-xs pt-gutter-xs">
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface truncate">Late Night</h3>
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant tabular-nums truncate">8 Songs</p>
+                </div>
+                <button data-fav-btn="true" type="button" aria-label="Favorite Late Night" aria-pressed="false" class="w-8 h-8 rounded-full bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface-variant hover:text-accent flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-md">favorite</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Center Active Enlarged Card: Queue -->
+            <article data-carousel-card="true" data-active="true" class="w-48 shrink-0 p-gutter-md rounded-xl bg-dark-surface-container-high border border-accent transition-transform duration-state-change cursor-pointer flex flex-col gap-gutter-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDcGyiVQy8Nj_b2mVqjub4tutRMCQwjBCiDrTHfFry5tKdSi3Q0Vj4AGGFr5WtnQGGG5OeP32yzFn567a3ArtENdMMwqbqm1uS4ftZZPt63hlveFei4J3E9hJSrKEK2NCUuKtlKapFiRgXMm_9IpSL7A2DDSWFkDginbNYfTULsoYFusk3G7mVJ2w8hWQJ1I2ve5trKNXmPbYOehmAGzyzRlZr3xFpI_bKJHg615CtEuuKhcDTCDRSJHQ" alt="Current Queue cover" class="w-full aspect-square object-cover rounded-lg">
+              <div class="flex items-end justify-between gap-gutter-xs pt-gutter-xs">
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface truncate">Queue</h3>
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant tabular-nums truncate">12 Songs</p>
+                </div>
+                <button data-fav-btn="true" type="button" aria-label="Favorite Current Queue" aria-pressed="true" class="w-9 h-9 rounded-full bg-dark-surface-container border border-dark-outline-variant text-accent flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">favorite</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Right Peeking Card: Acoustic -->
+            <article data-carousel-card="true" data-active="false" class="w-36 shrink-0 p-gutter-sm rounded-xl bg-dark-surface-container border border-dark-outline-variant scale-90 transition-transform duration-state-change cursor-pointer flex flex-col gap-gutter-xs">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDvpebGzFNOc8wR5mAvRyDy5B4rMjFTxzQJxaJ3XUBP850MQhJFKmi1WLz6nNOLfDrG4Rb_cvjgEmJin9pZtQ3qPW0JAeajofDuGaRBI0zFqy5VKZArnRTJSSElutDH3pZSFwsg1iN4KbrX5BG6eUWFFk3XVurpppn9EzBTnd7Ly6dY6DHYP80o2Xg1s2YSkTrrnjU3ty0MPqu-DhiY33Z9pxjZl6q0U9dS8X3GhxCd7x8aBRzJR0k28njdFe9n" alt="Acoustic Sessions cover" class="w-full aspect-square object-cover rounded-lg">
+              <div class="flex items-end justify-between gap-gutter-xs pt-gutter-xs">
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface truncate">Acoustic</h3>
+                  <p data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant tabular-nums truncate">16 Songs</p>
+                </div>
+                <button data-fav-btn="true" type="button" aria-label="Favorite Acoustic" aria-pressed="false" class="w-8 h-8 rounded-full bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface-variant hover:text-accent flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-md">favorite</span>
+                </button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Section: Track List -->
+      <section aria-label="Playlist tracks" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">Queue &amp; Tracks</h2>
+          <a href="#all-tracks" class="text-accent hover:opacity-80">
+            <span data-design-text-token="label-md" class="font-label text-label-md">See All</span>
+          </a>
+        </div>
+
+        <ul data-component-id="list-two-line" data-component-type="list" data-component-variant="two-line" class="rounded-xl bg-dark-surface-container border border-dark-outline-variant divide-y divide-dark-outline-variant overflow-hidden">
+          <!-- Track 1 (Active Playing) -->
+          <li class="px-gutter-lg py-gutter-md bg-dark-surface-container-high flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDcGyiVQy8Nj_b2mVqjub4tutRMCQwjBCiDrTHfFry5tKdSi3Q0Vj4AGGFr5WtnQGGG5OeP32yzFn567a3ArtENdMMwqbqm1uS4ftZZPt63hlveFei4J3E9hJSrKEK2NCUuKtlKapFiRgXMm_9IpSL7A2DDSWFkDginbNYfTULsoYFusk3G7mVJ2w8hWQJ1I2ve5trKNXmPbYOehmAGzyzRlZr3xFpI_bKJHg615CtEuuKhcDTCDRSJHQ" alt="Tokyo Rain cover" class="w-11 h-11 rounded-md object-cover shrink-0">
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-accent truncate">Tokyo Rain (24-bit)</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-accent tabular-nums truncate">Haruki Sato · 04:18</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <button data-fav-btn="true" type="button" aria-label="Remove Tokyo Rain from favorites" aria-pressed="true" class="w-9 h-9 rounded-full text-accent flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">favorite</span>
+              </button>
+              <button type="button" aria-label="More options for Tokyo Rain" class="w-9 h-9 rounded-full text-accent hover:text-dark-on-surface flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-lg">more_horiz</span>
+              </button>
+            </div>
+          </li>
+
+          <!-- Track 2 -->
+          <li class="px-gutter-lg py-gutter-md hover:bg-dark-surface-container-high transition-colors duration-state-change flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrABXHLonBMXG_nHN4V-8j1pwjhoq3_wU7Q7K3RGFBuU791lIgJugOW7v-vY3U-i-7U3XKd0vKWcx-wccpKGmyIxu_Hjq6O_MVnZovixsvTYDRYTYR6ZjPAzCMGll-uFuLPpJeYqe564c3R2nlVyWvVKu5HaA5ZJCLnCVf0i6f7tHzUtI8vPSHEXhF31jg_zO4xyje_9PDzDIMbuQbDVlhtWRn1WNZem_PK0emNh71we8VaOx3DrtK8i8imfWjfBow" alt="Neon Glass cover" class="w-11 h-11 rounded-md object-cover shrink-0">
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface truncate">Neon Glass</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant tabular-nums truncate">Haruki Sato · 03:54</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <button data-fav-btn="true" type="button" aria-label="Add Neon Glass to favorites" aria-pressed="false" class="w-9 h-9 rounded-full text-dark-on-surface-variant hover:text-accent flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md">favorite</span>
+              </button>
+              <button type="button" aria-label="More options for Neon Glass" class="w-9 h-9 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-lg">more_horiz</span>
+              </button>
+            </div>
+          </li>
+
+          <!-- Track 3 -->
+          <li class="px-gutter-lg py-gutter-md hover:bg-dark-surface-container-high transition-colors duration-state-change flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDvpebGzFNOc8wR5mAvRyDy5B4rMjFTxzQJxaJ3XUBP850MQhJFKmi1WLz6nNOLfDrG4Rb_cvjgEmJin9pZtQ3qPW0JAeajofDuGaRBI0zFqy5VKZArnRTJSSElutDH3pZSFwsg1iN4KbrX5BG6eUWFFk3XVurpppn9EzBTnd7Ly6dY6DHYP80o2Xg1s2YSkTrrnjU3ty0MPqu-DhiY33Z9pxjZl6q0U9dS8X3GhxCd7x8aBRzJR0k28njdFe9n" alt="Analog Dawn cover" class="w-11 h-11 rounded-md object-cover shrink-0">
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface truncate">Analog Dawn</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant tabular-nums truncate">Koto Ensemble · 05:12</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <button data-fav-btn="true" type="button" aria-label="Remove Analog Dawn from favorites" aria-pressed="true" class="w-9 h-9 rounded-full text-accent flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">favorite</span>
+              </button>
+              <button type="button" aria-label="More options for Analog Dawn" class="w-9 h-9 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-lg">more_horiz</span>
+              </button>
+            </div>
+          </li>
+
+          <!-- Track 4 -->
+          <li class="px-gutter-lg py-gutter-md hover:bg-dark-surface-container-high transition-colors duration-state-change flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAwrM60yqAxVmwWQvQmr1H52YwWSG7O7EPOQ4Kv8xTnrExQtLSusvPB-0Z1ZmN2i-iry5zGKFhP4sdc-eo6krKLR-embLa9sDmiCc9RWxckE1_1sJ2GFZ82NyVvn8FUOwjeJa1sAj4bgfOKtch30ZVy4Sie6KMytnP6UegjUXqU504DSkDHdLXjfzBQ26bkYbm7o3yL-czJbJXXrWPABCP-QbGgmxEVrYEKivKTtwRFUnQRkGOGm3oeq7JGoJIzaJw" alt="Shibuya Afterglow cover" class="w-11 h-11 rounded-md object-cover shrink-0">
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface truncate">Shibuya Afterglow</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant tabular-nums truncate">Mina Takahashi · 03:28</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <button data-fav-btn="true" type="button" aria-label="Add Shibuya Afterglow to favorites" aria-pressed="false" class="w-9 h-9 rounded-full text-dark-on-surface-variant hover:text-accent flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md">favorite</span>
+              </button>
+              <button type="button" aria-label="More options for Shibuya Afterglow" class="w-9 h-9 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-lg">more_horiz</span>
+              </button>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <!-- Persistent Floating Mini Player + Floating Pill Nav + Detached Search -->
+    <div class="fixed bottom-0 inset-x-0 max-w-md mx-auto z-30 px-page-margin pb-gutter-lg pt-gutter-sm flex flex-col gap-gutter-sm pointer-events-none">
+      <!-- Mini Player -->
+      <div class="pointer-events-auto px-gutter-md py-gutter-sm rounded-full bg-dark-surface-container-high/95 backdrop-blur-md border border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDcGyiVQy8Nj_b2mVqjub4tutRMCQwjBCiDrTHfFry5tKdSi3Q0Vj4AGGFr5WtnQGGG5OeP32yzFn567a3ArtENdMMwqbqm1uS4ftZZPt63hlveFei4J3E9hJSrKEK2NCUuKtlKapFiRgXMm_9IpSL7A2DDSWFkDginbNYfTULsoYFusk3G7mVJ2w8hWQJ1I2ve5trKNXmPbYOehmAGzyzRlZr3xFpI_bKJHg615CtEuuKhcDTCDRSJHQ" alt="Tokyo Rain" class="w-10 h-10 rounded-full object-cover shrink-0">
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface truncate">Tokyo Rain (24-bit)</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant truncate">Haruki Sato · FLAC</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button id="mini-play-btn" type="button" aria-label="Pause playback" class="w-9 h-9 rounded-full bg-dark-inverse-surface text-accent flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">pause</span>
+          </button>
+          <button type="button" aria-label="Next track" class="w-8 h-8 rounded-full text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg">skip_next</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Floating Bottom Navigation -->
+      <div class="pointer-events-auto flex items-center justify-between gap-gutter-md">
+        <nav aria-label="Primary navigation" class="flex-1 p-1.5 rounded-full bg-dark-surface-container/95 backdrop-blur-md border border-dark-outline-variant grid grid-cols-3 gap-1">
+          <a href="#library" class="flex flex-col items-center gap-0.5 py-1.5 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-title-lg">library_music</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Library</span>
+          </a>
+          <a href="#playlist" aria-current="page" class="flex flex-col items-center gap-0.5 py-1.5 rounded-full bg-dark-surface-container-high text-accent">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">queue_music</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Playlist</span>
+          </a>
+          <a href="#settings" class="flex flex-col items-center gap-0.5 py-1.5 rounded-full text-dark-on-surface-variant hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-title-lg">settings</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span>
+          </a>
+        </nav>
+
+        <a href="#search" aria-label="Search library" class="w-14 h-14 rounded-full bg-dark-surface-container/95 backdrop-blur-md border border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container-high flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-headline-md">search</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var miniBtn = document.getElementById('mini-play-btn');
+      if (miniBtn) {
+        miniBtn.addEventListener('click', function () {
+          var icon = miniBtn.querySelector('.material-symbols-outlined');
+          var isPaused = icon.textContent.trim() === 'pause';
+          icon.textContent = isPaused ? 'play_arrow' : 'pause';
+          miniBtn.setAttribute('aria-label', isPaused ? 'Play track' : 'Pause playback');
+        });
+      }
+
+      document.querySelectorAll('button[role="tab"][data-filter]').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          document.querySelectorAll('button[role="tab"][data-filter]').forEach(function (other) {
+            var active = other === tab;
+            other.setAttribute('aria-selected', active ? 'true' : 'false');
+            other.classList.toggle('bg-dark-inverse-surface', active);
+            other.classList.toggle('text-dark-inverse-on-surface', active);
+            other.classList.toggle('bg-dark-surface-container', !active);
+            other.classList.toggle('text-dark-on-surface-variant', !active);
+            other.classList.toggle('border', !active);
+            other.classList.toggle('border-dark-outline-variant', !active);
+          });
+        });
+      });
+
+      document.querySelectorAll('button[data-fav-btn="true"]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var isFav = btn.getAttribute('aria-pressed') === 'true';
+          btn.setAttribute('aria-pressed', isFav ? 'false' : 'true');
+          btn.classList.toggle('text-accent', !isFav);
+          btn.classList.toggle('text-dark-on-surface-variant', isFav);
+          var icon = btn.querySelector('.material-symbols-outlined');
+          if (icon) {
+            icon.style.fontVariationSettings = isFav ? '' : "'FILL' 1";
+          }
+        });
+      });
+
+      var carouselCards = document.querySelectorAll('[data-carousel-card="true"]');
+      carouselCards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          carouselCards.forEach(function (c) {
+            var active = c === card;
+            c.setAttribute('data-active', active ? 'true' : 'false');
+            c.className = active
+              ? 'w-48 shrink-0 p-gutter-md rounded-xl bg-dark-surface-container border border-accent transition-transform duration-state-change cursor-pointer flex flex-col gap-gutter-sm'
+              : 'w-36 shrink-0 p-gutter-sm rounded-xl bg-dark-surface-container border border-dark-outline-variant scale-90 transition-transform duration-state-change cursor-pointer flex flex-col gap-gutter-xs';
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

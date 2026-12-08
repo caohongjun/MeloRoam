@@ -1,0 +1,190 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search Input — MeloRoam</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#F96D2B',
+        'accent-soft': '#3A2014',
+        'success': '#34C759',
+        'warning': '#FF9F0A',
+        'error': '#FF453A',
+        'dark-primary': '#F96D2B',
+        'dark-on-primary': '#121212',
+        'dark-primary-container': '#3A2014',
+        'dark-surface': '#121212',
+        'dark-surface-dim': '#0D0D0D',
+        'dark-surface-container-low': '#181818',
+        'dark-surface-container': '#1E1E1E',
+        'dark-surface-container-high': '#282828',
+        'dark-surface-container-highest': '#333333',
+        'dark-on-surface': '#F5F5F5',
+        'dark-on-surface-variant': '#9A9A9A',
+        'dark-outline': '#6E6E73',
+        'dark-outline-variant': '#2C2C2E',
+        'dark-inverse-surface': '#F5F5F5',
+        'dark-inverse-on-surface': '#121212',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '28px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Text:wght@500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-dark-surface flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Empty Search Prompt (Centered above input + keyboard) -->
+    <main class="flex-1 px-page-margin flex flex-col items-center justify-center text-center gap-gutter-sm py-section">
+      <span class="material-symbols-outlined text-display-lg text-dark-on-surface-variant">search</span>
+      <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Search your library</h1>
+      <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant text-pretty">Find albums, artists and tracks.</p>
+    </main>
+
+    <!-- Floating Search Input + Close + iOS Dark Keyboard -->
+    <div class="w-full flex flex-col gap-gutter-md">
+      <!-- Search Pill + Detached Circular Close Button -->
+      <div class="px-page-margin flex items-center gap-gutter-md">
+        <div class="flex-1 px-gutter-lg py-gutter-md rounded-full bg-dark-surface-container border border-dark-outline-variant focus-within:border-accent flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-lg text-dark-on-surface shrink-0">search</span>
+          <span class="w-0.5 h-5 bg-accent rounded-full shrink-0" aria-hidden="true"></span>
+          <input id="active-search-input" type="search" placeholder="Albums, artists, tracks" aria-label="Search albums, artists, and tracks" autofocus class="w-full bg-transparent border-0 p-0 text-body-md font-body text-dark-on-surface placeholder:text-dark-on-surface-variant focus:ring-0">
+        </div>
+
+        <button id="close-search-btn" type="button" aria-label="Close search" class="w-12 h-12 rounded-full bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container-high flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-title-lg">close</span>
+        </button>
+      </div>
+
+      <!-- Simulated iOS Dark Keyboard -->
+      <section aria-label="On-screen keyboard" class="w-full rounded-t-xl bg-dark-surface-container-low border-t border-dark-outline-variant px-gutter-sm pt-gutter-md pb-gutter-xl flex flex-col gap-gutter-sm">
+        <!-- Row 1 -->
+        <div class="grid grid-cols-10 gap-1.5">
+          <button type="button" class="h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">Q</span></button>
+          <button type="button" class="h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">W</span></button>
+          <button type="button" class="h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">E</span></button>
+          <button type="button" class="h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">R</span></button>
+          <button type="button" class="h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">T</span></button>
+          <button type="button" class="h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">Y</span></button>
+          <button type="button" class="h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">U</span></button>
+          <button type="button" class="h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">I</span></button>
+          <button type="button" class="h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">O</span></button>
+          <button type="button" class="h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">P</span></button>
+        </div>
+
+        <!-- Row 2 -->
+        <div class="px-gutter-lg grid grid-cols-9 gap-1.5">
+          <button type="button" class="h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">A</span></button>
+          <button type="button" class="h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">S</span></button>
+          <button type="button" class="h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">D</span></button>
+          <button type="button" class="h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">F</span></button>
+          <button type="button" class="h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">G</span></button>
+          <button type="button" class="h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">H</span></button>
+          <button type="button" class="h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">J</span></button>
+          <button type="button" class="h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">K</span></button>
+          <button type="button" class="h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">L</span></button>
+        </div>
+
+        <!-- Row 3 -->
+        <div class="grid grid-cols-10 gap-1.5">
+          <button type="button" aria-label="Shift" class="col-span-1 h-10 rounded-sm bg-dark-surface-container-highest text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md">shift</span>
+          </button>
+          <button type="button" class="col-span-1 h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">Z</span></button>
+          <button type="button" class="col-span-1 h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">X</span></button>
+          <button type="button" class="col-span-1 h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">C</span></button>
+          <button type="button" class="col-span-1 h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">V</span></button>
+          <button type="button" class="col-span-1 h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">B</span></button>
+          <button type="button" class="col-span-1 h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">N</span></button>
+          <button type="button" class="col-span-1 h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center"><span data-design-text-token="title-md" class="font-body text-title-md">M</span></button>
+          <button type="button" aria-label="Backspace" class="col-span-2 h-10 rounded-sm bg-dark-surface-container-highest text-dark-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md">backspace</span>
+          </button>
+        </div>
+
+        <!-- Row 4 -->
+        <div class="grid grid-cols-10 gap-1.5">
+          <button type="button" class="col-span-2 h-10 rounded-sm bg-dark-surface-container-highest text-dark-on-surface flex items-center justify-center">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">123</span>
+          </button>
+          <button type="button" class="col-span-6 h-10 rounded-sm bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">space</span>
+          </button>
+          <button type="button" aria-label="Submit search" class="col-span-2 h-10 rounded-sm bg-accent text-dark-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg">search</span>
+          </button>
+        </div>
+
+        <!-- Bottom Globe + Mic -->
+        <div class="pt-gutter-xs px-gutter-md flex items-center justify-between text-dark-on-surface-variant">
+          <span class="material-symbols-outlined text-title-lg">language</span>
+          <span class="material-symbols-outlined text-title-lg">mic</span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+
+</body></html>

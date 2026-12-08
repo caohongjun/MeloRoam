@@ -1,3680 +1,3996 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "%@ could not be imported. Choose an audio file supported by your device.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ を読み込めませんでした。このデバイスで再生可能なオーディオファイルを選択してください。"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "·" : {
+      "shouldTranslate" : false
+    },
+    "“%@” is downloading from iCloud. Try again in a moment." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”を iCloud からダウンロード中です。しばらくしてからもう一度お試しください。"
           }
         }
       }
     },
-    "%@ couldn’t be added because Pro verification is currently unavailable.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "現在 Pro の購入状況を確認できないため、%@ を追加できませんでした。"
+    "“%@” is linked and up to date." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”は連携されており、最新の状態です。"
           }
         }
       }
+    },
+    "%@" : {
+
     },
-    "%@ looks empty, so no songs were removed. Unlink it in Settings to remove them.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ が空のように見えるため、曲は削除されていません。削除するには設定から連携を解除してください。"
+    "%@ / %@ songs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ / %2$@ songs"
           }
         }
       }
     },
-    "%@ not added (free library limit: %lld songs).": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ は追加されませんでした（無料プランの上限: %2$lld 曲）。"
+    "%@ could not be imported. Choose an audio file supported by your device." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ を読み込めませんでした。このデバイスで再生可能なオーディオファイルを選択してください。"
           }
         }
       }
     },
-    "%@ of %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$@ 中 %1$@"
+    "%@ couldn’t be added because Pro verification is currently unavailable." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在 Pro の購入状況を確認できないため、%@ を追加できませんでした。"
           }
         }
       }
     },
-    "%@ up next": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "次に再生: %@"
+    "%@ looks empty, so no songs were removed. Unlink it in Settings to remove them." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ が空のように見えるため、曲は削除されていません。削除するには設定から連携を解除してください。"
           }
         }
       }
-    },
-    "%@, %@": {
-      "shouldTranslate": false
-    },
-    "%lld": {
-      "shouldTranslate": false
     },
-    "%lld / %lld songs": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld / %2$lld 曲"
+    "%@ not added (free library limit: %lld songs)." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ は追加されませんでした（無料プランの上限: %2$lld 曲）。"
           }
         }
       }
     },
-    "%lld bit": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld bit"
+    "%@ of %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ 中 %1$@"
           }
         }
       }
     },
-    "%lld files couldn’t be checked": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 件のファイルを確認できませんでした"
+    "%@ up next" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次に再生: %@"
           }
         }
       }
     },
-    "%lld hr": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 時間"
+    "%lld / %lld songs" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld 曲"
           }
         }
       }
     },
-    "%lld hr %lld min": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld 時間 %2$lld 分"
+    "%lld bit" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld bit"
           }
         }
       }
     },
-    "%lld min": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 分"
+    "%lld files couldn’t be checked" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 件のファイルを確認できませんでした"
           }
         }
       }
     },
-    "%lld songs": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 曲"
+    "%lld hr" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 時間"
           }
         }
       }
     },
-    "0 min": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "0 分"
+    "%lld hr %lld min" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld 時間 %2$lld 分"
           }
         }
       }
     },
-    "1 file couldn’t be checked": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 件のファイルを確認できませんでした"
+    "%lld min" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 分"
           }
         }
       }
     },
-    "1 song": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 曲"
+    "%lld songs" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 曲"
           }
         }
       }
     },
-    "Actions for %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ のアクション"
+    "0 min" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 分"
           }
         }
       }
     },
-    "Active": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "適用中"
+    "1 file couldn’t be checked" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 件のファイルを確認できませんでした"
           }
         }
       }
     },
-    "Add": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "追加"
+    "1 song" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 曲"
           }
         }
       }
     },
-    "Add %lld": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 曲を追加"
+    "A–Z" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "昇順"
           }
         }
       }
     },
-    "Add Songs": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "曲を追加"
+    "Actions for %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ のアクション"
           }
         }
       }
     },
-    "Add music": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ミュージックを追加"
+    "Active" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "適用中"
           }
         }
       }
     },
-    "Add songs here, or choose Add to Playlist from any song’s menu.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ここから曲を追加するか、任意の曲のメニューから「プレイリストに追加」を選択します。"
+    "Add" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加"
           }
         }
       }
     },
-    "Add to Playlist": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレイリストに追加"
+    "Add %lld" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 曲を追加"
           }
         }
       }
     },
-    "Add to Queue": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "キューに追加"
+    "Add music" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミュージックを追加"
           }
         }
       }
     },
-    "Add to “%@”": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%@”に追加"
+    "Add Songs" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲を追加"
           }
         }
       }
     },
-    "Added": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "追加済み"
+    "Add songs here, or choose Add to Playlist from any song’s menu." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここから曲を追加するか、任意の曲のメニューから「プレイリストに追加」を選択します。"
           }
         }
       }
     },
-    "Added %lld.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 曲を追加しました。"
+    "Add to “%@”" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”に追加"
           }
         }
       }
     },
-    "Adding %lld of %lld from %@…": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%3$@ から %1$lld / %2$lld を追加中…"
+    "Add to Playlist" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリストに追加"
           }
         }
       }
     },
-    "Advanced duplicate management": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "高度な重複管理"
+    "Add to Queue" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キューに追加"
           }
         }
       }
     },
-    "Advanced duplicate management is included in MeloRoam Pro.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "高度な重複管理機能は MeloRoam Pro に含まれています。"
+    "Added" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加済み"
           }
         }
       }
     },
-    "Album": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アルバム"
+    "Added %lld." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 曲を追加しました。"
           }
         }
       }
     },
-    "Album Info": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アルバム情報"
+    "Adding %lld of %lld from %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%3$@ から %1$lld / %2$lld を追加中…"
           }
         }
       }
     },
-    "Album actions": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アルバムのアクション"
+    "Advanced duplicate management" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高度な重複管理"
           }
         }
       }
     },
-    "Album artist": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アルバムアーティスト"
+    "Advanced duplicate management is included in MeloRoam Pro." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高度な重複管理機能は MeloRoam Pro に含まれています。"
           }
         }
       }
     },
-    "Album removed": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アルバムが削除されました"
+    "Album" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アルバム"
           }
         }
       }
     },
-    "Albums": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アルバム"
+    "Album actions" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アルバムのアクション"
           }
         }
       }
     },
-    "Albums, artists, tracks": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アルバム、アーティスト、トラック"
+    "Album artist" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アルバムアーティスト"
           }
         }
       }
     },
-    "All": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "すべて"
+    "Album Info" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アルバム情報"
           }
         }
       }
     },
-    "All clean": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重複はありません"
+    "Album removed" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アルバムが削除されました"
           }
         }
       }
     },
-    "And %lld more items couldn’t be read.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ほか %lld 件を読み込めませんでした。"
+    "Albums" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アルバム"
           }
         }
       }
     },
-    "Appearance": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "外観"
+    "Albums, artists, tracks" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アルバム、アーティスト、トラック"
           }
         }
       }
     },
-    "Appearance Mode": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "外観モード"
+    "All" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて"
           }
         }
       }
     },
-    "Apply %@ · Unlock Pro": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ を適用 · Pro を解除"
+    "All clean" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重複はありません"
           }
         }
       }
     },
-    "Artist": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アーティスト"
+    "And %lld more items couldn’t be read." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほか %lld 件を読み込めませんでした。"
           }
         }
       }
     },
-    "Artist Info": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アーティスト情報"
+    "Appearance" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外観"
           }
         }
       }
     },
-    "Artist actions": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アーティストのアクション"
+    "Appearance Mode" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外観モード"
           }
         }
       }
     },
-    "Artist unavailable": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アーティスト情報を表示できません"
+    "Apply %@ · Unlock Pro" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ を適用 · Pro を解除"
           }
         }
       }
     },
-    "Artists": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アーティスト"
+    "Artist" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーティスト"
           }
         }
       }
     },
-    "Artists appear here once you import their music.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ミュージックを読み込むと、ここにアーティストが表示されます。"
+    "Artist actions" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーティストのアクション"
           }
         }
       }
     },
-    "Audio": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "オーディオ"
+    "Artist Info" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーティスト情報"
           }
         }
       }
     },
-    "Audio playback could not start. Try again.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "オーディオを再生できませんでした。もう一度お試しください。"
+    "Artist unavailable" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーティスト情報を表示できません"
           }
         }
       }
     },
-    "A–Z": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "昇順"
+    "Artists" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーティスト"
           }
         }
       }
     },
-    "Bit depth": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ビット深度"
+    "Artists appear here once you import their music." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミュージックを読み込むと、ここにアーティストが表示されます。"
           }
         }
       }
     },
-    "Cancel": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "キャンセル"
+    "Audio" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オーディオ"
           }
         }
       }
     },
-    "Can’t be opened. Tap to reconnect it.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "開けません。タップして再接続してください。"
+    "Audio playback could not start. Try again." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オーディオを再生できませんでした。もう一度お試しください。"
           }
         }
       }
     },
-    "Channels": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "チャンネル"
+    "Bit depth" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ビット深度"
           }
         }
       }
     },
-    "Checked %lld of %lld songs": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$lld 曲中 %1$lld 曲を確認済み"
+    "Can’t be opened. Tap to reconnect it." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開けません。タップして再接続してください。"
           }
         }
       }
     },
-    "Checking %lld of %lld in %@…": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%3$@ 内の %2$lld 曲中 %1$lld 曲を確認中…"
+    "Cancel" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャンセル"
           }
         }
       }
     },
-    "Checking existing songs…": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "既存の曲を確認中…"
+    "Channels" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャンネル"
           }
         }
       }
     },
-    "Checking for duplicates": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重複を確認中"
+    "Checked %lld of %lld songs" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld 曲中 %1$lld 曲を確認済み"
           }
         }
       }
     },
-    "Checking…": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "確認中…"
+    "Checking %lld of %lld in %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%3$@ 内の %2$lld 曲中 %1$lld 曲を確認中…"
           }
         }
       }
     },
-    "Choose Play Next or Add to Queue from any song’s menu.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "任意の曲のメニューから「次に再生」または「キューに追加」を選択してください。"
+    "Checking existing songs…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "既存の曲を確認中…"
           }
         }
       }
     },
-    "Choose how your Now Playing artwork looks.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再生中画面のアートワーク表示を選択します。"
+    "Checking for duplicates" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重複を確認中"
           }
         }
       }
     },
-    "Choose lyrics version": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "歌詞のバージョンを選択"
+    "Checking…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認中…"
           }
         }
       }
     },
-    "Classic": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "クラシック"
+    "Choose how your Now Playing artwork looks." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生中画面のアートワーク表示を選択します。"
           }
         }
       }
     },
-    "Clear": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "消去"
+    "Choose lyrics version" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞のバージョンを選択"
           }
         }
       }
     },
-    "Clear Up Next": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再生待ちを消去"
+    "Choose Play Next or Add to Queue from any song’s menu." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任意の曲のメニューから「次に再生」または「キューに追加」を選択してください。"
           }
         }
       }
     },
-    "Close player": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレーヤーを閉じる"
+    "Classic" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クラシック"
           }
         }
       }
     },
-    "Color Theme": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "カラーテーマ"
+    "Clear" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "消去"
           }
         }
       }
     },
-    "Contact / Feedback": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "お問い合わせ / フィードバック"
+    "Clear Up Next" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生待ちを消去"
           }
         }
       }
     },
-    "Copies in MeloRoam are deleted. Copies in linked folders are only hidden from your library.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MeloRoam 内のコピーは削除されます。連携フォルダ内のファイルはライブラリから非表示になるだけです。"
+    "Close player" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレーヤーを閉じる"
           }
         }
       }
     },
-    "Couldn't load lyrics": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "歌詞を読み込めませんでした"
+    "Color Theme" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カラーテーマ"
           }
         }
       }
     },
-    "Couldn’t check duplicates": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重複を確認できませんでした"
+    "Contact / Feedback" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お問い合わせ / フィードバック"
           }
         }
       }
     },
-    "Couldn’t check existing songs: %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "既存の曲を確認できませんでした: %@"
+    "Copies in MeloRoam are deleted. Copies in linked folders are only hidden from your library." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MeloRoam 内のコピーは削除されます。連携フォルダ内のファイルはライブラリから非表示になるだけです。"
           }
         }
       }
     },
-    "Couldn’t refresh %@.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ を更新できませんでした。"
+    "Couldn’t check duplicates" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重複を確認できませんでした"
           }
         }
       }
     },
-    "Couldn’t restore purchases. Check your connection and try again.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "購入を復元できませんでした。通信環境をご確認のうえ、もう一度お試しください。"
+    "Couldn’t check existing songs: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "既存の曲を確認できませんでした: %@"
           }
         }
       }
     },
-    "Create a playlist, then add songs from any song’s menu.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレイリストを作成して、任意の曲のメニューから曲を追加しましょう。"
+    "Couldn't load lyrics" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞を読み込めませんでした"
           }
         }
       }
     },
-    "Created": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "作成日"
+    "Couldn’t refresh %@." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ を更新できませんでした。"
           }
         }
       }
     },
-    "DISC %lld": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ディスク %lld"
+    "Couldn’t restore purchases. Check your connection and try again." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入を復元できませんでした。通信環境をご確認のうえ、もう一度お試しください。"
           }
         }
       }
     },
-    "Dark": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ダーク"
+    "Create a playlist, then add songs from any song’s menu." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリストを作成して、任意の曲のメニューから曲を追加しましょう。"
           }
         }
       }
     },
-    "Deep navy canvas with crisp blue accents": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "深いネイビーの背景と鮮やかなブルーのアクセント"
+    "Created" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作成日"
           }
         }
       }
     },
-    "Default": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "デフォルト"
+    "Dark" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダーク"
           }
         }
       }
     },
-    "Delete": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "削除"
+    "Deep navy canvas with crisp blue accents" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深いネイビーの背景と鮮やかなブルーのアクセント"
           }
         }
       }
     },
-    "Delete Playlist": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレイリストを削除"
+    "Default" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デフォルト"
           }
         }
       }
     },
-    "Delete “%@”?": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%@”を削除しますか？"
+    "Delete" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除"
           }
         }
       }
     },
-    "Disc": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ディスク"
+    "Delete “%@”?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”を削除しますか？"
           }
         }
       }
     },
-    "Done": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "完了"
+    "Delete Playlist" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリストを削除"
           }
         }
       }
     },
-    "Downloading %@ from iCloud; they’ll be added on the next scan.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ を iCloud からダウンロード中です。次回のスキャン時に追加されます。"
+    "Disc" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ディスク"
           }
         }
       }
     },
-    "Duplicate Review": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重複の整理"
+    "DISC %@" : {
+
+    },
+    "DISC %lld" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ディスク %lld"
           }
         }
       }
     },
-    "Duplicates": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重複"
+    "Done" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了"
           }
         }
       }
     },
-    "Duration": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再生時間"
+    "Downloading %@ from iCloud; they’ll be added on the next scan." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ を iCloud からダウンロード中です。次回のスキャン時に追加されます。"
           }
         }
       }
     },
-    "Edit": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "編集"
+    "Duplicate Review" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重複の整理"
           }
         }
       }
     },
-    "Edit Order": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "並び替え"
+    "Duplicates" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重複"
           }
         }
       }
     },
-    "Edit Track": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "トラックを編集"
+    "Duration" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生時間"
           }
         }
       }
     },
-    "Empty": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "空です"
+    "Edit" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編集"
           }
         }
       }
     },
-    "Exclusive color themes are included in MeloRoam Pro.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "限定カラーテーマは MeloRoam Pro に含まれています。"
+    "Edit Order" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並び替え"
           }
         }
       }
     },
-    "Exclusive player styles & themes": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "限定プレーヤースタイル＆テーマ"
+    "Edit Track" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トラックを編集"
           }
         }
       }
     },
-    "Failed %lld.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 件に失敗しました。"
+    "Empty" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空です"
           }
         }
       }
     },
-    "Favorite": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "お気に入り"
+    "Exclusive color themes are included in MeloRoam Pro." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "限定カラーテーマは MeloRoam Pro に含まれています。"
           }
         }
       }
     },
-    "Favorites": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "お気に入り"
+    "Exclusive player styles & themes" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "限定プレーヤースタイル＆テーマ"
           }
         }
       }
     },
-    "File size": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ファイルサイズ"
+    "Failed %lld." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 件に失敗しました。"
           }
         }
       }
     },
-    "Filename": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ファイル名"
+    "Favorite" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お気に入り"
           }
         }
       }
     },
-    "Files": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ファイル"
+    "Favorites" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お気に入り"
           }
         }
       }
     },
-    "Find albums, artists and tracks.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アルバム、アーティスト、トラックを検索します。"
+    "File size" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルサイズ"
           }
         }
       }
     },
-    "Find identical files and reclaim storage with MeloRoam Pro.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MeloRoam Pro で重複ファイルを見つけて空き容量を増やしましょう。"
+    "Filename" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイル名"
           }
         }
       }
     },
-    "Finding music…": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ミュージックを検索中…"
+    "Files" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイル"
           }
         }
       }
     },
-    "Folder actions": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "フォルダのアクション"
+    "Find albums, artists and tracks." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アルバム、アーティスト、トラックを検索します。"
           }
         }
       }
     },
-    "Follow lyrics": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "歌詞に追従"
+    "Find identical files and reclaim storage with MeloRoam Pro." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MeloRoam Pro で重複ファイルを見つけて空き容量を増やしましょう。"
           }
         }
       }
     },
-    "Format": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "フォーマット"
+    "Finding music…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミュージックを検索中…"
           }
         }
       }
     },
-    "Free": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無料"
+    "Folder actions" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダのアクション"
           }
         }
       }
     },
-    "Free Plan": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無料プラン"
+    "Follow lyrics" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞に追従"
           }
         }
       }
     },
-    "Free libraries can include up to 3 custom playlists.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無料プランではカスタムプレイリストを 3 つまで作成できます。"
+    "Format" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォーマット"
           }
         }
       }
     },
-    "Free libraries can link 1 music folder.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無料プランではミュージックフォルダを 1 つまで連携できます。"
+    "Free" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料"
           }
         }
       }
     },
-    "Free limit of 100 songs reached. Upgrade to Pro to sync the remaining songs.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無料プランの上限（100 曲）に達しました。残りの曲を同期するには Pro にアップグレードしてください。"
+    "Free libraries can include up to 3 custom playlists." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料プランではカスタムプレイリストを 3 つまで作成できます。"
           }
         }
       }
     },
-    "Genre": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ジャンル"
+    "Free libraries can link 1 music folder." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料プランではミュージックフォルダを 1 つまで連携できます。"
           }
         }
       }
     },
-    "Genres": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ジャンル"
+    "Free limit of 100 songs reached. Upgrade to Pro to sync the remaining songs." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料プランの上限（100 曲）に達しました。残りの曲を同期するには Pro にアップグレードしてください。"
           }
         }
       }
     },
-    "Go to": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "移動"
+    "Free Plan" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料プラン"
           }
         }
       }
     },
-    "Go to Album": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アルバムへ移動"
+    "Genre" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ジャンル"
           }
         }
       }
     },
-    "Go to Artist": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アーティストへ移動"
+    "Genres" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ジャンル"
           }
         }
       }
     },
-    "Identical files": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "同一ファイル"
+    "Go to" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移動"
           }
         }
       }
     },
-    "Import Music": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ミュージックを読み込む"
+    "Go to Album" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アルバムへ移動"
           }
         }
       }
     },
-    "Import local audio files or link a music folder to listen offline.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ローカルのオーディオファイルを読み込むか、ミュージックフォルダを連携してオフラインで聴きましょう。"
+    "Go to Artist" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーティストへ移動"
           }
         }
       }
     },
-    "Import music": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ミュージックを読み込む"
+    "Identical files" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同一ファイル"
           }
         }
       }
     },
-    "Import music and MeloRoam will look for identical copies.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ミュージックを読み込むと、MeloRoam が同一ファイルのコピーを自動検出します。"
+    "Import local audio files or link a music folder to listen offline." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ローカルのオーディオファイルを読み込むか、ミュージックフォルダを連携してオフラインで聴きましょう。"
           }
         }
       }
     },
-    "Import music by this artist to view their albums.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このアーティストのアルバムを表示するにはミュージックを読み込んでください。"
+    "Import music" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミュージックを読み込む"
           }
         }
       }
     },
-    "Import music first, then add songs here.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "先にミュージックを読み込んでから、ここに追加してください。"
+    "Import Music" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミュージックを読み込む"
           }
         }
       }
     },
-    "Import music in Settings, then add it here.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "設定からミュージックを読み込んでから、ここに追加してください。"
+    "Import music and MeloRoam will look for identical copies." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミュージックを読み込むと、MeloRoam が同一ファイルのコピーを自動検出します。"
           }
         }
       }
     },
-    "Import music to search your albums, artists and tracks.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アルバム、アーティスト、トラックを検索するにはミュージックを読み込んでください。"
+    "Import music by this artist to view their albums." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアーティストのアルバムを表示するにはミュージックを読み込んでください。"
           }
         }
       }
     },
-    "Import music, then gather songs into playlists.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ミュージックを読み込んで、お気に入りの曲をプレイリストにまとめましょう。"
+    "Import music first, then add songs here." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先にミュージックを読み込んでから、ここに追加してください。"
           }
         }
       }
     },
-    "Import songs from Files and they’ll appear here, grouped by album.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「ファイル」から曲を読み込むと、アルバムごとにここに表示されます。"
+    "Import music in Settings, then add it here." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定からミュージックを読み込んでから、ここに追加してください。"
           }
         }
       }
     },
-    "Import songs from Files to start listening.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「ファイル」から曲を読み込んで再生を始めましょう。"
+    "Import music to search your albums, artists and tracks." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アルバム、アーティスト、トラックを検索するにはミュージックを読み込んでください。"
           }
         }
       }
     },
-    "Importing %lld of %lld…": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$lld 件中 %1$lld 件を読み込み中…"
+    "Import music, then gather songs into playlists." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミュージックを読み込んで、お気に入りの曲をプレイリストにまとめましょう。"
           }
         }
       }
     },
-    "Importing…": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "読み込み中…"
+    "Import songs from Files and they’ll appear here, grouped by album." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ファイル」から曲を読み込むと、アルバムごとにここに表示されます。"
           }
         }
       }
     },
-    "Its file is deleted from MeloRoam’s music folder.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ファイルは MeloRoam のミュージックフォルダから削除されます。"
+    "Import songs from Files to start listening." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ファイル」から曲を読み込んで再生を始めましょう。"
           }
         }
       }
     },
-    "Its songs are removed from MeloRoam and from your playlists. The files stay in the folder.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "曲は MeloRoam とプレイリストから削除されます。元のファイルはフォルダに残ります。"
+    "Importing %lld of %lld…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld 件中 %1$lld 件を読み込み中…"
           }
         }
       }
     },
-    "Keep the oldest copy of each identical file and remove the extras.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "各同一ファイルのうち最も古いコピーを残し、重複分を削除します。"
+    "Importing…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込み中…"
           }
         }
       }
     },
-    "Kept": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保持"
+    "Its file is deleted from MeloRoam’s music folder." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルは MeloRoam のミュージックフォルダから削除されます。"
           }
         }
       }
     },
-    "LYRICS": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "歌詞"
+    "its folder" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元のフォルダ"
           }
         }
       }
     },
-    "Library": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ライブラリ"
+    "Its songs are removed from MeloRoam and from your playlists. The files stay in the folder." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲は MeloRoam とプレイリストから削除されます。元のファイルはフォルダに残ります。"
           }
         }
       }
     },
-    "Library unavailable": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ライブラリを利用できません"
+    "Keep the oldest copy of each identical file and remove the extras." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各同一ファイルのうち最も古いコピーを残し、重複分を削除します。"
           }
         }
       }
     },
-    "Light": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ライト"
+    "Kept" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保持"
           }
         }
       }
     },
-    "Link Folder": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "フォルダを連携"
+    "Library" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリ"
           }
         }
       }
     },
-    "Link Folder…": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "フォルダを連携…"
+    "Library unavailable" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリを利用できません"
           }
         }
       }
     },
-    "Link a Folder": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "フォルダを連携"
+    "Light" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライト"
           }
         }
       }
     },
-    "Linked folder": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "連携フォルダ"
+    "Link a Folder" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダを連携"
           }
         }
       }
     },
-    "Loading lyrics": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "歌詞を読み込み中"
+    "Link Folder" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダを連携"
           }
         }
       }
     },
-    "Loading price…": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "価格を取得中…"
+    "Link Folder…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダを連携…"
           }
         }
       }
     },
-    "Local Library · Lossless": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ローカルライブラリ · ロスレス"
+    "Linked folder" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連携フォルダ"
           }
         }
       }
     },
-    "Location": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保存場所"
+    "Loading lyrics" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞を読み込み中"
           }
         }
       }
     },
-    "Longest first": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "長い順"
+    "Loading price…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "価格を取得中…"
           }
         }
       }
     },
-    "Lyrics": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "歌詞"
+    "Local Library · Lossless" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ローカルライブラリ · ロスレス"
           }
         }
       }
     },
-    "Lyrics version": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "歌詞バージョン"
+    "Location" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存場所"
           }
         }
       }
     },
-    "Lyrics · %@ · %lld": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "歌詞 · %1$@ · %2$lld"
+    "Longest first" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長い順"
           }
         }
       }
-    },
-    "MP3 · FLAC · M4A · WAV · ALAC": {
-      "shouldTranslate": false
-    },
-    "MeloRoam": {
-      "shouldTranslate": false
-    },
-    "MeloRoam Pro": {
-      "shouldTranslate": false
     },
-    "MeloRoam Pro has been restored.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MeloRoam Pro が復元されました。"
+    "Lyrics" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞"
           }
         }
       }
     },
-    "MeloRoam can’t open “%@”. Reconnect it in Settings → Music Folders.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MeloRoam は“%@”を開けません。「設定」→「ミュージックフォルダ」から再接続してください。"
+    "LYRICS" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞"
           }
         }
       }
     },
-    "MeloRoam couldn’t open your music. Restart the app to try again.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ミュージックを開けませんでした。アプリを再起動してもう一度お試しください。"
+    "Lyrics · %@ · %lld" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞 · %1$@ · %2$lld"
           }
         }
       }
     },
-    "MeloRoam includes open-source software licensed under the MIT License.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MeloRoam には MIT ライセンスの下で公開されているオープンソースソフトウェアが含まれています。"
+    "Lyrics version" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞バージョン"
           }
         }
       }
     },
-    "MeloRoam keeps your edits when you refresh metadata. The audio file isn’t modified.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "メタデータを再読み込みしても、編集した内容は MeloRoam 内に保持されます。オーディオファイル自体は変更されません。"
+    "MeloRoam can’t open “%@”. Reconnect it in Settings → Music Folders." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MeloRoam は“%@”を開けません。「設定」→「ミュージックフォルダ」から再接続してください。"
           }
         }
       }
     },
-    "MeloRoam’s folders couldn’t be set up: %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MeloRoam のフォルダを準備できませんでした: %@"
+    "MeloRoam couldn’t open your music. Restart the app to try again." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミュージックを開けませんでした。アプリを再起動してもう一度お試しください。"
           }
         }
       }
     },
-    "MeloRoam’s music folder couldn’t be scanned: %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MeloRoam のミュージックフォルダをスキャンできませんでした: %@"
+    "MeloRoam includes open-source software licensed under the MIT License." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MeloRoam には MIT ライセンスの下で公開されているオープンソースソフトウェアが含まれています。"
           }
         }
       }
     },
-    "MeloRoam’s music folder is up to date.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MeloRoam のミュージックフォルダは最新の状態です。"
+    "MeloRoam keeps your edits when you refresh metadata. The audio file isn’t modified." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メタデータを再読み込みしても、編集した内容は MeloRoam 内に保持されます。オーディオファイル自体は変更されません。"
           }
         }
       }
     },
-    "Midnight": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ミッドナイト"
+    "MeloRoam Pro" : {
+      "shouldTranslate" : false
+    },
+    "MeloRoam Pro has been restored." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MeloRoam Pro が復元されました。"
           }
         }
       }
     },
-    "Midnight Echoes": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "真夜中のエコー"
+    "MeloRoam’s folders couldn’t be set up: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MeloRoam のフォルダを準備できませんでした: %@"
           }
         }
       }
     },
-    "Music": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ミュージック"
+    "MeloRoam’s music folder couldn’t be scanned: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MeloRoam のミュージックフォルダをスキャンできませんでした: %@"
           }
         }
       }
     },
-    "Music Folders": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ミュージックフォルダ"
+    "MeloRoam’s music folder is up to date." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MeloRoam のミュージックフォルダは最新の状態です。"
           }
         }
       }
     },
-    "Music metadata couldn’t be refreshed: %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ミュージックのメタデータを更新できませんでした: %@"
+    "Midnight" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミッドナイト"
           }
         }
       }
     },
-    "New Playlist": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新規プレイリスト"
+    "Midnight Echoes" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "真夜中のエコー"
           }
         }
       }
+    },
+    "MP3 · FLAC · M4A · WAV · ALAC" : {
+      "shouldTranslate" : false
     },
-    "New Playlist…": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新規プレイリスト…"
+    "Music" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミュージック"
           }
         }
       }
     },
-    "Newest first": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新しい順"
+    "Music Folders" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミュージックフォルダ"
           }
         }
       }
     },
-    "Next track": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "次のトラック"
+    "Music metadata couldn’t be refreshed: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミュージックのメタデータを更新できませんでした: %@"
           }
         }
       }
     },
-    "No albums yet": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アルバムがありません"
+    "New Playlist" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新規プレイリスト"
           }
         }
       }
     },
-    "No artists yet": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アーティストがいません"
+    "New Playlist…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新規プレイリスト…"
           }
         }
       }
     },
-    "No copies removed. The library may have changed.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "コピーは削除されませんでした。ライブラリが変更された可能性があります。"
+    "Newest first" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい順"
           }
         }
       }
     },
-    "No duplicates": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重複なし"
+    "Next track" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次のトラック"
           }
         }
       }
     },
-    "No favorites yet": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "お気に入りがありません"
+    "No albums yet" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アルバムがありません"
           }
         }
       }
     },
-    "No lyrics available": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "歌詞がありません"
+    "No artists yet" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーティストがいません"
           }
         }
       }
     },
-    "No playlists yet": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレイリストがありません"
+    "No copies removed. The library may have changed." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コピーは削除されませんでした。ライブラリが変更された可能性があります。"
           }
         }
       }
     },
-    "No previous MeloRoam Pro purchase was found for this Apple Account.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この Apple Account には過去の MeloRoam Pro 購入履歴が見つかりませんでした。"
+    "No duplicates" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重複なし"
           }
         }
       }
     },
-    "No song MeloRoam could read has a second copy.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "読み取り可能な曲の中に重複コピーはありませんでした。"
+    "No favorites yet" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お気に入りがありません"
           }
         }
       }
     },
-    "No song in your library has a second copy.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ライブラリ内に重複コピーのある曲はありません。"
+    "No lyrics available" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞がありません"
           }
         }
       }
     },
-    "No songs to check": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "確認できる曲がありません"
+    "No playlists yet" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリストがありません"
           }
         }
       }
     },
-    "No songs were selected.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "曲が選択されていません。"
+    "No previous MeloRoam Pro purchase was found for this Apple Account." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この Apple Account には過去の MeloRoam Pro 購入履歴が見つかりませんでした。"
           }
         }
       }
     },
-    "No songs yet": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "曲がありません"
+    "No song in your library has a second copy." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリ内に重複コピーのある曲はありません。"
           }
         }
       }
     },
-    "None": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "なし"
+    "No song MeloRoam could read has a second copy." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み取り可能な曲の中に重複コピーはありませんでした。"
           }
         }
       }
     },
-    "Nothing to search": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "検索対象がありません"
+    "No songs to check" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認できる曲がありません"
           }
         }
       }
     },
-    "Nothing up next": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再生待ちの曲はありません"
+    "No songs were selected." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲が選択されていません。"
           }
         }
       }
     },
-    "Now playing": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再生中"
+    "No songs yet" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲がありません"
           }
         }
       }
     },
-    "Now playing: %@ by %@. Open player": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再生中: %1$@（%2$@）。プレーヤーを開く"
+    "None" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "なし"
           }
         }
       }
     },
-    "OK": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OK"
+    "Nothing to search" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "検索対象がありません"
           }
         }
       }
     },
-    "Off": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "オフ"
+    "Nothing up next" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生待ちの曲はありません"
           }
         }
       }
     },
-    "Oldest first": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "古い順"
+    "Now playing" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生中"
           }
         }
       }
     },
-    "On": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "オン"
+    "Now playing: %@ by %@. Open player" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生中: %1$@（%2$@）。プレーヤーを開く"
           }
         }
       }
     },
-    "One-time purchase active · %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "買い切りプラン有効 · %@"
+    "Off" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフ"
           }
         }
       }
     },
-    "One-time purchase. No subscription.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "買い切り（サブスクリプションなし）。"
+    "OK" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         }
       }
     },
-    "Open album page": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アルバムページを開く"
+    "Oldest first" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "古い順"
           }
         }
       }
     },
-    "Open artist page": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アーティストページを開く"
+    "On" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オン"
           }
         }
       }
     },
-    "Open lyrics": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "歌詞を開く"
+    "One-time purchase active · %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "買い切りプラン有効 · %@"
           }
         }
       }
     },
-    "Open play queue": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再生キューを開く"
+    "One-time purchase. No subscription." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "買い切り（サブスクリプションなし）。"
           }
         }
       }
     },
-    "Open-source Licenses": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "オープンソースライセンス"
+    "Open album page" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アルバムページを開く"
           }
         }
       }
     },
-    "Order": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "並び順"
+    "Open artist page" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーティストページを開く"
           }
         }
       }
     },
-    "PRO": {
-      "shouldTranslate": false
-    },
-    "Pause": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一時停止"
+    "Open lyrics" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞を開く"
           }
         }
       }
     },
-    "Paused": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一時停止中"
+    "Open play queue" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生キューを開く"
           }
         }
       }
     },
-    "Pay once. Make it yours forever.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一度の購入で、ずっとあなたのものに。"
+    "Open-source Licenses" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オープンソースライセンス"
           }
         }
       }
     },
-    "Play": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再生"
+    "Order" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並び順"
           }
         }
       }
     },
-    "Play Next": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "次に再生"
+    "Pause" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一時停止"
           }
         }
       }
     },
-    "Play track": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "トラックを再生"
+    "Paused" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一時停止中"
           }
         }
       }
     },
-    "Playback could not start. Check that the imported file is still available.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再生を開始できませんでした。読み込んだファイルが引き続き利用可能かご確認ください。"
+    "Pay once. Make it yours forever." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一度の購入で、ずっとあなたのものに。"
           }
         }
       }
     },
-    "Playback needs attention": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再生を確認してください"
+    "Play" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生"
           }
         }
       }
     },
-    "Playback position": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再生位置"
+    "Play Next" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次に再生"
           }
         }
       }
     },
-    "Playback was interrupted. Try this track again.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再生が中断されました。このトラックをもう一度お試しください。"
+    "Play track" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トラックを再生"
           }
         }
       }
     },
-    "Player Style": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレーヤースタイル"
+    "Playback could not start. Check that the imported file is still available." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生を開始できませんでした。読み込んだファイルが引き続き利用可能かご確認ください。"
           }
         }
       }
     },
-    "Player style": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレーヤースタイル"
+    "Playback needs attention" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生を確認してください"
           }
         }
       }
     },
-    "Playlist Info": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレイリスト情報"
+    "Playback position" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生位置"
           }
         }
       }
     },
-    "Playlist actions": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレイリストのアクション"
+    "Playback was interrupted. Try this track again." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生が中断されました。このトラックをもう一度お試しください。"
           }
         }
       }
     },
-    "Playlist deleted": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレイリストは削除されました"
+    "Player style" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレーヤースタイル"
           }
         }
       }
     },
-    "Playlist name": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレイリスト名"
+    "Player Style" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレーヤースタイル"
           }
         }
       }
     },
-    "Playlists": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレイリスト"
+    "Playlist actions" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリストのアクション"
           }
         }
       }
     },
-    "Playlists are unavailable. Restart MeloRoam to try again.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレイリストを利用できません。MeloRoam を再起動してもう一度お試しください。"
+    "Playlist deleted" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリストは削除されました"
           }
         }
       }
     },
-    "Possible duplicates": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重複の可能性"
+    "Playlist Info" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリスト情報"
           }
         }
       }
     },
-    "Preparing…": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "準備中…"
+    "Playlist name" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリスト名"
           }
         }
       }
     },
-    "Preview · Pro": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレビュー · Pro"
+    "Playlists" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリスト"
           }
         }
       }
     },
-    "Previewing": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレビュー中"
+    "Playlists are unavailable. Restart MeloRoam to try again." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリストを利用できません。MeloRoam を再起動してもう一度お試しください。"
           }
         }
       }
     },
-    "Previewing Vinyl · Unlock Pro": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "レコードをプレビュー中 · Pro を解除"
+    "Possible duplicates" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重複の可能性"
           }
         }
       }
     },
-    "Previous track": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "前のトラック"
+    "Preparing…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "準備中…"
           }
         }
       }
     },
-    "Privacy Policy": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プライバシーポリシー"
+    "Preview · Pro" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレビュー · Pro"
           }
         }
       }
-    },
-    "Pro": {
-      "shouldTranslate": false
     },
-    "Pro is active": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pro が有効です"
+    "Previewing" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレビュー中"
           }
         }
       }
     },
-    "Purchase failed. Please try again.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "購入に失敗しました。もう一度お試しください。"
+    "Previewing Vinyl · Unlock Pro" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レコードをプレビュー中 · Pro を解除"
           }
         }
       }
     },
-    "Purchase is pending approval. Pro will unlock automatically once approved.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "購入は承認待ちです。承認されると自動的に Pro が有効になります。"
+    "Previous track" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前のトラック"
           }
         }
       }
     },
-    "Purchase status unavailable": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "購入状況を確認できません"
+    "Privacy Policy" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシーポリシー"
           }
         }
       }
     },
-    "Pure light and dark with brand indigo": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ブランドインディゴを添えたピュアライト＆ダーク"
+    "PRO" : {
+      "shouldTranslate" : false
+    },
+    "Pro is active" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro が有効です"
           }
         }
       }
     },
-    "QUEUE": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "キュー"
+    "Purchase failed. Please try again." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入に失敗しました。もう一度お試しください。"
           }
         }
       }
     },
-    "Quality": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "音質"
+    "Purchase is pending approval. Pro will unlock automatically once approved." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入は承認待ちです。承認されると自動的に Pro が有効になります。"
           }
         }
       }
     },
-    "Queue": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "キュー"
+    "Purchase status unavailable" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入状況を確認できません"
           }
         }
       }
     },
-    "Recently Added": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最近追加した項目"
+    "Pure light and dark with brand indigo" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブランドインディゴを添えたピュアライト＆ダーク"
           }
         }
       }
     },
-    "Recently Played": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最近再生した項目"
+    "Quality" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音質"
           }
         }
       }
     },
-    "Recently added": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最近追加した順"
+    "Queue" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キュー"
           }
         }
       }
     },
-    "Rechecking %lld of %lld songs": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$lld 曲中 %1$lld 曲を再確認中"
+    "QUEUE" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キュー"
           }
         }
       }
     },
-    "Reconnect…": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再接続…"
+    "Recently added" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近追加した順"
           }
         }
       }
     },
-    "Refresh Library": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ライブラリを更新"
+    "Recently Added" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近追加した項目"
           }
         }
       }
     },
-    "Refresh Metadata": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "メタデータを再読み込み"
+    "Recently Played" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近再生した項目"
           }
         }
       }
     },
-    "Remove": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "削除"
+    "Rechecking %lld of %lld songs" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld 曲中 %1$lld 曲を再確認中"
           }
         }
       }
     },
-    "Remove %lld copies · %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld 件のコピーを削除 · %2$@"
+    "Reconnect…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再接続…"
           }
         }
       }
     },
-    "Remove %lld extra copies · %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld 件の重複コピーを削除 · %2$@"
+    "Refresh Library" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリを更新"
           }
         }
       }
     },
-    "Remove 1 copy · %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 件のコピーを削除 · %@"
+    "Refresh Metadata" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メタデータを再読み込み"
           }
         }
       }
     },
-    "Remove 1 extra copy · %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 件の重複コピーを削除 · %@"
+    "Remove" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除"
           }
         }
       }
     },
-    "Remove all duplicates?": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "すべての重複を削除しますか？"
+    "Remove “%@” from MeloRoam?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”を MeloRoam から削除しますか？"
           }
         }
       }
     },
-    "Remove from MeloRoam": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MeloRoam から削除"
+    "Remove %lld copies · %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld 件のコピーを削除 · %2$@"
           }
         }
       }
     },
-    "Remove from Playlist": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレイリストから削除"
+    "Remove %lld extra copies · %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld 件の重複コピーを削除 · %2$@"
           }
         }
       }
     },
-    "Remove from Queue": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "キューから削除"
+    "Remove 1 copy · %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 件のコピーを削除 · %@"
           }
         }
       }
     },
-    "Remove selected copies?": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "選択したコピーを削除しますか？"
+    "Remove 1 extra copy · %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 件の重複コピーを削除 · %@"
           }
         }
       }
     },
-    "Remove “%@” from MeloRoam?": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%@”を MeloRoam から削除しますか？"
+    "Remove all duplicates?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての重複を削除しますか？"
           }
         }
       }
     },
-    "Removed %lld copies": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 件のコピーを削除しました"
+    "Remove from MeloRoam" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MeloRoam から削除"
           }
         }
       }
     },
-    "Removed %lld duplicates · %@ freed": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld 件の重複を削除 · %2$@ を解放"
+    "Remove from Playlist" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリストから削除"
           }
         }
       }
     },
-    "Removed %lld identical copies.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 件の同一コピーを削除しました。"
+    "Remove from Queue" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キューから削除"
           }
         }
       }
     },
-    "Removed %lld missing songs.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "見つからない %lld 曲を削除しました。"
+    "Remove selected copies?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択したコピーを削除しますか？"
           }
         }
       }
     },
-    "Removed 1 copy": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 件のコピーを削除しました"
+    "Removed %lld copies" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 件のコピーを削除しました"
           }
         }
       }
     },
-    "Removed 1 duplicate · %@ freed": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 件の重複を削除 · %@ を解放"
+    "Removed %lld duplicates · %@ freed" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld 件の重複を削除 · %2$@ を解放"
           }
         }
       }
     },
-    "Removed 1 identical copy.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 件の同一コピーを削除しました。"
+    "Removed %lld identical copies." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 件の同一コピーを削除しました。"
           }
         }
       }
     },
-    "Removed 1 missing song.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "見つからない 1 曲を削除しました。"
+    "Removed %lld missing songs." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見つからない %lld 曲を削除しました。"
           }
         }
       }
     },
-    "Removing all keeps the oldest copy of each song.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "すべて削除すると、各曲の最も古いコピーのみが残ります。"
+    "Removed 1 copy" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 件のコピーを削除しました"
           }
         }
       }
     },
-    "Removing duplicates": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重複を削除中"
+    "Removed 1 duplicate · %@ freed" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 件の重複を削除 · %@ を解放"
           }
         }
       }
     },
-    "Rename": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "名前を変更"
+    "Removed 1 identical copy." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 件の同一コピーを削除しました。"
           }
         }
       }
     },
-    "Repeat": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "リピート"
+    "Removed 1 missing song." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見つからない 1 曲を削除しました。"
           }
         }
       }
     },
-    "Rescan": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再スキャン"
+    "Removing all keeps the oldest copy of each song." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて削除すると、各曲の最も古いコピーのみが残ります。"
           }
         }
       }
     },
-    "Restore File Tags": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ファイルのタグに戻す"
+    "Removing duplicates" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重複を削除中"
           }
         }
       }
     },
-    "Restore Purchases": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "購入を復元"
+    "Rename" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前を変更"
           }
         }
       }
     },
-    "Retry": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再試行"
+    "Repeat" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リピート"
           }
         }
       }
     },
-    "Retry Verification": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "確認を再試行"
+    "Rescan" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再スキャン"
           }
         }
       }
     },
-    "Retry playback": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再生を再試行"
+    "Restore File Tags" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルのタグに戻す"
           }
         }
       }
     },
-    "Revert to Classic": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "クラシックに戻す"
+    "Restore Purchases" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入を復元"
           }
         }
       }
     },
-    "Same title, artist and length in different files. Tap the copies you want to remove.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "タイトル・アーティスト・長さが同じ別ファイルです。削除したいコピーをタップしてください。"
+    "Retry" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再試行"
           }
         }
       }
     },
-    "Sample rate": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "サンプルレート"
+    "Retry playback" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生を再試行"
           }
         }
       }
     },
-    "Save": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保存"
+    "Retry Verification" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認を再試行"
           }
         }
       }
     },
-    "Scan again": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再スキャン"
+    "Revert to Classic" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クラシックに戻す"
           }
         }
       }
     },
-    "Scanning %@…": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ をスキャン中…"
+    "Same title, artist and length in different files. Tap the copies you want to remove." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タイトル・アーティスト・長さが同じ別ファイルです。削除したいコピーをタップしてください。"
           }
         }
       }
     },
-    "Search": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "検索"
+    "Sample rate" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サンプルレート"
           }
         }
       }
     },
-    "Search filter": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "検索フィルター"
+    "Save" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存"
           }
         }
       }
     },
-    "Search your library": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ライブラリを検索"
+    "Scan again" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再スキャン"
           }
         }
       }
     },
-    "Searching": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "検索中"
+    "scanned %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキャン: %@"
           }
         }
       }
     },
-    "Seek to this line": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この行へ移動"
+    "Scanning %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ をスキャン中…"
           }
         }
       }
     },
-    "Settings": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "設定"
+    "Search" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "検索"
           }
         }
       }
     },
-    "Shortest first": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "短い順"
+    "Search filter" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "検索フィルター"
           }
         }
       }
     },
-    "Show %lld Removed Songs": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "削除した %lld 曲を表示"
+    "Search your library" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリを検索"
           }
         }
       }
     },
-    "Show 1 Removed Song": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "削除した 1 曲を表示"
+    "Searching" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "検索中"
           }
         }
       }
     },
-    "Show lyrics": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "歌詞を表示"
+    "Seek to this line" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この行へ移動"
           }
         }
       }
     },
-    "Show queue": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "キューを表示"
+    "Settings" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定"
           }
         }
       }
     },
-    "Shuffle": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "シャッフル"
+    "Shortest first" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "短い順"
           }
         }
       }
     },
-    "Size": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "サイズ"
+    "Show %lld Removed Songs" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除した %lld 曲を表示"
           }
         }
       }
     },
-    "Skipped %lld duplicates.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 件の重複をスキップしました。"
+    "Show 1 Removed Song" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除した 1 曲を表示"
           }
         }
       }
     },
-    "Skipped 1 duplicate.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 件の重複をスキップしました。"
+    "Show lyrics" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞を表示"
           }
         }
       }
     },
-    "Soft parchment tones for relaxed listening": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "心地よいリスニングのための柔らかな羊皮紙調"
+    "Show queue" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キューを表示"
           }
         }
       }
     },
-    "Something went wrong while reading your library.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ライブラリの読み込み中に問題が発生しました。"
+    "Shuffle" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シャッフル"
           }
         }
       }
     },
-    "Songs": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "曲"
+    "Size" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サイズ"
           }
         }
       }
     },
-    "Songs in a linked folder play from where they are, so nothing is copied into MeloRoam. New, moved and deleted files are picked up when you open MeloRoam. For iCloud Drive, choose Keep Downloaded on the folder in Files so songs play offline. MeloRoam never changes or deletes files in a linked folder.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "連携フォルダ内の曲は元の場所のまま再生されるため、MeloRoam へはコピーされません。ファイルの追加・移動・削除はアプリを開いた際に自動で反映されます。iCloud Drive を使用する場合は、オフライン再生できるように「ファイル」アプリでフォルダの「ダウンロード済みのままにする」を選択してください。MeloRoam が連携フォルダ内のファイルを変更または削除することはありません。"
+    "Skipped %lld duplicates." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 件の重複をスキップしました。"
           }
         }
       }
     },
-    "Songs, artists, albums": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "曲、アーティスト、アルバム"
+    "Skipped 1 duplicate." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 件の重複をスキップしました。"
           }
         }
       }
     },
-    "Sort albums": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アルバムを並び替え"
+    "Soft parchment tones for relaxed listening" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心地よいリスニングのための柔らかな羊皮紙調"
           }
         }
       }
     },
-    "Sort by": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "並び替え"
+    "Something went wrong while reading your library." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリの読み込み中に問題が発生しました。"
           }
         }
       }
     },
-    "Sort direction": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "並び順"
+    "Songs" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲"
           }
         }
       }
     },
-    "Sort playlists": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレイリストを並び替え"
+    "Songs in a linked folder play from where they are, so nothing is copied into MeloRoam. New, moved and deleted files are picked up when you open MeloRoam. For iCloud Drive, choose Keep Downloaded on the folder in Files so songs play offline. MeloRoam never changes or deletes files in a linked folder." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連携フォルダ内の曲は元の場所のまま再生されるため、MeloRoam へはコピーされません。ファイルの追加・移動・削除はアプリを開いた際に自動で反映されます。iCloud Drive を使用する場合は、オフライン再生できるように「ファイル」アプリでフォルダの「ダウンロード済みのままにする」を選択してください。MeloRoam が連携フォルダ内のファイルを変更または削除することはありません。"
           }
         }
       }
     },
-    "Sort songs": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "曲を並び替え"
+    "Songs, artists, albums" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲、アーティスト、アルバム"
           }
         }
       }
     },
-    "Support & About": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "サポートと情報"
+    "Sort albums" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アルバムを並び替え"
           }
         }
       }
     },
-    "Synced": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "同期済み"
+    "Sort by" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並び替え"
           }
         }
       }
     },
-    "System": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "システム"
+    "Sort direction" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並び順"
           }
         }
       }
     },
-    "Tap the star on an album, artist or playlist to keep it here.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アルバム、アーティスト、またはプレイリストの星をタップするとここに表示されます。"
+    "Sort playlists" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリストを並び替え"
           }
         }
       }
     },
-    "Tap to preview": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "タップしてプレビュー"
+    "Sort songs" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲を並び替え"
           }
         }
       }
     },
-    "Terms of Use": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "利用規約"
+    "Support & About" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サポートと情報"
           }
         }
       }
     },
-    "Text": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "テキスト"
+    "Synced" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同期済み"
           }
         }
       }
     },
-    "That’s MeloRoam’s own music folder. Choose a folder elsewhere, such as in iCloud Drive.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "これは MeloRoam 専用のミュージックフォルダです。iCloud Drive など別の場所のフォルダを選択してください。"
+    "System" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム"
           }
         }
       }
     },
-    "The file stays in “%@”. You can bring it back from Music Folders in Settings.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ファイルは“%@”に残ります。「設定」→「ミュージックフォルダ」から再表示できます。"
+    "Tap the star on an album, artist or playlist to keep it here." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アルバム、アーティスト、またはプレイリストの星をタップするとここに表示されます。"
           }
         }
       }
     },
-    "The folder couldn’t be unlinked: %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "フォルダの連携を解除できませんでした: %@"
+    "Tap to preview" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タップしてプレビュー"
           }
         }
       }
     },
-    "The purchase could not be completed. Please try again.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "購入を完了できませんでした。もう一度お試しください。"
+    "Terms of Use" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利用規約"
           }
         }
       }
     },
-    "The song couldn’t be updated: %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "曲を更新できませんでした: %@"
+    "Text" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テキスト"
           }
         }
       }
     },
-    "The songs stay in your library.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "曲はライブラリに残ります。"
+    "That’s MeloRoam’s own music folder. Choose a folder elsewhere, such as in iCloud Drive." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これは MeloRoam 専用のミュージックフォルダです。iCloud Drive など別の場所のフォルダを選択してください。"
           }
         }
       }
     },
-    "This album is no longer in your library.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このアルバムはライブラリから削除されました。"
+    "The file stays in “%@”. You can bring it back from Music Folders in Settings." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルは“%@”に残ります。「設定」→「ミュージックフォルダ」から再表示できます。"
           }
         }
       }
     },
-    "This audio format could not be played. Import a supported file and try again.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このオーディオ形式は再生できませんでした。対応しているファイルを読み込んでお試しください。"
+    "The folder couldn’t be unlinked: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダの連携を解除できませんでした: %@"
           }
         }
       }
     },
-    "This file has no embedded lyrics.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このファイルには埋め込み歌詞がありません。"
+    "The purchase could not be completed. Please try again." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入を完了できませんでした。もう一度お試しください。"
           }
         }
       }
     },
-    "This file is no longer in MeloRoam. Import it again from Files.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このファイルは MeloRoam 内にありません。「ファイル」から再度読み込んでください。"
+    "The song couldn’t be updated: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲を更新できませんでした: %@"
           }
         }
       }
     },
-    "This song has no artist metadata.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この曲にはアーティストのメタデータがありません。"
+    "The songs stay in your library." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲はライブラリに残ります。"
           }
         }
       }
     },
-    "This song is no longer in “%@”. It was moved or deleted in Files; rescan the folder in Settings → Music Folders.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この曲は“%@”内に見つかりませんでした。「ファイル」で移動または削除された可能性があります。「設定」→「ミュージックフォルダ」からフォルダを再スキャンしてください。"
+    "This album is no longer in your library." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアルバムはライブラリから削除されました。"
           }
         }
       }
     },
-    "Title": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "タイトル"
+    "This audio format could not be played. Import a supported file and try again." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このオーディオ形式は再生できませんでした。対応しているファイルを読み込んでお試しください。"
           }
         }
       }
     },
-    "Track": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "トラック"
+    "This file has no embedded lyrics." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このファイルには埋め込み歌詞がありません。"
           }
         }
       }
     },
-    "Track Info": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "トラック情報"
+    "This file is no longer in MeloRoam. Import it again from Files." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このファイルは MeloRoam 内にありません。「ファイル」から再度読み込んでください。"
           }
         }
       }
     },
-    "Track no longer available": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "トラックは利用できません"
+    "This song has no artist metadata." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この曲にはアーティストのメタデータがありません。"
           }
         }
       }
     },
-    "Tracks": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "トラック"
+    "This song is no longer in “%@”. It was moved or deleted in Files; rescan the folder in Settings → Music Folders." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この曲は“%@”内に見つかりませんでした。「ファイル」で移動または削除された可能性があります。「設定」→「ミュージックフォルダ」からフォルダを再スキャンしてください。"
           }
         }
       }
     },
-    "Try again": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再試行"
+    "Title" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タイトル"
           }
         }
       }
     },
-    "Unable to confirm your purchase status right now.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "現在、購入状況を確認できません。"
+    "Track" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トラック"
           }
         }
       }
     },
-    "Unable to load App Store price.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "App Store の価格を読み込めませんでした。"
+    "Track Info" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トラック情報"
           }
         }
       }
     },
-    "Unable to load purchase details. Check your connection and try again.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "購入詳細を読み込めませんでした。通信環境をご確認のうえ、もう一度お試しください。"
+    "Track no longer available" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トラックは利用できません"
           }
         }
       }
     },
-    "Unable to verify purchase status. Please try again later.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "購入状況を確認できません。しばらくしてからもう一度お試しください。"
+    "Tracks" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トラック"
           }
         }
       }
     },
-    "Unlimited music folders": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無制限のミュージックフォルダ"
+    "Try again" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再試行"
           }
         }
       }
     },
-    "Unlimited songs & playlists": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無制限の曲＆プレイリスト"
+    "Unable to confirm your purchase status right now." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在、購入状況を確認できません。"
           }
         }
       }
     },
-    "Unlink": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "連携を解除"
+    "Unable to load App Store price." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store の価格を読み込めませんでした。"
           }
         }
       }
     },
-    "Unlink Folder": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "フォルダの連携を解除"
+    "Unable to load purchase details. Check your connection and try again." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入詳細を読み込めませんでした。通信環境をご確認のうえ、もう一度お試しください。"
           }
         }
       }
     },
-    "Unlink “%@”?": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%@”の連携を解除しますか？"
+    "Unable to verify purchase status. Please try again later." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入状況を確認できません。しばらくしてからもう一度お試しください。"
           }
         }
       }
     },
-    "Unlock Pro": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pro を解除"
+    "Unlimited music folders" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無制限のミュージックフォルダ"
           }
         }
       }
     },
-    "Unlock Pro · %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pro を解除 · %@"
+    "Unlimited songs & playlists" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無制限の曲＆プレイリスト"
           }
         }
       }
     },
-    "Up next": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "次に再生"
+    "Unlink" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連携を解除"
           }
         }
       }
     },
-    "Updated": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "更新日"
+    "Unlink “%@”?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”の連携を解除しますか？"
           }
         }
       }
     },
-    "Updated %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "更新: %@"
+    "Unlink Folder" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダの連携を解除"
           }
         }
       }
     },
-    "Updated %lld moved songs.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "移動された %lld 曲を更新しました。"
+    "Unlock Pro" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro を解除"
           }
         }
       }
     },
-    "Updated 1 moved song.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "移動された 1 曲を更新しました。"
+    "Unlock Pro · %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro を解除 · %@"
           }
         }
       }
     },
-    "Upgrade": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アップグレード"
+    "Up next" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次に再生"
           }
         }
       }
     },
-    "Upgrade to Pro": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pro にアップグレード"
+    "Updated" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新日"
           }
         }
       }
     },
-    "Version": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "バージョン"
+    "Updated %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新: %@"
           }
         }
       }
     },
-    "View All": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "すべて表示"
+    "Updated %lld moved songs." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移動された %lld 曲を更新しました。"
           }
         }
       }
     },
-    "Vinyl": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "レコード"
+    "Updated 1 moved song." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移動された 1 曲を更新しました。"
           }
         }
       }
     },
-    "Vinyl player style is included in MeloRoam Pro.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "レコードスタイルのプレーヤーは MeloRoam Pro に含まれています。"
+    "Upgrade" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップグレード"
           }
         }
       }
     },
-    "Wait for the library operation to finish.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ライブラリの処理が完了するまでお待ちください。"
+    "Upgrade to Pro" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro にアップグレード"
           }
         }
       }
     },
-    "Warm Paper": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ウォームペーパー"
+    "Version" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バージョン"
           }
         }
       }
     },
-    "Will be removed": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "削除対象"
+    "View All" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて表示"
           }
         }
       }
     },
-    "Year": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "年"
+    "Vinyl" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レコード"
           }
         }
       }
     },
-    "Your Collection": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "コレクション"
+    "Vinyl player style is included in MeloRoam Pro." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レコードスタイルのプレーヤーは MeloRoam Pro に含まれています。"
           }
         }
       }
     },
-    "Your free library is full (100 songs).": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無料ライブラリの曲数上限（100 曲）に達しました。"
+    "Wait for the library operation to finish." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリの処理が完了するまでお待ちください。"
           }
         }
       }
     },
-    "Your library couldn’t be opened: %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ライブラリを開けませんでした: %@"
+    "Warm Paper" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ウォームペーパー"
           }
         }
       }
     },
-    "Your library couldn’t be saved: %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ライブラリを保存できませんでした: %@"
+    "Will be removed" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除対象"
           }
         }
       }
     },
-    "Your music starts here.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "あなたの音楽が、ここから。"
+    "Year" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年"
           }
         }
       }
     },
-    "Your playlists couldn’t be read: %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレイリストを読み込めませんでした: %@"
+    "Your Collection" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コレクション"
           }
         }
       }
     },
-    "Your playlists couldn’t be saved: %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレイリストを保存できませんでした: %@"
+    "Your free library is full (100 songs)." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料ライブラリの曲数上限（100 曲）に達しました。"
           }
         }
       }
     },
-    "Your purchase could not be verified. Please try restoring purchases.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "購入を確認できませんでした。「購入を復元」をお試しください。"
+    "Your library couldn’t be opened: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリを開けませんでした: %@"
           }
         }
       }
     },
-    "Z–A": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "降順"
+    "Your library couldn’t be saved: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリを保存できませんでした: %@"
           }
         }
       }
     },
-    "its folder": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "元のフォルダ"
+    "Your music starts here." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたの音楽が、ここから。"
           }
         }
       }
     },
-    "scanned %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "スキャン: %@"
+    "Your playlists couldn’t be read: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリストを読み込めませんでした: %@"
           }
         }
       }
     },
-    "·": {
-      "shouldTranslate": false
+    "Your playlists couldn’t be saved: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイリストを保存できませんでした: %@"
+          }
+        }
+      }
     },
-    "“%@” is downloading from iCloud. Try again in a moment.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%@”を iCloud からダウンロード中です。しばらくしてからもう一度お試しください。"
+    "Your purchase could not be verified. Please try restoring purchases." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入を確認できませんでした。「購入を復元」をお試しください。"
           }
         }
       }
     },
-    "“%@” is linked and up to date.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%@”は連携されており、最新の状態です。"
+    "Z–A" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "降順"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }
