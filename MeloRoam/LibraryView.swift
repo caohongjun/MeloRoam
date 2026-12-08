@@ -81,22 +81,12 @@ struct LibraryHomeView: View {
     @ViewBuilder
     private var header: some View {
         if store.isLibraryLoaded && store.library != nil && store.songs.isEmpty {
-            VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
-                HStack {
-                    Spacer()
-                    CarbonIconButton(
-                        systemName: "plus",
-                        accessibilityLabel: "Import music",
-                        size: 48
-                    ) {
-                        store.requestImportFiles()
-                    }
-                    .disabled(store.libraryBusy)
-                }
+            HStack {
                 Text("Library")
                     .font(Theme.Typography.displayLgMobile)
                     .foregroundStyle(theme.onSurface)
                     .accessibilityAddTraits(.isHeader)
+                Spacer()
             }
         } else {
             HStack(spacing: Theme.Spacing.gutterMD) {
@@ -183,28 +173,12 @@ struct LibraryHomeView: View {
     }
 
     private var vinylBrandEmblem: some View {
-        ZStack {
-            Circle()
-                .fill(
-                    RadialGradient(
-                        colors: [Color(hex: 0x262626), Color(hex: 0x0E0E0E)],
-                        center: .center, startRadius: 8, endRadius: 40)
-                )
-            Circle()
-                .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
-                .padding(8)
-            Circle()
-                .strokeBorder(Color.white.opacity(0.06), lineWidth: 1)
-                .padding(16)
-            Circle()
-                .fill(theme.accent)
-                .frame(width: 28, height: 28)
-            Circle()
-                .fill(theme.background)
-                .frame(width: 6, height: 6)
-        }
-        .frame(width: 80, height: 80)
-        .accessibilityHidden(true)
+        Image("VinylRecordPlaceholder")
+            .resizable()
+            .scaledToFill()
+            .frame(width: 80, height: 80)
+            .clipShape(Circle())
+            .accessibilityHidden(true)
     }
 
     private var addMusicCard: some View {

@@ -69,7 +69,11 @@ struct PlaylistsView: View {
                         .padding(.top, 48)
                 } else {
                     filterPills
-                    carouselSection
+                    if store.songs.isEmpty {
+                        importGuideSection
+                    } else {
+                        carouselSection
+                    }
                     tracksSection
                 }
             }
@@ -189,6 +193,73 @@ struct PlaylistsView: View {
             .contentShape(.capsule)
         }
         .buttonStyle(.plain)
+    }
+
+    private var importGuideSection: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
+            Text("Get Started")
+                .font(Theme.Typography.titleLg)
+                .foregroundStyle(theme.onSurface)
+
+            CarbonCard(padding: Theme.Spacing.gutterXL, cornerRadius: Theme.Radius.xl) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
+                    HStack(alignment: .top) {
+                        ZStack {
+                            Circle()
+                                .fill(theme.accent.opacity(0.16))
+                                .frame(width: 48, height: 48)
+                            Image(systemName: "plus.rectangle.on.rectangle")
+                                .font(.system(size: 18, weight: .semibold))
+                                .foregroundStyle(theme.accent)
+                        }
+                        Spacer()
+                        Image(systemName: "arrow.right")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundStyle(theme.onSurfaceVariant)
+                    }
+
+                    VStack(alignment: .leading, spacing: Theme.Spacing.gutterXS) {
+                        Text("Import Your Music")
+                            .font(Theme.Typography.titleLg)
+                            .foregroundStyle(theme.onSurface)
+                        Text("Add local audio files or link a music folder to start building playlists.")
+                            .font(Theme.Typography.bodyMd)
+                            .foregroundStyle(theme.onSurfaceVariant)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    Button {
+                        store.requestImportFiles()
+                    } label: {
+                        HStack(spacing: Theme.Spacing.gutterSM) {
+                            if store.importing {
+                                ProgressView()
+                                    .tint(theme.inverseOnSurface)
+                                Text("Importing…")
+                            } else {
+                                Image(systemName: "plus")
+                                    .font(.system(size: 13, weight: .semibold))
+                                Text("Import Music")
+                            }
+                        }
+                        .font(Theme.Typography.labelLg)
+                        .foregroundStyle(theme.inverseOnSurface)
+                        .padding(.horizontal, Theme.Spacing.gutterXL)
+                        .padding(.vertical, 12)
+                        .background(Capsule().fill(theme.inverseSurface))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(store.importing || store.refreshingLibrary || store.refreshingMetadata)
+                    .padding(.top, Theme.Spacing.gutterXS)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous))
+            .onTapGesture {
+                guard !(store.importing || store.refreshingLibrary || store.refreshingMetadata) else { return }
+                store.requestImportFiles()
+            }
+        }
     }
 
     private var carouselSection: some View {

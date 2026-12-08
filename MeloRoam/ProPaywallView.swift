@@ -273,29 +273,11 @@ struct ProPaywallView: View {
 }
 
 private struct MinimalVinylEmblem: View {
-    @Environment(\.appTheme) private var theme
-
     var body: some View {
-        ZStack {
-            Circle()
-                .fill(
-                    RadialGradient(
-                        colors: [Color(hex: 0x262626), Color(hex: 0x0E0E0E)],
-                        center: .center, startRadius: 8, endRadius: 48)
-                )
-            Circle()
-                .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
-                .padding(8)
-            Circle()
-                .strokeBorder(Color.white.opacity(0.06), lineWidth: 1)
-                .padding(18)
-            Circle()
-                .fill(theme.accent)
-                .frame(width: 32, height: 32)
-            Circle()
-                .fill(theme.background)
-                .frame(width: 7, height: 7)
-        }
-        .accessibilityHidden(true)
+        Image("VinylRecordPlaceholder")
+            .resizable()
+            .scaledToFill()
+            .clipShape(Circle())
+            .accessibilityHidden(true)
     }
 }
