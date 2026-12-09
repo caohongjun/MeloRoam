@@ -37,9 +37,9 @@ struct AlbumDetailView: View {
             CollectionInfoView(
                 title: shown.name, songs: songs,
                 details: [
-                    (String(localized: "Artist"), shown.artistName),
-                    (String(localized: "Genre"), shown.genre),
-                    (String(localized: "Year"), shown.year.map(String.init)),
+                    (L("Artist"), shown.artistName),
+                    (L("Genre"), shown.genre),
+                    (L("Year"), shown.year.map(String.init)),
                 ])
         }
     }

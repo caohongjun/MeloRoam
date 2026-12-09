@@ -21,10 +21,10 @@ struct MusicSearchView: View {
         case all, songs, albums, artists
         var title: String {
             switch self {
-            case .all: String(localized: "All")
-            case .songs: String(localized: "Tracks")
-            case .albums: String(localized: "Albums")
-            case .artists: String(localized: "Artists")
+            case .all: L("All")
+            case .songs: L("Tracks")
+            case .albums: L("Albums")
+            case .artists: L("Artists")
             }
         }
     }
@@ -131,7 +131,7 @@ struct MusicSearchView: View {
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             if !term.isEmpty && !searching {
-                Text(totalMatches == 1 ? String(localized: "1 Match") : String(localized: "\(totalMatches) Matches"))
+                Text(totalMatches == 1 ? L("1 Match") : L("\(totalMatches) Matches"))
                     .font(Theme.Typography.monoMd)
                     .monospacedDigit()
                     .foregroundStyle(theme.onSurfaceVariant)

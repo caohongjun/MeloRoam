@@ -8,6 +8,7 @@ struct SettingsView: View {
     @AppStorage("appearance") private var appearance = AppearanceMode.dark
 
     @State private var showingStylePicker = false
+    @State private var showingLanguagePicker = false
     @State private var restoreAlertMessage: String?
     @State private var networkAccessPrompt: NetworkAccessPrompt?
 
@@ -36,6 +37,15 @@ struct SettingsView: View {
             PlayerStylePickerView(coverArt: store.player.current?.coverArt ?? store.songs.first?.coverArt)
                 .environment(store)
                 .environment(\.appTheme, theme)
+                .environment(\.locale, store.appLanguage.locale)
+                .presentationDetents([.medium])
+                .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $showingLanguagePicker) {
+            LanguagePickerView()
+                .environment(store)
+                .environment(\.appTheme, theme)
+                .environment(\.locale, store.appLanguage.locale)
                 .presentationDetents([.medium])
                 .presentationDragIndicator(.visible)
         }
@@ -85,7 +95,7 @@ struct SettingsView: View {
                             Text("MeloRoam Pro")
                                 .font(Theme.Typography.titleLg)
                                 .foregroundStyle(theme.onSurface)
-                            Text(String(localized: "Lifetime active · \(countedSongs(store.currentTrackCount))"))
+                            Text(L("Lifetime active · \(countedSongs(store.currentTrackCount))"))
                                 .font(Theme.Typography.labelMd)
                                 .monospacedDigit()
                                 .foregroundStyle(theme.onSurfaceVariant)
@@ -160,8 +170,8 @@ struct SettingsView: View {
                     } label: {
                         HStack(spacing: Theme.Spacing.gutterSM) {
                             Text(
-                                store.pro.displayPrice.map { String(localized: "Unlock Pro · \($0)") }
-                                    ?? String(localized: "Unlock Pro")
+                                store.pro.displayPrice.map { L("Unlock Pro · \($0)") }
+                                    ?? L("Unlock Pro")
                             )
                             .font(Theme.Typography.labelLg)
                             .monospacedDigit()
@@ -378,6 +388,15 @@ struct SettingsView: View {
             sectionHeader("SUPPORT & LEGAL")
 
             CarbonGroupedList {
+                Button {
+                    showingLanguagePicker = true
+                } label: {
+                    settingsRow(title: "Language", trailing: store.appLanguage.nativeName)
+                }
+                .buttonStyle(.plain)
+
+                Divider().overlay(theme.outlineVariant)
+
                 Button {
                     confirmExternalLink(LegalLinks.contact)
                 } label: {

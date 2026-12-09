@@ -18,9 +18,9 @@ enum PlayMode: CaseIterable, Identifiable, Sendable {
     }
     var localizedName: String {
         switch self {
-        case .shuffle: String(localized: "Shuffle")
-        case .sequential: String(localized: "In Order")
-        case .repeatOne: String(localized: "Repeat One")
+        case .shuffle: L("Shuffle")
+        case .sequential: L("In Order")
+        case .repeatOne: L("Repeat One")
         }
     }
     var next: PlayMode {
@@ -164,7 +164,7 @@ final class PlayerStore: ObservableObject {
                     guard let self, let item, item === self.player.currentItem else {
                         return
                     }
-                    self.fail(String(localized: "Playback was interrupted. Try this track again."))
+                    self.fail(L("Playback was interrupted. Try this track again."))
                 }
             })
     }
@@ -298,8 +298,8 @@ final class PlayerStore: ObservableObject {
         updateNowPlaying(force: true)
         showFeedback(
             songs.count == 1
-                ? String(localized: "Playing Next")
-                : String(localized: "Added \(songs.count) songs to Play Next")
+                ? L("Playing Next")
+                : L("Added \(songs.count) songs to Play Next")
         )
     }
 
@@ -386,7 +386,7 @@ final class PlayerStore: ObservableObject {
             wantsPlayback = true
             player.play()
             updateNowPlaying()
-        } catch { fail(String(localized: "Audio playback could not start. Try again.")) }
+        } catch { fail(L("Audio playback could not start. Try again.")) }
     }
 
     func retry() { loadCurrent() }
@@ -538,9 +538,7 @@ final class PlayerStore: ObservableObject {
                     }
                     if item.status == .failed {
                         self.fail(
-                            String(
-                                localized:
-                                    "This audio format could not be played. Import a supported file and try again."
+                            L("This audio format could not be played. Import a supported file and try again."
                             )
                         )
                     }
@@ -573,7 +571,7 @@ final class PlayerStore: ObservableObject {
             // Linked-folder problems say what to do (reconnect the folder, or wait for iCloud).
             fail(error.localizedDescription)
         } catch {
-            fail(String(localized: "Playback could not start. Check that the imported file is still available."))
+            fail(L("Playback could not start. Check that the imported file is still available."))
         }
     }
 

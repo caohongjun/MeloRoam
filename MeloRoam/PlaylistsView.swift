@@ -8,8 +8,8 @@ enum PlaylistOrder: String, CaseIterable, Identifiable {
     var id: Self { self }
     var title: String {
         switch self {
-        case .newest: String(localized: "Recently added")
-        case .name: String(localized: "A–Z")
+        case .newest: L("Recently added")
+        case .name: L("A–Z")
         }
     }
 }
@@ -101,8 +101,8 @@ struct PlaylistsView: View {
             CollectionInfoView(
                 title: playlist.name, songs: store.songs(in: playlist),
                 details: [
-                    (String(localized: "Created"), playlist.created.formatted(date: .abbreviated, time: .omitted)),
-                    (String(localized: "Updated"), playlist.modified.formatted(date: .abbreviated, time: .omitted)),
+                    (L("Created"), playlist.created.formatted(date: .abbreviated, time: .omitted)),
+                    (L("Updated"), playlist.modified.formatted(date: .abbreviated, time: .omitted)),
                 ])
         }
         .onChange(of: store.playlists.isEmpty) { _, isEmpty in
@@ -394,8 +394,8 @@ struct PlaylistsView: View {
                             .foregroundStyle(theme.onSurface)
                         Text(
                             store.songs.isEmpty
-                                ? String(localized: "Import audio files from Files to add them to this playlist.")
-                                : String(localized: "Import audio files from Files or add songs from your library.")
+                                ? L("Import audio files from Files to add them to this playlist.")
+                                : L("Import audio files from Files or add songs from your library.")
                         )
                         .font(Theme.Typography.bodyMd)
                         .foregroundStyle(theme.onSurfaceVariant)
@@ -428,7 +428,12 @@ struct PlaylistsView: View {
                             Divider().overlay(theme.outlineVariant)
                         }
                         // Same numbered row as the playlist's own page.
-                        AlbumTrackRow(song: entry.song, number: index + 1, showArtist: true) {
+                        AlbumTrackRow(
+                            song: entry.song, number: index + 1, showArtist: true,
+                            removal: SongRemoval(title: L("Remove from \(playlist.name)")) {
+                                store.removeFromPlaylist(playlist, at: IndexSet(integer: index), entries: entries)
+                            }
+                        ) {
                             store.player.playRow(songs, at: index)
                             // Playing a row opens the song's page, like the player's own list.
                             store.player.expanded = true
@@ -486,7 +491,8 @@ struct PlaylistRow: View {
 extension View {
     /// Asks for a playlist name while `item` is set; the field starts with `initialName(item)`.
     func playlistNameAlert<Item>(
-        _ title: String, item: Binding<Item?>, initialName: @escaping (Item) -> String, confirmTitle: String,
+        _ title: LocalizedStringKey, item: Binding<Item?>, initialName: @escaping (Item) -> String,
+        confirmTitle: LocalizedStringKey,
         action: @escaping (Item, String) -> Void
     ) -> some View {
         modifier(
@@ -496,10 +502,10 @@ extension View {
 }
 
 private struct PlaylistNameAlert<Item>: ViewModifier {
-    let title: String
+    let title: LocalizedStringKey
     @Binding var item: Item?
     let initialName: (Item) -> String
-    let confirmTitle: String
+    let confirmTitle: LocalizedStringKey
     let action: (Item, String) -> Void
     @State private var name = ""
 

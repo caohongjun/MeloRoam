@@ -186,7 +186,7 @@ final class LocalMusicLibrary {
     /// "MeloRoam" for imported copies, or the linked folder and path.
     func location(of track: LocalTrack) -> String {
         guard let folderID = track.folderID else { return "MeloRoam" }
-        let folderName = index.folder(folderID)?.name ?? String(localized: "Linked folder")
+        let folderName = index.folder(folderID)?.name ?? L("Linked folder")
         return "\(folderName)/\(track.filename)"
     }
 
@@ -313,7 +313,7 @@ final class LocalMusicLibrary {
     func syncFolder(_ id: String, progress: (String) -> Void) async throws -> FolderSyncResult {
         guard let folder = index.folder(id) else { return FolderSyncResult() }
         guard let directory = folderURLs[id] else { throw LocalLibraryError.folderUnavailable(folder.name) }
-        progress(String(localized: "Scanning \(folder.name)…"))
+        progress(L("Scanning \(folder.name)…"))
         let scan = try await Self.coordinatedRead(directory) { try MusicFolderScan.scan($0) }
         var result = FolderSyncResult()
         result.failures = scan.warnings
@@ -327,7 +327,7 @@ final class LocalMusicLibrary {
         var missing = changes.missing
         var candidates: [(path: String, file: URL, fingerprint: FileFingerprint)] = []
         for (position, path) in changes.added.enumerated() {
-            progress(String(localized: "Checking \(position + 1) of \(changes.added.count) in \(folder.name)…"))
+            progress(L("Checking \(position + 1) of \(changes.added.count) in \(folder.name)…"))
             let file = directory.appendingPathComponent(path)
             do {
                 let fingerprint = try await Self.fingerprint(file)
@@ -348,9 +348,7 @@ final class LocalMusicLibrary {
         // emptied; keep the songs rather than wiping them.
         if paths.isEmpty && !index.tracks(inFolder: id).isEmpty {
             result.failures.insert(
-                String(
-                    localized:
-                        "\(folder.name) looks empty, so no songs were removed. Unlink it in Settings to remove them."
+                L("\(folder.name) looks empty, so no songs were removed. Unlink it in Settings to remove them."
                 ),
                 at: 0)
             missing = []
@@ -363,7 +361,7 @@ final class LocalMusicLibrary {
         }
         var skipped: [String] = []
         for (position, candidate) in candidates.enumerated() {
-            progress(String(localized: "Adding \(position + 1) of \(candidates.count) from \(folder.name)…"))
+            progress(L("Adding \(position + 1) of \(candidates.count) from \(folder.name)…"))
             do {
                 // A song from a folder that was unlinked and linked again keeps its old ID.
                 let added = try await addTrack(
@@ -788,23 +786,20 @@ enum LocalLibraryError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .missing:
-            String(localized: "This file is no longer in MeloRoam. Import it again from Files.")
+            L("This file is no longer in MeloRoam. Import it again from Files.")
         case .unsupported(let name):
-            String(localized: "\(name) could not be imported. Choose an audio file supported by your device.")
+            L("\(name) could not be imported. Choose an audio file supported by your device.")
         case .folderUnavailable(let name):
-            String(localized: "MeloRoam can’t open “\(name)”. Reconnect it in Settings → Music Folders.")
+            L("MeloRoam can’t open “\(name)”. Reconnect it in Settings → Music Folders.")
         case .linkedFolderAccessRequired:
-            String(localized: "Confirm internet access to play songs from linked folders.")
+            L("Confirm internet access to play songs from linked folders.")
         case .downloading(let title):
-            String(localized: "“\(title)” is downloading from iCloud. Try again in a moment.")
+            L("“\(title)” is downloading from iCloud. Try again in a moment.")
         case .missingFromFolder(let name):
-            String(
-                localized:
-                    "This song is no longer in “\(name)”. It was moved or deleted in Files; rescan the folder in Settings → Music Folders."
+            L("This song is no longer in “\(name)”. It was moved or deleted in Files; rescan the folder in Settings → Music Folders."
             )
         case .ownFolder:
-            String(
-                localized: "That’s MeloRoam’s own music folder. Choose a folder elsewhere, such as in iCloud Drive."
+            L("That’s MeloRoam’s own music folder. Choose a folder elsewhere, such as in iCloud Drive."
             )
         }
     }

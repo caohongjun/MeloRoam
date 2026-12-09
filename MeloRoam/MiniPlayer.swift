@@ -33,7 +33,7 @@ struct MiniPlayer: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(
-                    String(localized: "Now playing: \(song.title) by \(song.artistName). Open player"))
+                    L("Now playing: \(song.title) by \(song.artistName). Open player"))
 
                 HStack(spacing: Theme.Spacing.gutterSM) {
                     Button {
@@ -56,7 +56,7 @@ struct MiniPlayer: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(
                         interface.isPlaying || interface.buffering
-                            ? String(localized: "Pause") : String(localized: "Play"))
+                            ? L("Pause") : L("Play"))
 
                     Button {
                         player.next()
@@ -84,7 +84,7 @@ struct MiniPlayer: View {
 
     private func subtitle(for song: Song) -> String {
         if interface.error != nil {
-            return String(localized: "Playback needs attention")
+            return L("Playback needs attention")
         }
         if let suffix = song.suffix?.trimmingCharacters(in: .whitespacesAndNewlines), !suffix.isEmpty {
             return "\(song.artistName) · \(suffix.uppercased())"

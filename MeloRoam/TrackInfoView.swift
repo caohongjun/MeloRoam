@@ -121,16 +121,16 @@ struct TrackInfoView: View {
             .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
         let trackDisc = [
             track.song.track.map { String(format: "%02d", $0) },
-            track.song.discNumber.map { "Disc \($0)" },
+            track.song.discNumber.map { L("Disc \($0)") },
         ].compactMap { $0 }.joined(separator: " · ")
 
         let rows: [(String, String, Bool)] = [
-            (String(localized: "Title"), track.song.title, false),
-            (String(localized: "Artist"), track.song.artist ?? "", false),
-            (String(localized: "Album"), track.song.album ?? "", false),
-            (String(localized: "Album Artist"), track.song.albumArtist ?? "", false),
-            (String(localized: "Genre · Year"), genreYear, false),
-            (String(localized: "Track · Disc"), trackDisc, true),
+            (L("Title"), track.song.title, false),
+            (L("Artist"), track.song.artist ?? "", false),
+            (L("Album"), track.song.album ?? "", false),
+            (L("Album Artist"), track.song.albumArtist ?? "", false),
+            (L("Genre · Year"), genreYear, false),
+            (L("Track · Disc"), trackDisc, true),
         ].filter { !$0.1.isEmpty }
 
         return VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
@@ -206,16 +206,16 @@ struct TrackInfoView: View {
 
         let sizeChannels = [
             meta?.fileSize.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) },
-            meta?.channels.map { $0 == 2 ? "2ch Stereo" : "\($0)ch" },
+            meta?.channels.map { $0 == 2 ? L("2ch Stereo") : L("\($0)ch") },
         ].compactMap { $0 }.joined(separator: " · ")
 
         let filePath = [store.library?.location(of: track), track.originalFilename ?? track.filename]
             .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " / ")
 
         let rows: [(String, String)] = [
-            (String(localized: "Format · Duration"), formatDuration),
-            (String(localized: "Sample Rate · Bit Depth"), rateBits),
-            (String(localized: "File Size · Channels"), sizeChannels),
+            (L("Format · Duration"), formatDuration),
+            (L("Sample Rate · Bit Depth"), rateBits),
+            (L("File Size · Channels"), sizeChannels),
         ].filter { !$0.1.isEmpty }
 
         return VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
@@ -346,7 +346,7 @@ private struct TrackEditView: View {
         LabeledContent(label) {
             TextField(
                 label, text: value,
-                prompt: Text(placeholder.isEmpty ? String(localized: "None") : placeholder)
+                prompt: Text(placeholder.isEmpty ? L("None") : placeholder)
             )
             .multilineTextAlignment(.trailing)
         }

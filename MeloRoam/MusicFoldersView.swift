@@ -72,8 +72,8 @@ struct MusicFoldersView: View {
             if !folder.hidden.isEmpty {
                 Button(
                     folder.hidden.count == 1
-                        ? String(localized: "Show 1 Removed Song")
-                        : String(localized: "Show \(folder.hidden.count) Removed Songs"),
+                        ? L("Show 1 Removed Song")
+                        : L("Show \(folder.hidden.count) Removed Songs"),
                     systemImage: "eye"
                 ) {
                     Task { await store.showHiddenSongs(inFolder: folder.id) }
@@ -99,11 +99,11 @@ struct MusicFoldersView: View {
     }
 
     private func detail(_ folder: LinkedFolder, count: Int, available: Bool) -> String {
-        guard available else { return String(localized: "Can’t be opened. Tap to reconnect it.") }
+        guard available else { return L("Can’t be opened. Tap to reconnect it.") }
         var parts = [countedSongs(count)]
         if let scanned = folder.lastScan {
             let formatted = scanned.formatted(.relative(presentation: .named))
-            parts.append(String(localized: "scanned \(formatted)"))
+            parts.append(L("scanned \(formatted)"))
         }
         return parts.joined(separator: " · ")
     }

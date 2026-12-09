@@ -157,11 +157,11 @@ struct NetworkAccessPrompt {
         var message: String {
             switch self {
             case .appStore:
-                String(localized: "MeloRoam will connect to the App Store for this action.")
+                L("MeloRoam will connect to the App Store for this action.")
             case .linkedFolders:
-                String(localized: "Linked folders may use the internet to download songs and stay up to date, including when you reopen MeloRoam.")
+                L("Linked folders may use the internet to download songs and stay up to date, including when you reopen MeloRoam.")
             case .externalLink:
-                String(localized: "This link opens outside MeloRoam and may use the internet.")
+                L("This link opens outside MeloRoam and may use the internet.")
             }
         }
     }
@@ -443,7 +443,7 @@ extension View {
 /// "12 songs · 48 min" under an album or playlist.
 enum SongSummary {
     static func text(_ songs: [Song]) -> String {
-        guard !songs.isEmpty else { return String(localized: "Empty") }
+        guard !songs.isEmpty else { return L("Empty") }
         let duration = TimeLabel.localizedDuration(songs.reduce(0) { $0 + ($1.duration ?? 0) })
         return "\(countedSongs(songs.count)) · \(duration)"
     }
@@ -451,25 +451,25 @@ enum SongSummary {
 
 extension TimeLabel {
     static func localizedDuration(_ seconds: Int) -> String {
-        guard seconds > 0 else { return String(localized: "0 min") }
+        guard seconds > 0 else { return L("0 min") }
         let minutes = max(1, Int((Double(seconds) / 60).rounded()))
         if minutes < 60 {
-            return String(localized: "\(minutes) min")
+            return L("\(minutes) min")
         }
         let hours = minutes / 60
         let rem = minutes % 60
         if rem == 0 {
-            return String(localized: "\(hours) hr")
+            return L("\(hours) hr")
         }
-        return String(localized: "\(hours) hr \(rem) min")
+        return L("\(hours) hr \(rem) min")
     }
 }
 
 extension AlbumOrder {
     var localizedTitle: String {
         switch self {
-        case .alphabeticalByName: String(localized: "A–Z")
-        case .newest: String(localized: "Recently added")
+        case .alphabeticalByName: L("A–Z")
+        case .newest: L("Recently added")
         }
     }
 }
@@ -477,27 +477,27 @@ extension AlbumOrder {
 extension SongSortOrder {
     var localizedTitle: String {
         switch self {
-        case .title: String(localized: "Title")
-        case .artist: String(localized: "Artist")
-        case .album: String(localized: "Album")
-        case .recentlyAdded: String(localized: "Recently added")
-        case .duration: String(localized: "Duration")
+        case .title: L("Title")
+        case .artist: L("Artist")
+        case .album: L("Album")
+        case .recentlyAdded: L("Recently added")
+        case .duration: L("Duration")
         }
     }
 
     var localizedForwardLabel: String {
         switch self {
-        case .title, .artist, .album: String(localized: "A–Z")
-        case .recentlyAdded: String(localized: "Newest first")
-        case .duration: String(localized: "Shortest first")
+        case .title, .artist, .album: L("A–Z")
+        case .recentlyAdded: L("Newest first")
+        case .duration: L("Shortest first")
         }
     }
 
     var localizedReverseLabel: String {
         switch self {
-        case .title, .artist, .album: String(localized: "Z–A")
-        case .recentlyAdded: String(localized: "Oldest first")
-        case .duration: String(localized: "Longest first")
+        case .title, .artist, .album: L("Z–A")
+        case .recentlyAdded: L("Oldest first")
+        case .duration: L("Longest first")
         }
     }
 }
@@ -546,7 +546,7 @@ struct PlayingIndicator: View {
             settling = false
         }
         .accessibilityElement()
-        .accessibilityLabel(interface.isPlaying ? String(localized: "Now playing") : String(localized: "Paused"))
+        .accessibilityLabel(interface.isPlaying ? L("Now playing") : L("Paused"))
     }
 }
 

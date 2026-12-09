@@ -169,20 +169,20 @@ struct PlayerStylePickerView: View {
     }
 
     private func statusText(option: PlayerStyleOption, isApplied: Bool, isLocked: Bool) -> String {
-        if isApplied { return String(localized: "Active") }
+        if isApplied { return L("Active") }
         if isLocked {
             return previewStyle?.wrappedValue == option
-                ? String(localized: "Previewing") : String(localized: "Tap to preview")
+                ? L("Previewing") : L("Tap to preview")
         }
-        return String(localized: "Free")
+        return L("Free")
     }
 }
 
 extension PlayerStyleOption {
     var displayName: String {
         switch self {
-        case .classic: String(localized: "Classic")
-        case .vinyl: String(localized: "Vinyl")
+        case .classic: L("Classic")
+        case .vinyl: L("Vinyl")
         }
     }
 }

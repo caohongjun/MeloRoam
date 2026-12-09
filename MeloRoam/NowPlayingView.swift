@@ -104,6 +104,7 @@ struct NowPlayingView: View {
             .environmentObject(player)
             .environmentObject(interface)
             .environment(\.appTheme, theme)
+            .environment(\.locale, store.appLanguage.locale)
             .presentationDetents(sheet == .stylePicker ? [.medium] : [.large])
             .presentationDragIndicator(.visible)
         }
@@ -312,11 +313,11 @@ struct NowPlayingView: View {
 
     private func currentLyricLines() -> (primary: String, secondary: String?) {
         guard let lyrics = previewLyrics, !lyrics.line.isEmpty else {
-            return (String(localized: "Lyrics"), String(localized: "Tap to view embedded lyrics"))
+            return (L("Lyrics"), L("Tap to view embedded lyrics"))
         }
         let nonEmpty = lyrics.line.enumerated().filter { !$0.element.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         guard !nonEmpty.isEmpty else {
-            return (String(localized: "Lyrics"), String(localized: "Tap to view embedded lyrics"))
+            return (L("Lyrics"), L("Tap to view embedded lyrics"))
         }
         if let active = lyrics.activeLineIndex(at: player.elapsed),
             let pos = nonEmpty.firstIndex(where: { $0.offset >= active })
@@ -404,7 +405,7 @@ struct NowPlayingView: View {
                         }
                         .accessibilityLabel(
                             interface.isPlaying || interface.buffering
-                                ? String(localized: "Pause") : String(localized: "Play"))
+                                ? L("Pause") : L("Play"))
 
                         Button {
                             player.next()
@@ -434,7 +435,7 @@ struct NowPlayingView: View {
 
     private func openArtist(_ song: Song) {
         guard let artist = store.artistPage(for: song) else {
-            artistError = String(localized: "This song has no artist metadata.")
+            artistError = L("This song has no artist metadata.")
             return
         }
         open(.artist(artist))

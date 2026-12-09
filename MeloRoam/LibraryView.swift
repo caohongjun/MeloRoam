@@ -5,9 +5,9 @@ enum LibraryCategory: String {
     case albums, artists, songs
     var title: String {
         switch self {
-        case .albums: String(localized: "Albums")
-        case .artists: String(localized: "Artists")
-        case .songs: String(localized: "Songs")
+        case .albums: L("Albums")
+        case .artists: L("Artists")
+        case .songs: L("Songs")
         }
     }
 }
@@ -162,9 +162,10 @@ struct LibraryHomeView: View {
                     .disabled(store.libraryBusy)
                 }
 
-                Text("MP3 · FLAC · M4A · WAV · ALAC")
+                Text("MP3 · AAC · M4A · ALAC · FLAC · WAV · AIFF")
                     .font(Theme.Typography.monoMd)
                     .foregroundStyle(theme.onSurfaceVariant)
+                    .multilineTextAlignment(.center)
                     .padding(.top, Theme.Spacing.gutterXS)
             }
             .frame(maxWidth: .infinity)
@@ -206,7 +207,7 @@ struct LibraryHomeView: View {
                 }
 
                 if showImportTip {
-                    Text("FLAC, ALAC, WAV, AIFF, MP3, AAC, M4A. Covers & LRC lyrics extracted automatically.")
+                    Text("MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF. Covers & LRC lyrics extracted automatically.")
                         .font(Theme.Typography.labelMd)
                         .foregroundStyle(theme.onSurfaceVariant)
                         .padding(Theme.Spacing.gutterMD)
@@ -271,7 +272,7 @@ struct LibraryHomeView: View {
                             ProgressView()
                                 .controlSize(.small)
                                 .tint(theme.accent)
-                            Text(store.importProgress.isEmpty ? String(localized: "Scanning…") : store.importProgress)
+                            Text(store.importProgress.isEmpty ? L("Scanning…") : store.importProgress)
                                 .font(Theme.Typography.labelMd)
                                 .foregroundStyle(theme.onSurface)
                                 .lineLimit(1)
@@ -565,8 +566,8 @@ struct RecentlyAddedAlbumsView: View {
                             .foregroundStyle(theme.onSurface)
                         Text(
                             store.recentAlbums.count == 1
-                                ? String(localized: "1 Album · Local Library")
-                                : String(localized: "\(store.recentAlbums.count) Albums · Local Library")
+                                ? L("1 Album · Local Library")
+                                : L("\(store.recentAlbums.count) Albums · Local Library")
                         )
                         .font(Theme.Typography.monoMd)
                         .monospacedDigit()
@@ -667,12 +668,12 @@ struct LibraryView: View {
             return "\(countedSongs(songs.count)) · \(duration)"
         case .albums:
             return albums.count == 1
-                ? String(localized: "1 Album · Local Library")
-                : String(localized: "\(albums.count) Albums · Local Library")
+                ? L("1 Album · Local Library")
+                : L("\(albums.count) Albums · Local Library")
         case .artists:
             return store.artists.count == 1
-                ? String(localized: "1 Artist · Local Library")
-                : String(localized: "\(store.artists.count) Artists · Local Library")
+                ? L("1 Artist · Local Library")
+                : L("\(store.artists.count) Artists · Local Library")
         }
     }
 

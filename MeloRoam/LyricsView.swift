@@ -237,7 +237,7 @@ struct LyricsView: View {
                 }
                 .accessibilityLabel(
                     interface.isPlaying || interface.buffering
-                        ? String(localized: "Pause") : String(localized: "Play"))
+                        ? L("Pause") : L("Play"))
 
                 Button {
                     player.next()
@@ -279,8 +279,8 @@ struct LyricsView: View {
     }
 
     private func versionLabel(_ index: Int) -> String {
-        let kind = versions[index].synced ? String(localized: "Synced") : String(localized: "Text")
-        return String(localized: "Lyrics · \(kind) · \(index + 1)")
+        let kind = versions[index].synced ? L("Synced") : L("Text")
+        return L("Lyrics · \(kind) · \(index + 1)")
     }
 
     private func load() async {

@@ -12,6 +12,7 @@ struct MeloRoamApp: App {
                 .environmentObject(store.player)
                 .environmentObject(store.player.interface)
                 .environmentObject(store.appearance)
+                .environment(\.locale, store.appLanguage.locale)
                 .onAppear { appearance.apply() }
                 .onChange(of: appearance) { _, mode in mode.apply() }
                 // No scroll bars anywhere; this reaches every scroll view and list, sheets included.
@@ -128,6 +129,7 @@ struct RootView: View {
                 ProPaywallView(context: context)
                     .environment(store)
                     .environment(\.appTheme, appearance.theme.library(for: store.effectiveColorTheme))
+                    .environment(\.locale, store.appLanguage.locale)
             }
             // Song menus in the player's sheets present their own prompts.
             .songPrompts(isActive: !interface.expanded)
@@ -167,11 +169,13 @@ struct RootView: View {
                 AlbumNavigationStack(isActive: selection == .library && !interface.expanded, isLibraryTab: true) {
                     LibraryHomeView()
                 }
+                .id(store.appLanguage)
             }
             tabLayer(.playlist) {
                 AlbumNavigationStack(isActive: selection == .playlist && !interface.expanded) {
                     PlaylistsView()
                 }
+                .id(store.appLanguage)
             }
             tabLayer(.settings) {
                 NavigationStack { SettingsView() }
@@ -182,7 +186,7 @@ struct RootView: View {
                         searchFieldFocused = $0
                     }
                 }
-                .id(searchRequest)
+                .id("\(searchRequest):\(store.appLanguage.rawValue)")
             }
         }
     }

@@ -90,7 +90,7 @@ struct CollectionInfoView: View {
         var seen = Set<String>()
         return tracks.map { track in
             track.folderID.map { id in
-                store.linkedFolders.first { $0.id == id }?.name ?? String(localized: "Linked folder")
+                store.linkedFolders.first { $0.id == id }?.name ?? L("Linked folder")
             }
                 ?? "MeloRoam"
         }

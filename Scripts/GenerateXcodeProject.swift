@@ -81,7 +81,7 @@ objects += [
     "\(id(310)) = {isa = PBXBuildFile; fileRef = \(id(309)); };",
     "\(id(400)) = {isa = XCLocalSwiftPackageReference; relativePath = Core; };",
     "\(id(401)) = {isa = XCSwiftPackageProductDependency; package = \(id(400)); productName = MeloRoamCore; };",
-    "\(id(1)) = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 2630; }; buildConfigurationList = \(id(10)); compatibilityVersion = \"Xcode 14.0\"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, ja, Base); mainGroup = \(id(2)); productRefGroup = \(id(3)); projectDirPath = \"\"; projectRoot = \"\"; packageReferences = (\(id(400))); targets = (\(id(4))); };",
+    "\(id(1)) = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 2630; }; buildConfigurationList = \(id(10)); compatibilityVersion = \"Xcode 14.0\"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, ja, ko, \"zh-Hant\", Base); mainGroup = \(id(2)); productRefGroup = \(id(3)); projectDirPath = \"\"; projectRoot = \"\"; packageReferences = (\(id(400))); targets = (\(id(4))); };",
     "\(id(2)) = {isa = PBXGroup; children = (\((sourceRefs + [id(300), id(302), id(304), id(309)] + extraGroupRefs + [id(3)]).joined(separator: ","))); sourceTree = \"<group>\"; };",
     "\(id(3)) = {isa = PBXGroup; children = (\(id(305))); name = Products; sourceTree = \"<group>\"; };",
     "\(id(4)) = {isa = PBXNativeTarget; buildConfigurationList = \(id(11)); buildPhases = (\(id(5)), \(id(6)), \(id(7))); buildRules = (); dependencies = (); name = MeloRoam; packageProductDependencies = (\(id(401))); productName = MeloRoam; productReference = \(id(305)); productType = \"com.apple.product-type.application\"; };",

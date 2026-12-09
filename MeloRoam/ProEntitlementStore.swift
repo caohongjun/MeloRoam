@@ -143,23 +143,21 @@ final class ProEntitlementStore {
                     await refreshEntitlements()
                     completeUnlockIfNeeded()
                 case .unverified:
-                    statusMessage = String(
-                        localized: "Your purchase could not be verified. Please try restoring purchases.")
+                    statusMessage = L("Your purchase could not be verified. Please try restoring purchases.")
                     statusIsError = true
                 }
             case .userCancelled:
                 break
             case .pending:
                 isPendingPurchase = true
-                statusMessage = String(
-                    localized: "Purchase is pending approval. Pro will unlock automatically once approved.")
+                statusMessage = L("Purchase is pending approval. Pro will unlock automatically once approved.")
                 statusIsError = false
             @unknown default:
-                statusMessage = String(localized: "The purchase could not be completed. Please try again.")
+                statusMessage = L("The purchase could not be completed. Please try again.")
                 statusIsError = true
             }
         } catch {
-            statusMessage = String(localized: "Purchase failed. Please try again.")
+            statusMessage = L("Purchase failed. Please try again.")
             statusIsError = true
         }
     }
@@ -178,14 +176,14 @@ final class ProEntitlementStore {
             switch status {
             case .pro:
                 isPendingPurchase = false
-                statusMessage = String(localized: "MeloRoam Pro has been restored.")
+                statusMessage = L("MeloRoam Pro has been restored.")
                 statusIsError = false
                 completeUnlockIfNeeded()
             case .free:
-                statusMessage = String(localized: "No previous MeloRoam Pro purchase was found for this Apple Account.")
+                statusMessage = L("No previous MeloRoam Pro purchase was found for this Apple Account.")
                 statusIsError = false
             case .unknown:
-                statusMessage = String(localized: "Unable to verify purchase status. Please try again later.")
+                statusMessage = L("Unable to verify purchase status. Please try again later.")
                 statusIsError = true
             case .checking:
                 break
@@ -194,7 +192,7 @@ final class ProEntitlementStore {
             if !isPro {
                 status = .unknown
             }
-            statusMessage = String(localized: "Couldn’t restore purchases. Check your connection and try again.")
+            statusMessage = L("Couldn’t restore purchases. Check your connection and try again.")
             statusIsError = true
         }
     }

@@ -79,13 +79,13 @@ struct ProPaywallView: View {
 
     private var benefitsCard: some View {
         CarbonGroupedList {
-            benefitRow(symbol: "music.note.list", title: String(localized: "Unlimited songs & playlists"))
+            benefitRow(symbol: "music.note.list", title: L("Unlimited songs & playlists"))
             Divider().overlay(theme.outlineVariant)
-            benefitRow(symbol: "folder.badge.plus", title: String(localized: "Unlimited music folders"))
+            benefitRow(symbol: "folder.badge.plus", title: L("Unlimited music folders"))
             Divider().overlay(theme.outlineVariant)
-            benefitRow(symbol: "paintpalette", title: String(localized: "Exclusive player styles & themes"))
+            benefitRow(symbol: "paintpalette", title: L("Exclusive player styles & themes"))
             Divider().overlay(theme.outlineVariant)
-            benefitRow(symbol: "square.on.square", title: String(localized: "Advanced duplicate management"))
+            benefitRow(symbol: "square.on.square", title: L("Advanced duplicate management"))
         }
     }
 
@@ -159,7 +159,7 @@ struct ProPaywallView: View {
                         if pro.isPurchasing {
                             ProgressView().tint(theme.inverseOnSurface)
                         }
-                        Text(String(localized: "Unlock Pro · \(price)"))
+                        Text(L("Unlock Pro · \(price)"))
                             .font(Theme.Typography.titleMd)
                             .monospacedDigit()
                     }
@@ -187,7 +187,7 @@ struct ProPaywallView: View {
                         confirmAppStore { await pro.loadPurchaseOptions() }
                     } label: {
                         Text(
-                            pro.productLoadFailed ? String(localized: "Retry") : String(localized: "View App Store Price")
+                            pro.productLoadFailed ? L("Retry") : L("View App Store Price")
                         )
                             .font(Theme.Typography.titleMd)
                             .foregroundStyle(theme.inverseOnSurface)
@@ -255,17 +255,17 @@ struct ProPaywallView: View {
         }
         switch context.reason {
         case .songLimit:
-            return String(localized: "Your free library is full (100 songs).")
+            return L("Your free library is full (100 songs).")
         case .playlistLimit:
-            return String(localized: "Free libraries can include up to 3 custom playlists.")
+            return L("Free libraries can include up to 3 custom playlists.")
         case .folderLimit:
-            return String(localized: "Free libraries can link 1 music folder.")
+            return L("Free libraries can link 1 music folder.")
         case .playerStyle:
-            return String(localized: "Vinyl player style is included in MeloRoam Pro.")
+            return L("Vinyl player style is included in MeloRoam Pro.")
         case .theme:
-            return String(localized: "Exclusive color themes are included in MeloRoam Pro.")
+            return L("Exclusive color themes are included in MeloRoam Pro.")
         case .duplicateReview:
-            return String(localized: "Advanced duplicate management is included in MeloRoam Pro.")
+            return L("Advanced duplicate management is included in MeloRoam Pro.")
         case .manualUpgrade:
             return nil
         }

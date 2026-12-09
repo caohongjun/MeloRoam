@@ -25,7 +25,7 @@ struct ArtistDetailView: View {
                     albumsSection(albums: albums)
                 } else {
                     ContentUnavailableView(
-                        String(localized: "No albums yet"),
+                        L("No albums yet"),
                         systemImage: "music.mic",
                         description: Text("Import music by this artist to view their albums."))
                 }
@@ -43,8 +43,8 @@ struct ArtistDetailView: View {
             CollectionInfoView(
                 title: artist.name, songs: songs,
                 details: [
-                    (String(localized: "Albums"), String(albums.count)),
-                    (String(localized: "Genres"), genres),
+                    (L("Albums"), String(albums.count)),
+                    (L("Genres"), genres),
                 ])
         }
     }
@@ -67,7 +67,7 @@ struct ArtistDetailView: View {
     private func hero(albums: [Album], songs: [Song]) -> some View {
         var metaParts: [String] = []
         metaParts.append(countedSongs(songs.count))
-        metaParts.append(albums.count == 1 ? String(localized: "1 Album") : String(localized: "\(albums.count) Albums"))
+        metaParts.append(albums.count == 1 ? L("1 Album") : L("\(albums.count) Albums"))
         if let suffix = songs.first?.suffix?.trimmingCharacters(in: .whitespacesAndNewlines), !suffix.isEmpty {
             metaParts.append(suffix.uppercased())
         }

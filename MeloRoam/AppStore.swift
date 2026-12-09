@@ -136,6 +136,9 @@ final class AppStore {
     {
         didSet { UserDefaults.standard.set(selectedColorTheme.rawValue, forKey: "colorTheme") }
     }
+    var appLanguage: AppLanguage = AppLanguage.current {
+        didSet { UserDefaults.standard.set(appLanguage.rawValue, forKey: AppLanguage.storageKey) }
+    }
 
     var effectivePlayerStyle: PlayerStyleOption {
         FeatureAccessPolicy.effectivePlayerStyle(selected: selectedPlayerStyle, status: pro.status)
@@ -150,13 +153,13 @@ final class AppStore {
         self.player = PlayerStore(artwork: artwork)
         // Earlier versions kept these beside the music, where Files showed them.
         do { try LibraryLocations.moveSavedData() } catch {
-            notice = String(localized: "MeloRoam’s folders couldn’t be set up: \(error.localizedDescription)")
+            notice = L("MeloRoam’s folders couldn’t be set up: \(error.localizedDescription)")
         }
         let playlistLibrary = try? PlaylistLibrary()
         self.playlistLibrary = playlistLibrary
         playlists = playlistLibrary?.collection.playlists ?? []
         if let error = playlistLibrary?.loadError {
-            notice = String(localized: "Your playlists couldn’t be read: \(error.localizedDescription)")
+            notice = L("Your playlists couldn’t be read: \(error.localizedDescription)")
         }
         recentlyPlayed =
             (try? Data(contentsOf: LibraryLocations.recentlyPlayed)).flatMap {
@@ -185,7 +188,7 @@ final class AppStore {
             let library = LocalMusicLibrary(stored)
             library.allowsLinkedFolderAccess = allowsLinkedFolderAccess
             library.onSaveFailure = { [weak self] error in
-                self?.notice = String(localized: "Your library couldn’t be saved: \(error.localizedDescription)")
+                self?.notice = L("Your library couldn’t be saved: \(error.localizedDescription)")
             }
             library.entitlementStatusProvider = { [weak self] in
                 self?.pro.status ?? .free
@@ -196,7 +199,7 @@ final class AppStore {
             apply(catalog)
             // The order may have changed while the library was read.
             if songOrder != order || songSortReversed != reversed { refreshSongOrder() }
-        } catch { notice = String(localized: "Your library couldn’t be opened: \(error.localizedDescription)") }
+        } catch { notice = L("Your library couldn’t be opened: \(error.localizedDescription)") }
         isLibraryLoaded = true
     }
     /// Waits until the library has been read; library work started before then waits here.
@@ -220,10 +223,10 @@ final class AppStore {
             // The launch-time check stays silent; a requested refresh reports files it couldn't read.
             if force, !result.failures.isEmpty {
                 notice =
-                    String(localized: "Couldn’t refresh \(countedSongs(result.failures.count)).")
+                    L("Couldn’t refresh \(countedSongs(result.failures.count)).")
                     + "\n\n" + Self.list(result.failures)
             }
-        } catch { notice = String(localized: "Music metadata couldn’t be refreshed: \(error.localizedDescription)") }
+        } catch { notice = L("Music metadata couldn’t be refreshed: \(error.localizedDescription)") }
     }
     func refreshLibraryFromDisk() async {
         await waitUntilLoaded()
@@ -233,7 +236,7 @@ final class AppStore {
         defer { refreshingLibrary = false; importProgress = ""; Task { await processImports() } }
         var missing: [LocalTrack] = []
         do {
-            importProgress = String(localized: "Finding music…")
+            importProgress = L("Finding music…")
             // Songs deleted from the folder in Files would otherwise only fail when played.
             missing = try await library.removeMissingFiles()
             let missingIDs = Set(missing.map(\.id))
@@ -250,10 +253,10 @@ final class AppStore {
                 }
             }
             if summary.changedLibrary { libraryDidChange() }
-            showImportSummary(summary, emptyMessage: String(localized: "MeloRoam’s music folder is up to date."))
+            showImportSummary(summary, emptyMessage: L("MeloRoam’s music folder is up to date."))
         } catch {
             if !missing.isEmpty { libraryDidChange() }
-            notice = String(localized: "MeloRoam’s music folder couldn’t be scanned: \(error.localizedDescription)")
+            notice = L("MeloRoam’s music folder couldn’t be scanned: \(error.localizedDescription)")
         }
     }
     func refreshLibrary() {
@@ -490,8 +493,8 @@ final class AppStore {
             if !songs.isEmpty { addToPlaylist(songs, existing) }
             let message =
                 songs.isEmpty
-                ? String(localized: "“\(existing.name)” already exists.")
-                : String(localized: "“\(existing.name)” already exists. The songs were added to it.")
+                ? L("“\(existing.name)” already exists.")
+                : L("“\(existing.name)” already exists. The songs were added to it.")
             // The prompt that asked for the name is still closing, so wait before showing this.
             Task {
                 try? await Task.sleep(for: .milliseconds(350))
@@ -529,7 +532,7 @@ final class AppStore {
     @discardableResult
     private func changePlaylists<Result>(_ change: (inout PlaylistCollection) -> Result) -> Result? {
         guard let playlistLibrary else {
-            notice = String(localized: "Playlists are unavailable. Restart MeloRoam to try again.")
+            notice = L("Playlists are unavailable. Restart MeloRoam to try again.")
             return nil
         }
         do {
@@ -537,7 +540,7 @@ final class AppStore {
             playlists = playlistLibrary.collection.playlists
             return result
         } catch {
-            notice = String(localized: "Your playlists couldn’t be saved: \(error.localizedDescription)")
+            notice = L("Your playlists couldn’t be saved: \(error.localizedDescription)")
             return nil
         }
     }
@@ -565,7 +568,7 @@ final class AppStore {
         var requested = false
         var showsSongs = false
         var playlistNotes: [String] = []
-        var emptyMessage = String(localized: "No songs were selected.")
+        var emptyMessage = L("No songs were selected.")
         while !pendingImports.isEmpty {
             let selection = pendingImports.removeFirst()
             if case .sync(_, quiet: true) = selection {
@@ -582,7 +585,7 @@ final class AppStore {
                 if let playlistID, let playlist = playlist(playlistID) {
                     let saved: Void? = changePlaylists { $0.add(batch.addedIDs, to: playlistID) }
                     if saved != nil {
-                        playlistNotes.append(String(localized: "Added to “\(playlist.name)”."))
+                        playlistNotes.append(L("Added to “\(playlist.name)”."))
                     } else {
                         if let notice { playlistNotes.append(notice) }
                         showsSongs = true
@@ -606,7 +609,7 @@ final class AppStore {
                 }
                 do {
                     let folder = try library.link(url, replacing: replacing)
-                    emptyMessage = String(localized: "“\(folder.name)” is linked and up to date.")
+                    emptyMessage = L("“\(folder.name)” is linked and up to date.")
                     summary.merge(await syncFolder(folder.id, in: library))
                 } catch {
                     summary.failures.append("\(url.lastPathComponent): \(error.localizedDescription)")
@@ -617,8 +620,7 @@ final class AppStore {
         // Launch-time rescans that found nothing stay out of the way.
         if !requested {
             if summary.quotaSkipped > 0 {
-                backgroundQuotaWarning = String(
-                    localized: "Free limit of 100 songs reached. Upgrade to Pro to sync the remaining songs.")
+                backgroundQuotaWarning = L("Free limit of 100 songs reached. Upgrade to Pro to sync the remaining songs.")
             } else if FeatureAccessPolicy.canCommitNewTrack(
                 existingTrackCount: currentTrackCount, status: pro.status)
             {
@@ -643,28 +645,24 @@ final class AppStore {
         }
         var parts: [String] = []
         if showsSongs {
-            parts.append(String(localized: "Added \(countedSongs(summary.added)) to your library."))
+            parts.append(L("Added \(countedSongs(summary.added)) to your library."))
         } else if summary.added > 0 || summary.quotaSkipped == 0 {
-            parts.append(String(localized: "Added \(summary.added)."))
+            parts.append(L("Added \(summary.added)."))
         }
         if summary.duplicates > 0 {
             parts.append(
                 summary.duplicates == 1
-                    ? String(localized: "Skipped 1 duplicate.")
-                    : String(localized: "Skipped \(summary.duplicates) duplicates."))
+                    ? L("Skipped 1 duplicate.")
+                    : L("Skipped \(summary.duplicates) duplicates."))
         }
         if summary.quotaSkipped > 0 {
             if pro.status == .unknown {
                 parts.append(
-                    String(
-                        localized:
-                            "\(countedSongs(summary.quotaSkipped)) couldn’t be added because Pro verification is currently unavailable."
+                    L("\(countedSongs(summary.quotaSkipped)) couldn’t be added because Pro verification is currently unavailable."
                     ))
             } else {
                 parts.append(
-                    String(
-                        localized:
-                            "\(countedSongs(summary.quotaSkipped)) not added (free library limit: \(FeatureAccessPolicy.maxFreeTracks) songs)."
+                    L("\(countedSongs(summary.quotaSkipped)) not added (free library limit: \(FeatureAccessPolicy.maxFreeTracks) songs)."
                     ))
             }
             noticeUpgradeReason = .songLimit
@@ -674,32 +672,30 @@ final class AppStore {
         if summary.removedCopies > 0 {
             parts.append(
                 summary.removedCopies == 1
-                    ? String(localized: "Removed 1 identical copy.")
-                    : String(localized: "Removed \(summary.removedCopies) identical copies."))
+                    ? L("Removed 1 identical copy.")
+                    : L("Removed \(summary.removedCopies) identical copies."))
         }
         if summary.moved > 0 {
             parts.append(
                 summary.moved == 1
-                    ? String(localized: "Updated 1 moved song.")
-                    : String(localized: "Updated \(summary.moved) moved songs."))
+                    ? L("Updated 1 moved song.")
+                    : L("Updated \(summary.moved) moved songs."))
         }
         if summary.missing > 0 {
             parts.append(
                 summary.missing == 1
-                    ? String(localized: "Removed 1 missing song.")
-                    : String(localized: "Removed \(summary.missing) missing songs."))
+                    ? L("Removed 1 missing song.")
+                    : L("Removed \(summary.missing) missing songs."))
         }
         if summary.downloading > 0 {
             parts.append(
-                String(
-                    localized:
-                        "Downloading \(countedSongs(summary.downloading)) from iCloud; they’ll be added on the next scan."
+                L("Downloading \(countedSongs(summary.downloading)) from iCloud; they’ll be added on the next scan."
                 ))
         }
         var message = (parts + playlistNotes).joined(separator: " ")
         if !summary.failures.isEmpty {
             message +=
-                " " + String(localized: "Failed \(summary.failures.count).") + "\n\n" + Self.list(summary.failures)
+                " " + L("Failed \(summary.failures.count).") + "\n\n" + Self.list(summary.failures)
         }
         notice = message
         noticeShowsSongs = showsSongs
@@ -707,7 +703,7 @@ final class AppStore {
     private static func list(_ failures: [String]) -> String {
         var text = failures.prefix(5).joined(separator: "\n\n")
         if failures.count > 5 {
-            text += "\n\n" + String(localized: "And \(failures.count - 5) more items couldn’t be read.")
+            text += "\n\n" + L("And \(failures.count - 5) more items couldn’t be read.")
         }
         return text
     }
@@ -716,13 +712,13 @@ final class AppStore {
         -> ImportSummary
     {
         var summary = ImportSummary()
-        importProgress = String(localized: "Checking existing songs…")
+        importProgress = L("Checking existing songs…")
         do { summary.failures += try await library.refreshFingerprints() } catch {
-            summary.failures.append(String(localized: "Couldn’t check existing songs: \(error.localizedDescription)"))
+            summary.failures.append(L("Couldn’t check existing songs: \(error.localizedDescription)"))
             return summary
         }
         for (index, url) in urls.enumerated() {
-            importProgress = String(localized: "Importing \(index + 1) of \(urls.count)…")
+            importProgress = L("Importing \(index + 1) of \(urls.count)…")
             do {
                 switch try await inPlace ? library.addExistingFile(url) : library.importFile(url) {
                 case .added(let id):
@@ -804,17 +800,17 @@ final class AppStore {
         await processImports()
     }
     func unlinkFolder(_ id: String) {
-        guard !libraryBusy else { notice = String(localized: "Wait for the library operation to finish."); return }
+        guard !libraryBusy else { notice = L("Wait for the library operation to finish."); return }
         guard let library else { return }
         do {
             let removed = Set(try library.unlink(id).map(\.id))
             player.removeFromQueue(removed)
             // Playlists keep these songs, hidden until the folder is linked again (see RetiredTrack).
             libraryDidChange()
-        } catch { notice = String(localized: "The folder couldn’t be unlinked: \(error.localizedDescription)") }
+        } catch { notice = L("The folder couldn’t be unlinked: \(error.localizedDescription)") }
     }
     func showHiddenSongs(inFolder id: String) async {
-        guard !libraryBusy else { notice = String(localized: "Wait for the library operation to finish."); return }
+        guard !libraryBusy else { notice = L("Wait for the library operation to finish."); return }
         do { try library?.showHidden(in: id) } catch { notice = error.localizedDescription; return }
         rescanFolder(id)
     }
@@ -860,7 +856,7 @@ final class AppStore {
         await library.openLinkedFolders()
         do {
             duplicateWarnings = try await library.refreshFingerprints { checked, total in
-                self.duplicateProgress = String(localized: "Checked \(checked) of \(total) songs")
+                self.duplicateProgress = L("Checked \(checked) of \(total) songs")
             }
             duplicateGroups = accessibleDuplicateGroups(library.index.duplicateGroups)
             similarGroups = accessibleDuplicateGroups(library.index.similarGroups)
@@ -880,7 +876,7 @@ final class AppStore {
         await library.openLinkedFolders()
         do {
             duplicateWarnings = try await library.refreshFingerprints { checked, total in
-                self.duplicateProgress = String(localized: "Rechecking \(checked) of \(total) songs")
+                self.duplicateProgress = L("Rechecking \(checked) of \(total) songs")
             }
             // "Remove all" only touches identical files; similar ones need the user's choice.
             let currentGroups = accessibleDuplicateGroups(
@@ -909,8 +905,8 @@ final class AppStore {
                     } catch { duplicateWarnings.append("\(track.song.title): \(error.localizedDescription)") }
                     duplicateProgress =
                         removed == 1
-                        ? String(localized: "Removed 1 copy")
-                        : String(localized: "Removed \(removed) copies")
+                        ? L("Removed 1 copy")
+                        : L("Removed \(removed) copies")
                     await Task.yield()
                 }
             }
@@ -918,13 +914,13 @@ final class AppStore {
             similarGroups = accessibleDuplicateGroups(library.index.similarGroups)
             if removed > 0 { libraryDidChange() }
             if removed == 0 {
-                duplicateResult = String(localized: "No copies removed. The library may have changed.")
+                duplicateResult = L("No copies removed. The library may have changed.")
             } else {
                 let freed = ByteCountFormatter.string(fromByteCount: removedBytes, countStyle: .file)
                 duplicateResult =
                     removed == 1
-                    ? String(localized: "Removed 1 duplicate · \(freed) freed")
-                    : String(localized: "Removed \(removed) duplicates · \(freed) freed")
+                    ? L("Removed 1 duplicate · \(freed) freed")
+                    : L("Removed \(removed) duplicates · \(freed) freed")
             }
         } catch { duplicateWarnings = [error.localizedDescription]; duplicateScanFailed = true }
     }
@@ -939,7 +935,7 @@ final class AppStore {
     /// Saves edited tags. Open pages stay put, so the session (and navigation) isn't reset.
     func editTrack(_ id: String, fields: TrackFields) -> Bool {
         guard !libraryBusy else {
-            notice = String(localized: "Wait for the library operation to finish.")
+            notice = L("Wait for the library operation to finish.")
             return false
         }
         do {
@@ -948,21 +944,21 @@ final class AppStore {
             player.refreshMetadata(songs)
             return true
         } catch {
-            notice = String(localized: "The song couldn’t be updated: \(error.localizedDescription)")
+            notice = L("The song couldn’t be updated: \(error.localizedDescription)")
             return false
         }
     }
     /// What "Remove from MeloRoam" does to this song's file, for the confirmation.
     func removalMessage(for song: Song) -> String {
         guard let folderID = track(song.id)?.folderID else {
-            return String(localized: "Its file is deleted from MeloRoam’s music folder.")
+            return L("Its file is deleted from MeloRoam’s music folder.")
         }
-        let name = library?.index.folder(folderID)?.name ?? String(localized: "its folder")
-        return String(localized: "The file stays in “\(name)”. You can bring it back from Music Folders in Settings.")
+        let name = library?.index.folder(folderID)?.name ?? L("its folder")
+        return L("The file stays in “\(name)”. You can bring it back from Music Folders in Settings.")
     }
     func removeSong(_ song: Song) {
         guard !libraryBusy else {
-            notice = String(localized: "Wait for the library operation to finish.")
+            notice = L("Wait for the library operation to finish.")
             return
         }
         do {
@@ -979,7 +975,7 @@ final class AppStore {
 }
 
 func countedSongs(_ count: Int) -> String {
-    count == 1 ? String(localized: "1 song") : String(localized: "\(count) songs")
+    count == 1 ? L("1 song") : L("\(count) songs")
 }
 
 /// "1 song", "2 songs": a count with its noun.

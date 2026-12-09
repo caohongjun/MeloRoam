@@ -379,9 +379,9 @@ enum AppearanceMode: String, CaseIterable, Identifiable {
     var id: Self { self }
     var title: String {
         switch self {
-        case .system: String(localized: "System")
-        case .light: String(localized: "Light")
-        case .dark: String(localized: "Dark")
+        case .system: L("System")
+        case .light: L("Light")
+        case .dark: L("Dark")
         }
     }
     var interfaceStyle: UIUserInterfaceStyle {

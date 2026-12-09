@@ -59,8 +59,8 @@ struct ThemePickerView: View {
         let isApplied = store.effectiveColorTheme == option
         let statusText: String =
             isApplied
-            ? String(localized: "\(option.displayName) · Active")
-            : String(localized: "\(option.displayName) · Preview")
+            ? L("\(option.displayName) · Active")
+            : L("\(option.displayName) · Preview")
 
         return VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
             HStack(alignment: .firstTextBaseline) {
@@ -170,7 +170,7 @@ struct ThemePickerView: View {
                     .font(Theme.Typography.titleLg)
                     .foregroundStyle(theme.onSurface)
                 Spacer()
-                Text(String(localized: "\(AppColorThemeOption.allCases.count) Themes"))
+                Text(L("\(AppColorThemeOption.allCases.count) Themes"))
                     .font(Theme.Typography.monoMd)
                     .monospacedDigit()
                     .foregroundStyle(theme.onSurfaceVariant)
@@ -279,19 +279,19 @@ struct ThemePickerView: View {
 extension AppColorThemeOption {
     var displayName: String {
         switch self {
-        case .systemDefault: String(localized: "Carbon Ember")
-        case .midnight: String(localized: "Midnight Studio")
-        case .velvetVinyl: String(localized: "Velvet Vinyl")
-        case .sageMatcha: String(localized: "Sage Matcha")
+        case .systemDefault: L("Carbon Ember")
+        case .midnight: L("Midnight Studio")
+        case .velvetVinyl: L("Velvet Vinyl")
+        case .sageMatcha: L("Sage Matcha")
         }
     }
 
     var subtitle: String {
         switch self {
-        case .systemDefault: String(localized: "Carbon black & ember orange")
-        case .midnight: String(localized: "Deep navy slate & studio blue")
-        case .velvetVinyl: String(localized: "Obsidian plum & soft violet")
-        case .sageMatcha: String(localized: "Moss charcoal & muted sage green")
+        case .systemDefault: L("Carbon black & ember orange")
+        case .midnight: L("Deep navy slate & studio blue")
+        case .velvetVinyl: L("Obsidian plum & soft violet")
+        case .sageMatcha: L("Moss charcoal & muted sage green")
         }
     }
 }

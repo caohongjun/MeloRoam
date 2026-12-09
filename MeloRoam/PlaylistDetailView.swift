@@ -54,8 +54,8 @@ struct PlaylistDetailView: View {
             CollectionInfoView(
                 title: playlist.name, songs: songs,
                 details: [
-                    (String(localized: "Created"), playlist.created.formatted(date: .abbreviated, time: .omitted)),
-                    (String(localized: "Updated"), playlist.modified.formatted(date: .abbreviated, time: .omitted)),
+                    (L("Created"), playlist.created.formatted(date: .abbreviated, time: .omitted)),
+                    (L("Updated"), playlist.modified.formatted(date: .abbreviated, time: .omitted)),
                 ])
         }
         .playlistNameAlert(
@@ -143,7 +143,7 @@ struct PlaylistDetailView: View {
             if totalSeconds > 0 { parts.append(TimeLabel.clock(Double(totalSeconds))) }
         }
         let updated = playlist.modified.formatted(date: .abbreviated, time: .omitted)
-        parts.append(String(localized: "Updated \(updated)"))
+        parts.append(L("Updated \(updated)"))
         return parts.joined(separator: " · ")
     }
 
@@ -155,7 +155,7 @@ struct PlaylistDetailView: View {
                     if index > 0 { Divider().overlay(theme.outlineVariant) }
                     AlbumTrackRow(
                         song: entry.song, number: index + 1, showArtist: true,
-                        removal: SongRemoval(title: String(localized: "Remove from Playlist")) {
+                        removal: SongRemoval(title: L("Remove from \(playlist.name)")) {
                             store.removeFromPlaylist(playlist, at: IndexSet(integer: index), entries: entries)
                         }
                     ) {
@@ -222,8 +222,8 @@ struct PlaylistDetailView: View {
                     .foregroundStyle(theme.onSurface)
                 Text(
                     store.songs.isEmpty
-                        ? String(localized: "Import audio files from Files to add them to this playlist.")
-                        : String(localized: "Import audio files from Files or add songs from your library.")
+                        ? L("Import audio files from Files to add them to this playlist.")
+                        : L("Import audio files from Files or add songs from your library.")
                 )
                 .font(Theme.Typography.bodyMd)
                 .foregroundStyle(theme.onSurfaceVariant)
@@ -334,8 +334,8 @@ struct PlaylistSongPicker: View {
                                     HStack(spacing: 6) {
                                         Text(
                                             allSelectableSelected
-                                                ? String(localized: "Deselect All")
-                                                : String(localized: "Select All")
+                                                ? L("Deselect All")
+                                                : L("Select All")
                                         )
                                         .font(.subheadline.weight(.medium))
                                         Image(
@@ -363,7 +363,7 @@ struct PlaylistSongPicker: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(selected.isEmpty ? String(localized: "Add") : String(localized: "Add \(selected.count)")) {
+                    Button(selected.isEmpty ? L("Add") : L("Add \(selected.count)")) {
                         let byID = Dictionary(store.songs.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
                         store.addToPlaylist(selected.compactMap { byID[$0] }, playlist)
                         dismiss()

@@ -303,6 +303,7 @@ struct HostedPlayerView: View {
             .environment(store).environmentObject(store.player).environmentObject(appearance)
             .environmentObject(store.player.interface)
             .environment(\.appTheme, playerTheme).environment(\.colorScheme, .dark)
+            .environment(\.locale, store.appLanguage.locale)
             // The player and its sheets show no scroll bars, like the rest of the app.
             .scrollIndicators(.never)
             .tint(playerTheme.accent).ignoresSafeArea()
@@ -314,6 +315,7 @@ struct HostedPlayerView: View {
                 ProPaywallView(context: context)
                     .environment(store)
                     .environment(\.appTheme, appearance.theme.library(for: store.effectiveColorTheme))
+                    .environment(\.locale, store.appLanguage.locale)
             }
             .task(id: "\(store.sessionID):\(interface.current?.coverArt ?? "")") {
                 await appearance.update(
