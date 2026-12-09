@@ -183,90 +183,75 @@ struct LibraryHomeView: View {
     }
 
     private var addMusicCard: some View {
-        CarbonCard(padding: Theme.Spacing.gutterXL, cornerRadius: Theme.Radius.xl) {
-            VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
-                HStack(spacing: Theme.Spacing.gutterMD) {
-                    Text("Add")
-                        .font(Theme.Typography.titleLg)
-                        .foregroundStyle(theme.onSurface)
-                    Spacer()
-                    Button {
-                        withAnimation(Theme.Motion.stateChange) {
-                            showImportTip.toggle()
-                        }
-                    } label: {
-                        Image(systemName: "questionmark")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(theme.onSurfaceVariant)
-                            .frame(width: 32, height: 32)
-                            .background(Circle().fill(theme.surfaceContainerHigh))
-                            .contentShape(.circle)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Supported formats info")
-                }
-
-                if showImportTip {
-                    Text("MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF. Covers & LRC lyrics extracted automatically.")
-                        .font(Theme.Typography.labelMd)
-                        .foregroundStyle(theme.onSurfaceVariant)
-                        .padding(Theme.Spacing.gutterMD)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(
-                            RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
-                                .fill(theme.surfaceContainerHigh)
-                        )
+        VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
+            HStack(alignment: .top, spacing: Theme.Spacing.gutterMD) {
+                importActionTile(
+                    title: "Import Files",
+                    action: { store.requestImportFiles() }
+                ) {
+                    Circle()
+                        .fill(theme.inverseSurface)
+                        .frame(width: 40, height: 40)
                         .overlay {
-                            RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
-                                .strokeBorder(theme.outlineVariant, lineWidth: 1)
+                            Image(systemName: "doc.on.doc")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(theme.inverseOnSurface)
                         }
-                }
-
-                HStack(spacing: Theme.Spacing.gutterSM) {
-                    Button {
-                        store.requestImportFiles()
-                    } label: {
-                        HStack(spacing: Theme.Spacing.gutterSM) {
-                            Image(systemName: "doc.badge.plus")
-                                .font(.system(size: 14, weight: .semibold))
-                            Text("Select Files")
-                                .font(Theme.Typography.labelLg)
-                        }
-                        .foregroundStyle(theme.inverseOnSurface)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .padding(.horizontal, Theme.Spacing.gutterLG)
-                        .background(Capsule().fill(theme.inverseSurface))
-                        .contentShape(.capsule)
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(store.libraryBusy)
-
-                    Button {
-                        store.requestLinkFolder()
-                    } label: {
-                        HStack(spacing: Theme.Spacing.gutterSM) {
-                            Image(systemName: "folder.badge.plus")
-                                .font(.system(size: 14, weight: .semibold))
+                } badge: {
+                    Circle()
+                        .fill(theme.accent.opacity(0.15))
+                        .frame(width: 28, height: 28)
+                        .overlay(Circle().strokeBorder(theme.accent.opacity(0.30), lineWidth: 1))
+                        .overlay {
+                            Image(systemName: "plus")
+                                .font(.system(size: 13, weight: .semibold))
                                 .foregroundStyle(theme.accent)
-                            Text("Link Folder")
-                                .font(Theme.Typography.labelLg)
-                                .foregroundStyle(theme.onSurface)
                         }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .padding(.horizontal, Theme.Spacing.gutterLG)
-                        .background(Capsule().fill(theme.surfaceContainerHigh))
-                        .overlay(Capsule().strokeBorder(theme.outlineVariant, lineWidth: 1))
-                        .contentShape(.capsule)
+                } subtitle: {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(verbatim: "MP3 · AAC · M4A · ALAC")
+                        Text(verbatim: "FLAC · WAV · AIFF")
                     }
-                    .buttonStyle(.plain)
-                    .disabled(store.libraryBusy)
+                    .font(Theme.Typography.labelSm)
+                    .foregroundStyle(theme.onSurfaceVariant)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                 }
 
-                Divider().overlay(theme.outlineVariant)
+                importActionTile(
+                    title: "Link Folder",
+                    action: { store.requestLinkFolder() }
+                ) {
+                    Circle()
+                        .fill(theme.surfaceContainerHigh)
+                        .frame(width: 40, height: 40)
+                        .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 1))
+                        .overlay {
+                            Image(systemName: "folder.badge.plus")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(theme.accent)
+                        }
+                } badge: {
+                    Circle()
+                        .fill(theme.surfaceContainerHigh)
+                        .frame(width: 28, height: 28)
+                        .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 1))
+                        .overlay {
+                            Image(systemName: "plus")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(theme.onSurfaceVariant)
+                        }
+                } subtitle: {
+                    Text("iCloud · On Device")
+                        .font(Theme.Typography.labelSm)
+                        .foregroundStyle(theme.onSurfaceVariant)
+                        .lineLimit(1)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
 
-                VStack(alignment: .leading, spacing: Theme.Spacing.gutterXS) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.gutterXS) {
+                HStack(spacing: Theme.Spacing.gutterSM) {
                     if isScanning {
                         HStack(spacing: Theme.Spacing.gutterSM) {
                             ProgressView()
@@ -277,24 +262,102 @@ struct LibraryHomeView: View {
                                 .foregroundStyle(theme.onSurface)
                                 .lineLimit(1)
                         }
-                        ProgressView()
-                            .progressViewStyle(.linear)
-                            .tint(theme.accent)
                     } else {
-                        HStack(spacing: Theme.Spacing.gutterSM) {
-                            Image(systemName: "checkmark.circle.fill")
-                                .font(.system(size: 15))
+                        HStack(spacing: 6) {
+                            Image(systemName: "checkmark.circle")
+                                .font(.system(size: 15, weight: .medium))
                                 .foregroundStyle(Theme.success)
                             Text("Library Ready · \(countedSongs(store.songs.count))")
                                 .font(Theme.Typography.labelMd)
-                                .foregroundStyle(theme.onSurface)
+                                .foregroundStyle(theme.onSurfaceVariant)
                                 .lineLimit(1)
-                            Spacer()
                         }
                     }
+
+                    Spacer(minLength: Theme.Spacing.gutterSM)
+
+                    Button {
+                        withAnimation(Theme.Motion.stateChange) {
+                            showImportTip.toggle()
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "info.circle")
+                                .font(.system(size: 14, weight: .medium))
+                            Text("Formats")
+                                .font(Theme.Typography.labelSm)
+                        }
+                        .foregroundStyle(theme.onSurfaceVariant)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Supported formats info")
+                }
+                .padding(.horizontal, Theme.Spacing.gutterXS)
+
+                if isScanning {
+                    ProgressView()
+                        .progressViewStyle(.linear)
+                        .tint(theme.accent)
+                        .padding(.horizontal, Theme.Spacing.gutterXS)
                 }
             }
+
+            if showImportTip {
+                Text("MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF. Covers & LRC lyrics extracted automatically.")
+                    .font(Theme.Typography.labelMd)
+                    .foregroundStyle(theme.onSurfaceVariant)
+                    .padding(Theme.Spacing.gutterMD)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(
+                        RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
+                            .fill(theme.surfaceContainerHigh)
+                    )
+                    .overlay {
+                        RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
+                            .strokeBorder(theme.outlineVariant, lineWidth: 1)
+                    }
+            }
         }
+    }
+
+    private func importActionTile<Icon: View, Badge: View, Subtitle: View>(
+        title: LocalizedStringKey,
+        action: @escaping () -> Void,
+        @ViewBuilder icon: () -> Icon,
+        @ViewBuilder badge: () -> Badge,
+        @ViewBuilder subtitle: () -> Subtitle
+    ) -> some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
+                HStack {
+                    icon()
+                    Spacer()
+                    badge()
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(Theme.Typography.titleMd)
+                        .foregroundStyle(theme.onSurface)
+                        .lineLimit(1)
+                    subtitle()
+                }
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .padding(Theme.Spacing.gutterLG)
+            .background(
+                RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
+                    .fill(theme.surfaceContainer)
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
+                    .strokeBorder(theme.outlineVariant, lineWidth: 1)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .disabled(store.libraryBusy)
     }
 
     private func backgroundQuotaBanner(_ message: String) -> some View {
