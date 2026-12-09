@@ -3,7 +3,7 @@ import Foundation
 public struct Playlist: Codable, Identifiable, Hashable, Sendable {
     public let id: String
     public fileprivate(set) var name: String
-    /// Library song IDs in play order. A song may appear more than once.
+    /// Library song IDs in play order, without duplicates.
     public fileprivate(set) var songIDs: [String]
     public let created: Date
     public fileprivate(set) var modified: Date
@@ -14,9 +14,19 @@ public struct Playlist: Codable, Identifiable, Hashable, Sendable {
     ) {
         self.id = id
         self.name = PlaylistCollection.cleanName(name)
-        self.songIDs = songIDs
+        self.songIDs = PlaylistCollection.deduplicated(songIDs)
         self.created = created
         self.modified = modified ?? created
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        name = try container.decode(String.self, forKey: .name)
+        let rawSongIDs = try container.decode([String].self, forKey: .songIDs)
+        songIDs = PlaylistCollection.deduplicated(rawSongIDs)
+        created = try container.decode(Date.self, forKey: .created)
+        modified = try container.decode(Date.self, forKey: .modified)
     }
 }
 
@@ -48,8 +58,13 @@ public struct PlaylistCollection: Codable, Sendable {
     public mutating func delete(_ id: String) { playlists.removeAll { $0.id == id } }
 
     public mutating func add(_ songIDs: [String], to id: String, now: Date = Date()) {
-        guard !songIDs.isEmpty else { return }
-        update(id, now: now) { $0.songIDs.append(contentsOf: songIDs) }
+        guard !songIDs.isEmpty,
+            let index = playlists.firstIndex(where: { $0.id == id })
+        else { return }
+        let uniqueNew = Self.deduplicated(songIDs, excluding: Set(playlists[index].songIDs))
+        guard !uniqueNew.isEmpty else { return }
+        playlists[index].songIDs.append(contentsOf: uniqueNew)
+        playlists[index].modified = now
     }
 
     /// Removes the entries at `offsets` (positions in the playlist, not song IDs).
@@ -88,13 +103,15 @@ public struct PlaylistCollection: Codable, Sendable {
         return changed
     }
 
-    /// Points entries for a removed copy at the copy that was kept, in the same positions.
+    /// Points entries for a removed copy at the copy that was kept, removing any duplicates that
+    /// would result when both copies were already in the playlist.
     @discardableResult
     public mutating func replaceSong(_ old: String, with new: String, now: Date = Date()) -> Bool {
         guard old != new else { return false }
         var changed = false
         for index in playlists.indices where playlists[index].songIDs.contains(old) {
-            playlists[index].songIDs = playlists[index].songIDs.map { $0 == old ? new : $0 }
+            let replaced = playlists[index].songIDs.map { $0 == old ? new : $0 }
+            playlists[index].songIDs = Self.deduplicated(replaced)
             playlists[index].modified = now
             changed = true
         }
@@ -131,6 +148,16 @@ public struct PlaylistCollection: Codable, Sendable {
     static func cleanName(_ name: String) -> String {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? defaultName : trimmed
+    }
+
+    static func deduplicated(_ ids: [String], excluding existing: Set<String> = []) -> [String] {
+        var seen = existing
+        var result: [String] = []
+        result.reserveCapacity(ids.count)
+        for id in ids where seen.insert(id).inserted {
+            result.append(id)
+        }
+        return result
     }
 
     private mutating func update(_ id: String, now: Date, _ change: (inout Playlist) -> Void) {

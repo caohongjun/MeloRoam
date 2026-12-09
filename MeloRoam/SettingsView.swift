@@ -5,7 +5,7 @@ struct SettingsView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.appTheme) private var theme
     @Environment(\.openURL) private var openURL
-    @AppStorage("appearance") private var appearance = AppearanceMode.system
+    @AppStorage("appearance") private var appearance = AppearanceMode.dark
 
     @State private var showingStylePicker = false
     @State private var restoreAlertMessage: String?
@@ -33,7 +33,7 @@ struct SettingsView: View {
         .toolbar(.hidden, for: .navigationBar)
         .pageBackground()
         .sheet(isPresented: $showingStylePicker) {
-            PlayerStylePickerView(coverArt: store.player.current?.coverArt)
+            PlayerStylePickerView(coverArt: store.player.current?.coverArt ?? store.songs.first?.coverArt)
                 .environment(store)
                 .environment(\.appTheme, theme)
                 .presentationDetents([.medium])
@@ -400,15 +400,6 @@ struct SettingsView: View {
                     confirmExternalLink(LegalLinks.termsOfUse)
                 } label: {
                     settingsRow(title: "Terms of Use", trailing: nil)
-                }
-                .buttonStyle(.plain)
-
-                Divider().overlay(theme.outlineVariant)
-
-                NavigationLink {
-                    OpenSourceLicensesView()
-                } label: {
-                    settingsRow(title: "Open-source Licenses", trailing: nil)
                 }
                 .buttonStyle(.plain)
             }

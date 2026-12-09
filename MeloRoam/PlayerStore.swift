@@ -41,6 +41,7 @@ final class PlaybackInterfaceState: ObservableObject {
     @Published fileprivate(set) var isPlaying = false
     @Published fileprivate(set) var buffering = false
     @Published fileprivate(set) var error: String?
+    @Published fileprivate(set) var feedbackMessage: String?
     /// The playing audio's levels, which drive the visualizer beside the playing song.
     let levels = AudioLevelMeter()
 }
@@ -84,6 +85,7 @@ final class PlayerStore: ObservableObject {
     private var remoteCommands: RemotePlaybackCommands?
     private var artworkTask: Task<Void, Never>?
     private var assetTimingTask: Task<Void, Never>?
+    private var feedbackTask: Task<Void, Never>?
     private let artwork: ArtworkCache
     private var mediaArtwork: MPMediaItemArtwork?
     private var artworkRevision: UUID?
@@ -290,14 +292,25 @@ final class PlayerStore: ObservableObject {
 
     /// Queues the songs right after the current one, in order. With nothing playing they play now.
     func playNext(_ songs: [Song]) {
+        guard !songs.isEmpty else { return }
         guard current != nil else { return play(songs) }
         queue.append(songs, next: true)
+        updateNowPlaying(force: true)
+        showFeedback(
+            songs.count == 1
+                ? String(localized: "Playing Next")
+                : String(localized: "Added \(songs.count) songs to Play Next")
+        )
     }
 
-    /// Queues the songs at the end. With nothing playing they play now.
-    func addToQueue(_ songs: [Song]) {
-        guard current != nil else { return play(songs) }
-        queue.append(songs, next: false)
+    private func showFeedback(_ message: String) {
+        feedbackTask?.cancel()
+        interface.feedbackMessage = message
+        feedbackTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(1600))
+            guard !Task.isCancelled else { return }
+            self?.interface.feedbackMessage = nil
+        }
     }
 
     /// Removes a song from Up Next; `index` is its position in the queue.

@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 import MeloRoamCore
 
 /// Laid out like `AlbumDetailView`: round back button, cover hero, collection controls, then the
@@ -12,8 +13,8 @@ struct PlaylistDetailView: View {
     @State private var renaming: Playlist?
     @State private var confirmingDelete = false
     @State private var addingSongs = false
-    @State private var editing = false
     @State private var showingInfo = false
+    @State private var draggingSongID: String?
 
     private var playlist: Playlist? { store.playlist(playlistID) }
 
@@ -49,7 +50,6 @@ struct PlaylistDetailView: View {
         .toolbar(.hidden, for: .navigationBar)
         .pageBackground()
         .sheet(isPresented: $addingSongs) { PlaylistSongPicker(playlist: playlist) }
-        .sheet(isPresented: $editing) { PlaylistEditor(playlistID: playlist.id) }
         .sheet(isPresented: $showingInfo) {
             CollectionInfoView(
                 title: playlist.name, songs: songs,
@@ -151,7 +151,7 @@ struct PlaylistDetailView: View {
         let songs = entries.map(\.song)
         return VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
             CarbonGroupedList {
-                ForEach(Array(entries.enumerated()), id: \.element.position) { index, entry in
+                ForEach(Array(entries.enumerated()), id: \.element.song.id) { index, entry in
                     if index > 0 { Divider().overlay(theme.outlineVariant) }
                     AlbumTrackRow(
                         song: entry.song, number: index + 1, showArtist: true,
@@ -162,6 +162,23 @@ struct PlaylistDetailView: View {
                         store.player.playRow(songs, at: index)
                         store.player.expanded = true
                     }
+                    .opacity(draggingSongID == entry.song.id ? 0.5 : 1)
+                    .onDrag {
+                        draggingSongID = entry.song.id
+                        return NSItemProvider(object: entry.song.id as NSString)
+                    }
+                    .onDrop(
+                        of: [UTType.text],
+                        delegate: PlaylistTrackDropDelegate(
+                            targetSongID: entry.song.id,
+                            draggingSongID: $draggingSongID,
+                            entries: entries
+                        ) { from, destination in
+                            withAnimation(Theme.Motion.stateChange) {
+                                store.movePlaylistSongs(playlist, from: from, to: destination, entries: entries)
+                            }
+                        }
+                    )
                 }
             }
 
@@ -175,18 +192,13 @@ struct PlaylistDetailView: View {
 
     private func actions(_ playlist: Playlist, songs: [Song]) -> some View {
         Menu {
-            SongCollectionActions(songs: songs)
-            Section {
-                Button("Playlist Info", systemImage: "info.circle") { showingInfo = true }
-                Button("Add Songs", systemImage: "plus") { addingSongs = true }
-                Button("Import Music", systemImage: "square.and.arrow.down") {
-                    store.requestImportFiles(into: playlist)
-                }
-                Button("Edit Order", systemImage: "arrow.up.arrow.down") { editing = true }
-                    .disabled(songs.isEmpty)
-                Button("Rename", systemImage: "pencil") { renaming = playlist }
-                Button("Delete Playlist", systemImage: "trash", role: .destructive) { confirmingDelete = true }
+            Button("Playlist Info", systemImage: "info.circle") { showingInfo = true }
+            Button("Add Songs", systemImage: "plus") { addingSongs = true }
+            Button("Import Music", systemImage: "square.and.arrow.down") {
+                store.requestImportFiles(into: playlist)
             }
+            Button("Rename", systemImage: "pencil") { renaming = playlist }
+            Button("Delete Playlist", systemImage: "trash", role: .destructive) { confirmingDelete = true }
         } label: {
             Image(systemName: "ellipsis")
                 .font(.system(size: 18, weight: .medium))
@@ -236,48 +248,29 @@ struct PlaylistDetailView: View {
     }
 }
 
-/// Reorders and removes playlist songs with list drag handles.
-private struct PlaylistEditor: View {
-    @Environment(\.appTheme) private var theme
-    @Environment(AppStore.self) private var store
-    @Environment(\.dismiss) private var dismiss
-    let playlistID: String
+/// Reorders playlist songs live when dragging a row over another row.
+struct PlaylistTrackDropDelegate: DropDelegate {
+    let targetSongID: String
+    @Binding var draggingSongID: String?
+    let entries: [PlaylistEntry]
+    let onMove: (IndexSet, Int) -> Void
 
-    var body: some View {
-        NavigationStack {
-            Group {
-                if let playlist = store.playlist(playlistID) {
-                    let entries = store.entries(in: playlist)
-                    List {
-                        ForEach(entries, id: \.position) { entry in
-                            HStack(spacing: 10) {
-                                ArtworkView(id: entry.song.coverArt, size: 192).frame(width: 40, height: 40)
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(entry.song.title).font(.subheadline.weight(.medium))
-                                        .foregroundStyle(theme.onSurface).lineLimit(1)
-                                    Text(entry.song.artistName).font(.caption).foregroundStyle(theme.secondary)
-                                        .lineLimit(1)
-                                }
-                            }
-                            .listRowBackground(Color.clear)
-                        }
-                        .onDelete { store.removeFromPlaylist(playlist, at: $0, entries: entries) }
-                        .onMove { store.movePlaylistSongs(playlist, from: $0, to: $1, entries: entries) }
-                    }
-                    .scrollIndicators(.never)
-                    .listStyle(.plain)
-                    .environment(\.editMode, .constant(.active))
-                    .navigationTitle(playlist.name)
-                } else {
-                    ContentUnavailableView("Playlist deleted", systemImage: "music.note.list")
-                }
-            }
-            .navigationBarTitleDisplayMode(.inline)
-            .pageBackground()
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
-            }
-        }
+    func dropEntered(info: DropInfo) {
+        guard let draggingSongID, draggingSongID != targetSongID,
+            let fromIndex = entries.firstIndex(where: { $0.song.id == draggingSongID }),
+            let toIndex = entries.firstIndex(where: { $0.song.id == targetSongID })
+        else { return }
+        let destination = toIndex > fromIndex ? toIndex + 1 : toIndex
+        onMove(IndexSet(integer: fromIndex), destination)
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        DropProposal(operation: .move)
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        draggingSongID = nil
+        return true
     }
 }
 
@@ -290,12 +283,34 @@ struct PlaylistSongPicker: View {
     @State private var query = ""
     @State private var selected: [String] = []
 
+    private var existingSongIDs: Set<String> {
+        Set((store.playlist(playlist.id) ?? playlist).songIDs)
+    }
+
     private var results: [Song] {
         let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !term.isEmpty else { return store.songs }
         return store.songs.filter {
             $0.title.localizedStandardContains(term) || $0.artistName.localizedStandardContains(term)
                 || ($0.album?.localizedStandardContains(term) ?? false)
+        }
+    }
+
+    private var selectableResultIDs: [String] {
+        results.map(\.id).filter { !existingSongIDs.contains($0) }
+    }
+
+    private var allSelectableSelected: Bool {
+        !selectableResultIDs.isEmpty && selectableResultIDs.allSatisfy { selected.contains($0) }
+    }
+
+    private func toggleSelectAll() {
+        if allSelectableSelected {
+            let toRemove = Set(selectableResultIDs)
+            selected.removeAll { toRemove.contains($0) }
+        } else {
+            let existing = Set(selected)
+            selected.append(contentsOf: selectableResultIDs.filter { !existing.contains($0) })
         }
     }
 
@@ -309,8 +324,37 @@ struct PlaylistSongPicker: View {
                 } else if results.isEmpty {
                     ContentUnavailableView.search(text: query)
                 } else {
-                    List(results) { song in row(song) }.scrollIndicators(.never).listStyle(.plain)
-                        .scrollDismissesKeyboard(.interactively)
+                    List {
+                        if !selectableResultIDs.isEmpty {
+                            HStack {
+                                Spacer()
+                                Button {
+                                    toggleSelectAll()
+                                } label: {
+                                    HStack(spacing: 6) {
+                                        Text(
+                                            allSelectableSelected
+                                                ? String(localized: "Deselect All")
+                                                : String(localized: "Select All")
+                                        )
+                                        .font(.subheadline.weight(.medium))
+                                        Image(
+                                            systemName: allSelectableSelected
+                                                ? "checkmark.circle.fill" : "circle"
+                                        )
+                                        .font(.title3)
+                                    }
+                                    .foregroundStyle(theme.accent)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                            .listRowBackground(Color.clear)
+                        }
+                        ForEach(results) { song in row(song) }
+                    }
+                    .scrollIndicators(.never)
+                    .listStyle(.plain)
+                    .scrollDismissesKeyboard(.interactively)
                 }
             }
             .searchable(text: $query, prompt: "Songs, artists, albums")
@@ -331,8 +375,10 @@ struct PlaylistSongPicker: View {
     }
 
     private func row(_ song: Song) -> some View {
+        let alreadyAdded = existingSongIDs.contains(song.id)
         let isSelected = selected.contains(song.id)
         return Button {
+            guard !alreadyAdded else { return }
             if isSelected { selected.removeAll { $0 == song.id } } else { selected.append(song.id) }
         } label: {
             HStack(spacing: 10) {
@@ -342,13 +388,20 @@ struct PlaylistSongPicker: View {
                     Text(song.artistName).font(.caption).foregroundStyle(theme.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 4)
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.title3).foregroundStyle(isSelected ? theme.accent : theme.secondary)
+                Image(systemName: alreadyAdded || isSelected ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(
+                        alreadyAdded
+                            ? theme.secondary.opacity(0.6)
+                            : (isSelected ? theme.accent : theme.secondary)
+                    )
             }
+            .opacity(alreadyAdded ? 0.5 : 1)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .disabled(alreadyAdded)
         .listRowBackground(Color.clear)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityAddTraits(alreadyAdded || isSelected ? .isSelected : [])
     }
 }

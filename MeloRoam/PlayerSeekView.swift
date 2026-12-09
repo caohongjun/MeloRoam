@@ -3,6 +3,7 @@ import MeloRoamCore
 
 struct PlayerSeekView: View {
     @Environment(\.appTheme) private var theme
+    @Environment(AppStore.self) private var store
     @EnvironmentObject private var player: PlayerStore
     @State private var scrub: Double = 0
     @State private var scrubbing = false
@@ -25,8 +26,9 @@ struct PlayerSeekView: View {
             WaveformScrubber(
                 progress: progress,
                 enabled: total > 0,
+                isScrubbing: isScrubbing,
                 bars: Self.barHeights,
-                activeColor: theme.accent,
+                activeColor: store.appearance.theme.library(for: store.effectiveColorTheme).accent,
                 inactiveColor: theme.surfaceContainerHighest,
                 onScrubChanged: { fraction in
                     guard player.playbackID == playbackID, total > 0 else { return }
@@ -77,6 +79,7 @@ struct PlayerSeekView: View {
 private struct WaveformScrubber: View {
     let progress: Double
     let enabled: Bool
+    let isScrubbing: Bool
     let bars: [CGFloat]
     let activeColor: Color
     let inactiveColor: Color
@@ -86,17 +89,19 @@ private struct WaveformScrubber: View {
     var body: some View {
         GeometryReader { geometry in
             let width = max(1, geometry.size.width)
-            let count = bars.count
-            HStack(spacing: 4) {
-                ForEach(0..<count, id: \.self) { index in
-                    let threshold = Double(index) / Double(max(1, count))
-                    let filled = threshold < progress
-                    Capsule()
-                        .fill(filled ? activeColor : inactiveColor)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: max(6, geometry.size.height * bars[index]))
-                }
+            let clampedProgress = min(1, max(0, progress))
+            let fillWidth = width * clampedProgress
+
+            ZStack(alignment: .leading) {
+                waveformBars(color: inactiveColor, height: geometry.size.height)
+
+                waveformBars(color: activeColor, height: geometry.size.height)
+                    .mask(alignment: .leading) {
+                        Rectangle()
+                            .frame(width: fillWidth)
+                    }
             }
+            .animation(isScrubbing ? nil : .linear(duration: 0.12), value: clampedProgress)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             .opacity(enabled ? 1 : 0.45)
             .contentShape(Rectangle())
@@ -113,6 +118,17 @@ private struct WaveformScrubber: View {
                         onScrubEnded(fraction)
                     }
             )
+        }
+    }
+
+    private func waveformBars(color: Color, height: CGFloat) -> some View {
+        HStack(spacing: 4) {
+            ForEach(0..<bars.count, id: \.self) { index in
+                Capsule()
+                    .fill(color)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: max(6, height * bars[index]))
+            }
         }
     }
 }

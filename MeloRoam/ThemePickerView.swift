@@ -3,8 +3,8 @@ import MeloRoamCore
 
 struct ThemePickerView: View {
     @Environment(\.appTheme) private var theme
+    @Environment(\.dismiss) private var dismiss
     @Environment(AppStore.self) private var store
-    @AppStorage("appearance") private var appearance = AppearanceMode.system
 
     @State private var previewingOption: AppColorThemeOption?
 
@@ -14,112 +14,173 @@ struct ThemePickerView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                livePreviewCard(for: previewOption)
-
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Appearance Mode")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(theme.secondary)
-                        .textCase(.uppercase)
-                    Picker("Appearance", selection: $appearance) {
-                        ForEach(AppearanceMode.allCases) { Text($0.title).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                }
-
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Color Theme")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(theme.secondary)
-                        .textCase(.uppercase)
-
-                    ForEach(AppColorThemeOption.allCases) { option in
-                        themeCard(option)
-                    }
-                }
+            VStack(alignment: .leading, spacing: Theme.Spacing.gutterXL) {
+                header
+                previewSection(for: previewOption)
+                paletteSection
             }
-            .padding(16)
+            .padding(.horizontal, Theme.Spacing.pageMargin)
+            .padding(.top, Theme.Spacing.gutterXL)
+            .padding(.bottom, Theme.Spacing.section)
+            .background { NativeScrollToTop().frame(width: 0, height: 0) }
         }
         .scrollIndicators(.never)
-        .navigationTitle("Color Theme")
-        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .navigationBar)
         .pageBackground()
         .onDisappear {
             previewingOption = nil
         }
     }
 
-    private func livePreviewCard(for option: AppColorThemeOption) -> some View {
-        let previewTheme = store.appearance.theme.library(for: option)
-        let locked = option.requiresPro && !store.pro.isPro
-
-        return VStack(alignment: .leading, spacing: 14) {
+    private var header: some View {
+        ZStack {
             HStack {
-                Text(option.displayName)
-                    .font(.headline)
-                    .foregroundStyle(.primary)
-                Spacer()
-                if locked {
-                    Text("Preview · Pro")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(previewTheme.accent)
-                } else if store.effectiveColorTheme == option {
-                    Label("Active", systemImage: "checkmark.circle.fill")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(previewTheme.accent)
+                CarbonIconButton(
+                    systemName: "chevron.left",
+                    accessibilityLabel: "Back",
+                    size: 40,
+                    foreground: theme.onSurface
+                ) {
+                    dismiss()
                 }
+                Spacer()
             }
 
-            HStack(spacing: 12) {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(previewTheme.accent.opacity(0.22))
-                    .frame(width: 48, height: 48)
-                    .overlay {
-                        Image(systemName: "music.note")
-                            .foregroundStyle(previewTheme.accent)
-                    }
+            Text("Color Theme")
+                .font(Theme.Typography.titleLg)
+                .foregroundStyle(theme.onSurface)
+                .accessibilityAddTraits(.isHeader)
+        }
+    }
 
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Midnight Echoes")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.primary)
-                    Text("Local Library · Lossless")
-                        .font(.caption)
-                        .foregroundStyle(previewTheme.secondary)
-                }
+    private func previewSection(for option: AppColorThemeOption) -> some View {
+        let previewTheme = store.appearance.theme.library(for: option)
+        let isLocked = option.requiresPro && !store.pro.isPro
+        let isApplied = store.effectiveColorTheme == option
+        let statusText: String =
+            isApplied
+            ? String(localized: "\(option.displayName) · Active")
+            : String(localized: "\(option.displayName) · Preview")
+
+        return VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Preview")
+                    .font(Theme.Typography.titleLg)
+                    .foregroundStyle(theme.onSurface)
                 Spacer()
-                Image(systemName: "play.circle.fill")
-                    .font(.title2)
+                Text(statusText)
+                    .font(Theme.Typography.monoMd)
                     .foregroundStyle(previewTheme.accent)
+                    .lineLimit(1)
             }
-            .padding(12)
-            .background(previewTheme.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+            VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
+                HStack(spacing: Theme.Spacing.gutterMD) {
+                    ArtworkView(
+                        id: store.player.current?.coverArt ?? store.songs.first?.coverArt,
+                        size: 128,
+                        cornerRadius: Theme.Radius.md
+                    )
+                    .frame(width: 48, height: 48)
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Midnight Echoes")
+                            .font(Theme.Typography.titleMd)
+                            .foregroundStyle(previewTheme.onSurface)
+                            .lineLimit(1)
+                        Text("Haruki Sato · Lossless")
+                            .font(Theme.Typography.labelMd)
+                            .foregroundStyle(previewTheme.secondary)
+                            .lineLimit(1)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                    Circle()
+                        .fill(previewTheme.accent)
+                        .frame(width: 42, height: 42)
+                        .overlay {
+                            Image(systemName: "play.fill")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(previewTheme.background)
+                                .offset(x: 1)
+                        }
+                        .accessibilityHidden(true)
+                }
+
+                VStack(spacing: 6) {
+                    GeometryReader { proxy in
+                        ZStack(alignment: .leading) {
+                            Capsule()
+                                .fill(previewTheme.elevated)
+                            Capsule()
+                                .fill(previewTheme.accent)
+                                .frame(width: proxy.size.width * 0.56)
+                        }
+                    }
+                    .frame(height: 4)
+
+                    HStack {
+                        Text("01:24")
+                            .font(Theme.Typography.monoMd)
+                            .monospacedDigit()
+                            .foregroundStyle(previewTheme.accent)
+                        Spacer()
+                        Text("03:54")
+                            .font(Theme.Typography.monoMd)
+                            .monospacedDigit()
+                            .foregroundStyle(previewTheme.secondary)
+                    }
+                }
+
+                if isLocked {
+                    Button {
+                        store.pro.presentPaywall(.theme) {
+                            store.selectedColorTheme = option
+                            previewingOption = nil
+                        }
+                    } label: {
+                        Text("Apply \(option.displayName) · Unlock Pro")
+                            .font(Theme.Typography.labelLg)
+                            .foregroundStyle(previewTheme.background)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                            .background(Capsule().fill(previewTheme.accent))
+                            .contentShape(.capsule)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 2)
+                }
+            }
+            .padding(Theme.Spacing.gutterLG)
+            .background(
+                RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
+                    .fill(previewTheme.surface)
+            )
             .overlay {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
                     .strokeBorder(previewTheme.border, lineWidth: 1)
             }
-
-            if locked {
-                Button {
-                    store.pro.presentPaywall(.theme) {
-                        store.selectedColorTheme = option
-                        previewingOption = nil
-                    }
-                } label: {
-                    Text("Apply \(option.displayName) · Unlock Pro")
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(previewTheme.accent)
-            }
         }
-        .padding(16)
-        .background(previewTheme.background, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(previewTheme.border, lineWidth: 1.5)
+    }
+
+    private var paletteSection: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Palette")
+                    .font(Theme.Typography.titleLg)
+                    .foregroundStyle(theme.onSurface)
+                Spacer()
+                Text(String(localized: "\(AppColorThemeOption.allCases.count) Themes"))
+                    .font(Theme.Typography.monoMd)
+                    .monospacedDigit()
+                    .foregroundStyle(theme.onSurfaceVariant)
+            }
+
+            VStack(spacing: Theme.Spacing.gutterMD) {
+                ForEach(AppColorThemeOption.allCases) { option in
+                    themeCard(option)
+                }
+            }
         }
     }
 
@@ -128,68 +189,87 @@ struct ThemePickerView: View {
         let isApplied = store.effectiveColorTheme == option
         let isSelectedForPreview = previewOption == option
         let isLocked = option.requiresPro && !store.pro.isPro
+        let isHighlighted = isApplied || isSelectedForPreview
 
         return Button {
-            previewingOption = option
-            if !isLocked {
-                store.selectColorTheme(option)
+            withAnimation(Theme.Motion.stateChange) {
+                previewingOption = option
+                if !isLocked {
+                    store.selectColorTheme(option)
+                }
             }
         } label: {
-            HStack(spacing: 14) {
-                swatchStack(for: previewTheme)
+            HStack(spacing: Theme.Spacing.gutterMD) {
+                swatchPair(for: previewTheme)
 
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
                         Text(option.displayName)
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(.primary)
-                        if isLocked {
-                            Text("PRO")
-                                .font(.caption2.weight(.bold))
-                                .padding(.horizontal, 6)
+                            .font(Theme.Typography.titleMd)
+                            .foregroundStyle(theme.onSurface)
+                            .lineLimit(1)
+
+                        if option == .systemDefault {
+                            Text("Default")
+                                .font(Theme.Typography.labelSm)
+                                .foregroundStyle(previewTheme.accent)
+                                .padding(.horizontal, 8)
                                 .padding(.vertical, 2)
-                                .background(theme.accent.opacity(0.18), in: Capsule())
-                                .foregroundStyle(theme.accent)
+                                .background(Capsule().fill(previewTheme.accent.opacity(0.16)))
+                        } else if isLocked {
+                            Text("PRO")
+                                .font(Theme.Typography.labelSm)
+                                .foregroundStyle(previewTheme.accent)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 2)
+                                .background(Capsule().fill(previewTheme.accent.opacity(0.16)))
                         }
                     }
+
                     Text(option.subtitle)
-                        .font(.caption)
-                        .foregroundStyle(theme.secondary)
+                        .font(Theme.Typography.labelMd)
+                        .foregroundStyle(theme.onSurfaceVariant)
+                        .lineLimit(1)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
 
-                Spacer()
-
-                if isApplied {
+                if isHighlighted {
                     Image(systemName: "checkmark.circle.fill")
-                        .font(.title3)
-                        .foregroundStyle(theme.accent)
-                } else if isLocked {
-                    Image(systemName: isSelectedForPreview ? "eye.fill" : "lock.fill")
-                        .font(.subheadline)
-                        .foregroundStyle(isSelectedForPreview ? theme.accent : theme.secondary)
+                        .font(.system(size: 22))
+                        .foregroundStyle(previewTheme.accent)
+                } else {
+                    Image(systemName: "circle")
+                        .font(.system(size: 22, weight: .light))
+                        .foregroundStyle(theme.onSurfaceVariant.opacity(0.6))
                 }
             }
-            .padding(14)
-            .background(theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .padding(.horizontal, Theme.Spacing.gutterLG)
+            .padding(.vertical, Theme.Spacing.gutterMD)
+            .background(
+                RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
+                    .fill(theme.surfaceContainer)
+            )
             .overlay {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
                     .strokeBorder(
-                        isApplied || isSelectedForPreview ? theme.accent : theme.border,
-                        lineWidth: isApplied || isSelectedForPreview ? 1.5 : 1)
+                        isHighlighted ? previewTheme.accent : theme.outlineVariant,
+                        lineWidth: isHighlighted ? 1.5 : 1
+                    )
             }
+            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous))
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isApplied ? .isSelected : [])
     }
 
-    private func swatchStack(for target: AppTheme) -> some View {
+    private func swatchPair(for target: AppTheme) -> some View {
         HStack(spacing: -8) {
-            Circle().fill(target.background)
+            Circle()
+                .fill(target.background)
                 .overlay { Circle().strokeBorder(target.border, lineWidth: 1) }
                 .frame(width: 28, height: 28)
-            Circle().fill(target.surface)
-                .overlay { Circle().strokeBorder(target.border, lineWidth: 1) }
-                .frame(width: 28, height: 28)
-            Circle().fill(target.accent)
+            Circle()
+                .fill(target.accent)
                 .frame(width: 28, height: 28)
         }
         .accessibilityHidden(true)
@@ -199,17 +279,19 @@ struct ThemePickerView: View {
 extension AppColorThemeOption {
     var displayName: String {
         switch self {
-        case .systemDefault: String(localized: "Default")
-        case .warmPaper: String(localized: "Warm Paper")
-        case .midnight: String(localized: "Midnight")
+        case .systemDefault: String(localized: "Carbon Ember")
+        case .midnight: String(localized: "Midnight Studio")
+        case .velvetVinyl: String(localized: "Velvet Vinyl")
+        case .sageMatcha: String(localized: "Sage Matcha")
         }
     }
 
     var subtitle: String {
         switch self {
-        case .systemDefault: String(localized: "Pure light and dark with brand indigo")
-        case .warmPaper: String(localized: "Soft parchment tones for relaxed listening")
-        case .midnight: String(localized: "Deep navy canvas with crisp blue accents")
+        case .systemDefault: String(localized: "Carbon black & ember orange")
+        case .midnight: String(localized: "Deep navy slate & studio blue")
+        case .velvetVinyl: String(localized: "Obsidian plum & soft violet")
+        case .sageMatcha: String(localized: "Moss charcoal & muted sage green")
         }
     }
 }

@@ -220,16 +220,18 @@ struct LyricsView: View {
                 Button {
                     player.toggle()
                 } label: {
+                    let playAccent = store.appearance.theme.library(for: store.effectiveColorTheme).accent
                     ZStack {
                         Circle()
                             .fill(theme.inverseSurface)
                             .frame(width: 44, height: 44)
                         if interface.buffering {
-                            ProgressView().tint(theme.accent)
+                            ProgressView().tint(playAccent)
                         } else {
                             Image(systemName: interface.isPlaying ? "pause.fill" : "play.fill")
                                 .font(.system(size: 18, weight: .semibold))
-                                .foregroundStyle(theme.accent)
+                                .foregroundStyle(playAccent)
+                                .offset(x: interface.isPlaying ? 0 : 1)
                         }
                     }
                 }

@@ -382,20 +382,22 @@ struct NowPlayingView: View {
                         Button {
                             player.toggle()
                         } label: {
+                            let playAccent = store.appearance.theme.library(for: store.effectiveColorTheme).accent
                             ZStack {
                                 Circle()
                                     .fill(theme.inverseSurface)
                                     .frame(width: 64, height: 64)
-                                // The player's accent comes from the cover and can be white, which would
-                                // vanish on this white circle; the button always uses the ember accent.
+                                // Use the active color theme's accent so the glyph stays crisp on the white circle.
                                 if interface.buffering {
-                                    ProgressView().tint(Theme.accent)
+                                    ProgressView().tint(playAccent)
                                 } else if interface.isPlaying {
-                                    PlayStateBars()
+                                    Image(systemName: "pause.fill")
+                                        .font(.system(size: 26, weight: .semibold))
+                                        .foregroundStyle(playAccent)
                                 } else {
                                     Image(systemName: "play.fill")
                                         .font(.system(size: 26, weight: .semibold))
-                                        .foregroundStyle(Theme.accent)
+                                        .foregroundStyle(playAccent)
                                         .offset(x: 2)
                                 }
                             }
@@ -436,34 +438,5 @@ struct NowPlayingView: View {
             return
         }
         open(.artist(artist))
-    }
-}
-
-/// The player's main button while a song plays: the song's own levels as five bars, on the white
-/// circle, so it reads as the music moving rather than a pause icon. Still a pause button: tapping
-/// it pauses. With Reduce Motion the bars hold their current heights.
-private struct PlayStateBars: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @EnvironmentObject private var interface: PlaybackInterfaceState
-    private let height: CGFloat = 26
-
-    var body: some View {
-        TimelineView(.animation(paused: reduceMotion)) { context in
-            let levels = interface.levels.levels
-            let time = context.date.timeIntervalSinceReferenceDate
-            HStack(spacing: height * 0.18) {
-                ForEach(0..<AudioLevelMeter.bands, id: \.self) { band in
-                    let reading = band < levels.count ? CGFloat(levels[band]) : 0
-                    // A slow wobble keeps the bars moving between the meter's readings.
-                    let wobble = reduceMotion ? 0 : 0.16 * sin(time * 2.6 + Double(band))
-                    let filled = min(1, max(0.16, reading + wobble))
-                    Capsule()
-                        .fill(Theme.accent)
-                        .frame(width: height * 0.15, height: max(height * 0.14, height * filled))
-                }
-            }
-            .frame(height: height)
-        }
-        .accessibilityHidden(true)
     }
 }

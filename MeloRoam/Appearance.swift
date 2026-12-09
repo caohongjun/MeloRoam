@@ -89,52 +89,79 @@ struct AppTheme {
                 playerSecondary: playerSecondary,
                 usesSolidPageBackground: true)
 
-        case .warmPaper:
+        case .midnight:
+            // Midnight Studio — Deep navy slate & studio blue
             AppTheme(
                 background: Self.adaptive(
-                    dark: UIColor(red: 0.094, green: 0.082, blue: 0.071, alpha: 1),  // #181512
-                    light: UIColor(red: 0.969, green: 0.949, blue: 0.906, alpha: 1)),  // #F7F2E7
+                    dark: UIColor(red: 0x0B / 255.0, green: 0x12 / 255.0, blue: 0x20 / 255.0, alpha: 1),  // #0B1220
+                    light: UIColor(red: 0.945, green: 0.961, blue: 0.976, alpha: 1)),  // #F1F5F9
                 surface: Self.adaptive(
-                    dark: UIColor(red: 0.133, green: 0.114, blue: 0.094, alpha: 1),  // #221D18
-                    light: UIColor(red: 0.929, green: 0.898, blue: 0.835, alpha: 1)),  // #EDE5D5
+                    dark: UIColor(red: 0x16 / 255.0, green: 0x22 / 255.0, blue: 0x38 / 255.0, alpha: 1),  // #162238
+                    light: .white),
                 elevated: Self.adaptive(
-                    dark: UIColor(red: 0.176, green: 0.149, blue: 0.122, alpha: 1),
-                    light: UIColor(red: 0.886, green: 0.843, blue: 0.757, alpha: 1)),
+                    dark: UIColor(red: 0x22 / 255.0, green: 0x33 / 255.0, blue: 0x52 / 255.0, alpha: 1),  // #223352
+                    light: UIColor(red: 0.886, green: 0.910, blue: 0.941, alpha: 1)),
                 accent: Self.adaptive(
-                    dark: UIColor(red: 0.871, green: 0.494, blue: 0.376, alpha: 1),  // #DE7E60
-                    light: UIColor(red: 0.714, green: 0.325, blue: 0.212, alpha: 1)),  // #B65336
+                    dark: UIColor(red: 0x5C / 255.0, green: 0xA4 / 255.0, blue: 0xFF / 255.0, alpha: 1),  // #5CA4FF
+                    light: UIColor(red: 0.145, green: 0.388, blue: 0.922, alpha: 1)),
                 secondary: Self.adaptive(
-                    dark: UIColor(red: 0.690, green: 0.643, blue: 0.580, alpha: 1),
-                    light: UIColor(red: 0.416, green: 0.380, blue: 0.329, alpha: 1)),
+                    dark: UIColor(red: 0x94 / 255.0, green: 0xA3 / 255.0, blue: 0xB8 / 255.0, alpha: 1),  // #94A3B8
+                    light: UIColor(red: 0.278, green: 0.333, blue: 0.412, alpha: 1)),
                 border: Self.adaptive(
-                    dark: UIColor(red: 0.957, green: 0.922, blue: 0.867, alpha: 0.10),
-                    light: UIColor(red: 0.176, green: 0.141, blue: 0.094, alpha: 0.10)),
-                playerPrimary: Self.color(hue: 0.09, saturation: 0.36, brightness: 0.30),
-                playerSecondary: Self.color(hue: 0.70, saturation: 0.28, brightness: 0.22),
+                    dark: UIColor(red: 0x26 / 255.0, green: 0x38 / 255.0, blue: 0x59 / 255.0, alpha: 1),  // #263859
+                    light: UIColor(red: 0.796, green: 0.835, blue: 0.882, alpha: 1)),
+                playerPrimary: Self.color(hue: 0.60, saturation: 0.55, brightness: 0.36),
+                playerSecondary: Self.color(hue: 0.62, saturation: 0.60, brightness: 0.18),
                 usesSolidPageBackground: true)
 
-        case .midnight:
+        case .velvetVinyl:
+            // Velvet Vinyl — Obsidian plum & soft violet
             AppTheme(
                 background: Self.adaptive(
-                    dark: UIColor(red: 0.043, green: 0.063, blue: 0.106, alpha: 1),  // #0B101B
-                    light: UIColor(red: 0.929, green: 0.945, blue: 0.973, alpha: 1)),  // #EDF1F8
+                    dark: UIColor(red: 0x15 / 255.0, green: 0x11 / 255.0, blue: 0x1E / 255.0, alpha: 1),  // #15111E
+                    light: UIColor(red: 0.961, green: 0.953, blue: 1.000, alpha: 1)),  // #F5F3FF
                 surface: Self.adaptive(
-                    dark: UIColor(red: 0.075, green: 0.106, blue: 0.173, alpha: 1),  // #131B2C
-                    light: UIColor(red: 0.878, green: 0.906, blue: 0.953, alpha: 1)),  // #E0E7F3
+                    dark: UIColor(red: 0x22 / 255.0, green: 0x1B / 255.0, blue: 0x33 / 255.0, alpha: 1),  // #221B33
+                    light: .white),
                 elevated: Self.adaptive(
-                    dark: UIColor(red: 0.106, green: 0.149, blue: 0.239, alpha: 1),
-                    light: UIColor(red: 0.824, green: 0.863, blue: 0.925, alpha: 1)),
+                    dark: UIColor(red: 0x2D / 255.0, green: 0x24 / 255.0, blue: 0x42 / 255.0, alpha: 1),  // #2D2442
+                    light: UIColor(red: 0.914, green: 0.894, blue: 0.980, alpha: 1)),
                 accent: Self.adaptive(
-                    dark: UIColor(red: 0.494, green: 0.608, blue: 0.878, alpha: 1),  // #7E9BE0
-                    light: UIColor(red: 0.267, green: 0.369, blue: 0.608, alpha: 1)),  // #445E9B
+                    dark: UIColor(red: 0xB6 / 255.0, green: 0x8C / 255.0, blue: 0xFF / 255.0, alpha: 1),  // #B68CFF
+                    light: UIColor(red: 0.486, green: 0.227, blue: 0.929, alpha: 1)),
                 secondary: Self.adaptive(
-                    dark: UIColor(red: 0.565, green: 0.627, blue: 0.741, alpha: 1),
-                    light: UIColor(red: 0.310, green: 0.365, blue: 0.471, alpha: 1)),
+                    dark: UIColor(red: 0xA7 / 255.0, green: 0x9E / 255.0, blue: 0xC2 / 255.0, alpha: 1),  // #A79EC2
+                    light: UIColor(red: 0.369, green: 0.333, blue: 0.471, alpha: 1)),
                 border: Self.adaptive(
-                    dark: UIColor(red: 0.647, green: 0.737, blue: 0.922, alpha: 0.12),
-                    light: UIColor(red: 0.114, green: 0.169, blue: 0.282, alpha: 0.10)),
-                playerPrimary: Self.color(hue: 0.61, saturation: 0.50, brightness: 0.36),
-                playerSecondary: Self.color(hue: 0.64, saturation: 0.58, brightness: 0.18),
+                    dark: UIColor(red: 0x35 / 255.0, green: 0x2A / 255.0, blue: 0x4D / 255.0, alpha: 1),  // #352A4D
+                    light: UIColor(red: 0.847, green: 0.816, blue: 0.945, alpha: 1)),
+                playerPrimary: Self.color(hue: 0.74, saturation: 0.48, brightness: 0.36),
+                playerSecondary: Self.color(hue: 0.76, saturation: 0.52, brightness: 0.18),
+                usesSolidPageBackground: true)
+
+        case .sageMatcha:
+            // Sage Matcha — Moss charcoal & muted sage green
+            AppTheme(
+                background: Self.adaptive(
+                    dark: UIColor(red: 0x11 / 255.0, green: 0x17 / 255.0, blue: 0x15 / 255.0, alpha: 1),  // #111715
+                    light: UIColor(red: 0.949, green: 0.969, blue: 0.957, alpha: 1)),  // #F2F7F4
+                surface: Self.adaptive(
+                    dark: UIColor(red: 0x1C / 255.0, green: 0x26 / 255.0, blue: 0x22 / 255.0, alpha: 1),  // #1C2622
+                    light: .white),
+                elevated: Self.adaptive(
+                    dark: UIColor(red: 0x24 / 255.0, green: 0x33 / 255.0, blue: 0x2D / 255.0, alpha: 1),  // #24332D
+                    light: UIColor(red: 0.878, green: 0.922, blue: 0.898, alpha: 1)),
+                accent: Self.adaptive(
+                    dark: UIColor(red: 0x6F / 255.0, green: 0xD0 / 255.0, blue: 0x9C / 255.0, alpha: 1),  // #6FD09C
+                    light: UIColor(red: 0.118, green: 0.541, blue: 0.349, alpha: 1)),
+                secondary: Self.adaptive(
+                    dark: UIColor(red: 0x92 / 255.0, green: 0xAB / 255.0, blue: 0xA0 / 255.0, alpha: 1),  // #92ABA0
+                    light: UIColor(red: 0.306, green: 0.396, blue: 0.357, alpha: 1)),
+                border: Self.adaptive(
+                    dark: UIColor(red: 0x2D / 255.0, green: 0x3D / 255.0, blue: 0x37 / 255.0, alpha: 1),  // #2D3D37
+                    light: UIColor(red: 0.788, green: 0.855, blue: 0.820, alpha: 1)),
+                playerPrimary: Self.color(hue: 0.42, saturation: 0.42, brightness: 0.34),
+                playerSecondary: Self.color(hue: 0.44, saturation: 0.46, brightness: 0.16),
                 usesSolidPageBackground: true)
         }
     }
@@ -144,27 +171,38 @@ struct AppTheme {
         switch option {
         case .systemDefault:
             return self
-        case .warmPaper:
-            return AppTheme(
-                background: Color(red: 0.11, green: 0.095, blue: 0.08),
-                surface: Color(red: 0.16, green: 0.14, blue: 0.115),
-                elevated: Color(red: 0.22, green: 0.19, blue: 0.155),
-                accent: Color(red: 0.86, green: 0.81, blue: 0.72),
-                secondary: Color(red: 0.74, green: 0.69, blue: 0.61),
-                border: Color.white.opacity(0.14),
-                playerPrimary: playerPrimary.mix(with: Color(red: 0.46, green: 0.36, blue: 0.26), by: 0.45),
-                playerSecondary: playerSecondary.mix(with: Color(red: 0.22, green: 0.17, blue: 0.13), by: 0.55),
-                usesSolidPageBackground: false)
         case .midnight:
             return AppTheme(
-                background: Color(red: 0.043, green: 0.063, blue: 0.106),
-                surface: Color(red: 0.075, green: 0.106, blue: 0.173),
-                elevated: Color(red: 0.11, green: 0.155, blue: 0.245),
-                accent: Color(red: 0.62, green: 0.73, blue: 0.96),
-                secondary: Color(red: 0.64, green: 0.71, blue: 0.84),
-                border: Color.white.opacity(0.13),
-                playerPrimary: playerPrimary.mix(with: Color(red: 0.16, green: 0.25, blue: 0.45), by: 0.50),
-                playerSecondary: playerSecondary.mix(with: Color(red: 0.07, green: 0.10, blue: 0.19), by: 0.60),
+                background: Color(hex: 0x0B1220),
+                surface: Color(hex: 0x162238),
+                elevated: Color(hex: 0x223352),
+                accent: Color(hex: 0x5CA4FF),
+                secondary: Color(hex: 0x94A3B8),
+                border: Color(hex: 0x263859),
+                playerPrimary: playerPrimary.mix(with: Color(hex: 0x223352), by: 0.50),
+                playerSecondary: playerSecondary.mix(with: Color(hex: 0x0B1220), by: 0.60),
+                usesSolidPageBackground: false)
+        case .velvetVinyl:
+            return AppTheme(
+                background: Color(hex: 0x15111E),
+                surface: Color(hex: 0x221B33),
+                elevated: Color(hex: 0x2D2442),
+                accent: Color(hex: 0xB68CFF),
+                secondary: Color(hex: 0xA79EC2),
+                border: Color(hex: 0x352A4D),
+                playerPrimary: playerPrimary.mix(with: Color(hex: 0x352A4D), by: 0.50),
+                playerSecondary: playerSecondary.mix(with: Color(hex: 0x15111E), by: 0.60),
+                usesSolidPageBackground: false)
+        case .sageMatcha:
+            return AppTheme(
+                background: Color(hex: 0x111715),
+                surface: Color(hex: 0x1C2622),
+                elevated: Color(hex: 0x24332D),
+                accent: Color(hex: 0x6FD09C),
+                secondary: Color(hex: 0x92ABA0),
+                border: Color(hex: 0x2D3D37),
+                playerPrimary: playerPrimary.mix(with: Color(hex: 0x24332D), by: 0.50),
+                playerSecondary: playerSecondary.mix(with: Color(hex: 0x111715), by: 0.60),
                 usesSolidPageBackground: false)
         }
     }

@@ -10,8 +10,9 @@ public enum PlayerStyleOption: String, CaseIterable, Identifiable, Codable, Send
 
 public enum AppColorThemeOption: String, CaseIterable, Identifiable, Codable, Sendable {
     case systemDefault = "default"
-    case warmPaper = "warmPaper"
     case midnight = "midnight"
+    case velvetVinyl = "velvetVinyl"
+    case sageMatcha = "sageMatcha"
 
     public var id: String { rawValue }
     public var requiresPro: Bool { self != .systemDefault }

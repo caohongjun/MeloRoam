@@ -25,34 +25,43 @@ final class PlaylistTests: XCTestCase {
         XCTAssertEqual(playlists.playlists.map(\.id), [named.id])
     }
 
-    func testAddRemoveAndMoveKeepOrder() {
+    func testAddRemoveAndMoveKeepOrderAndDeduplicate() {
         var playlists = PlaylistCollection()
-        let id = playlists.create(name: "Mix", songIDs: ["a", "b"], now: start).id
-        playlists.add(["c", "a"], to: id, now: later)
-        XCTAssertEqual(playlists.playlist(id)?.songIDs, ["a", "b", "c", "a"])
+        let id = playlists.create(name: "Mix", songIDs: ["a", "b", "a"], now: start).id
+        XCTAssertEqual(playlists.playlist(id)?.songIDs, ["a", "b"])
+
+        playlists.add(["c", "a", "d", "c"], to: id, now: later)
+        XCTAssertEqual(playlists.playlist(id)?.songIDs, ["a", "b", "c", "d"])
+        XCTAssertEqual(playlists.playlist(id)?.modified, later)
+
+        // Adding only songs already in the playlist is a no-op and keeps the modified date.
+        let evenLater = Date(timeIntervalSince1970: 300)
+        playlists.add(["a", "c"], to: id, now: evenLater)
+        XCTAssertEqual(playlists.playlist(id)?.songIDs, ["a", "b", "c", "d"])
         XCTAssertEqual(playlists.playlist(id)?.modified, later)
 
         // Same meaning as SwiftUI onMove: destination is an index before the move.
         playlists.move(from: [0], to: 3, in: id)
-        XCTAssertEqual(playlists.playlist(id)?.songIDs, ["b", "c", "a", "a"])
+        XCTAssertEqual(playlists.playlist(id)?.songIDs, ["b", "c", "a", "d"])
         playlists.move(from: [3], to: 0, in: id)
-        XCTAssertEqual(playlists.playlist(id)?.songIDs, ["a", "b", "c", "a"])
+        XCTAssertEqual(playlists.playlist(id)?.songIDs, ["d", "b", "c", "a"])
         playlists.move(from: [0, 2], to: 4, in: id)
-        XCTAssertEqual(playlists.playlist(id)?.songIDs, ["b", "a", "a", "c"])
+        XCTAssertEqual(playlists.playlist(id)?.songIDs, ["b", "a", "d", "c"])
         playlists.move(from: [9], to: 0, in: id)
-        XCTAssertEqual(playlists.playlist(id)?.songIDs, ["b", "a", "a", "c"])
+        XCTAssertEqual(playlists.playlist(id)?.songIDs, ["b", "a", "d", "c"])
 
         playlists.remove(at: [1, 3, 8], from: id)
-        XCTAssertEqual(playlists.playlist(id)?.songIDs, ["b", "a"])
+        XCTAssertEqual(playlists.playlist(id)?.songIDs, ["b", "d"])
     }
 
     func testLibraryChangesUpdateEveryPlaylist() {
         var playlists = PlaylistCollection()
-        let first = playlists.create(name: "One", songIDs: ["a", "b", "a"], now: start).id
+        let first = playlists.create(name: "One", songIDs: ["a", "b", "kept"], now: start).id
         let second = playlists.create(name: "Two", songIDs: ["c"], now: start).id
 
+        // Replacing "a" with "kept" collapses the resulting duplicate while preserving first order.
         XCTAssertTrue(playlists.replaceSong("a", with: "kept", now: later))
-        XCTAssertEqual(playlists.playlist(first)?.songIDs, ["kept", "b", "kept"])
+        XCTAssertEqual(playlists.playlist(first)?.songIDs, ["kept", "b"])
         XCTAssertEqual(playlists.playlist(first)?.modified, later)
         XCTAssertEqual(playlists.playlist(second)?.modified, start)
         XCTAssertFalse(playlists.replaceSong("missing", with: "x"))
@@ -75,9 +84,27 @@ final class PlaylistTests: XCTestCase {
         let playlist = try XCTUnwrap(restored.playlist(id))
         XCTAssertEqual(playlist, playlists.playlist(id))
         XCTAssertEqual(
-            PlaylistCollection.songs(in: playlist, library: library).map(\.title), ["Beta", "Alpha", "Beta"])
+            PlaylistCollection.songs(in: playlist, library: library).map(\.title), ["Beta", "Alpha"])
         XCTAssertEqual(
-            PlaylistCollection.entries(in: playlist, library: library).map(\.position), [0, 2, 3])
+            PlaylistCollection.entries(in: playlist, library: library).map(\.position), [0, 2])
+    }
+
+    func testDecodingDeduplicatesLegacyStoredPlaylists() throws {
+        let json = """
+            {
+              "playlists": [
+                {
+                  "id": "p1",
+                  "name": "Legacy",
+                  "songIDs": ["a", "b", "a", "c", "b"],
+                  "created": 100,
+                  "modified": 200
+                }
+              ]
+            }
+            """
+        let restored = try JSONDecoder().decode(PlaylistCollection.self, from: Data(json.utf8))
+        XCTAssertEqual(restored.playlist("p1")?.songIDs, ["a", "b", "c"])
     }
 
     func testEditsOnVisibleEntriesSkipHiddenSongs() {

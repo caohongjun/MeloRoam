@@ -72,10 +72,11 @@ final class FeatureAccessPolicyTests: XCTestCase {
         XCTAssertEqual(FeatureAccessPolicy.effectivePlayerStyle(selected: .vinyl, status: .pro), .vinyl)
 
         XCTAssertTrue(FeatureAccessPolicy.canApplyColorTheme(.systemDefault, status: .free))
-        XCTAssertFalse(FeatureAccessPolicy.canApplyColorTheme(.warmPaper, status: .free))
+        XCTAssertFalse(FeatureAccessPolicy.canApplyColorTheme(.velvetVinyl, status: .free))
         XCTAssertFalse(FeatureAccessPolicy.canApplyColorTheme(.midnight, status: .unknown))
         XCTAssertTrue(FeatureAccessPolicy.canApplyColorTheme(.midnight, status: .pro))
-        XCTAssertEqual(FeatureAccessPolicy.effectiveColorTheme(selected: .warmPaper, status: .free), .systemDefault)
+        XCTAssertTrue(FeatureAccessPolicy.canApplyColorTheme(.sageMatcha, status: .pro))
+        XCTAssertEqual(FeatureAccessPolicy.effectiveColorTheme(selected: .velvetVinyl, status: .free), .systemDefault)
         XCTAssertEqual(FeatureAccessPolicy.effectiveColorTheme(selected: .midnight, status: .pro), .midnight)
 
         XCTAssertFalse(FeatureAccessPolicy.canUseDuplicateReview(status: .checking))

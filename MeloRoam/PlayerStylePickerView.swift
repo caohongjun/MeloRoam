@@ -66,15 +66,16 @@ struct PlayerStylePickerView: View {
                 previewStyle.wrappedValue = option
             }
         } label: {
-            VStack(spacing: 12) {
+            VStack(spacing: Theme.Spacing.gutterMD) {
                 styleThumbnail(option)
-                    .frame(width: 112, height: 112)
+                    .aspectRatio(1, contentMode: .fit)
+                    .frame(maxWidth: .infinity)
 
                 VStack(spacing: 4) {
                     HStack(spacing: 6) {
                         Text(option.displayName)
-                            .font(.headline)
-                            .foregroundStyle(.primary)
+                            .font(Theme.Typography.titleMd)
+                            .foregroundStyle(theme.onSurface)
                         if isLocked {
                             Text("PRO")
                                 .font(.caption2.weight(.bold))
@@ -85,16 +86,19 @@ struct PlayerStylePickerView: View {
                         }
                     }
                     Text(statusText(option: option, isApplied: isApplied, isLocked: isLocked))
-                        .font(.caption)
-                        .foregroundStyle(isApplied ? theme.accent : theme.secondary)
+                        .font(Theme.Typography.labelMd)
+                        .foregroundStyle(isApplied ? theme.accent : theme.onSurfaceVariant)
                 }
             }
-            .padding(16)
-            .frame(maxWidth: .infinity)
-            .background(theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .padding(Theme.Spacing.gutterMD)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(
+                isFocused ? theme.surfaceContainerHigh : theme.surfaceContainerLow,
+                in: RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
+            )
             .overlay {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(isFocused ? theme.accent : theme.border, lineWidth: isFocused ? 2 : 1)
+                RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
+                    .strokeBorder(isFocused ? theme.accent : theme.outlineVariant, lineWidth: isFocused ? 2 : 1)
             }
         }
         .buttonStyle(.plain)
@@ -105,9 +109,13 @@ struct PlayerStylePickerView: View {
     private func styleThumbnail(_ option: PlayerStyleOption) -> some View {
         switch option {
         case .classic:
-            ArtworkView(id: coverArt, size: 320, cornerRadius: 14)
+            ArtworkView(id: coverArt, size: 320, cornerRadius: Theme.Radius.lg)
         case .vinyl:
-            VinylArtworkView(coverArt: coverArt, isPlaying: false, isExpanded: false, diameter: 112)
+            GeometryReader { proxy in
+                let side = min(proxy.size.width, proxy.size.height)
+                VinylArtworkView(coverArt: coverArt, isPlaying: false, isExpanded: false, diameter: side)
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+            }
         }
     }
 
@@ -123,11 +131,13 @@ struct PlayerStylePickerView: View {
                     }
                 } label: {
                     Text("Apply \(focusedStyle.displayName) · Unlock Pro")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .font(Theme.Typography.labelLg)
+                        .foregroundStyle(theme.inverseOnSurface)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(Capsule().fill(theme.accent))
+                        .contentShape(.capsule)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(theme.accent)
+                .buttonStyle(.plain)
 
                 if previewStyle != nil {
                     Button("Revert to Classic") {
@@ -142,15 +152,19 @@ struct PlayerStylePickerView: View {
                 }
             }
         } else {
-            Button("Done") {
+            Button {
                 previewStyle?.wrappedValue = nil
                 store.selectPlayerStyle(focusedStyle)
                 dismiss()
+            } label: {
+                Text("Done")
+                    .font(Theme.Typography.labelLg)
+                    .foregroundStyle(theme.inverseOnSurface)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .background(Capsule().fill(theme.accent))
+                    .contentShape(.capsule)
             }
-            .font(.headline)
-            .frame(maxWidth: .infinity, minHeight: 48)
-            .buttonStyle(.borderedProminent)
-            .tint(theme.accent)
+            .buttonStyle(.plain)
         }
     }
 

@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 import MeloRoamCore
 
 /// How the Playlists page lists playlists.
@@ -14,19 +15,23 @@ enum PlaylistOrder: String, CaseIterable, Identifiable {
 }
 
 struct PlaylistsView: View {
+    private static let activeCardWidth: CGFloat = 196
+    private static let inactiveCardWidth: CGFloat = 148
+
     @Environment(\.appTheme) private var theme
     @Environment(AppStore.self) private var store
     @EnvironmentObject private var interface: PlaybackInterfaceState
     /// The selected playlist, if the user has chosen one.
     @State private var selectedID: String?
-    /// The card the carousel centres. Set whenever the selection changes, so the chosen playlist
-    /// grows around the middle of the row.
-    @State private var carouselAnchor: Playlist.ID?
+    /// Width of the full-bleed carousel viewport, used to center the active card cleanly.
+    @State private var carouselWidth: CGFloat = 0
     @State private var openedPlaylistID: String?
     @State private var renaming: Playlist?
     @State private var deleting: Playlist?
     /// The playlist whose "Add from Library" picker is open.
     @State private var addingSongsTo: Playlist?
+    @State private var infoPlaylist: Playlist?
+    @State private var draggingSongID: String?
 
     /// Newest first, matching the carousel's left-to-right order.
     private var visiblePlaylists: [Playlist] {
@@ -49,9 +54,11 @@ struct PlaylistsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.gutterXL) {
                 header
+                    .padding(.horizontal, Theme.Spacing.pageMargin)
 
                 if store.library == nil {
                     LibraryEmptyState(title: "No playlists yet", symbol: "music.note.list", message: "")
+                        .padding(.horizontal, Theme.Spacing.pageMargin)
                         .padding(.top, 48)
                 } else if store.playlists.isEmpty {
                     ContentUnavailableView {
@@ -63,16 +70,20 @@ struct PlaylistsView: View {
                             .buttonStyle(.glass)
                             .controlSize(.large)
                     }
+                    .padding(.horizontal, Theme.Spacing.pageMargin)
                     .padding(.top, 48)
                 } else {
                     filterPills
+                        .padding(.horizontal, Theme.Spacing.pageMargin)
                     if let playlist = displayedPlaylist {
                         carouselSection
+                        playbackControls
+                            .padding(.horizontal, Theme.Spacing.pageMargin)
                         tracksSection(playlist)
+                            .padding(.horizontal, Theme.Spacing.pageMargin)
                     }
                 }
             }
-            .padding(.horizontal, Theme.Spacing.pageMargin)
             .padding(.top, Theme.Spacing.gutterXL)
             .padding(.bottom, Theme.Spacing.section)
             .background { NativeScrollToTop().frame(width: 0, height: 0) }
@@ -86,6 +97,14 @@ struct PlaylistsView: View {
         .sheet(item: $addingSongsTo) { playlist in
             PlaylistSongPicker(playlist: playlist)
         }
+        .sheet(item: $infoPlaylist) { playlist in
+            CollectionInfoView(
+                title: playlist.name, songs: store.songs(in: playlist),
+                details: [
+                    (String(localized: "Created"), playlist.created.formatted(date: .abbreviated, time: .omitted)),
+                    (String(localized: "Updated"), playlist.modified.formatted(date: .abbreviated, time: .omitted)),
+                ])
+        }
         .onChange(of: store.playlists.isEmpty) { _, isEmpty in
             if isEmpty { selectedID = nil }
         }
@@ -93,15 +112,6 @@ struct PlaylistsView: View {
             "Rename Playlist", item: $renaming, initialName: { $0.name }, confirmTitle: "Save"
         ) { playlist, name in
             store.renamePlaylist(playlist, to: name)
-        }
-        .confirmationDialog(
-            "Delete “\(deleting?.name ?? "")”?",
-            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-            titleVisibility: .visible, presenting: deleting
-        ) { playlist in
-            Button("Delete Playlist", role: .destructive) { store.deletePlaylist(playlist) }
-        } message: { _ in
-            Text("The songs stay in your library.")
         }
     }
 
@@ -115,7 +125,6 @@ struct PlaylistsView: View {
     private func createPlaylist() {
         store.requestNewPlaylist { playlist in
             selectedID = playlist.id
-            carouselAnchor = playlist.id
             openedPlaylistID = playlist.id
         }
     }
@@ -139,9 +148,8 @@ struct PlaylistsView: View {
                             title: playlist.name,
                             selected: displayedPlaylist?.id == playlist.id
                         ) {
-                            withAnimation(Theme.Motion.stateChange) {
+                            withAnimation(Theme.Motion.surfaceEnter) {
                                 selectedID = playlist.id
-                                carouselAnchor = playlist.id
                             }
                         }
                     }
@@ -173,43 +181,64 @@ struct PlaylistsView: View {
     }
 
     private var carouselSection: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            LazyHStack(spacing: Theme.Spacing.gutterMD) {
-                ForEach(visiblePlaylists) { playlist in
-                    let songs = store.songs(in: playlist)
-                    carouselCard(
-                        title: playlist.name,
-                        songCount: songs.count,
-                        mosaicIDs: store.playlistCovers(songs),
-                        placeholderSeed: playlist.id,
-                        isActive: displayedPlaylist?.id == playlist.id
-                    ) {
-                        withAnimation(Theme.Motion.stateChange) {
-                            selectedID = playlist.id
-                            carouselAnchor = playlist.id
+        let horizontalInset = max(
+            Theme.Spacing.pageMargin,
+            (carouselWidth - Self.activeCardWidth) / 2
+        )
+        return ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .center, spacing: Theme.Spacing.gutterMD) {
+                    ForEach(visiblePlaylists) { playlist in
+                        let songs = store.songs(in: playlist)
+                        let isActive = displayedPlaylist?.id == playlist.id
+                        carouselCard(
+                            playlist: playlist,
+                            songCount: songs.count,
+                            mosaicIDs: store.playlistCovers(songs),
+                            isActive: isActive
+                        ) {
+                            withAnimation(Theme.Motion.surfaceEnter) {
+                                selectedID = playlist.id
+                                proxy.scrollTo(playlist.id, anchor: .center)
+                            }
                         }
+                        .id(playlist.id)
                     }
-                    .id(playlist.id)
+                }
+                .frame(minHeight: 248)
+                .padding(.vertical, Theme.Spacing.gutterXS)
+            }
+            .contentMargins(.horizontal, horizontalInset, for: .scrollContent)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { carouselWidth = $0 }
+            .onAppear {
+                if let id = displayedPlaylist?.id {
+                    proxy.scrollTo(id, anchor: .center)
                 }
             }
-            .padding(.vertical, Theme.Spacing.gutterXS)
-            .scrollTargetLayout()
+            .onChange(of: carouselWidth) { oldWidth, newWidth in
+                guard oldWidth == 0, newWidth > 0, let id = displayedPlaylist?.id else { return }
+                proxy.scrollTo(id, anchor: .center)
+            }
+            .onChange(of: displayedPlaylist?.id) { _, newID in
+                guard let newID else { return }
+                withAnimation(Theme.Motion.surfaceEnter) {
+                    proxy.scrollTo(newID, anchor: .center)
+                }
+            }
         }
-        // The selected card is brought to the middle through `carouselAnchor`, set wherever the
-        // selection changes. Driving the scroll from a binding, rather than scrollTo from onChange,
-        // keeps it in one animation with the card growing, so the tap can't land on a stale frame.
-        .scrollPosition(id: $carouselAnchor, anchor: .center)
     }
 
     private func carouselCard(
-        title: String,
+        playlist: Playlist,
         songCount: Int,
         mosaicIDs: [String],
-        placeholderSeed: String,
         isActive: Bool,
         onTap: @escaping () -> Void
     ) -> some View {
         let shape = RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
+        let cardPadding = isActive ? Theme.Spacing.gutterMD : Theme.Spacing.gutterSM
+        let cardWidth = isActive ? Self.activeCardWidth : Self.inactiveCardWidth
+        let coverSide = cardWidth - cardPadding * 2
         // A tap gesture on the card itself rather than a Button: inside a horizontal scroll view a
         // button's own recogniser is the thing that kept losing taps to the scroll view, and a
         // neighbour's menu swallowed them. The card's whole rectangle answers the tap, transparent
@@ -217,38 +246,120 @@ struct PlaylistsView: View {
         return VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
             Group {
                 if mosaicIDs.isEmpty {
-                    PlaylistPlaceholderArt(seed: placeholderSeed)
+                    PlaylistPlaceholderArt(seed: playlist.id)
                 } else {
                     ArtworkMosaic(ids: mosaicIDs, tileSize: 256)
                 }
             }
-            .aspectRatio(1, contentMode: .fit)
+            .frame(width: coverSide, height: coverSide)
             .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(Theme.Typography.titleMd)
-                    .foregroundStyle(theme.onSurface)
-                    .lineLimit(1)
-                Text(countedSongs(songCount))
-                    .font(Theme.Typography.labelSm)
-                    .foregroundStyle(theme.onSurfaceVariant)
-                    .monospacedDigit()
-                    .lineLimit(1)
+            HStack(alignment: .center, spacing: Theme.Spacing.gutterXS) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(playlist.name)
+                        .font(Theme.Typography.titleMd)
+                        .foregroundStyle(theme.onSurface)
+                        .lineLimit(1)
+                    Text(countedSongs(songCount))
+                        .font(Theme.Typography.labelSm)
+                        .foregroundStyle(theme.onSurfaceVariant)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Menu {
+                    Button("Playlist Info", systemImage: "info.circle") { infoPlaylist = playlist }
+                    Button("Add Songs", systemImage: "plus") { addingSongsTo = playlist }
+                    Button("Import Music", systemImage: "square.and.arrow.down") {
+                        store.requestImportFiles(into: playlist)
+                    }
+                    Button("Rename", systemImage: "pencil") { renaming = playlist }
+                    Button("Delete Playlist", systemImage: "trash", role: .destructive) {
+                        deleting = playlist
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 14, weight: .semibold))
+                        .rotationEffect(.degrees(90))
+                        .foregroundStyle(theme.onSurfaceVariant)
+                        .frame(width: 28, height: 32)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("Playlist actions")
+                .confirmationDialog(
+                    "Delete “\(playlist.name)”?",
+                    isPresented: Binding(
+                        get: { deleting?.id == playlist.id },
+                        set: { if !$0 && deleting?.id == playlist.id { deleting = nil } }
+                    ),
+                    titleVisibility: .visible
+                ) {
+                    Button("Delete Playlist", role: .destructive) { store.deletePlaylist(playlist) }
+                } message: {
+                    Text("The songs stay in your library.")
+                }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(isActive ? Theme.Spacing.gutterMD : Theme.Spacing.gutterSM)
-        .frame(width: isActive ? 192 : 152)
+        .padding(cardPadding)
+        .frame(width: cardWidth)
         .background(shape.fill(isActive ? theme.surfaceContainerHigh : theme.surfaceContainer))
         .overlay {
-            shape.strokeBorder(isActive ? theme.accent : theme.outlineVariant, lineWidth: 1)
+            shape.strokeBorder(isActive ? theme.accent : theme.outlineVariant, lineWidth: isActive ? 1.5 : 1)
         }
+        .opacity(isActive ? 1 : 0.82)
         .contentShape(shape)
         .onTapGesture(perform: onTap)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
+        .accessibilityElement(children: .contain)
         .accessibilityAddTraits(isActive ? .isSelected : [])
+    }
+
+    private var playbackControls: some View {
+        HStack(spacing: Theme.Spacing.gutterMD) {
+            Button {
+                if !displayedSongs.isEmpty { store.player.play(displayedSongs) }
+            } label: {
+                HStack(spacing: Theme.Spacing.gutterSM) {
+                    Image(systemName: "play.fill")
+                        .font(.system(size: 13, weight: .semibold))
+                    Text("Play")
+                        .font(Theme.Typography.labelLg)
+                }
+                .foregroundStyle(theme.inverseOnSurface)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(Capsule().fill(theme.inverseSurface))
+                .contentShape(.capsule)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Play")
+
+            Button {
+                store.player.cyclePlayMode(over: displayedSongs)
+            } label: {
+                HStack(spacing: Theme.Spacing.gutterSM) {
+                    Image(systemName: currentPlayMode.symbol)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(theme.accent)
+                    Text(currentPlayMode.localizedName)
+                        .font(Theme.Typography.labelLg)
+                        .foregroundStyle(theme.onSurface)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(Capsule().fill(theme.surfaceContainer))
+                .overlay(Capsule().strokeBorder(theme.outlineVariant, lineWidth: 1))
+                .contentShape(.capsule)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Play mode")
+            .accessibilityValue(currentPlayMode.localizedName)
+            .accessibilityHint("Tap to cycle, touch and hold to choose")
+            .playModeMenu(currentPlayMode) { store.player.setPlayMode($0, over: displayedSongs) }
+        }
+        .disabled(displayedSongs.isEmpty)
+        .opacity(displayedSongs.isEmpty ? 0.5 : 1)
     }
 
     private func tracksSection(_ playlist: Playlist) -> some View {
@@ -258,70 +369,18 @@ struct PlaylistsView: View {
                     .font(Theme.Typography.titleLg)
                     .foregroundStyle(theme.onSurface)
                 Spacer(minLength: Theme.Spacing.gutterSM)
-                // Play and the play-mode button sit on the songs' own row, icons only.
-                Button {
-                    if !displayedSongs.isEmpty { store.player.play(displayedSongs) }
-                } label: {
-                    Image(systemName: "play.fill")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(theme.inverseOnSurface)
-                        .frame(width: 34, height: 34)
-                        .background(Circle().fill(theme.inverseSurface))
-                        .contentShape(.circle)
-                }
-                .buttonStyle(.plain)
-                .disabled(displayedSongs.isEmpty)
-                .opacity(displayedSongs.isEmpty ? 0.5 : 1)
-                .accessibilityLabel("Play")
-
-                Button {
-                    store.player.cyclePlayMode(over: displayedSongs)
-                } label: {
-                    Image(systemName: currentPlayMode.symbol)
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(currentPlayMode == .sequential ? theme.accent : theme.inverseOnSurface)
-                        .frame(width: 34, height: 34)
-                        .background(
-                            Circle().fill(
-                                currentPlayMode == .sequential ? theme.surfaceContainer : theme.inverseSurface)
-                        )
-                        .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 1))
-                        .contentShape(.circle)
-                }
-                .buttonStyle(.plain)
-                .disabled(displayedSongs.isEmpty)
-                .opacity(displayedSongs.isEmpty ? 0.5 : 1)
-                .accessibilityLabel("Play mode")
-                .accessibilityValue(currentPlayMode.localizedName)
-                .accessibilityHint("Tap to cycle, touch and hold to choose")
-                .playModeMenu(currentPlayMode) { store.player.setPlayMode($0, over: displayedSongs) }
-
                 NavigationLink {
                     PlaylistDetailView(playlistID: playlist.id)
                 } label: {
-                    Text("See All")
-                        .font(Theme.Typography.labelMd)
-                        .foregroundStyle(theme.accent)
+                    HStack(spacing: 4) {
+                        Text("See All")
+                            .font(Theme.Typography.labelMd)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 11, weight: .semibold))
+                    }
+                    .foregroundStyle(theme.accent)
                 }
                 .buttonStyle(.plain)
-
-                // The playlist's own actions, since the cards no longer carry a long-press menu.
-                Menu {
-                    SongCollectionActions(songs: displayedSongs)
-                    Section {
-                        Button("Rename", systemImage: "pencil") { renaming = playlist }
-                        Button("Delete Playlist", systemImage: "trash", role: .destructive) {
-                            deleting = playlist
-                        }
-                    }
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(theme.onSurfaceVariant)
-                        .frame(width: 34, height: 34)
-                        .contentShape(.circle)
-                }
-                .accessibilityLabel("Playlist actions")
             }
 
             if displayedSongs.isEmpty {
@@ -361,18 +420,36 @@ struct PlaylistsView: View {
                     .frame(maxWidth: .infinity)
                 }
             } else {
+                let entries = store.entries(in: playlist)
+                let songs = entries.map(\.song)
                 CarbonGroupedList {
-                    // Rows are identified by position: a playlist may hold the same song twice.
-                    ForEach(Array(displayedSongs.enumerated()), id: \.offset) { index, song in
+                    ForEach(Array(entries.enumerated()), id: \.element.song.id) { index, entry in
                         if index > 0 {
                             Divider().overlay(theme.outlineVariant)
                         }
                         // Same numbered row as the playlist's own page.
-                        AlbumTrackRow(song: song, number: index + 1, showArtist: true) {
-                            store.player.playRow(displayedSongs, at: index)
+                        AlbumTrackRow(song: entry.song, number: index + 1, showArtist: true) {
+                            store.player.playRow(songs, at: index)
                             // Playing a row opens the song's page, like the player's own list.
                             store.player.expanded = true
                         }
+                        .opacity(draggingSongID == entry.song.id ? 0.5 : 1)
+                        .onDrag {
+                            draggingSongID = entry.song.id
+                            return NSItemProvider(object: entry.song.id as NSString)
+                        }
+                        .onDrop(
+                            of: [UTType.text],
+                            delegate: PlaylistTrackDropDelegate(
+                                targetSongID: entry.song.id,
+                                draggingSongID: $draggingSongID,
+                                entries: entries
+                            ) { from, destination in
+                                withAnimation(Theme.Motion.stateChange) {
+                                    store.movePlaylistSongs(playlist, from: from, to: destination, entries: entries)
+                                }
+                            }
+                        )
                     }
                 }
             }

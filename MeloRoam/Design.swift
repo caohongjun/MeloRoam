@@ -340,7 +340,6 @@ struct SongCollectionActions: View {
             Button("Play", systemImage: "play.fill") { player.play(songs) }
             Button("Shuffle", systemImage: "shuffle") { player.shuffle(songs) }
             Button("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward") { player.playNext(songs) }
-            Button("Add to Queue", systemImage: "text.badge.plus") { player.addToQueue(songs) }
         }
         .disabled(songs.isEmpty)
         AddToPlaylistMenu(songs: songs)
@@ -528,7 +527,7 @@ struct PlayingIndicator: View {
                     Capsule()
                         .fill(
                             LinearGradient(
-                                colors: [Color.primary.opacity(0.9), theme.playerPrimary.mix(with: .white, by: 0.15)],
+                                colors: [theme.accent, theme.accent.opacity(0.65)],
                                 startPoint: .top, endPoint: .bottom)
                         )
                         // At rest a bar is as tall as it is wide: a dot.
@@ -617,26 +616,40 @@ struct SongMenu: View {
             Button("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward") {
                 store.player.playNext([song])
             }
-            Button("Add to Queue", systemImage: "text.badge.plus") { store.player.addToQueue([song]) }
             AddToPlaylistMenu(songs: [song])
-            let album = showsAlbum ? store.album(song.albumId) : nil
-            let artist = store.artistPage(for: song)
-            if album != nil || artist != nil {
+            if let album = showsAlbum ? store.album(song.albumId) : nil,
+                let artist = store.artistPage(for: song)
+            {
                 Menu {
-                    if let album {
-                        Button("Album", systemImage: "square.stack") { store.pageRequest = .album(album) }
-                    }
-                    if let artist {
-                        Button("Artist", systemImage: "music.microphone") { store.pageRequest = .artist(artist) }
-                    }
+                    Button("Album", systemImage: "square.stack") { store.pageRequest = .album(album) }
+                    Button("Artist", systemImage: "music.microphone") { store.pageRequest = .artist(artist) }
+                } label: {
+                    Label("Go to", systemImage: "arrow.forward.circle")
+                }
+            } else if let album = showsAlbum ? store.album(song.albumId) : nil {
+                Menu {
+                    Button("Album", systemImage: "square.stack") { store.pageRequest = .album(album) }
+                } label: {
+                    Label("Go to", systemImage: "arrow.forward.circle")
+                }
+            } else if let artist = store.artistPage(for: song) {
+                Menu {
+                    Button("Artist", systemImage: "music.microphone") { store.pageRequest = .artist(artist) }
                 } label: {
                     Label("Go to", systemImage: "arrow.forward.circle")
                 }
             }
-            if let removal {
-                Button(removal.title, systemImage: "minus.circle", role: .destructive, action: removal.action)
+            NavigationLink {
+                TrackInfoView(song: song)
+            } label: {
+                Label("Track Info", systemImage: "info.circle")
             }
-            SongFileActions(song: song)
+            if let removal {
+                Button(removal.title, systemImage: "minus.circle", action: removal.action)
+            }
+            Button("Remove from MeloRoam", systemImage: "trash", role: .destructive) {
+                store.songRemovalRequest = song
+            }
         } label: {
             Image(systemName: "ellipsis").font(.body).foregroundStyle(theme.secondary).frame(width: 36, height: 44)
                 .contentShape(Rectangle())
@@ -726,8 +739,7 @@ struct SectionTitle: View {
     }
 }
 
-/// The icon-only play pair under a list heading: a play button and the play-mode button, which
-/// cycles shuffle, in order and repeat one. No wording, so the row stays compact.
+/// The Play and Play Mode capsule pair under a playlist, album or list heading.
 struct ListPlayControls: View {
     @Environment(AppStore.self) private var store
     @Environment(\.appTheme) private var theme
@@ -740,17 +752,21 @@ struct ListPlayControls: View {
     }
 
     var body: some View {
-        HStack(spacing: Theme.Spacing.gutterSM) {
+        HStack(spacing: Theme.Spacing.gutterMD) {
             Button {
-                store.player.play(songs)
+                if !songs.isEmpty { store.player.play(songs) }
             } label: {
-                Image(systemName: "play.fill")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(theme.inverseOnSurface)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                    .background(Capsule().fill(theme.inverseSurface))
-                    .contentShape(.capsule)
+                HStack(spacing: Theme.Spacing.gutterSM) {
+                    Image(systemName: "play.fill")
+                        .font(.system(size: 13, weight: .semibold))
+                    Text("Play")
+                        .font(Theme.Typography.labelLg)
+                }
+                .foregroundStyle(theme.inverseOnSurface)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(Capsule().fill(theme.inverseSurface))
+                .contentShape(.capsule)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Play")
@@ -758,16 +774,20 @@ struct ListPlayControls: View {
             Button {
                 store.player.cyclePlayMode(over: songs)
             } label: {
-                Image(systemName: playMode.symbol)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(playMode == .sequential ? theme.accent : theme.inverseOnSurface)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                    .background(
-                        Capsule().fill(playMode == .sequential ? theme.surfaceContainerHigh : theme.inverseSurface)
-                    )
-                    .overlay(Capsule().strokeBorder(theme.outlineVariant, lineWidth: 1))
-                    .contentShape(.capsule)
+                HStack(spacing: Theme.Spacing.gutterSM) {
+                    Image(systemName: playMode.symbol)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(theme.accent)
+                    Text(playMode.localizedName)
+                        .font(Theme.Typography.labelLg)
+                        .foregroundStyle(theme.onSurface)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(Capsule().fill(theme.surfaceContainer))
+                .overlay(Capsule().strokeBorder(theme.outlineVariant, lineWidth: 1))
+                .contentShape(.capsule)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Play mode")

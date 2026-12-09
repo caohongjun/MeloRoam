@@ -4,7 +4,7 @@ import MeloRoamCore
 @main
 struct MeloRoamApp: App {
     @State private var store = AppStore()
-    @AppStorage("appearance") private var appearance = AppearanceMode.system
+    @AppStorage("appearance") private var appearance = AppearanceMode.dark
     var body: some Scene {
         WindowGroup {
             RootView()
@@ -68,8 +68,22 @@ struct RootView: View {
                         ProgressView(); Text(store.importProgress)
                     }
                     .padding().glassEffect().padding(.top, 8)
+                } else if let feedback = interface.feedbackMessage {
+                    HStack(spacing: Theme.Spacing.gutterSM) {
+                        Image(systemName: "text.line.first.and.arrowtriangle.forward")
+                            .font(.system(size: 14, weight: .semibold))
+                        Text(feedback)
+                            .font(Theme.Typography.labelLg)
+                    }
+                    .padding(.horizontal, Theme.Spacing.gutterLG)
+                    .padding(.vertical, Theme.Spacing.gutterSM)
+                    .glassEffect(.regular, in: Capsule())
+                    .padding(.top, 8)
+                    .allowsHitTesting(false)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
                 }
             }
+            .animation(Theme.Motion.stateChange, value: interface.feedbackMessage)
             .background {
                 PlayerPresentation(store: store, isPresented: interface.expanded, reduceMotion: reduceMotion)
             }
@@ -132,15 +146,19 @@ struct RootView: View {
     }
 
     private var appContent: some View {
-        // The bar and mini player float over the pages rather than sitting below them, so lists run
-        // beneath the glass and it blurs whatever it covers. The inset keeps the last row reachable.
-        tabContent.frame(maxWidth: .infinity, maxHeight: .infinity)
-            .safeAreaInset(edge: .bottom, spacing: 0) { bottomControls }
-            .onChange(of: selection) { choseStartTab = true }
-            // Settings has no library pages, so pages opened from the player go to Library.
-            .onChange(of: store.pageRequest) { _, page in
-                if page != nil, selection == .settings { selection = .library }
-            }
+        // Align page content above the mini player and tab bar so the bottom chrome never covers
+        // active page content.
+        VStack(spacing: 0) {
+            tabContent
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipped()
+            bottomControls
+        }
+        .onChange(of: selection) { choseStartTab = true }
+        // Settings has no library pages, so pages opened from the player go to Library.
+        .onChange(of: store.pageRequest) { _, page in
+            if page != nil, selection == .settings { selection = .library }
+        }
     }
 
     private var tabContent: some View {
