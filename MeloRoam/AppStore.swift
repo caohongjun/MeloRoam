@@ -207,9 +207,64 @@ final class AppStore {
     /// Opens linked folders, then catches up with changes made while MeloRoam was closed.
     func launch() async {
         await waitUntilLoaded()
+        await seedDefaultPlaylistIfNeeded()
         await library?.openLinkedFolders()
         await refreshImportedMetadata()
         await rescanLinkedFolders()
+    }
+
+    private struct BundledTrack {
+        let resource: String
+        let fields: TrackFields
+    }
+
+    private static let defaultPlaylistName = "First Listen"
+    private static let seededDefaultPlaylistKey = "hasSeededDefaultPlaylist"
+    private static let bundledTracks: [BundledTrack] = [
+        BundledTrack(
+            resource: "ebunny-celtic-dream-guitar-loop-647116",
+            fields: TrackFields(
+                title: "Celtic Dream Guitar Loop",
+                artist: "eBunny",
+                album: defaultPlaylistName,
+                track: 1)),
+        BundledTrack(
+            resource: "art_roseman-romantic-evening-jazz-trio-646569",
+            fields: TrackFields(
+                title: "Romantic Evening Jazz Trio",
+                artist: "Art Roseman",
+                album: defaultPlaylistName,
+                track: 2)),
+        BundledTrack(
+            resource: "mfcc-podcast-podcast-music-645881",
+            fields: TrackFields(
+                title: "Podcast Music",
+                artist: "MFCC",
+                album: defaultPlaylistName,
+                track: 3)),
+    ]
+
+    /// Seeds a starter playlist with bundled sample tracks on a fresh install so the app is ready to
+    /// play immediately without requiring manual imports.
+    private func seedDefaultPlaylistIfNeeded() async {
+        guard !UserDefaults.standard.bool(forKey: Self.seededDefaultPlaylistKey) else { return }
+        guard let library else { return }
+        if !library.index.tracks.isEmpty || !playlists.isEmpty {
+            UserDefaults.standard.set(true, forKey: Self.seededDefaultPlaylistKey)
+            return
+        }
+        var addedIDs: [String] = []
+        for item in Self.bundledTracks {
+            guard let url = Bundle.main.url(forResource: item.resource, withExtension: "mp3") else { continue }
+            guard let result = try? await library.importFile(url), let id = result.trackID else { continue }
+            try? library.edit(id, fields: item.fields)
+            addedIDs.append(id)
+        }
+        guard !addedIDs.isEmpty else { return }
+        library.flush()
+        _ = changePlaylists { $0.create(name: Self.defaultPlaylistName, songIDs: addedIDs) }
+        libraryDidChange()
+        UserDefaults.standard.set(true, forKey: Self.seededDefaultPlaylistKey)
     }
 
     func refreshImportedMetadata(force: Bool = false) async {

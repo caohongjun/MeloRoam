@@ -800,86 +800,13 @@ struct ListPlayControls: View {
     }
 }
 
-/// A default cover for a playlist with no cover art yet. One of eight drawn designs is picked
-/// from the playlist's ID, so a playlist keeps the same placeholder every time it's shown.
+/// A default cover for a playlist with no artwork, matching the song/album music-note placeholder.
 struct PlaylistPlaceholderArt: View {
     let seed: String
 
-    private static let palettes: [(Color, Color)] = [
-        (Color(hex: 0xF96D2B), Color(hex: 0x6C2308)),
-        (Color(hex: 0x6259C9), Color(hex: 0x231D4E)),
-        (Color(hex: 0x2E8C88), Color(hex: 0x0C3534)),
-        (Color(hex: 0xC94F6D), Color(hex: 0x45121F)),
-        (Color(hex: 0xD9A62B), Color(hex: 0x453008)),
-        (Color(hex: 0x4F7BC9), Color(hex: 0x111F38)),
-        (Color(hex: 0x8A5BC9), Color(hex: 0x261A45)),
-        (Color(hex: 0x5B8C3A), Color(hex: 0x182F0D)),
-    ]
-
-    private var index: Int {
-        // A stable choice per playlist, independent of Swift's per-run hash seed.
-        let value = seed.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) % 997 }
-        return abs(value) % Self.palettes.count
-    }
-
     var body: some View {
-        let palette = Self.palettes[index]
-        let design = index
-        Color.clear
+        ArtworkPlaceholder()
             .aspectRatio(1, contentMode: .fit)
-            .overlay {
-                LinearGradient(
-                    colors: [palette.0, palette.1], startPoint: .topLeading, endPoint: .bottomTrailing)
-            }
-            .overlay {
-                Canvas { context, size in
-                    let side = min(size.width, size.height)
-                    let center = CGPoint(x: size.width / 2, y: size.height / 2)
-                    switch design % 4 {
-                    case 0:
-                        for step in 0..<5 {
-                            let diameter = side * (0.34 + CGFloat(step) * 0.17)
-                            context.stroke(
-                                Path(
-                                    ellipseIn: CGRect(
-                                        x: center.x - diameter / 2, y: center.y - diameter / 2,
-                                        width: diameter, height: diameter)),
-                                with: .color(.white.opacity(0.12)), lineWidth: side * 0.012)
-                        }
-                    case 1:
-                        for step in 0..<7 {
-                            var band = Path()
-                            let x = side * (CGFloat(step) * 0.22 - 0.4)
-                            band.move(to: CGPoint(x: x, y: size.height))
-                            band.addLine(to: CGPoint(x: x + side * 0.16, y: 0))
-                            context.stroke(band, with: .color(.white.opacity(0.10)), lineWidth: side * 0.05)
-                        }
-                    case 2:
-                        let gap = side / 6
-                        for row in 1..<6 {
-                            for column in 1..<6 where (row + column) % 2 == 0 {
-                                let rect = CGRect(
-                                    x: CGFloat(column) * gap - side * 0.03,
-                                    y: CGFloat(row) * gap - side * 0.03,
-                                    width: side * 0.06, height: side * 0.06)
-                                context.fill(Circle().path(in: rect), with: .color(.white.opacity(0.16)))
-                            }
-                        }
-                    default:
-                        context.fill(
-                            Path(ellipseIn: CGRect(x: -side * 0.3, y: size.height * 0.45, width: side, height: side)),
-                            with: .color(.white.opacity(0.10)))
-                        context.fill(
-                            Path(ellipseIn: CGRect(x: size.width * 0.5, y: -side * 0.2, width: side * 0.7, height: side * 0.7)),
-                            with: .color(.black.opacity(0.16)))
-                    }
-                }
-            }
-            .overlay {
-                Image(systemName: "music.note.list")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.85))
-            }
             .clipped()
     }
 }

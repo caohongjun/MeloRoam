@@ -383,8 +383,7 @@ struct LibraryHomeView: View {
     }
 
     private var recentlyAddedSection: some View {
-        let albums = Array(store.recentAlbums.prefix(2))
-        return VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Recently Added")
                     .font(Theme.Typography.titleLg)
@@ -401,42 +400,44 @@ struct LibraryHomeView: View {
                 .buttonStyle(.plain)
             }
 
-            LazyVGrid(
-                columns: [
-                    GridItem(.flexible(), spacing: Theme.Spacing.gutterMD, alignment: .top),
-                    GridItem(.flexible(), spacing: Theme.Spacing.gutterMD, alignment: .top),
-                ],
-                spacing: Theme.Spacing.gutterMD
-            ) {
-                ForEach(albums) { album in
-                    NavigationLink {
-                        AlbumDetailView(album: album)
-                    } label: {
-                        CarbonCard(padding: Theme.Spacing.gutterMD, cornerRadius: Theme.Radius.xl) {
-                            VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
-                                ArtworkView(id: album.coverArt, cornerRadius: Theme.Radius.lg)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(album.name)
-                                        .font(Theme.Typography.titleMd)
-                                        .foregroundStyle(theme.onSurface)
-                                        .lineLimit(1)
-                                    Text(albumSubtitle(album))
-                                        .font(Theme.Typography.labelMd)
-                                        .foregroundStyle(theme.onSurfaceVariant)
-                                        .lineLimit(1)
+            // Full-bleed so the row can scroll past the page margin; the first card still lines up
+            // with the section title.
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(alignment: .top, spacing: Theme.Spacing.gutterMD) {
+                    ForEach(store.recentAlbums) { album in
+                        NavigationLink {
+                            AlbumDetailView(album: album)
+                        } label: {
+                            CarbonCard(padding: Theme.Spacing.gutterMD, cornerRadius: Theme.Radius.xl) {
+                                VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
+                                    ArtworkView(id: album.coverArt, cornerRadius: Theme.Radius.lg)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(album.name)
+                                            .font(Theme.Typography.titleMd)
+                                            .foregroundStyle(theme.onSurface)
+                                            .lineLimit(1)
+                                        Text(albumSubtitle(album))
+                                            .font(Theme.Typography.labelMd)
+                                            .foregroundStyle(theme.onSurfaceVariant)
+                                            .lineLimit(1)
+                                    }
                                 }
+                                .frame(maxWidth: .infinity, alignment: .leading)
                             }
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .buttonStyle(.plain)
+                        .frame(width: 168)
+                        .contextMenu {
+                            SongCollectionActions(songs: store.album(album.id)?.songs ?? album.songs)
+                        } preview: {
+                            AlbumPreview(album: album).environment(store).environment(\.appTheme, theme)
                         }
                     }
-                    .buttonStyle(.plain)
-                    .contextMenu {
-                        SongCollectionActions(songs: store.album(album.id)?.songs ?? album.songs)
-                    } preview: {
-                        AlbumPreview(album: album).environment(store).environment(\.appTheme, theme)
-                    }
                 }
+                .padding(.horizontal, Theme.Spacing.pageMargin)
+                .padding(.vertical, 1)
             }
+            .padding(.horizontal, -Theme.Spacing.pageMargin)
         }
     }
 
