@@ -37,11 +37,13 @@ public struct TrackEdits: Codable, Equatable, Sendable {
     public var track: Int?
     public var disc: Int?
     public var year: Int?
+    /// True when the user replaced the track's cover inside MeloRoam, so metadata refreshes keep it.
+    public var customArtwork: Bool?
 
     public init() {}
 
     /// The differences between `edited` and `tags`, or nil when there are none.
-    public init?(tags: TrackFields, edited: TrackFields) {
+    public init?(tags: TrackFields, edited: TrackFields, customArtwork: Bool = false) {
         func text(_ tag: String, _ value: String) -> String? {
             let value = value.trimmingCharacters(in: .whitespacesAndNewlines)
             return value == tag.trimmingCharacters(in: .whitespacesAndNewlines) ? nil : value
@@ -58,6 +60,7 @@ public struct TrackEdits: Codable, Equatable, Sendable {
         track = number(tags.track, edited.track)
         disc = number(tags.disc, edited.disc)
         year = number(tags.year, edited.year)
+        self.customArtwork = customArtwork ? true : nil
         if isEmpty { return nil }
     }
 

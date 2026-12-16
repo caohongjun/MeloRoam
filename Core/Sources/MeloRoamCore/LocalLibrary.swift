@@ -99,13 +99,17 @@ public struct LocalTrack: Codable, Identifiable, Sendable {
     public var fields: TrackFields { edits?.applied(to: tagFields) ?? tagFields }
 
     /// This track showing `fields`; values equal to the file's tags aren't stored as edits.
-    public func editing(_ fields: TrackFields) -> LocalTrack {
+    public func editing(
+        _ fields: TrackFields, artworkFilename: String?? = nil, customArtwork: Bool? = nil
+    ) -> LocalTrack {
         let tags = tagFields
-        let edits = TrackEdits(tags: tags, edited: fields)
+        let hasCustomArtwork = customArtwork ?? (edits?.customArtwork ?? false)
+        let resolvedArtwork = artworkFilename ?? self.artworkFilename
+        let edits = TrackEdits(tags: tags, edited: fields, customArtwork: hasCustomArtwork)
         return LocalTrack(
             id: id, filename: filename, title: tags.title, artist: tags.artist, album: tags.album,
             albumArtist: tags.albumArtist, duration: song.duration, track: tags.track, disc: tags.disc,
-            artworkFilename: artworkFilename, lyrics: lyrics, added: added, metadata: metadata,
+            artworkFilename: resolvedArtwork, lyrics: lyrics, added: added, metadata: metadata,
             originalFilename: originalFilename, metadataVersion: metadataVersion, fingerprint: fingerprint,
             edits: edits, folderID: folderID)
     }

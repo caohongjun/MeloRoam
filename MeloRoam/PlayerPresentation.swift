@@ -275,7 +275,6 @@ struct HostedPlayerView: View {
     let safeAreaInsets: EdgeInsets
     let motion: PlayerDismissalMotion
     let onClose: (CGFloat) -> Void
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject private var interface: PlaybackInterfaceState
     @ObservedObject private var appearance: ArtworkAppearance
 
@@ -316,11 +315,6 @@ struct HostedPlayerView: View {
                     .environment(store)
                     .environment(\.appTheme, appearance.theme.library(for: store.effectiveColorTheme))
                     .environment(\.locale, store.appLanguage.locale)
-            }
-            .task(id: "\(store.sessionID):\(interface.current?.coverArt ?? "")") {
-                await appearance.update(
-                    coverArt: interface.current?.coverArt, library: store.library,
-                    cache: store.artwork, reduceMotion: reduceMotion)
             }
     }
 }

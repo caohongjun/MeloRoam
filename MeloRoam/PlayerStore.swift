@@ -74,6 +74,8 @@ final class PlayerStore: ObservableObject {
     }
     /// Called once per playback session when a track genuinely starts playing.
     var onTrackStartedPlaying: (@MainActor (Song) -> Void)?
+    /// Called when a track finishes naturally (excluding manual skips and seeks to the end).
+    var onTrackCompletedNaturally: (@MainActor (Song) -> Void)?
     var onLinkedFolderAccessRequired: (@MainActor (@escaping @MainActor () -> Void) -> Void)?
     private var recordedPlaybackID: UUID?
     private let player = AVPlayer()
@@ -95,6 +97,8 @@ final class PlayerStore: ObservableObject {
     private var wantsPlayback = false
     private var atEnd = false
     private var endDuringSeek = false
+    private var seekedNearEnd = false
+    private let reviewPromptPolicy = ReviewPromptPolicy()
     /// A position to restore once the next item is ready, used when a queued copy is swapped.
     private var pendingStart: Double?
     var current: Song? { queue.current }
@@ -254,12 +258,17 @@ final class PlayerStore: ObservableObject {
     }
 
     func configure(library: LocalMusicLibrary?) { self.library = library }
-    func refreshMetadata(_ songs: [Song]) {
+    func refreshMetadata(_ songs: [Song], artworkChanged: Bool = false) {
         let oldArtwork = current?.coverArt
         queue.refreshMetadata(songs)
-        if current?.coverArt != oldArtwork, let id = current?.coverArt, let library {
+        if artworkChanged || current?.coverArt != oldArtwork {
             artworkTask?.cancel()
-            loadArtwork(id: id, library: library, playbackID: playbackID)
+            if let id = current?.coverArt, let library {
+                loadArtwork(id: id, library: library, playbackID: playbackID)
+            } else {
+                mediaArtwork = nil
+                artworkRevision = nil
+            }
         }
         updateNowPlaying(force: true)
     }
@@ -398,6 +407,7 @@ final class PlayerStore: ObservableObject {
         let playbackID = playbackID
         atEnd = false
         endDuringSeek = false
+        seekedNearEnd = reviewPromptPolicy.isSeekNearEnd(target: request.target, duration: timeline.duration)
         publishTimeline()
         // Mark the new request before cancelling: cancellation can immediately complete an old seek.
         item.cancelPendingSeeks()
@@ -412,7 +422,7 @@ final class PlayerStore: ObservableObject {
                 self.updateNowPlaying()
                 let reachedEnd = self.endDuringSeek
                 self.endDuringSeek = false
-                if finished && reachedEnd { self.didReachEnd(item) }
+                if finished && reachedEnd { self.didReachEnd(item, fromSeek: true) }
             }
         }
         updateNowPlaying()
@@ -465,6 +475,7 @@ final class PlayerStore: ObservableObject {
         resumeAfterInterruption = false
         atEnd = false
         endDuringSeek = false
+        seekedNearEnd = false
         pendingStart = nil
         canSeek = false
         player.currentItem?.cancelPendingSeeks()
@@ -512,6 +523,7 @@ final class PlayerStore: ObservableObject {
         wantsPlayback = false
         atEnd = false
         endDuringSeek = false
+        seekedNearEnd = false
         pendingStart = start > 0 ? start : nil
         mediaArtwork = nil
         artworkRevision = nil
@@ -657,7 +669,7 @@ final class PlayerStore: ObservableObject {
         updateNowPlaying()
     }
 
-    private func didReachEnd(_ item: AVPlayerItem) {
+    private func didReachEnd(_ item: AVPlayerItem, fromSeek: Bool = false) {
         guard player.currentItem === item else { return }
         if timeline.pendingSeek != nil {
             endDuringSeek = true
@@ -667,11 +679,17 @@ final class PlayerStore: ObservableObject {
         let position = item.currentTime().seconds
         // An end notification queued before a backward seek must not skip the current song.
         guard !end.isFinite || end <= 0 || position >= end - 0.25 else { return }
+        let finishedSong = current
+        let isNaturalCompletion = !fromSeek && !seekedNearEnd && wantsPlayback
+        seekedNearEnd = false
         if wantsPlayback {
             next(automatic: true)
         } else {
             atEnd = true
             tick()
+        }
+        if isNaturalCompletion, let finishedSong {
+            onTrackCompletedNaturally?(finishedSong)
         }
     }
 

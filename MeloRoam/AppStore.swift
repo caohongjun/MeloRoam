@@ -131,6 +131,16 @@ final class AppStore {
     let artwork: ArtworkCache
     let appearance = ArtworkAppearance()
     let pro = ProEntitlementStore()
+    private let reviewPrompt = ReviewPromptCoordinator()
+
+    private var hasActiveModal: Bool {
+        notice != nil
+            || networkAccessPrompt != nil
+            || pro.paywallContext != nil
+            || newPlaylistRequest != nil
+            || songRemovalRequest != nil
+            || importMode != nil
+    }
 
     var selectedPlayerStyle =
         PlayerStyleOption(rawValue: UserDefaults.standard.string(forKey: "playerStyle") ?? "") ?? .classic
@@ -181,6 +191,10 @@ final class AppStore {
             } ?? RecentlyPlayedHistory()
         self.player.onTrackStartedPlaying = { [weak self] song in
             self?.recordRecentlyPlayed(song)
+        }
+        self.player.onTrackCompletedNaturally = { [weak self] _ in
+            guard let self else { return }
+            self.reviewPrompt.handleNaturalTrackCompletion(hasAppModal: self.hasActiveModal)
         }
         self.player.onLinkedFolderAccessRequired = { [weak self] retry in
             self?.withLinkedFolderAccess(retry)
@@ -339,7 +353,7 @@ final class AppStore {
     @ObservationIgnored private var catalogBuildTask: Task<Void, Never>?
     @ObservationIgnored private var catalogBuildGeneration = 0
 
-    func refreshLibrary(refreshPlayerMetadata: Bool = false) {
+    func refreshLibrary(refreshPlayerMetadata: Bool = false, artworkChanged: Bool = false) {
         guard let library else { return }
         libraryRevision += 1
         let index = library.index
@@ -350,7 +364,7 @@ final class AppStore {
             catalogBuildTask?.cancel()
             catalogBuildGeneration += 1
             apply(LibraryCatalog(index: index, songOrder: order, reversed: reversed))
-            if refreshPlayerMetadata { player.refreshMetadata(songs) }
+            if refreshPlayerMetadata { player.refreshMetadata(songs, artworkChanged: artworkChanged) }
             return
         }
         catalogBuildGeneration += 1
@@ -365,7 +379,7 @@ final class AppStore {
             if self.songOrder != order || self.songSortReversed != reversed {
                 self.refreshSongOrder()
             }
-            if refreshPlayerMetadata { self.player.refreshMetadata(self.songs) }
+            if refreshPlayerMetadata { self.player.refreshMetadata(self.songs, artworkChanged: artworkChanged) }
         }
     }
     private func apply(_ catalog: LibraryCatalog) {
@@ -1146,6 +1160,30 @@ final class AppStore {
             notice = L("The song couldn’t be updated: \(error.localizedDescription)")
             return false
         }
+    }
+    /// Saves edited tags and artwork changes. Open pages stay put, so navigation isn't reset.
+    func editTrack(_ id: String, fields: TrackFields, artwork artworkUpdate: TrackArtworkUpdate) async -> Bool {
+        guard !libraryBusy else {
+            notice = L("Wait for the library operation to finish.")
+            return false
+        }
+        do {
+            let artworkChanged = try await library?.edit(id, fields: fields, artwork: artworkUpdate) ?? false
+            if artworkChanged {
+                self.artwork.clear()
+                artworkRevision = UUID()
+                artworkKeysRevision += 1
+            }
+            refreshLibrary(refreshPlayerMetadata: true, artworkChanged: artworkChanged)
+            return true
+        } catch {
+            notice = L("The song couldn’t be updated: \(error.localizedDescription)")
+            return false
+        }
+    }
+    /// Reads the original embedded cover directly from the audio file, for restore previews.
+    func originalEmbeddedArtwork(for id: String) async -> Data? {
+        await library?.originalEmbeddedArtwork(for: id)
     }
     /// What "Remove from MeloRoam" does to this song's file, for the confirmation.
     func removalMessage(for song: Song) -> String {

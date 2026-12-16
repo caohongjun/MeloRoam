@@ -24,7 +24,6 @@ enum Theme {
     static let inverseOnSurface = Color(hex: 0x121212)
 
     static let brandIndigo = Color(red: 0.384, green: 0.349, blue: 0.788)  // #6259C9
-    static let defaultAccent = Color.white
     static let artworkCornerRadius: CGFloat = Radius.md
     static let playerArtworkCornerRadius: CGFloat = Radius.xl
 

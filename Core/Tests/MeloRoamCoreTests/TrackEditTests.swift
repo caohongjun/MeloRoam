@@ -65,4 +65,35 @@ final class TrackEditTests: XCTestCase {
         XCTAssertNil(track.edits)
         XCTAssertEqual(track.fields.title, "A")
     }
+
+    func testCustomArtworkEditPreservedAcrossTagEditsAndClearedOnRestore() throws {
+        let track = tagged()
+        XCTAssertNil(track.artworkFilename)
+        XCTAssertNil(track.song.coverArt)
+
+        // Setting custom artwork alone creates a non-nil TrackEdits entry.
+        let withArtwork = track.editing(track.fields, artworkFilename: .some("t.artwork"), customArtwork: true)
+        XCTAssertEqual(withArtwork.edits?.customArtwork, true)
+        XCTAssertEqual(withArtwork.artworkFilename, "t.artwork")
+        XCTAssertEqual(withArtwork.song.coverArt, "t")
+
+        // Editing text fields afterwards preserves customArtwork and artworkFilename.
+        var fields = withArtwork.fields
+        fields.title = "Renamed"
+        let withTitle = withArtwork.editing(fields)
+        XCTAssertEqual(withTitle.edits?.customArtwork, true)
+        XCTAssertEqual(withTitle.edits?.title, "Renamed")
+        XCTAssertEqual(withTitle.artworkFilename, "t.artwork")
+
+        // Surviving JSON storage keeps customArtwork.
+        let reloaded = try JSONDecoder().decode(LocalTrack.self, from: JSONEncoder().encode(withTitle))
+        XCTAssertEqual(reloaded.edits?.customArtwork, true)
+
+        // Restoring file tags and artwork clears edits completely.
+        let restored = reloaded.editing(reloaded.tagFields, artworkFilename: .some(nil), customArtwork: false)
+        XCTAssertNil(restored.edits)
+        XCTAssertNil(restored.artworkFilename)
+        XCTAssertNil(restored.song.coverArt)
+        XCTAssertEqual(restored.song.title, "Song")
+    }
 }

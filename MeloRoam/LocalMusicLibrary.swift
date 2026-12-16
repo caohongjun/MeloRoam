@@ -25,6 +25,12 @@ struct MetadataRefreshResult {
     var failures: [String] = []
 }
 
+enum TrackArtworkUpdate: Sendable {
+    case keep
+    case replace(Data)
+    case restoreFromFile
+}
+
 /// A song the launch-time metadata check may need to reread.
 private struct MetadataCheck: Sendable {
     let track: LocalTrack
@@ -666,23 +672,26 @@ final class LocalMusicLibrary {
         var result = MetadataRefreshResult()
         var replacements: [String: LocalTrack] = [:]
         let candidates = index.tracks.compactMap { track -> MetadataCheck? in
+            let hasCustomArtwork = track.edits?.customArtwork == true
             let needsMetadata = force || track.metadataVersion != LocalMetadataReader.version
-            guard needsMetadata || track.artworkFilename != nil, let url = url(for: track) else { return nil }
+            guard needsMetadata || (!hasCustomArtwork && track.artworkFilename != nil), let url = url(for: track)
+            else { return nil }
             return MetadataCheck(
                 track: track, url: url, needsMetadata: needsMetadata,
-                artwork: track.artworkFilename.map(artworkFile))
+                artwork: hasCustomArtwork ? nil : track.artworkFilename.map(artworkFile))
         }
         // Checking thousands of files at launch would stall scrolling, so it's done off the main thread.
         let due = await Task.detached(priority: .utility) { candidates.compactMap { $0.checked() } }.value
         for check in due {
             let track = check.track, url = check.url
             let needsMetadata = check.needsMetadata, artworkMissing = check.artworkMissing
+            let hasCustomArtwork = track.edits?.customArtwork == true
             do {
                 let (metadata, artworkData) = try await LocalMetadataReader.readWithArtwork(
-                    url, includeMetadata: needsMetadata, includeArtwork: true)
+                    url, includeMetadata: needsMetadata, includeArtwork: !hasCustomArtwork)
                 // Missing artwork that can't be recovered is cleared so it isn't retried on every launch.
-                var artworkFilename = artworkMissing ? nil : track.artworkFilename
-                if let artworkData {
+                var artworkFilename = (!hasCustomArtwork && artworkMissing) ? nil : track.artworkFilename
+                if !hasCustomArtwork, let artworkData {
                     let filename = track.id + ".artwork"
                     try artworkData.write(to: artworkFile(filename), options: .atomic)
                     artworkFilename = filename
@@ -730,6 +739,61 @@ final class LocalMusicLibrary {
         var updated = index
         updated.replace(track.editing(fields))
         save(updated)
+    }
+
+    /// Saves edited tag values and optionally replaces or restores the track's cover art.
+    /// Returns true when the saved cover file changed.
+    func edit(_ id: String, fields: TrackFields, artwork: TrackArtworkUpdate) async throws -> Bool {
+        guard let track = track(id) else { throw LocalLibraryError.missing }
+        switch artwork {
+        case .keep:
+            try edit(id, fields: fields)
+            return false
+        case .replace(let data):
+            let filename = id + ".artwork"
+            let destination = artworkFile(filename)
+            try await Task.detached(priority: .userInitiated) {
+                try data.write(to: destination, options: .atomic)
+            }.value
+            guard let current = self.track(id) else { throw LocalLibraryError.missing }
+            var updated = index
+            updated.replace(current.editing(fields, artworkFilename: .some(filename), customArtwork: true))
+            artworkKeys.removeValue(forKey: id)
+            save(updated)
+            return true
+        case .restoreFromFile:
+            let embedded = await originalEmbeddedArtwork(for: id)
+            let filename = id + ".artwork"
+            let destination = artworkFile(filename)
+            let resolvedFilename: String?
+            if let embedded {
+                try await Task.detached(priority: .userInitiated) {
+                    try embedded.write(to: destination, options: .atomic)
+                }.value
+                resolvedFilename = filename
+            } else {
+                await Task.detached(priority: .userInitiated) {
+                    try? FileManager.default.removeItem(at: destination)
+                }.value
+                resolvedFilename = nil
+            }
+            guard let current = self.track(id) else { throw LocalLibraryError.missing }
+            var updated = index
+            updated.replace(current.editing(fields, artworkFilename: .some(resolvedFilename), customArtwork: false))
+            artworkKeys.removeValue(forKey: id)
+            save(updated)
+            return true
+        }
+    }
+
+    /// Reads the embedded cover image directly from the track's audio file without modifying saved artwork.
+    func originalEmbeddedArtwork(for id: String) async -> Data? {
+        guard let track = track(id), let fileURL = url(for: track),
+            FileManager.default.fileExists(atPath: fileURL.path)
+        else { return nil }
+        return try? await LocalMetadataReader.readWithArtwork(
+            fileURL, includeMetadata: false, includeArtwork: true
+        ).artwork
     }
 
     /// Deletes an imported copy. A linked song is only hidden: its file stays in the folder.

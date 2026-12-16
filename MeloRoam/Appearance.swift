@@ -85,8 +85,8 @@ struct AppTheme {
                 border: Self.adaptive(
                     dark: UIColor(red: 0.173, green: 0.173, blue: 0.180, alpha: 1),  // #2C2C2E
                     light: UIColor(red: 0.898, green: 0.898, blue: 0.918, alpha: 1)),  // #E5E5EA
-                playerPrimary: playerPrimary,
-                playerSecondary: playerSecondary,
+                playerPrimary: Color(hex: 0x3A2014),
+                playerSecondary: Color(hex: 0x121212),
                 usesSolidPageBackground: true)
 
         case .midnight:
@@ -166,45 +166,9 @@ struct AppTheme {
         }
     }
 
-    /// Player backdrop and controls theme, combining cover colors with any active Pro theme.
+    /// Player colors follow the selected theme. The player view forces dark mode, so its dark tokens show.
     func player(for option: AppColorThemeOption) -> AppTheme {
-        switch option {
-        case .systemDefault:
-            return self
-        case .midnight:
-            return AppTheme(
-                background: Color(hex: 0x0B1220),
-                surface: Color(hex: 0x162238),
-                elevated: Color(hex: 0x223352),
-                accent: Color(hex: 0x5CA4FF),
-                secondary: Color(hex: 0x94A3B8),
-                border: Color(hex: 0x263859),
-                playerPrimary: playerPrimary.mix(with: Color(hex: 0x223352), by: 0.50),
-                playerSecondary: playerSecondary.mix(with: Color(hex: 0x0B1220), by: 0.60),
-                usesSolidPageBackground: false)
-        case .velvetVinyl:
-            return AppTheme(
-                background: Color(hex: 0x15111E),
-                surface: Color(hex: 0x221B33),
-                elevated: Color(hex: 0x2D2442),
-                accent: Color(hex: 0xB68CFF),
-                secondary: Color(hex: 0xA79EC2),
-                border: Color(hex: 0x352A4D),
-                playerPrimary: playerPrimary.mix(with: Color(hex: 0x352A4D), by: 0.50),
-                playerSecondary: playerSecondary.mix(with: Color(hex: 0x15111E), by: 0.60),
-                usesSolidPageBackground: false)
-        case .sageMatcha:
-            return AppTheme(
-                background: Color(hex: 0x111715),
-                surface: Color(hex: 0x1C2622),
-                elevated: Color(hex: 0x24332D),
-                accent: Color(hex: 0x6FD09C),
-                secondary: Color(hex: 0x92ABA0),
-                border: Color(hex: 0x2D3D37),
-                playerPrimary: playerPrimary.mix(with: Color(hex: 0x24332D), by: 0.50),
-                playerSecondary: playerSecondary.mix(with: Color(hex: 0x111715), by: 0.60),
-                usesSolidPageBackground: false)
-        }
+        library(for: option)
     }
 
     private static func adaptive(dark: UIColor, light: UIColor) -> Color {
@@ -221,21 +185,6 @@ struct AppTheme {
         Color(uiColor: UIColor(hue: hue, saturation: saturation, brightness: brightness, alpha: 1))
     }
 
-    init(hue: CGFloat, secondaryHue: CGFloat, saturation: CGFloat, brightness: CGFloat) {
-        usesSolidPageBackground = false
-        // Lower saturation slightly compared to raw cover colors so white player foreground stays clear.
-        let chroma = saturation < 0.12 ? 0 : min(0.82, max(0.45, saturation * 1.15))
-        background = Self.color(hue: hue, saturation: chroma * 0.85, brightness: 0.12)
-        surface = Self.color(hue: hue, saturation: chroma * 0.78, brightness: 0.20)
-        elevated = Self.color(hue: hue, saturation: chroma * 0.85, brightness: 0.30)
-        accent = Theme.defaultAccent
-        secondary = Self.color(hue: hue, saturation: chroma * 0.14, brightness: 0.82)
-        border = Self.color(hue: hue, saturation: chroma * 0.55, brightness: 1).opacity(0.14)
-        playerPrimary = Self.color(
-            hue: hue, saturation: chroma, brightness: chroma == 0 ? 0.34 : min(0.80, max(0.50, brightness)))
-        playerSecondary = Self.color(hue: secondaryHue, saturation: chroma, brightness: chroma == 0 ? 0.16 : 0.52)
-    }
-
     private init(
         background: Color, surface: Color, elevated: Color, accent: Color, secondary: Color, border: Color,
         playerPrimary: Color, playerSecondary: Color, usesSolidPageBackground: Bool = false
@@ -249,74 +198,6 @@ struct AppTheme {
         self.playerPrimary = playerPrimary
         self.playerSecondary = playerSecondary
         self.usesSolidPageBackground = usesSolidPageBackground
-    }
-
-    init(image: UIImage) {
-        let side = 32
-        var pixels = [UInt8](repeating: 0, count: side * side * 4)
-        guard let source = image.cgImage else {
-            self = .fallback
-            return
-        }
-        let drawn = pixels.withUnsafeMutableBytes { bytes -> Bool in
-            guard
-                let context = CGContext(
-                    data: bytes.baseAddress, width: side, height: side, bitsPerComponent: 8,
-                    bytesPerRow: side * 4, space: CGColorSpaceCreateDeviceRGB(),
-                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue)
-            else { return false }
-            context.draw(source, in: CGRect(x: 0, y: 0, width: side, height: side))
-            return true
-        }
-        guard drawn else {
-            self = .fallback
-            return
-        }
-        var weights = [CGFloat](repeating: 0, count: 12)
-        var hues = weights, saturations = weights, brightnesses = weights
-        for offset in stride(from: 0, to: pixels.count, by: 4) {
-            let alpha = CGFloat(pixels[offset + 3]) / 255
-            guard alpha > 0.5 else { continue }
-            let r = min(1, CGFloat(pixels[offset]) / 255 / alpha)
-            let g = min(1, CGFloat(pixels[offset + 1]) / 255 / alpha)
-            let b = min(1, CGFloat(pixels[offset + 2]) / 255 / alpha)
-            let maxC = max(r, max(g, b))
-            let minC = min(r, min(g, b))
-            let delta = maxC - minC
-            let brightness = maxC
-            let saturation = maxC > 0 ? delta / maxC : 0
-            guard saturation > 0.12, brightness > 0.12 else { continue }
-            var hue: CGFloat = 0
-            if delta > 0 {
-                if maxC == r {
-                    hue = ((g - b) / delta).truncatingRemainder(dividingBy: 6) / 6
-                } else if maxC == g {
-                    hue = ((b - r) / delta + 2) / 6
-                } else {
-                    hue = ((r - g) / delta + 4) / 6
-                }
-                if hue < 0 { hue += 1 }
-            }
-            let bucket = min(11, Int(hue * 12))
-            let weight = saturation * saturation * brightness
-            weights[bucket] += weight
-            hues[bucket] += hue * weight
-            saturations[bucket] += saturation * weight
-            brightnesses[bucket] += brightness * weight
-        }
-        guard let dominant = weights.indices.max(by: { weights[$0] < weights[$1] }), weights[dominant] > 0 else {
-            self.init(hue: 0, secondaryHue: 0, saturation: 0, brightness: 0.34)
-            return
-        }
-        let contrasting =
-            weights.indices.filter {
-                let distance = abs($0 - dominant)
-                return min(distance, 12 - distance) >= 3 && weights[$0] > weights[dominant] * 0.08
-            }.max(by: { weights[$0] < weights[$1] }) ?? dominant
-        self.init(
-            hue: hues[dominant] / weights[dominant], secondaryHue: hues[contrasting] / weights[contrasting],
-            saturation: saturations[dominant] / weights[dominant],
-            brightness: brightnesses[dominant] / weights[dominant])
     }
 }
 
@@ -333,41 +214,7 @@ extension EnvironmentValues {
 
 @MainActor
 final class ArtworkAppearance: ObservableObject {
-    @Published private(set) var theme = AppTheme.fallback
-    @Published private(set) var image: UIImage?
-    private var revision = UUID()
-    private weak var appliedLibrary: LocalMusicLibrary?
-    private var appliedCoverArt: String?
-
-    func update(coverArt: String?, library: LocalMusicLibrary?, cache: ArtworkCache, reduceMotion: Bool) async {
-        let request = UUID()
-        revision = request
-        guard let coverArt, let library else {
-            appliedLibrary = nil
-            appliedCoverArt = nil
-            apply(nil, reduceMotion: reduceMotion)
-            return
-        }
-        // Opening/closing the player must not reapply an identical palette to the native accessory.
-        if library === appliedLibrary, coverArt == appliedCoverArt, image != nil { return }
-        // PlayerBackdrop blurs this image with radius 65 and AppTheme samples at 32×32, so 256px
-        // looks identical while using ~22× less memory than decoding a 1200px full cover.
-        let image = await cache.image(id: coverArt, library: library, size: 256)
-        // Sampling the cover's colours draws it into a small bitmap, which is kept off the main thread.
-        let theme = await Task.detached(priority: .userInitiated) { image.map(AppTheme.init) }.value
-        guard revision == request, !Task.isCancelled else { return }
-        appliedLibrary = library
-        appliedCoverArt = coverArt
-        apply(image, theme: theme, reduceMotion: reduceMotion)
-    }
-
-    private func apply(_ image: UIImage?, theme: AppTheme? = nil, reduceMotion: Bool) {
-        let theme = theme ?? .fallback
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.45)) {
-            self.image = image
-            self.theme = theme
-        }
-    }
+    let theme = AppTheme.fallback
 }
 
 struct AppBackground: View {

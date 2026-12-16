@@ -146,12 +146,6 @@ struct RootView: View {
             .songPrompts(isActive: !interface.expanded)
             .environment(\.appTheme, appearance.theme.library(for: store.effectiveColorTheme))
             .tint(appearance.theme.library(for: store.effectiveColorTheme).accent)
-            .task(id: "\(interface.expanded):\(store.sessionID):\(interface.current?.coverArt ?? "")") {
-                guard !interface.expanded else { return }
-                await appearance.update(
-                    coverArt: interface.current?.coverArt, library: store.library, cache: store.artwork,
-                    reduceMotion: reduceMotion)
-            }
     }
 
     private var showsMiniPlayer: Bool {
