@@ -793,6 +793,29 @@ final class AppStore {
         return summary
     }
 
+    /// Refreshes existing track fingerprints once before a Wi-Fi Transfer batch so deduplication is accurate.
+    func prepareWiFiTransferFingerprints() async {
+        await waitUntilLoaded()
+        guard let library else { return }
+        _ = try? await library.refreshFingerprints()
+    }
+
+    /// Imports a single streamed file received over Wi-Fi Transfer, reusing the library's deduplication,
+    /// metadata/artwork extraction, and Free/Pro track quota rules.
+    func importWiFiTransferredFile(at url: URL) async throws -> MusicImportResult {
+        await waitUntilLoaded()
+        guard let library else { throw LocalLibraryError.missing }
+        let result = try await library.importFile(url)
+        if case .added = result {
+            library.flush()
+            libraryDidChange()
+            if FeatureAccessPolicy.canCommitNewTrack(existingTrackCount: currentTrackCount, status: pro.status) {
+                backgroundQuotaWarning = nil
+            }
+        }
+        return result
+    }
+
     // MARK: Linked folders
 
     private func withLinkedFolderAccess(_ action: @escaping @MainActor () -> Void) {

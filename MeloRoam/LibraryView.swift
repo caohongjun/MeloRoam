@@ -160,6 +160,21 @@ struct LibraryHomeView: View {
                     }
                     .buttonStyle(.plain)
                     .disabled(store.libraryBusy)
+
+                    NavigationLink {
+                        WiFiTransferView()
+                    } label: {
+                        HStack(spacing: Theme.Spacing.gutterSM) {
+                            Image(systemName: "wifi")
+                                .font(.system(size: 14, weight: .semibold))
+                            Text("Wi-Fi Transfer")
+                                .font(Theme.Typography.labelLg)
+                        }
+                        .foregroundStyle(theme.onSurface)
+                        .padding(.vertical, Theme.Spacing.gutterXS)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(store.libraryBusy)
                 }
 
                 Text("MP3 · AAC · M4A · ALAC · FLAC · WAV · AIFF")
@@ -250,6 +265,8 @@ struct LibraryHomeView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
 
+            wifiTransferEntryRow
+
             VStack(alignment: .leading, spacing: Theme.Spacing.gutterXS) {
                 HStack(spacing: Theme.Spacing.gutterSM) {
                     if isScanning {
@@ -319,6 +336,54 @@ struct LibraryHomeView: View {
                     }
             }
         }
+    }
+
+    private var wifiTransferEntryRow: some View {
+        NavigationLink {
+            WiFiTransferView()
+        } label: {
+            HStack(spacing: Theme.Spacing.gutterMD) {
+                Circle()
+                    .fill(theme.accentSoft)
+                    .frame(width: 40, height: 40)
+                    .overlay(Circle().strokeBorder(theme.accent.opacity(0.30), lineWidth: 1))
+                    .overlay {
+                        Image(systemName: "wifi")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(theme.accent)
+                    }
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Wi-Fi Transfer")
+                        .font(Theme.Typography.titleMd)
+                        .foregroundStyle(theme.onSurface)
+                        .lineLimit(1)
+                    Text("Add music from your computer")
+                        .font(Theme.Typography.labelSm)
+                        .foregroundStyle(theme.onSurfaceVariant)
+                        .lineLimit(1)
+                }
+
+                Spacer(minLength: Theme.Spacing.gutterSM)
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(theme.onSurfaceVariant)
+            }
+            .padding(.horizontal, Theme.Spacing.gutterLG)
+            .padding(.vertical, Theme.Spacing.gutterMD)
+            .background(
+                RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
+                    .fill(theme.surfaceContainer)
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
+                    .strokeBorder(theme.outlineVariant, lineWidth: 1)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .disabled(store.libraryBusy)
     }
 
     private func importActionTile<Icon: View, Badge: View, Subtitle: View>(
