@@ -10,6 +10,8 @@ swift Scripts/GenerateXcodeProject.swift
 
 On macOS, `bash Scripts/BuildIPA.sh` builds and verifies an unsigned `dist/MeloRoam.ipa`.
 
+Version requirements live in [version-requirements.md](version-requirements.md). Files under `docs/` are repository documentation only. The Xcode project copies the asset catalog, privacy manifest, app icon, `LICENSE`, and `Localizable.xcstrings` into the app; it does not copy `docs/`, so these files stay out of the IPA and App Store build.
+
 On Linux, use xtool with a compatible iOS 27 SDK:
 
 ```sh
