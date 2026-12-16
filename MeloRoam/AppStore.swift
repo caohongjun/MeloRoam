@@ -450,6 +450,13 @@ final class AppStore {
         PlaylistCollection.entries(in: playlist, songs: catalog.songsByID)
     }
     func songs(in playlist: Playlist) -> [Song] { entries(in: playlist).map(\.song) }
+    /// Custom playlist cover ID if set, otherwise up to four different covers from the playlist's songs.
+    func playlistCovers(for playlist: Playlist, songs: [Song]) -> [String] {
+        if playlist.artworkFilename != nil {
+            return ["playlist-\(playlist.id)"]
+        }
+        return playlistCovers(songs)
+    }
     /// Up to four different covers from the most recently added songs, newest first, for a
     /// split cover. Songs sharing an album, or an identical picture, count as one cover.
     func playlistCovers(_ songs: [Song]) -> [String] {
@@ -578,7 +585,35 @@ final class AppStore {
         changePlaylists { $0.rename(playlist.id, to: name) }
     }
     func deletePlaylist(_ playlist: Playlist) {
+        if let filename = playlist.artworkFilename {
+            try? FileManager.default.removeItem(at: LibraryLocations.artwork.appendingPathComponent(filename))
+        }
         changePlaylists { $0.delete(playlist.id) }
+    }
+    @discardableResult
+    func setPlaylistArtwork(_ data: Data?, for playlistID: String) -> Bool {
+        let filename = "playlist-\(playlistID).artwork"
+        let destination = LibraryLocations.artwork.appendingPathComponent(filename)
+        do {
+            if let data {
+                try FileManager.default.createDirectory(
+                    at: LibraryLocations.artwork, withIntermediateDirectories: true)
+                try data.write(to: destination, options: .atomic)
+                guard changePlaylists({ $0.setArtwork(filename, for: playlistID) }) != nil else { return false }
+            } else {
+                if FileManager.default.fileExists(atPath: destination.path) {
+                    try FileManager.default.removeItem(at: destination)
+                }
+                guard changePlaylists({ $0.setArtwork(nil, for: playlistID) }) != nil else { return false }
+            }
+            artwork.clear()
+            artworkRevision = UUID()
+            artworkKeysRevision += 1
+            return true
+        } catch {
+            notice = L("Your playlists couldn’t be saved: \(error.localizedDescription)")
+            return false
+        }
     }
     func addToPlaylist(_ songs: [Song], _ playlist: Playlist) {
         changePlaylists { $0.add(songs.map(\.id), to: playlist.id) }

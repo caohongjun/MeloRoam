@@ -56,7 +56,8 @@ struct PlaylistDetailView: View {
                 details: [
                     (L("Created"), playlist.created.formatted(date: .abbreviated, time: .omitted)),
                     (L("Updated"), playlist.modified.formatted(date: .abbreviated, time: .omitted)),
-                ])
+                ],
+                playlistID: playlist.id)
         }
         .playlistNameAlert(
             "Rename Playlist", item: $renaming, initialName: { $0.name }, confirmTitle: "Save"
@@ -93,7 +94,7 @@ struct PlaylistDetailView: View {
     }
 
     private func hero(_ playlist: Playlist, songs: [Song]) -> some View {
-        let covers = store.playlistCovers(songs)
+        let covers = store.playlistCovers(for: playlist, songs: songs)
         let meta = metaLine(playlist, songs: songs)
         return VStack(spacing: Theme.Spacing.gutterMD) {
             Group {

@@ -843,9 +843,16 @@ final class LocalMusicLibrary {
         guard FileManager.default.fileExists(atPath: url.path) else { throw LocalLibraryError.missing }
         return url
     }
-    /// Where the song's saved cover is, or nil when it has none.
+    /// Where the song's or playlist's saved cover is, or nil when it has none.
     func artworkURL(_ id: String) -> URL? {
-        track(id)?.artworkFilename.map(artworkFile)
+        if let filename = track(id)?.artworkFilename {
+            return artworkFile(filename)
+        }
+        if id.hasPrefix("playlist-") {
+            let url = artworkFile(id + ".artwork")
+            return FileManager.default.fileExists(atPath: url.path) ? url : nil
+        }
+        return nil
     }
     /// Identifies a song's cover by its image data. Songs from one album each save their own copy
     /// of the cover, so their IDs differ while the picture is the same.

@@ -1,5 +1,7 @@
-import SwiftUI
+import ImageIO
 import MeloRoamCore
+import PhotosUI
+import SwiftUI
 
 /// Details about a group of songs: the given rows, then totals worked out from the songs' files.
 struct CollectionInfoView: View {
@@ -10,11 +12,27 @@ struct CollectionInfoView: View {
     let songs: [Song]
     /// Rows shown first, such as the artist or the date a playlist was made. Empty values are skipped.
     var details: [(label: String, value: String?)] = []
+    /// When set, shows cover artwork controls for this playlist.
+    var playlistID: String? = nil
+
+    @State private var selectedPhoto: PhotosPickerItem?
+    @State private var loadingArtwork = false
+    @State private var artworkError: String?
+
+    private var playlist: Playlist? {
+        playlistID.flatMap { store.playlist($0) }
+    }
 
     var body: some View {
         let tracks = songs.compactMap { store.track($0.id) }
         NavigationStack {
             List {
+                if let playlist {
+                    Section {
+                        playlistArtworkCard(playlist)
+                    }
+                    .listRowBackground(theme.surface)
+                }
                 Section {
                     ForEach(Array(details.enumerated()), id: \.offset) { _, row in
                         if let value = row.value, !value.isEmpty {
@@ -42,11 +60,119 @@ struct CollectionInfoView: View {
             .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
             .pageBackground()
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(role: .close) { dismiss() } } }
+            .task(id: selectedPhoto) {
+                guard let item = selectedPhoto, let playlistID else { return }
+                await loadSelectedPhoto(item, for: playlistID)
+            }
         }
         // One full-height detent: iOS draws smaller sheets inset and scaled, so dragging between
         // sizes visibly resizes the text.
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
+    }
+
+    private func playlistArtworkCard(_ playlist: Playlist) -> some View {
+        let covers = store.playlistCovers(for: playlist, songs: songs)
+        return VStack(spacing: Theme.Spacing.gutterMD) {
+            Group {
+                if covers.isEmpty {
+                    PlaylistPlaceholderArt(seed: playlist.id)
+                } else {
+                    ArtworkMosaic(ids: covers, tileSize: 300)
+                }
+            }
+            .frame(width: 132, height: 132)
+            .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
+                    .strokeBorder(theme.border, lineWidth: 1)
+            }
+            .accessibilityHidden(true)
+
+            PhotosPicker(selection: $selectedPhoto, matching: .images, photoLibrary: .shared()) {
+                HStack(spacing: Theme.Spacing.gutterSM) {
+                    if loadingArtwork {
+                        ProgressView()
+                            .controlSize(.small)
+                    } else {
+                        Image(systemName: "photo")
+                            .font(.system(size: 16, weight: .medium))
+                    }
+                    Text("Edit Artwork")
+                        .font(Theme.Typography.labelLg)
+                }
+                .foregroundStyle(theme.onSurface)
+                .padding(.vertical, Theme.Spacing.gutterXS)
+                .padding(.horizontal, Theme.Spacing.gutterMD)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(loadingArtwork)
+
+            if playlist.artworkFilename != nil {
+                Button {
+                    artworkError = nil
+                    _ = store.setPlaylistArtwork(nil, for: playlist.id)
+                } label: {
+                    Text("Restore Default Cover")
+                        .font(Theme.Typography.labelMd)
+                        .foregroundStyle(theme.onSurfaceVariant)
+                }
+                .buttonStyle(.plain)
+                .disabled(loadingArtwork)
+            }
+
+            if let artworkError {
+                Text(artworkError)
+                    .font(Theme.Typography.labelMd)
+                    .foregroundStyle(Theme.error)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, Theme.Spacing.gutterSM)
+    }
+
+    private func loadSelectedPhoto(_ item: PhotosPickerItem, for playlistID: String) async {
+        loadingArtwork = true
+        artworkError = nil
+        defer {
+            loadingArtwork = false
+            selectedPhoto = nil
+        }
+        do {
+            guard let rawData = try await item.loadTransferable(type: Data.self) else {
+                artworkError = L("Couldn’t load the selected image.")
+                return
+            }
+            guard !Task.isCancelled else { return }
+            let prepared = await Task.detached(priority: .userInitiated) {
+                Self.prepareArtwork(from: rawData, maxPixelSize: 1200)
+            }.value
+            guard !Task.isCancelled else { return }
+            guard let prepared else {
+                artworkError = L("Couldn’t load the selected image.")
+                return
+            }
+            _ = store.setPlaylistArtwork(prepared, for: playlistID)
+        } catch {
+            guard !Task.isCancelled else { return }
+            artworkError = L("Couldn’t load the selected image.")
+        }
+    }
+
+    private nonisolated static func prepareArtwork(from rawData: Data, maxPixelSize: Int) -> Data? {
+        guard let source = CGImageSourceCreateWithData(rawData as CFData, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
+        ]
+        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
+            return nil
+        }
+        return UIImage(cgImage: cgImage).jpegData(compressionQuality: 0.85)
     }
 
     @ViewBuilder private func field(_ label: LocalizedStringKey, _ value: String?) -> some View {

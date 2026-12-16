@@ -103,7 +103,8 @@ struct PlaylistsView: View {
                 details: [
                     (L("Created"), playlist.created.formatted(date: .abbreviated, time: .omitted)),
                     (L("Updated"), playlist.modified.formatted(date: .abbreviated, time: .omitted)),
-                ])
+                ],
+                playlistID: playlist.id)
         }
         .onChange(of: store.playlists.isEmpty) { _, isEmpty in
             if isEmpty { selectedID = nil }
@@ -194,7 +195,7 @@ struct PlaylistsView: View {
                         carouselCard(
                             playlist: playlist,
                             songCount: songs.count,
-                            mosaicIDs: store.playlistCovers(songs),
+                            mosaicIDs: store.playlistCovers(for: playlist, songs: songs),
                             isActive: isActive
                         ) {
                             withAnimation(Theme.Motion.surfaceEnter) {
@@ -474,7 +475,7 @@ struct PlaylistRow: View {
     var body: some View {
         let songs = store.songs(in: playlist)
         HStack(spacing: 12) {
-            ArtworkMosaic(ids: store.playlistCovers(songs), tileSize: 192).frame(width: 56, height: 56)
+            ArtworkMosaic(ids: store.playlistCovers(for: playlist, songs: songs), tileSize: 192).frame(width: 56, height: 56)
             VStack(alignment: .leading, spacing: 3) {
                 Text(playlist.name).font(.body.weight(.medium)).foregroundStyle(.primary).lineLimit(1)
                 Text(countedSongs(songs.count)).font(.caption).foregroundStyle(theme.secondary).lineLimit(1)

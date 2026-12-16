@@ -7,16 +7,19 @@ public struct Playlist: Codable, Identifiable, Hashable, Sendable {
     public fileprivate(set) var songIDs: [String]
     public let created: Date
     public fileprivate(set) var modified: Date
+    /// Saved custom cover filename inside the artwork directory, or nil for the default song mosaic.
+    public fileprivate(set) var artworkFilename: String?
 
     public init(
         id: String = UUID().uuidString, name: String, songIDs: [String] = [], created: Date = Date(),
-        modified: Date? = nil
+        modified: Date? = nil, artworkFilename: String? = nil
     ) {
         self.id = id
         self.name = PlaylistCollection.cleanName(name)
         self.songIDs = PlaylistCollection.deduplicated(songIDs)
         self.created = created
         self.modified = modified ?? created
+        self.artworkFilename = artworkFilename
     }
 
     public init(from decoder: Decoder) throws {
@@ -27,6 +30,7 @@ public struct Playlist: Codable, Identifiable, Hashable, Sendable {
         songIDs = PlaylistCollection.deduplicated(rawSongIDs)
         created = try container.decode(Date.self, forKey: .created)
         modified = try container.decode(Date.self, forKey: .modified)
+        artworkFilename = try container.decodeIfPresent(String.self, forKey: .artworkFilename)
     }
 }
 
@@ -53,6 +57,10 @@ public struct PlaylistCollection: Codable, Sendable {
 
     public mutating func rename(_ id: String, to name: String, now: Date = Date()) {
         update(id, now: now) { $0.name = Self.cleanName(name) }
+    }
+
+    public mutating func setArtwork(_ filename: String?, for id: String, now: Date = Date()) {
+        update(id, now: now) { $0.artworkFilename = filename }
     }
 
     public mutating func delete(_ id: String) { playlists.removeAll { $0.id == id } }
