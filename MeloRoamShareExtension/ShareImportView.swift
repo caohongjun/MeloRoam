@@ -474,17 +474,9 @@ struct ShareImportView: View {
                         .strokeBorder(theme.border, lineWidth: 1)
                 }
 
-            if let uiImage = UIImage(named: "AppIcon") {
-                Image(uiImage: uiImage)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 64, height: 64)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            } else {
-                Image(systemName: "music.note")
-                    .font(.system(size: 28, weight: .semibold))
-                    .foregroundStyle(theme.accent)
-            }
+            Image(systemName: "music.note")
+                .font(.system(size: 28, weight: .semibold))
+                .foregroundStyle(theme.accent)
         }
         .accessibilityHidden(true)
     }

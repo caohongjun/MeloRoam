@@ -441,8 +441,10 @@ private struct TrackEditView: View {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFill()
+                    .allowsHitTesting(false)
             }
             .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
                     .strokeBorder(theme.border, lineWidth: 1)

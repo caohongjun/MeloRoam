@@ -31,6 +31,7 @@ struct NowPlayingView: View {
                 if let song = interface.current {
                     VStack(spacing: Theme.Spacing.gutterLG) {
                         topBar(song)
+                            .zIndex(1)
                         artworkStage(song: song, availableWidth: min(geometry.size.width - Theme.Spacing.pageMargin * 2, 420))
                         if previewStyle == .vinyl && !store.pro.isPro {
                             previewBanner

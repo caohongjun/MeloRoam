@@ -241,9 +241,18 @@ struct ArtworkView: View {
         Color.clear
             .aspectRatio(1, contentMode: .fit)
             .overlay {
-                if let shown { Image(uiImage: shown).resizable().scaledToFill() } else { ArtworkPlaceholder() }
+                if let shown {
+                    Image(uiImage: shown)
+                        .resizable()
+                        .scaledToFill()
+                        .allowsHitTesting(false)
+                } else {
+                    ArtworkPlaceholder()
+                        .allowsHitTesting(false)
+                }
             }
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .overlay {
                 if bordered {
                     RoundedRectangle(cornerRadius: cornerRadius, style: .continuous).strokeBorder(
