@@ -95,6 +95,7 @@ final class PlayerStore: ObservableObject {
     private var timeline = PlaybackTimeline()
     private var resumeAfterInterruption = false
     private var wantsPlayback = false
+    private var bufferingTask: Task<Void, Never>?
     private var atEnd = false
     private var endDuringSeek = false
     private var seekedNearEnd = false
@@ -122,13 +123,44 @@ final class PlayerStore: ObservableObject {
             [weak self] player, _ in
             Task { @MainActor in
                 guard let self else { return }
-                let playing = player.timeControlStatus == .playing
-                let buffering = player.timeControlStatus == .waitingToPlayAtSpecifiedRate
-                if self.isPlaying != playing { self.isPlaying = playing }
-                if self.buffering != buffering { self.buffering = buffering }
-                if playing, let song = self.current, self.recordedPlaybackID != self.playbackID {
-                    self.recordedPlaybackID = self.playbackID
-                    self.onTrackStartedPlaying?(song)
+                switch player.timeControlStatus {
+                case .playing:
+                    self.bufferingTask?.cancel()
+                    self.bufferingTask = nil
+                    if !self.isPlaying { self.isPlaying = true }
+                    if self.buffering { self.buffering = false }
+                    if let song = self.current, self.recordedPlaybackID != self.playbackID {
+                        self.recordedPlaybackID = self.playbackID
+                        self.onTrackStartedPlaying?(song)
+                    }
+                case .waitingToPlayAtSpecifiedRate:
+                    if self.wantsPlayback {
+                        // Local files start within a few frames; delay the spinner so track switches don't flash.
+                        if !self.isPlaying { self.isPlaying = true }
+                        if self.bufferingTask == nil, !self.buffering {
+                            let id = self.playbackID
+                            self.bufferingTask = Task { [weak self] in
+                                try? await Task.sleep(for: .milliseconds(180))
+                                guard let self, !Task.isCancelled, self.playbackID == id,
+                                    self.wantsPlayback,
+                                    self.player.timeControlStatus == .waitingToPlayAtSpecifiedRate
+                                else { return }
+                                self.buffering = true
+                            }
+                        }
+                    } else {
+                        self.bufferingTask?.cancel()
+                        self.bufferingTask = nil
+                        if self.isPlaying { self.isPlaying = false }
+                        if self.buffering { self.buffering = false }
+                    }
+                case .paused:
+                    self.bufferingTask?.cancel()
+                    self.bufferingTask = nil
+                    if self.buffering { self.buffering = false }
+                    if !self.wantsPlayback, self.isPlaying { self.isPlaying = false }
+                @unknown default:
+                    break
                 }
                 self.tick()
                 self.updateNowPlaying()
@@ -378,6 +410,10 @@ final class PlayerStore: ObservableObject {
     func pause() {
         wantsPlayback = false
         resumeAfterInterruption = false
+        bufferingTask?.cancel()
+        bufferingTask = nil
+        if isPlaying { isPlaying = false }
+        if buffering { buffering = false }
         player.pause()
         tick()
         updateNowPlaying()
@@ -437,7 +473,9 @@ final class PlayerStore: ObservableObject {
     }
 
     func next(automatic: Bool = false) {
-        if queue.advance(automatic: automatic) {
+        if queue.repeatMode == .one, current != nil {
+            loadCurrent()
+        } else if queue.advance(automatic: automatic) {
             loadCurrent()
         } else if automatic {
             pause()
@@ -498,6 +536,8 @@ final class PlayerStore: ObservableObject {
 
     private func cancelItemWork() {
         itemStatusObservation = nil
+        bufferingTask?.cancel()
+        bufferingTask = nil
         assetTimingTask?.cancel()
         assetTimingTask = nil
         artworkTask?.cancel()
@@ -520,7 +560,11 @@ final class PlayerStore: ObservableObject {
         error = nil
         canSeek = false
         resumeAfterInterruption = false
-        wantsPlayback = false
+        wantsPlayback = autoplay
+        if !autoplay {
+            isPlaying = false
+            buffering = false
+        }
         atEnd = false
         endDuringSeek = false
         seekedNearEnd = false
@@ -657,6 +701,10 @@ final class PlayerStore: ObservableObject {
     private func fail(_ message: String) {
         wantsPlayback = false
         resumeAfterInterruption = false
+        bufferingTask?.cancel()
+        bufferingTask = nil
+        if isPlaying { isPlaying = false }
+        if buffering { buffering = false }
         endDuringSeek = false
         if let request = timeline.pendingSeek {
             timeline.completeSeek(request, at: player.currentTime().seconds)

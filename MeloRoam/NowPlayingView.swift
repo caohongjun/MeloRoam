@@ -370,7 +370,7 @@ struct NowPlayingView: View {
                         .accessibilityLabel("Open playback queue")
                     }
 
-                    HStack(spacing: Theme.Spacing.gutterMD) {
+                    HStack(spacing: Theme.Spacing.gutterLG) {
                         Button {
                             player.previous()
                         } label: {
@@ -378,6 +378,7 @@ struct NowPlayingView: View {
                                 .font(.system(size: 24))
                                 .foregroundStyle(theme.accent)
                                 .frame(width: 52, height: 52)
+                                .contentShape(.circle)
                         }
                         .accessibilityLabel("Previous track")
 
@@ -415,6 +416,7 @@ struct NowPlayingView: View {
                                 .font(.system(size: 24))
                                 .foregroundStyle(theme.accent)
                                 .frame(width: 52, height: 52)
+                                .contentShape(.circle)
                         }
                         .accessibilityLabel("Next track")
                     }
