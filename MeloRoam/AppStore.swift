@@ -22,14 +22,14 @@ final class AppStore {
     private(set) var songs: [Song] = []
     private(set) var totalSongsDuration = 0
     var albumOrder =
-        AlbumOrder(rawValue: UserDefaults.standard.string(forKey: "albumOrder") ?? "") ?? .alphabeticalByName
+        AlbumOrder(rawValue: UserDefaults.standard.string(forKey: "albumOrder") ?? "") ?? .newest
     {
         didSet {
             UserDefaults.standard.set(albumOrder.rawValue, forKey: "albumOrder")
             albums = albumOrder == .newest ? catalog.newestAlbums : catalog.albums
         }
     }
-    var songOrder = SongSortOrder(rawValue: UserDefaults.standard.string(forKey: "songSortOrder") ?? "") ?? .title {
+    var songOrder = SongSortOrder(rawValue: UserDefaults.standard.string(forKey: "songSortOrder") ?? "") ?? .recentlyAdded {
         didSet {
             UserDefaults.standard.set(songOrder.rawValue, forKey: "songSortOrder")
             refreshSongOrder()

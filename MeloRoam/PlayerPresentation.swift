@@ -88,10 +88,18 @@ final class PlayerPresenterController: UIViewController {
             controller.animateEntrance(reduceMotion: reduceMotion)
         } else if let overlay = playerWindow {
             // The tab accessory never left the main window, so there is no restore/rebuild transition.
+            let scene = overlay.windowScene
+            let restoreKey = overlay.isKeyWindow
             overlay.isHidden = true
             overlay.rootViewController = nil
             playerController = nil
             playerWindow = nil
+            if restoreKey {
+                scene?.windows
+                    .filter { !$0.isHidden && $0 !== overlay }
+                    .min { $0.windowLevel < $1.windowLevel }?
+                    .makeKey()
+            }
         }
     }
 

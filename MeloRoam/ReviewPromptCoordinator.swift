@@ -36,6 +36,9 @@ final class ReviewPromptCoordinator {
         }
 
         defaults.set(now.timeIntervalSince1970, forKey: Self.lastRequestedAtKey)
+        // The player sits in a higher window that is not key, so the system sheet would otherwise
+        // attach to the window underneath it.
+        makeTopWindowKey(in: windowScene)
         StoreKit.AppStore.requestReview(in: windowScene)
     }
 
@@ -50,6 +53,18 @@ final class ReviewPromptCoordinator {
         UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .first { $0.activationState == .foregroundActive }
+    }
+
+    /// StoreKit presents the review sheet on the scene's key window. The full-screen player is already
+    /// the top window, so making it key puts that sheet above the player.
+    private func makeTopWindowKey(in windowScene: UIWindowScene) {
+        guard
+            let topWindow = windowScene.windows
+                .filter({ !$0.isHidden })
+                .max(by: { $0.windowLevel < $1.windowLevel }),
+            !topWindow.isKeyWindow
+        else { return }
+        topWindow.makeKey()
     }
 
     private func hasPresentedViewController(in windowScene: UIWindowScene) -> Bool {
