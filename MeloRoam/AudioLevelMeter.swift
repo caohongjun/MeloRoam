@@ -17,6 +17,11 @@ final class AudioLevelMeter: @unchecked Sendable {
         /// A slowly falling peak per band, so quiet and loud songs both fill the bars.
         var peaks = [Float](repeating: 1e-6, count: AudioLevelMeter.bands)
         var samples = [Float](repeating: 0, count: AudioLevelMeter.size)
+        /// Preallocated FFT scratch buffers so the Core Audio real-time thread allocates zero heap memory.
+        var windowed = [Float](repeating: 0, count: AudioLevelMeter.size)
+        var real = [Float](repeating: 0, count: AudioLevelMeter.size / 2)
+        var imaginary = [Float](repeating: 0, count: AudioLevelMeter.size / 2)
+        var power = [Float](repeating: 0, count: AudioLevelMeter.size / 2)
         var filled = 0
     }
     private let state = OSAllocatedUnfairLock(initialState: State())
@@ -63,19 +68,31 @@ final class AudioLevelMeter: @unchecked Sendable {
     }
 
     /// Mixes the channels to mono and analyses each full block of samples. The player hands the
-    /// tap 32-bit float channels, one buffer per channel.
+    /// tap 32-bit float channels, one buffer per channel. Zero heap allocations on the audio thread.
     private func consume(_ buffers: UnsafeMutableAudioBufferListPointer, frames: Int) {
-        let channels = buffers.compactMap { buffer -> UnsafeBufferPointer<Float>? in
-            guard let data = buffer.mData else { return nil }
+        guard frames > 0, !buffers.isEmpty else { return }
+        var channelCount = 0
+        var frameCount = frames
+        for buffer in buffers where buffer.mData != nil {
             let count = min(frames, Int(buffer.mDataByteSize) / MemoryLayout<Float>.size)
-            return UnsafeBufferPointer(start: data.assumingMemoryBound(to: Float.self), count: count)
+            if count > 0 {
+                channelCount += 1
+                frameCount = min(frameCount, count)
+            }
         }
-        guard let first = channels.first, !first.isEmpty else { return }
+        guard channelCount > 0, frameCount > 0 else { return }
+        let invChannels = 1 / Float(channelCount)
         state.withLockUnchecked { state in
-            for frame in 0..<first.count {
+            for frame in 0..<frameCount {
                 var sum: Float = 0
-                for channel in channels where frame < channel.count { sum += channel[frame] }
-                state.samples[state.filled] = sum / Float(channels.count)
+                for buffer in buffers {
+                    guard let data = buffer.mData else { continue }
+                    let count = Int(buffer.mDataByteSize) / MemoryLayout<Float>.size
+                    if frame < count {
+                        sum += data.assumingMemoryBound(to: Float.self)[frame]
+                    }
+                }
+                state.samples[state.filled] = sum * invChannels
                 state.filled += 1
                 if state.filled == Self.size {
                     analyse(&state)
@@ -87,25 +104,25 @@ final class AudioLevelMeter: @unchecked Sendable {
 
     private func analyse(_ state: inout State) {
         guard let fft else { return }
-        let windowed = vDSP.multiply(state.samples, window)
-        var real = [Float](repeating: 0, count: Self.size / 2)
-        var imaginary = [Float](repeating: 0, count: Self.size / 2)
-        var power = [Float](repeating: 0, count: Self.size / 2)
-        real.withUnsafeMutableBufferPointer { realPointer in
-            imaginary.withUnsafeMutableBufferPointer { imaginaryPointer in
+        let halfSize = Self.size / 2
+        vDSP.multiply(state.samples, window, result: &state.windowed)
+        state.real.withUnsafeMutableBufferPointer { realPointer in
+            state.imaginary.withUnsafeMutableBufferPointer { imaginaryPointer in
                 var split = DSPSplitComplex(realp: realPointer.baseAddress!, imagp: imaginaryPointer.baseAddress!)
-                windowed.withUnsafeBufferPointer { input in
-                    input.baseAddress!.withMemoryRebound(to: DSPComplex.self, capacity: Self.size / 2) {
-                        vDSP_ctoz($0, 2, &split, 1, vDSP_Length(Self.size / 2))
+                state.windowed.withUnsafeBufferPointer { input in
+                    input.baseAddress!.withMemoryRebound(to: DSPComplex.self, capacity: halfSize) {
+                        vDSP_ctoz($0, 2, &split, 1, vDSP_Length(halfSize))
                     }
                 }
                 fft.forward(input: split, output: &split)
-                vDSP.squareMagnitudes(split, result: &power)
+                vDSP.squareMagnitudes(split, result: &state.power)
             }
         }
         for band in 0..<Self.bands {
             let range = Self.edges[band]..<Self.edges[band + 1]
-            let energy = power[range].reduce(0, +) / Float(range.count)
+            var energySum: Float = 0
+            for bin in range { energySum += state.power[bin] }
+            let energy = energySum / Float(range.count)
             // Loudness is heard on a log scale, so compare in decibels against the band's recent peak.
             let decibels = 10 * log10(max(energy, 1e-12))
             // The peak falls about 15 dB a second, so a band that goes quiet still moves soon after.

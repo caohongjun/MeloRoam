@@ -277,13 +277,26 @@ struct AppTheme {
         for offset in stride(from: 0, to: pixels.count, by: 4) {
             let alpha = CGFloat(pixels[offset + 3]) / 255
             guard alpha > 0.5 else { continue }
-            let color = UIColor(
-                red: CGFloat(pixels[offset]) / 255 / alpha,
-                green: CGFloat(pixels[offset + 1]) / 255 / alpha,
-                blue: CGFloat(pixels[offset + 2]) / 255 / alpha, alpha: 1)
-            var hue: CGFloat = 0, saturation: CGFloat = 0, brightness: CGFloat = 0
-            color.getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: nil)
+            let r = min(1, CGFloat(pixels[offset]) / 255 / alpha)
+            let g = min(1, CGFloat(pixels[offset + 1]) / 255 / alpha)
+            let b = min(1, CGFloat(pixels[offset + 2]) / 255 / alpha)
+            let maxC = max(r, max(g, b))
+            let minC = min(r, min(g, b))
+            let delta = maxC - minC
+            let brightness = maxC
+            let saturation = maxC > 0 ? delta / maxC : 0
             guard saturation > 0.12, brightness > 0.12 else { continue }
+            var hue: CGFloat = 0
+            if delta > 0 {
+                if maxC == r {
+                    hue = ((g - b) / delta).truncatingRemainder(dividingBy: 6) / 6
+                } else if maxC == g {
+                    hue = ((b - r) / delta + 2) / 6
+                } else {
+                    hue = ((r - g) / delta + 4) / 6
+                }
+                if hue < 0 { hue += 1 }
+            }
             let bucket = min(11, Int(hue * 12))
             let weight = saturation * saturation * brightness
             weights[bucket] += weight
@@ -337,7 +350,9 @@ final class ArtworkAppearance: ObservableObject {
         }
         // Opening/closing the player must not reapply an identical palette to the native accessory.
         if library === appliedLibrary, coverArt == appliedCoverArt, image != nil { return }
-        let image = await cache.image(id: coverArt, library: library, size: 1200)
+        // PlayerBackdrop blurs this image with radius 65 and AppTheme samples at 32×32, so 256px
+        // looks identical while using ~22× less memory than decoding a 1200px full cover.
+        let image = await cache.image(id: coverArt, library: library, size: 256)
         // Sampling the cover's colours draws it into a small bitmap, which is kept off the main thread.
         let theme = await Task.detached(priority: .userInitiated) { image.map(AppTheme.init) }.value
         guard revision == request, !Task.isCancelled else { return }

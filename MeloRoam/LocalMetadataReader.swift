@@ -1,29 +1,86 @@
 import AVFoundation
+import UIKit
 import MeloRoamCore
 
 enum LocalMetadataReader {
     static let version = 1
-    static func read(_ url: URL) async throws -> TrackMetadata {
-        var result =
-            try await Task.detached(priority: .utility) { try FLACMetadata.read(from: url) }.value ?? TrackMetadata()
-        result.fileSize = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init)
-        let asset = AVURLAsset(url: url)
-        if result.duration == nil, let seconds = try? await asset.load(.duration).seconds, seconds.isFinite {
-            result.duration = seconds
-        }
-        if result.sampleRate == nil, let track = try? await asset.loadTracks(withMediaType: .audio).first,
-            let descriptions = try? await track.load(.formatDescriptions), let format = descriptions.first,
-            let audio = CMAudioFormatDescriptionGetStreamBasicDescription(format)?.pointee
-        {
-            result.sampleRate = Int(audio.mSampleRate)
-            result.channels = Int(audio.mChannelsPerFrame)
-            if audio.mBitsPerChannel > 0 { result.bitsPerSample = Int(audio.mBitsPerChannel) }
-        }
+
+    /// Loads all metadata items from an `AVURLAsset` once so tag reading and artwork extraction share them.
+    private static func loadAllMetadata(from asset: AVURLAsset) async -> [AVMetadataItem] {
         var metadata = (try? await asset.load(.commonMetadata)) ?? []
         metadata += (try? await asset.load(.metadata)) ?? []
         for format in (try? await asset.load(.availableMetadataFormats)) ?? [] {
             metadata += (try? await asset.loadMetadata(for: format)) ?? []
         }
+        return metadata
+    }
+
+    static func read(_ url: URL) async throws -> TrackMetadata {
+        try await readWithArtwork(url, includeArtwork: false).metadata
+    }
+
+    /// Reads tags and optionally extracts embedded artwork from a single `AVURLAsset` pass, keeping
+    /// non-Sendable `AVMetadataItem` values off the main actor.
+    static func readWithArtwork(
+        _ url: URL,
+        asset providedAsset: AVURLAsset? = nil,
+        audioTracks: [AVAssetTrack]? = nil,
+        includeMetadata: Bool = true,
+        includeArtwork: Bool = true
+    ) async throws -> (metadata: TrackMetadata, artwork: Data?) {
+        let asset = providedAsset ?? AVURLAsset(url: url)
+        let metadataItems = await loadAllMetadata(from: asset)
+
+        var artworkData: Data?
+        if includeArtwork {
+            if url.pathExtension.lowercased() == "flac",
+                let data = try? await Task.detached(priority: .utility, operation: { try FLACArtwork.image(in: url) })
+                    .value,
+                UIImage(data: data) != nil
+            {
+                artworkData = data
+            } else {
+                for item in metadataItems {
+                    guard
+                        item.commonKey == .commonKeyArtwork || item.identifier == .commonIdentifierArtwork
+                            || item.identifier == .iTunesMetadataCoverArt
+                            || item.identifier == .id3MetadataAttachedPicture
+                    else { continue }
+                    if let data = try? await item.load(.dataValue), UIImage(data: data) != nil {
+                        artworkData = data
+                        break
+                    }
+                }
+            }
+        }
+
+        guard includeMetadata else {
+            return (TrackMetadata(), artworkData)
+        }
+
+        var result =
+            try await Task.detached(priority: .utility) { try FLACMetadata.read(from: url) }.value ?? TrackMetadata()
+        result.fileSize = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init)
+        if result.duration == nil, let seconds = try? await asset.load(.duration).seconds, seconds.isFinite {
+            result.duration = seconds
+        }
+        if result.sampleRate == nil {
+            let track: AVAssetTrack?
+            if let audioTracks {
+                track = audioTracks.first
+            } else {
+                track = try? await asset.loadTracks(withMediaType: .audio).first
+            }
+            if let track,
+                let descriptions = try? await track.load(.formatDescriptions), let format = descriptions.first,
+                let audio = CMAudioFormatDescriptionGetStreamBasicDescription(format)?.pointee
+            {
+                result.sampleRate = Int(audio.mSampleRate)
+                result.channels = Int(audio.mChannelsPerFrame)
+                if audio.mBitsPerChannel > 0 { result.bitsPerSample = Int(audio.mBitsPerChannel) }
+            }
+        }
+        let metadata = metadataItems
         let identifiers: [AVMetadataIdentifier: String] = [
             .commonIdentifierTitle: "TITLE", .iTunesMetadataSongName: "TITLE", .id3MetadataTitleDescription: "TITLE",
             .commonIdentifierArtist: "ARTIST", .iTunesMetadataArtist: "ARTIST", .id3MetadataLeadPerformer: "ARTIST",
@@ -70,6 +127,6 @@ enum LocalMetadataReader {
         for (key, values) in native.tags where result.text(key) == nil {
             for value in values { result.append(value, for: key) }
         }
-        return result
+        return (result, artworkData)
     }
 }

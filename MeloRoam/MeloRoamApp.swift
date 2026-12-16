@@ -13,8 +13,16 @@ struct MeloRoamApp: App {
                 .environmentObject(store.player.interface)
                 .environmentObject(store.appearance)
                 .environment(\.locale, store.appLanguage.locale)
-                .onAppear { appearance.apply() }
-                .onChange(of: appearance) { _, mode in mode.apply() }
+                .onAppear {
+                    appearance.apply()
+                    UserDefaults(suiteName: ShareImportConstants.appGroupID)?
+                        .set(appearance.rawValue, forKey: ShareImportConstants.SharedDefaultsKey.appearance)
+                }
+                .onChange(of: appearance) { _, mode in
+                    mode.apply()
+                    UserDefaults(suiteName: ShareImportConstants.appGroupID)?
+                        .set(mode.rawValue, forKey: ShareImportConstants.SharedDefaultsKey.appearance)
+                }
                 // No scroll bars anywhere; this reaches every scroll view and list, sheets included.
                 .scrollIndicators(.never)
         }
@@ -54,9 +62,12 @@ struct RootView: View {
             }
             .onChange(of: scenePhase) { _, phase in
                 switch phase {
-                // Pick up files added to linked folders (for example in iCloud Drive) while away.
+                // Pick up shared files staged by the Share Extension and files added to linked folders.
                 case .active:
-                    Task { await store.rescanLinkedFolders() }
+                    Task {
+                        await store.importPendingSharedFiles()
+                        await store.rescanLinkedFolders()
+                    }
                 // A long import may be suspended with the app; keep what it has added so far.
                 case .background: store.saveLibrary()
                 default: break

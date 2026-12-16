@@ -79,10 +79,17 @@ final class LocalMusicLibrary {
     /// Linked folders by ID, with security-scoped access held for as long as the app runs.
     private var folderURLs: [String: URL] = [:]
     private(set) var index: LocalLibraryIndex {
-        // Folder changes, such as a rescan's time, leave the songs' lookup table as it is.
-        didSet { if index.tracksVersion != oldValue.tracksVersion { trackCache = nil } }
+        // Folder changes, such as a rescan's time, leave the songs' lookup tables as they are.
+        didSet {
+            if index.tracksVersion != oldValue.tracksVersion {
+                trackCache = nil
+                fingerprintCache = nil
+            }
+        }
     }
     private var trackCache: [String: LocalTrack]?
+    /// O(1) lookup by "\(size):\(sha256)" so batch imports don't scan the whole library per track.
+    private var fingerprintCache: [String: LocalTrack]?
     /// The track for `id`. Looked up per cover and per play, so it's indexed once per change.
     func track(_ id: String) -> LocalTrack? {
         if let trackCache { return trackCache[id] }
@@ -409,7 +416,7 @@ final class LocalMusicLibrary {
 
     /// Copies a file into MeloRoam's folder. App-owned temporary copies (from the Files picker or
     /// another app's "Open in") are moved instead, and are never left behind.
-    func importFile(_ source: URL) async throws -> MusicImportResult {
+    func importFile(_ source: URL, originalFilename overrideFilename: String? = nil) async throws -> MusicImportResult {
         let access = source.startAccessingSecurityScopedResource()
         defer { if access { source.stopAccessingSecurityScopedResource() } }
         // A file opened from MeloRoam's own folder in Files is already in place.
@@ -422,6 +429,7 @@ final class LocalMusicLibrary {
         let temporary = Self.isAppOwnedTemporary(source)
         defer { if temporary { try? FileManager.default.removeItem(at: source) } }
         let id = UUID().uuidString
+        let displayFilename = overrideFilename ?? source.lastPathComponent
         let filename = id + "." + source.pathExtension.lowercased()
         let destination = root.appendingPathComponent(filename)
         var committed = false
@@ -434,7 +442,7 @@ final class LocalMusicLibrary {
             try await Self.coordinatedRead(source) { try FileManager.default.copyItem(at: $0, to: destination) }
         }
         let result = try await addTrack(
-            id: id, file: destination, filename: filename, originalFilename: source.lastPathComponent)
+            id: id, file: destination, filename: filename, originalFilename: displayFilename)
         if case .added = result { committed = true }
         return result
     }
@@ -472,7 +480,8 @@ final class LocalMusicLibrary {
         if let known { fingerprint = known } else { fingerprint = try await Self.fingerprint(file) }
         if let existing = track(matching: fingerprint) { return .duplicate(of: existing.id) }
         let asset = AVURLAsset(url: file)
-        guard try await asset.load(.isPlayable), !(try await asset.loadTracks(withMediaType: .audio)).isEmpty else {
+        let audioTracks = try await asset.loadTracks(withMediaType: .audio)
+        guard try await asset.load(.isPlayable), !audioTracks.isEmpty else {
             throw LocalLibraryError.unsupported(originalFilename)
         }
         guard
@@ -481,10 +490,11 @@ final class LocalMusicLibrary {
         else {
             return .quotaReached
         }
-        let metadata = try await LocalMetadataReader.read(file)
+        let (metadata, artworkData) = try await LocalMetadataReader.readWithArtwork(
+            file, asset: asset, audioTracks: audioTracks, includeMetadata: true, includeArtwork: true)
         var artworkFilename: String?
-        if let data = await embeddedArtwork(in: file) {
-            try data.write(to: artworkFile(artworkName), options: .atomic)
+        if let artworkData {
+            try artworkData.write(to: artworkFile(artworkName), options: .atomic)
             artworkFilename = artworkName
         }
         let entry = LocalTrack(
@@ -502,8 +512,23 @@ final class LocalMusicLibrary {
         return .added(id)
     }
 
+    private static func fingerprintKey(_ fingerprint: FileFingerprint) -> String {
+        "\(fingerprint.size):\(fingerprint.sha256)"
+    }
+
     private func track(matching fingerprint: FileFingerprint) -> LocalTrack? {
-        index.tracks.first { $0.fingerprint?.size == fingerprint.size && $0.fingerprint?.sha256 == fingerprint.sha256 }
+        if let fingerprintCache {
+            return fingerprintCache[Self.fingerprintKey(fingerprint)]
+        }
+        var table: [String: LocalTrack] = [:]
+        table.reserveCapacity(index.tracks.count)
+        for item in index.tracks {
+            guard let fp = item.fingerprint else { continue }
+            let key = Self.fingerprintKey(fp)
+            if table[key] == nil { table[key] = item }
+        }
+        fingerprintCache = table
+        return table[Self.fingerprintKey(fingerprint)]
     }
 
     func filesForRefresh() async throws -> MusicFolderScan {
@@ -554,11 +579,35 @@ final class LocalMusicLibrary {
         return current
     }
 
+    /// Computes fingerprints only for legacy tracks that do not have one yet, avoiding a full-library
+    /// coordinated scan on every single-song or batch import.
+    func ensureMissingFingerprints() async throws -> [String] {
+        let missing = index.tracks.filter { $0.fingerprint == nil }
+        guard !missing.isEmpty else { return [] }
+        var updates: [String: FileFingerprint?] = [:]
+        var failures: [String] = []
+        for track in missing {
+            guard let url = url(for: track),
+                track.folderID == nil || FileManager.default.fileExists(atPath: url.path)
+            else { continue }
+            do {
+                updates[track.id] = try await Self.fingerprint(url, cached: nil)
+            } catch {
+                failures.append("\(track.originalFilename ?? track.filename): \(error.localizedDescription)")
+            }
+        }
+        if !updates.isEmpty {
+            var updated = index
+            updated.applyFingerprints(updates)
+            save(updated)
+        }
+        return failures
+    }
+
     /// Updates legacy and changed files without loading their contents into memory.
     func refreshFingerprints(progress: ((Int, Int) -> Void)? = nil) async throws -> [String] {
-        var updated = index
+        var updates: [String: FileFingerprint?] = [:]
         var failures: [String] = []
-        var changed = false
         let tracks = index.tracks
         progress?(0, tracks.count)
         for (position, track) in tracks.enumerated() {
@@ -570,16 +619,18 @@ final class LocalMusicLibrary {
             do {
                 let fingerprint = try await Self.fingerprint(url, cached: track.fingerprint)
                 if fingerprint != track.fingerprint {
-                    updated.setFingerprint(fingerprint, for: track.id)
-                    changed = true
+                    updates[track.id] = fingerprint
                 }
             } catch {
-                updated.setFingerprint(nil, for: track.id)
-                if track.fingerprint != nil { changed = true }
+                if track.fingerprint != nil { updates[track.id] = .some(nil) }
                 failures.append("\(track.originalFilename ?? track.filename): \(error.localizedDescription)")
             }
         }
-        if changed { save(updated) }
+        if !updates.isEmpty {
+            var updated = index
+            updated.applyFingerprints(updates)
+            save(updated)
+        }
         return failures
     }
 
@@ -608,36 +659,12 @@ final class LocalMusicLibrary {
         URL(fileURLWithPath: name).deletingPathExtension().lastPathComponent
     }
 
-    private func embeddedArtwork(in url: URL) async -> Data? {
-        if url.pathExtension.lowercased() == "flac",
-            let data = try? await Task.detached(priority: .utility, operation: { try FLACArtwork.image(in: url) })
-                .value,
-            UIImage(data: data) != nil
-        {
-            return data
-        }
-        let asset = AVURLAsset(url: url)
-        var metadata = (try? await asset.load(.commonMetadata)) ?? []
-        metadata += (try? await asset.load(.metadata)) ?? []
-        for format in (try? await asset.load(.availableMetadataFormats)) ?? [] {
-            metadata += (try? await asset.loadMetadata(for: format)) ?? []
-        }
-        for item in metadata {
-            guard
-                item.commonKey == .commonKeyArtwork || item.identifier == .commonIdentifierArtwork
-                    || item.identifier == .iTunesMetadataCoverArt || item.identifier == .id3MetadataAttachedPicture
-            else { continue }
-            if let data = try? await item.load(.dataValue), UIImage(data: data) != nil { return data }
-        }
-        return nil
-    }
-
     /// Re-reads tags when forced or when the reader version changes, and restores artwork whose saved
     /// copy has gone missing. Other files are not reopened, so launch-time checks stay cheap.
     /// One unreadable file is reported and skipped; the index is written once at the end.
     func refreshImportedMetadata(force: Bool = false) async throws -> MetadataRefreshResult {
         var result = MetadataRefreshResult()
-        var updated = index
+        var replacements: [String: LocalTrack] = [:]
         let candidates = index.tracks.compactMap { track -> MetadataCheck? in
             let needsMetadata = force || track.metadataVersion != LocalMetadataReader.version
             guard needsMetadata || track.artworkFilename != nil, let url = url(for: track) else { return nil }
@@ -651,18 +678,19 @@ final class LocalMusicLibrary {
             let track = check.track, url = check.url
             let needsMetadata = check.needsMetadata, artworkMissing = check.artworkMissing
             do {
+                let (metadata, artworkData) = try await LocalMetadataReader.readWithArtwork(
+                    url, includeMetadata: needsMetadata, includeArtwork: true)
                 // Missing artwork that can't be recovered is cleared so it isn't retried on every launch.
                 var artworkFilename = artworkMissing ? nil : track.artworkFilename
-                if let data = await embeddedArtwork(in: url) {
+                if let artworkData {
                     let filename = track.id + ".artwork"
-                    try data.write(to: artworkFile(filename), options: .atomic)
+                    try artworkData.write(to: artworkFile(filename), options: .atomic)
                     artworkFilename = filename
                 }
                 let song = track.song
                 let refreshed: LocalTrack
                 if needsMetadata {
                     // Tags read from the file are authoritative, so removed tags are cleared too.
-                    let metadata = try await LocalMetadataReader.read(url)
                     let fallbackTitle = track.originalFilename.map(Self.title(fromFilename:)) ?? song.title
                     refreshed = LocalTrack(
                         id: track.id, filename: track.filename, title: metadata.title ?? fallbackTitle,
@@ -681,13 +709,15 @@ final class LocalMusicLibrary {
                         originalFilename: track.originalFilename, metadataVersion: track.metadataVersion,
                         fingerprint: track.fingerprint, edits: track.edits, folderID: track.folderID)
                 }
-                updated.replace(refreshed)
+                replacements[refreshed.id] = refreshed
                 result.changed = true
             } catch {
                 result.failures.append("\(track.originalFilename ?? track.filename): \(error.localizedDescription)")
             }
         }
         if result.changed {
+            var updated = index
+            updated.replaceTracks(replacements)
             artworkKeys = [:]
             save(updated)
         }

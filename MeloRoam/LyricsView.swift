@@ -5,8 +5,8 @@ import MeloRoamCore
 struct LyricsView: View {
     @Environment(\.appTheme) private var theme
     @Environment(AppStore.self) private var store
-    @EnvironmentObject private var player: PlayerStore
     @EnvironmentObject private var interface: PlaybackInterfaceState
+    private var player: PlayerStore { store.player }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
     @State private var versions: [StructuredLyrics] = []
@@ -199,10 +199,7 @@ struct LyricsView: View {
 
     private var transportPill: some View {
         HStack(spacing: Theme.Spacing.gutterMD) {
-            Text("\(TimeLabel.clock(player.elapsed)) / \(TimeLabel.clock(player.duration))")
-                .font(Theme.Typography.monoMd)
-                .monospacedDigit()
-                .foregroundStyle(theme.onSurfaceVariant)
+            LyricsClockLabel()
 
             Spacer()
 
@@ -308,5 +305,18 @@ struct LyricsView: View {
             message = error.localizedDescription
         }
         if revision == request { loading = false }
+    }
+}
+
+/// Isolated subview so 10 Hz playback clock ticks only redraw the timestamp, not the whole lyrics sheet.
+private struct LyricsClockLabel: View {
+    @Environment(\.appTheme) private var theme
+    @EnvironmentObject private var player: PlayerStore
+
+    var body: some View {
+        Text("\(TimeLabel.clock(player.elapsed)) / \(TimeLabel.clock(player.duration))")
+            .font(Theme.Typography.monoMd)
+            .monospacedDigit()
+            .foregroundStyle(theme.onSurfaceVariant)
     }
 }

@@ -109,7 +109,7 @@ struct LibraryHomeView: View {
 
     private var emptyLibraryCard: some View {
         CarbonCard(padding: Theme.Spacing.gutterXL, cornerRadius: Theme.Radius.xl) {
-            VStack(spacing: Theme.Spacing.gutterXL) {
+            VStack(spacing: Theme.Spacing.gutterLG) {
                 vinylBrandEmblem
 
                 VStack(spacing: Theme.Spacing.gutterSM) {
@@ -144,37 +144,52 @@ struct LibraryHomeView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .padding(.horizontal, Theme.Spacing.gutterXL)
-                        .background(Capsule().fill(theme.inverseSurface))
+                        .background(Capsule().fill(theme.accent))
                         .contentShape(.capsule)
                     }
                     .buttonStyle(.plain)
                     .disabled(store.libraryBusy)
 
-                    Button {
-                        store.requestLinkFolder()
-                    } label: {
-                        Text("Link a Folder")
-                            .font(Theme.Typography.labelLg)
-                            .foregroundStyle(theme.accent)
-                            .padding(.vertical, Theme.Spacing.gutterXS)
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(store.libraryBusy)
-
-                    NavigationLink {
-                        WiFiTransferView()
-                    } label: {
-                        HStack(spacing: Theme.Spacing.gutterSM) {
-                            Image(systemName: "wifi")
-                                .font(.system(size: 14, weight: .semibold))
-                            Text("Wi-Fi Transfer")
-                                .font(Theme.Typography.labelLg)
+                    HStack(spacing: Theme.Spacing.gutterMD) {
+                        Button {
+                            store.requestLinkFolder()
+                        } label: {
+                            emptyLibraryActionTile(
+                                systemName: "folder.badge.plus",
+                                title: "Link a Folder",
+                                subtitle: "iCloud · On Device"
+                            )
                         }
-                        .foregroundStyle(theme.onSurface)
-                        .padding(.vertical, Theme.Spacing.gutterXS)
+                        .buttonStyle(.plain)
+                        .disabled(store.libraryBusy)
+
+                        NavigationLink {
+                            WiFiTransferView()
+                        } label: {
+                            emptyLibraryActionTile(
+                                systemName: "wifi",
+                                title: "Wi-Fi Transfer",
+                                subtitle: "From your computer"
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(store.libraryBusy)
                     }
-                    .buttonStyle(.plain)
-                    .disabled(store.libraryBusy)
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Divider()
+                    .overlay(theme.outlineVariant)
+
+                HStack(spacing: Theme.Spacing.gutterMD) {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(theme.onSurfaceVariant)
+                    Text("You can also share audio files from other apps to MeloRoam.")
+                        .font(Theme.Typography.bodyMd)
+                        .foregroundStyle(theme.onSurfaceVariant)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
                 Text("MP3 · AAC · M4A · ALAC · FLAC · WAV · AIFF")
@@ -186,6 +201,41 @@ struct LibraryHomeView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, Theme.Spacing.gutterSM)
         }
+    }
+
+    private func emptyLibraryActionTile(
+        systemName: String,
+        title: LocalizedStringKey,
+        subtitle: LocalizedStringKey
+    ) -> some View {
+        VStack(spacing: Theme.Spacing.gutterSM) {
+            Image(systemName: systemName)
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(theme.accent)
+                .frame(height: 24)
+            VStack(spacing: 3) {
+                Text(title)
+                    .font(Theme.Typography.labelLg)
+                    .foregroundStyle(theme.onSurface)
+                    .multilineTextAlignment(.center)
+                Text(subtitle)
+                    .font(Theme.Typography.labelSm)
+                    .foregroundStyle(theme.onSurfaceVariant)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.vertical, Theme.Spacing.gutterMD)
+        .padding(.horizontal, Theme.Spacing.gutterSM)
+        .background(
+            RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
+                .fill(theme.surfaceContainerHigh)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
+                .strokeBorder(theme.outlineVariant, lineWidth: 1)
+        )
+        .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
     }
 
     private var vinylBrandEmblem: some View {
@@ -792,8 +842,7 @@ struct LibraryView: View {
     private var headerSubtitle: String {
         switch category {
         case .songs:
-            let totalSeconds = songs.reduce(0) { $0 + ($1.duration ?? 0) }
-            let duration = TimeLabel.localizedDuration(totalSeconds)
+            let duration = TimeLabel.localizedDuration(store.totalSongsDuration)
             return "\(countedSongs(songs.count)) · \(duration)"
         case .albums:
             return albums.count == 1
@@ -913,9 +962,10 @@ struct LibraryView: View {
             }
 
         case .artists:
-            CarbonGroupedList {
-                ForEach(Array(store.artists.enumerated()), id: \.element.id) { index, artist in
-                    if index > 0 { Divider().overlay(theme.outlineVariant) }
+            let firstArtistID = store.artists.first?.id
+            CarbonGroupedList(lazy: true) {
+                ForEach(store.artists) { artist in
+                    if artist.id != firstArtistID { Divider().overlay(theme.outlineVariant) }
                     NavigationLink {
                         ArtistDetailView(artist: artist)
                     } label: {
@@ -967,12 +1017,11 @@ struct LibraryView: View {
                     }
                 }
 
-                CarbonGroupedList {
-                    LazyVStack(spacing: 0) {
-                        ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
-                            if index > 0 { Divider().overlay(theme.outlineVariant) }
-                            allSongsRow(song: song, index: index)
-                        }
+                let firstSongID = songs.first?.id
+                CarbonGroupedList(lazy: true) {
+                    ForEach(songs) { song in
+                        if song.id != firstSongID { Divider().overlay(theme.outlineVariant) }
+                        allSongsRow(song: song)
                     }
                 }
             }
@@ -994,7 +1043,7 @@ struct LibraryView: View {
         .buttonStyle(.plain)
     }
 
-    private func allSongsRow(song: Song, index: Int) -> some View {
+    private func allSongsRow(song: Song) -> some View {
         let isPlaying = interface.current?.id == song.id
         var metaParts = [song.artistName]
         if let suffix = song.suffix, !suffix.isEmpty { metaParts.append(suffix.uppercased()) }
@@ -1002,6 +1051,7 @@ struct LibraryView: View {
 
         return HStack(spacing: Theme.Spacing.gutterMD) {
             Button {
+                let index = songs.firstIndex(where: { $0.id == song.id }) ?? 0
                 player.playRow(songs, at: index)
                 // Playing a song opens its page.
                 store.player.expanded = true

@@ -27,8 +27,13 @@ if appVersion == nil || buildNumber == nil {
 guard let appVersion, let buildNumber else {
     fatalError("Cannot determine the app version: set CFBundleShortVersionString and CFBundleVersion.")
 }
+
 let sources = (fm.enumerator(atPath: "MeloRoam")?.allObjects as? [String] ?? [])
     .filter { $0.hasSuffix(".swift") }.sorted().map { "MeloRoam/" + $0 }
+let shareSources = (fm.enumerator(atPath: "MeloRoamShareExtension")?.allObjects as? [String] ?? [])
+    .filter { $0.hasSuffix(".swift") }.sorted().map { "MeloRoamShareExtension/" + $0 }
+let hasShareExtension = !shareSources.isEmpty && fm.fileExists(atPath: "MeloRoamShareExtension/Info.plist")
+
 func id(_ value: Int) -> String { String(format: "%024X", value) }
 var objects: [String] = []
 var sourceRefs: [String] = []
@@ -42,8 +47,24 @@ for (index, path) in sources.enumerated() {
     sourceRefs.append(ref)
     sourceBuilds.append(build)
 }
+
+var shareSourceRefs: [String] = []
+var shareSourceBuilds: [String] = []
+if hasShareExtension {
+    for (index, path) in shareSources.enumerated() {
+        let ref = id(1100 + index), build = id(1200 + index)
+        objects.append(
+            "\(ref) = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = \"\(path)\"; sourceTree = SOURCE_ROOT; };"
+        )
+        objects.append("\(build) = {isa = PBXBuildFile; fileRef = \(ref); };")
+        shareSourceRefs.append(ref)
+        shareSourceBuilds.append(build)
+    }
+}
+
 var extraGroupRefs: [String] = []
 var extraResourceBuilds: [String] = []
+var shareResourceBuilds: [String] = []
 
 if fm.fileExists(atPath: "LICENSE") {
     objects.append(
@@ -60,6 +81,10 @@ if fm.fileExists(atPath: "MeloRoam/Localizable.xcstrings") {
     objects.append("\(id(314)) = {isa = PBXBuildFile; fileRef = \(id(313)); };")
     extraGroupRefs.append(id(313))
     extraResourceBuilds.append(id(314))
+    if hasShareExtension {
+        objects.append("\(id(518)) = {isa = PBXBuildFile; fileRef = \(id(313)); };")
+        shareResourceBuilds.append(id(518))
+    }
 }
 let hasStoreKitConfig = fm.fileExists(atPath: "MeloRoam/MeloRoam.storekit")
 if hasStoreKitConfig {
@@ -67,6 +92,43 @@ if hasStoreKitConfig {
         "\(id(315)) = {isa = PBXFileReference; lastKnownFileType = text.json.storekit; path = MeloRoam/MeloRoam.storekit; sourceTree = SOURCE_ROOT; };"
     )
     extraGroupRefs.append(id(315))
+}
+let hasAppEntitlements = fm.fileExists(atPath: "MeloRoam/MeloRoam.entitlements")
+if hasAppEntitlements {
+    objects.append(
+        "\(id(316)) = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MeloRoam/MeloRoam.entitlements; sourceTree = SOURCE_ROOT; };"
+    )
+    extraGroupRefs.append(id(316))
+}
+
+var productRefs = [id(305)]
+var projectTargets = [id(4)]
+var appBuildPhases = [id(5), id(6), id(7)]
+var appDependencies: [String] = []
+
+if hasShareExtension {
+    objects += [
+        "\(id(500)) = {isa = PBXFileReference; explicitFileType = \"wrapper.app-extension\"; includeInIndex = 0; path = MeloRoamShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };",
+        "\(id(501)) = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = MeloRoamShareExtension/Info.plist; sourceTree = SOURCE_ROOT; };",
+        "\(id(502)) = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MeloRoamShareExtension/MeloRoamShareExtension.entitlements; sourceTree = SOURCE_ROOT; };",
+        "\(id(503)) = {isa = XCSwiftPackageProductDependency; package = \(id(400)); productName = MeloRoamCore; };",
+        "\(id(504)) = {isa = PBXBuildFile; productRef = \(id(503)); };",
+        "\(id(519)) = {isa = PBXBuildFile; fileRef = \(id(300)); };",
+        "\(id(505)) = {isa = PBXNativeTarget; buildConfigurationList = \(id(510)); buildPhases = (\(id(506)), \(id(507)), \(id(508))); buildRules = (); dependencies = (); name = MeloRoamShareExtension; packageProductDependencies = (\(id(503))); productName = MeloRoamShareExtension; productReference = \(id(500)); productType = \"com.apple.product-type.app-extension\"; };",
+        "\(id(506)) = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (\(shareSourceBuilds.joined(separator: ","))); runOnlyForDeploymentPostprocessing = 0; };",
+        "\(id(507)) = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (\(id(504))); runOnlyForDeploymentPostprocessing = 0; };",
+        "\(id(508)) = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (\(([id(519)] + shareResourceBuilds).joined(separator: ","))); runOnlyForDeploymentPostprocessing = 0; };",
+        "\(id(510)) = {isa = XCConfigurationList; buildConfigurations = (\(id(511)), \(id(512))); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };",
+        "\(id(513)) = {isa = PBXContainerItemProxy; containerPortal = \(id(1)); proxyType = 1; remoteGlobalIDString = \(id(505)); remoteInfo = MeloRoamShareExtension; };",
+        "\(id(514)) = {isa = PBXTargetDependency; target = \(id(505)); targetProxy = \(id(513)); };",
+        "\(id(515)) = {isa = PBXBuildFile; fileRef = \(id(500)); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };",
+        "\(id(516)) = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = \"\"; dstSubfolderSpec = 13; files = (\(id(515))); name = \"Embed Foundation Extensions\"; runOnlyForDeploymentPostprocessing = 0; };",
+    ]
+    extraGroupRefs += shareSourceRefs + [id(501), id(502)]
+    productRefs.append(id(500))
+    projectTargets.append(id(505))
+    appBuildPhases.append(id(516))
+    appDependencies.append(id(514))
 }
 
 objects += [
@@ -81,10 +143,10 @@ objects += [
     "\(id(310)) = {isa = PBXBuildFile; fileRef = \(id(309)); };",
     "\(id(400)) = {isa = XCLocalSwiftPackageReference; relativePath = Core; };",
     "\(id(401)) = {isa = XCSwiftPackageProductDependency; package = \(id(400)); productName = MeloRoamCore; };",
-    "\(id(1)) = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 2630; }; buildConfigurationList = \(id(10)); compatibilityVersion = \"Xcode 14.0\"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, ja, ko, \"zh-Hant\", Base); mainGroup = \(id(2)); productRefGroup = \(id(3)); projectDirPath = \"\"; projectRoot = \"\"; packageReferences = (\(id(400))); targets = (\(id(4))); };",
+    "\(id(1)) = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 2630; }; buildConfigurationList = \(id(10)); compatibilityVersion = \"Xcode 14.0\"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, ja, ko, \"zh-Hant\", Base); mainGroup = \(id(2)); productRefGroup = \(id(3)); projectDirPath = \"\"; projectRoot = \"\"; packageReferences = (\(id(400))); targets = (\(projectTargets.joined(separator: ","))); };",
     "\(id(2)) = {isa = PBXGroup; children = (\((sourceRefs + [id(300), id(302), id(304), id(309)] + extraGroupRefs + [id(3)]).joined(separator: ","))); sourceTree = \"<group>\"; };",
-    "\(id(3)) = {isa = PBXGroup; children = (\(id(305))); name = Products; sourceTree = \"<group>\"; };",
-    "\(id(4)) = {isa = PBXNativeTarget; buildConfigurationList = \(id(11)); buildPhases = (\(id(5)), \(id(6)), \(id(7))); buildRules = (); dependencies = (); name = MeloRoam; packageProductDependencies = (\(id(401))); productName = MeloRoam; productReference = \(id(305)); productType = \"com.apple.product-type.application\"; };",
+    "\(id(3)) = {isa = PBXGroup; children = (\(productRefs.joined(separator: ","))); name = Products; sourceTree = \"<group>\"; };",
+    "\(id(4)) = {isa = PBXNativeTarget; buildConfigurationList = \(id(11)); buildPhases = (\(appBuildPhases.joined(separator: ","))); buildRules = (); dependencies = (\(appDependencies.joined(separator: ","))); name = MeloRoam; packageProductDependencies = (\(id(401))); productName = MeloRoam; productReference = \(id(305)); productType = \"com.apple.product-type.application\"; };",
     "\(id(5)) = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (\(sourceBuilds.joined(separator: ","))); runOnlyForDeploymentPostprocessing = 0; };",
     "\(id(6)) = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (\(id(306))); runOnlyForDeploymentPostprocessing = 0; };",
     "\(id(7)) = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (\(([id(301), id(303), id(310)] + extraResourceBuilds).joined(separator: ","))); runOnlyForDeploymentPostprocessing = 0; };",
@@ -94,12 +156,19 @@ objects += [
 for (index, name) in ["Debug", "Release"].enumerated() {
     let projectSettings =
         "CLANG_ENABLE_MODULES = YES; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 26.0; SWIFT_VERSION = 6.0; SWIFT_OPTIMIZATION_LEVEL = \"\(index == 0 ? "-Onone" : "-O")\"; DEBUG_INFORMATION_FORMAT = \"\(index == 0 ? "dwarf" : "dwarf-with-dsym")\"; \(index == 0 ? "SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; ONLY_ACTIVE_ARCH = YES;" : "")"
+    let appEntitlementsSetting = hasAppEntitlements ? "CODE_SIGN_ENTITLEMENTS = MeloRoam/MeloRoam.entitlements; " : ""
     let appSettings =
-        "ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = QXMPXDNWT5; CURRENT_PROJECT_VERSION = \(buildNumber); GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = MeloRoam/Info.plist; LOCALIZATION_PREFERS_STRING_CATALOGS = YES; MARKETING_VERSION = \(appVersion); PRODUCT_BUNDLE_IDENTIFIER = app.hojun.meloroam; PRODUCT_NAME = \"$(TARGET_NAME)\"; TARGETED_DEVICE_FAMILY = 1; LD_RUNPATH_SEARCH_PATHS = \"$(inherited) @executable_path/Frameworks\"; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = \"UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight\";"
+        "ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor; \(appEntitlementsSetting)CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = QXMPXDNWT5; CURRENT_PROJECT_VERSION = \(buildNumber); GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = MeloRoam/Info.plist; LOCALIZATION_PREFERS_STRING_CATALOGS = YES; MARKETING_VERSION = \(appVersion); PRODUCT_BUNDLE_IDENTIFIER = app.hojun.meloroam; PRODUCT_NAME = \"$(TARGET_NAME)\"; TARGETED_DEVICE_FAMILY = 1; LD_RUNPATH_SEARCH_PATHS = \"$(inherited) @executable_path/Frameworks\"; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = \"UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight\";"
     objects.append(
         "\(id(12 + index)) = {isa = XCBuildConfiguration; buildSettings = {\(projectSettings)}; name = \(name); };")
     objects.append(
         "\(id(14 + index)) = {isa = XCBuildConfiguration; buildSettings = {\(appSettings)}; name = \(name); };")
+    if hasShareExtension {
+        let shareSettings =
+            "APPLICATION_EXTENSION_API_ONLY = YES; ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor; CODE_SIGN_ENTITLEMENTS = MeloRoamShareExtension/MeloRoamShareExtension.entitlements; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = QXMPXDNWT5; CURRENT_PROJECT_VERSION = \(buildNumber); GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = MeloRoamShareExtension/Info.plist; LOCALIZATION_PREFERS_STRING_CATALOGS = YES; MARKETING_VERSION = \(appVersion); PRODUCT_BUNDLE_IDENTIFIER = app.hojun.meloroam.ShareExtension; PRODUCT_NAME = \"$(TARGET_NAME)\"; SKIP_INSTALL = YES; TARGETED_DEVICE_FAMILY = 1; LD_RUNPATH_SEARCH_PATHS = \"$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks\";"
+        objects.append(
+            "\(id(511 + index)) = {isa = XCBuildConfiguration; buildSettings = {\(shareSettings)}; name = \(name); };")
+    }
 }
 try fm.createDirectory(atPath: "MeloRoam.xcodeproj", withIntermediateDirectories: true)
 let project =
@@ -126,4 +195,6 @@ let scheme = """
     </Scheme>
     """
 try scheme.write(toFile: schemeDir + "/MeloRoam.xcscheme", atomically: true, encoding: .utf8)
-print("Generated MeloRoam.xcodeproj with \(sources.count) Swift files.")
+print(
+    "Generated MeloRoam.xcodeproj with \(sources.count) app Swift files"
+        + (hasShareExtension ? " and \(shareSources.count) share extension Swift files." : "."))

@@ -12,11 +12,15 @@ struct NewPlaylistRequest {
 final class AppStore {
     private(set) var library: LocalMusicLibrary?
     private(set) var sessionID = UUID()
+    /// Bumped only when cached artwork files are invalidated (tag/cover rereads), so adding a track
+    /// doesn't re-run `.task` on every visible `ArtworkView`.
+    private(set) var artworkRevision = UUID()
     private(set) var albums: [Album] = []
     /// The newest albums, for the Library tab.
     private(set) var recentAlbums: [Album] = []
     private(set) var artists: [Artist] = []
     private(set) var songs: [Song] = []
+    private(set) var totalSongsDuration = 0
     var albumOrder =
         AlbumOrder(rawValue: UserDefaults.standard.string(forKey: "albumOrder") ?? "") ?? .alphabeticalByName
     {
@@ -99,6 +103,8 @@ final class AppStore {
         case link(URL, replacing: String?)
         /// Rescans a linked folder. Quiet rescans (at launch) only report through the library.
         case sync(String, quiet: Bool)
+        /// Imports audio files staged by the Share Extension inside the shared App Group container.
+        case sharedQueue
     }
     /// Set before showing the folder picker to reconnect a linked folder instead of adding one.
     var reconnectingFolderID: String?
@@ -134,10 +140,18 @@ final class AppStore {
     var selectedColorTheme =
         AppColorThemeOption(rawValue: UserDefaults.standard.string(forKey: "colorTheme") ?? "") ?? .systemDefault
     {
-        didSet { UserDefaults.standard.set(selectedColorTheme.rawValue, forKey: "colorTheme") }
+        didSet {
+            UserDefaults.standard.set(selectedColorTheme.rawValue, forKey: "colorTheme")
+            UserDefaults(suiteName: ShareImportConstants.appGroupID)?
+                .set(selectedColorTheme.rawValue, forKey: ShareImportConstants.SharedDefaultsKey.colorTheme)
+        }
     }
     var appLanguage: AppLanguage = AppLanguage.current {
-        didSet { UserDefaults.standard.set(appLanguage.rawValue, forKey: AppLanguage.storageKey) }
+        didSet {
+            AppLanguage.setCurrent(appLanguage)
+            UserDefaults(suiteName: ShareImportConstants.appGroupID)?
+                .set(appLanguage.rawValue, forKey: ShareImportConstants.SharedDefaultsKey.appLanguage)
+        }
     }
 
     var effectivePlayerStyle: PlayerStyleOption {
@@ -171,8 +185,15 @@ final class AppStore {
         self.player.onLinkedFolderAccessRequired = { [weak self] retry in
             self?.withLinkedFolderAccess(retry)
         }
+        syncSharedPreferences()
         // Reading a large library takes a moment, so the first screen doesn't wait for it.
         loading = Task { await loadLibrary() }
+    }
+
+    private func syncSharedPreferences() {
+        guard let shared = UserDefaults(suiteName: ShareImportConstants.appGroupID) else { return }
+        shared.set(selectedColorTheme.rawValue, forKey: ShareImportConstants.SharedDefaultsKey.colorTheme)
+        shared.set(appLanguage.rawValue, forKey: ShareImportConstants.SharedDefaultsKey.appLanguage)
     }
 
     // MARK: Library
@@ -208,6 +229,7 @@ final class AppStore {
     func launch() async {
         await waitUntilLoaded()
         await seedDefaultPlaylistIfNeeded()
+        await importPendingSharedFiles()
         await library?.openLinkedFolders()
         await refreshImportedMetadata()
         await rescanLinkedFolders()
@@ -314,14 +336,42 @@ final class AppStore {
             notice = L("MeloRoam’s music folder couldn’t be scanned: \(error.localizedDescription)")
         }
     }
-    func refreshLibrary() {
+    @ObservationIgnored private var catalogBuildTask: Task<Void, Never>?
+    @ObservationIgnored private var catalogBuildGeneration = 0
+
+    func refreshLibrary(refreshPlayerMetadata: Bool = false) {
         guard let library else { return }
         libraryRevision += 1
-        apply(LibraryCatalog(index: library.index, songOrder: songOrder, reversed: songSortReversed))
+        let index = library.index
+        let order = songOrder
+        let reversed = songSortReversed
+        // Small libraries rebuild instantaneously; large ones build off the main thread to avoid UI jank.
+        if index.tracks.count < 200 {
+            catalogBuildTask?.cancel()
+            catalogBuildGeneration += 1
+            apply(LibraryCatalog(index: index, songOrder: order, reversed: reversed))
+            if refreshPlayerMetadata { player.refreshMetadata(songs) }
+            return
+        }
+        catalogBuildGeneration += 1
+        let generation = catalogBuildGeneration
+        catalogBuildTask?.cancel()
+        catalogBuildTask = Task { [weak self] in
+            let built = await Task.detached(priority: .userInitiated) {
+                LibraryCatalog(index: index, songOrder: order, reversed: reversed)
+            }.value
+            guard !Task.isCancelled, let self, self.catalogBuildGeneration == generation else { return }
+            self.apply(built)
+            if self.songOrder != order || self.songSortReversed != reversed {
+                self.refreshSongOrder()
+            }
+            if refreshPlayerMetadata { self.player.refreshMetadata(self.songs) }
+        }
     }
     private func apply(_ catalog: LibraryCatalog) {
         self.catalog = catalog
         songs = catalog.songs
+        totalSongsDuration = catalog.totalDuration
         artists = catalog.artists
         recentAlbums = Array(catalog.newestAlbums.prefix(40))
         albums = albumOrder == .newest ? catalog.newestAlbums : catalog.albums
@@ -352,9 +402,11 @@ final class AppStore {
     /// `refreshPlayerMetadata` is for tag rereads, which can also replace artwork; imports and
     /// removals only add or drop IDs, so cached artwork stays valid.
     private func libraryDidChange(refreshPlayerMetadata: Bool = false) {
-        if refreshPlayerMetadata { artwork.clear() }
-        refreshLibrary()
-        if refreshPlayerMetadata { player.refreshMetadata(songs) }
+        if refreshPlayerMetadata {
+            artwork.clear()
+            artworkRevision = UUID()
+        }
+        refreshLibrary(refreshPlayerMetadata: refreshPlayerMetadata)
         sessionID = UUID()
     }
     private func refreshSongOrder() {
@@ -364,7 +416,7 @@ final class AppStore {
     }
     /// The album with this ID as the library has it now, with its songs in disc and track order.
     func album(_ id: String?) -> Album? { id.flatMap { catalog.albumsByID[$0] } }
-    func artist(_ id: String?) -> Artist? { id.flatMap { id in artists.first { $0.id == id } } }
+    func artist(_ id: String?) -> Artist? { id.flatMap { catalog.artistsByID[$0] } }
     /// The page for a song's artist: the library artist with that name, or else the album's artist.
     func artistPage(for song: Song) -> Artist? {
         artists.first { $0.name.localizedCaseInsensitiveCompare(song.artistName) == .orderedSame }
@@ -377,13 +429,13 @@ final class AppStore {
     }
     /// Local cover art for an artist, derived from their albums in the library.
     func artistCoverArt(for artist: Artist) -> String? {
-        artist.coverArt ?? catalog.albums.first { $0.artistId == artist.id && $0.coverArt != nil }?.coverArt
+        artist.coverArt ?? catalog.artistCoverArtByID[artist.id]
     }
-    /// Searches off the main thread, since matching every song takes a moment in a large library.
+    /// Searches pre-folded keys off the main thread, keeping large-library search responsive.
     func search(_ query: String) async -> SearchResults {
-        let albums = catalog.albums, artists = artists, songs = songs
+        let catalog = self.catalog
         return await Task.detached(priority: .userInitiated) {
-            SearchResults.matching(query, albums: albums, artists: artists, songs: songs)
+            catalog.search(query)
         }.value
     }
 
@@ -614,6 +666,25 @@ final class AppStore {
         pendingImports.append(.files(urls, playlistID: playlistID))
         await processImports()
     }
+
+    /// Consumes audio files staged by the Share Extension in the App Group container.
+    /// Does nothing when no pending items exist; never alters playback state or queue.
+    func importPendingSharedFiles() async {
+        guard let queue = ShareImportQueue.appGroupQueue() else { return }
+        let hasPending = await Task.detached(priority: .utility) {
+            queue.cleanupOrphans()
+            return !queue.pendingItems().isEmpty
+        }.value
+        guard hasPending else { return }
+        let alreadyQueued = pendingImports.contains {
+            if case .sharedQueue = $0 { return true }
+            return false
+        }
+        if !alreadyQueued {
+            pendingImports.append(.sharedQueue)
+        }
+        await processImports()
+    }
     private func processImports() async {
         await waitUntilLoaded()
         guard !libraryBusy, !pendingImports.isEmpty, let library else { return }
@@ -626,9 +697,13 @@ final class AppStore {
         var emptyMessage = L("No songs were selected.")
         while !pendingImports.isEmpty {
             let selection = pendingImports.removeFirst()
-            if case .sync(_, quiet: true) = selection {
+            switch selection {
+            case .sync(_, quiet: true):
                 importShowsProgress = false
-            } else {
+            case .sharedQueue:
+                // Only show progress / summary if pending items actually exist when dequeued.
+                break
+            default:
                 requested = true
                 importShowsProgress = true
             }
@@ -670,6 +745,15 @@ final class AppStore {
                     summary.failures.append("\(url.lastPathComponent): \(error.localizedDescription)")
                 }
             case .sync(let id, _): summary.merge(await syncFolder(id, in: library))
+            case .sharedQueue:
+                guard let queue = ShareImportQueue.appGroupQueue() else { continue }
+                let items = await Task.detached(priority: .userInitiated) { queue.pendingItems() }.value
+                guard !items.isEmpty else { continue }
+                requested = true
+                importShowsProgress = true
+                let batch = await importSharedBatch(items, from: queue, into: library)
+                summary.merge(batch)
+                if !batch.addedIDs.isEmpty { showsSongs = true }
             }
         }
         // Launch-time rescans that found nothing stay out of the way.
@@ -768,7 +852,7 @@ final class AppStore {
     {
         var summary = ImportSummary()
         importProgress = L("Checking existing songs…")
-        do { summary.failures += try await library.refreshFingerprints() } catch {
+        do { summary.failures += try await library.ensureMissingFingerprints() } catch {
             summary.failures.append(L("Couldn’t check existing songs: \(error.localizedDescription)"))
             return summary
         }
@@ -793,11 +877,49 @@ final class AppStore {
         return summary
     }
 
-    /// Refreshes existing track fingerprints once before a Wi-Fi Transfer batch so deduplication is accurate.
+    /// Imports audio files staged by the Share Extension, preserving original filenames and removing
+    /// each staged copy once processed so it is never imported twice.
+    private func importSharedBatch(
+        _ items: [ShareImportItem], from queue: ShareImportQueue, into library: LocalMusicLibrary
+    ) async -> ImportSummary {
+        var summary = ImportSummary()
+        importProgress = L("Checking existing songs…")
+        do { summary.failures += try await library.ensureMissingFingerprints() } catch {
+            summary.failures.append(L("Couldn’t check existing songs: \(error.localizedDescription)"))
+            return summary
+        }
+        for (index, item) in items.enumerated() {
+            importProgress = L("Importing \(index + 1) of \(items.count)…")
+            let stagedURL = queue.fileURL(for: item)
+            guard FileManager.default.fileExists(atPath: stagedURL.path) else {
+                queue.removeItem(id: item.id)
+                continue
+            }
+            do {
+                switch try await library.importFile(stagedURL, originalFilename: item.originalFilename) {
+                case .added(let id):
+                    summary.added += 1
+                    summary.addedIDs.append(id)
+                case .duplicate:
+                    summary.duplicates += 1
+                case .quotaReached:
+                    summary.quotaSkipped += 1
+                }
+            } catch {
+                summary.failures.append("\(item.originalFilename): \(error.localizedDescription)")
+            }
+            queue.removeItem(id: item.id)
+        }
+        library.flush()
+        await Task.detached(priority: .utility) { queue.cleanupOrphans() }.value
+        return summary
+    }
+
+    /// Computes missing fingerprints once before a Wi-Fi Transfer batch so deduplication is accurate.
     func prepareWiFiTransferFingerprints() async {
         await waitUntilLoaded()
         guard let library else { return }
-        _ = try? await library.refreshFingerprints()
+        _ = try? await library.ensureMissingFingerprints()
     }
 
     /// Imports a single streamed file received over Wi-Fi Transfer, reusing the library's deduplication,
@@ -1018,8 +1140,7 @@ final class AppStore {
         }
         do {
             try library?.edit(id, fields: fields)
-            refreshLibrary()
-            player.refreshMetadata(songs)
+            refreshLibrary(refreshPlayerMetadata: true)
             return true
         } catch {
             notice = L("The song couldn’t be updated: \(error.localizedDescription)")

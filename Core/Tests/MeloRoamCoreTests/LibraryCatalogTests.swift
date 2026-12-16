@@ -92,4 +92,42 @@ final class LibraryCatalogTests: XCTestCase {
         resorted.sortSongs(index, by: .title, reversed: true)
         XCTAssertEqual(resorted.songs.map(\.title), ["Zeta", "Middle", "Alpha"])
     }
+
+    func testCatalogIndexedLookupsPrecomputedDurationAndFoldedSearch() {
+        let index = LocalLibraryIndex(tracks: [
+            LocalTrack(
+                id: "1", filename: "1.flac", title: "Café Nights", artist: "Élodie", album: "Nocturne",
+                duration: 210, artworkFilename: "1.artwork"),
+            LocalTrack(
+                id: "2", filename: "2.mp3", title: "Sunrise", artist: "Élodie", album: "Morning",
+                duration: 190),
+        ])
+        let catalog = LibraryCatalog(index: index, songOrder: .title, reversed: false)
+        XCTAssertEqual(catalog.totalDuration, 400)
+        let artist = try! XCTUnwrap(catalog.artists.first)
+        XCTAssertEqual(catalog.artistsByID[artist.id]?.name, "Élodie")
+        XCTAssertEqual(catalog.artistCoverArtByID[artist.id], "1")
+
+        let byAccentlessTitle = catalog.search("cafe")
+        XCTAssertEqual(byAccentlessTitle.songs.map(\.id), ["1"])
+        let byArtist = catalog.search("elodie")
+        XCTAssertEqual(byArtist.artists.map(\.name), ["Élodie"])
+        XCTAssertEqual(byArtist.songs.map(\.id), ["1", "2"])
+    }
+
+    func testBatchFingerprintAndTrackReplacementUpdatesInSinglePass() {
+        var index = LocalLibraryIndex(tracks: [
+            LocalTrack(id: "1", filename: "1.mp3", title: "One", artist: "A", album: "X"),
+            LocalTrack(id: "2", filename: "2.mp3", title: "Two", artist: "B", album: "Y"),
+        ])
+        let fp1 = FileFingerprint(sha256: "aaa", size: 100, modified: Date(timeIntervalSince1970: 1))
+        let fp2 = FileFingerprint(sha256: "bbb", size: 200, modified: Date(timeIntervalSince1970: 2))
+        index.applyFingerprints(["1": fp1, "2": fp2])
+        XCTAssertEqual(index.tracks[0].fingerprint, fp1)
+        XCTAssertEqual(index.tracks[1].fingerprint, fp2)
+
+        let updatedTwo = LocalTrack(id: "2", filename: "2.mp3", title: "Two Updated", artist: "B", album: "Y")
+        index.replaceTracks(["2": updatedTwo])
+        XCTAssertEqual(index.tracks[1].song.title, "Two Updated")
+    }
 }

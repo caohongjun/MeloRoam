@@ -1,4 +1,5 @@
 import SwiftUI
+import os
 
 enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     case english = "en"
@@ -7,6 +8,13 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     case traditionalChinese = "zh-Hant"
 
     static let storageKey = "appLanguage"
+
+    private struct CacheState: @unchecked Sendable {
+        var current: AppLanguage?
+        var bundles: [AppLanguage: Bundle] = [:]
+    }
+
+    private static let cache = OSAllocatedUnfairLock(initialState: CacheState())
 
     var id: Self { self }
 
@@ -24,12 +32,21 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     }
 
     var bundle: Bundle {
-        if let path = Bundle.main.path(forResource: rawValue, ofType: "lproj"),
-            let bundle = Bundle(path: path)
-        {
-            return bundle
+        Self.cache.withLock { state in
+            if let cached = state.bundles[self] {
+                return cached
+            }
+            let resolved: Bundle
+            if let path = Bundle.main.path(forResource: rawValue, ofType: "lproj"),
+                let langBundle = Bundle(path: path)
+            {
+                resolved = langBundle
+            } else {
+                resolved = .main
+            }
+            state.bundles[self] = resolved
+            return resolved
         }
-        return .main
     }
 
     static var systemDefault: AppLanguage {
@@ -64,12 +81,26 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     }
 
     static var current: AppLanguage {
-        if let stored = UserDefaults.standard.string(forKey: storageKey),
-            let language = AppLanguage(rawValue: stored)
-        {
-            return language
+        cache.withLock { state in
+            if let cached = state.current {
+                return cached
+            }
+            let resolved: AppLanguage
+            if let stored = UserDefaults.standard.string(forKey: storageKey),
+                let language = AppLanguage(rawValue: stored)
+            {
+                resolved = language
+            } else {
+                resolved = systemDefault
+            }
+            state.current = resolved
+            return resolved
         }
-        return systemDefault
+    }
+
+    static func setCurrent(_ language: AppLanguage) {
+        UserDefaults.standard.set(language.rawValue, forKey: storageKey)
+        cache.withLock { $0.current = language }
     }
 }
 

@@ -4,20 +4,39 @@ import MeloRoamCore
 
 @MainActor
 final class ArtworkCache {
-    private let cache = NSCache<NSString, UIImage>()
+    /// Separate caches so large expanded-player images never evict list thumbnails.
+    private let thumbnailCache = NSCache<NSString, UIImage>()
+    private let largeCache = NSCache<NSString, UIImage>()
     private var tasks: [String: Task<UIImage?, Never>] = [:]
     private var generation = UUID()
+    private var memoryWarningObserver: NSObjectProtocol?
+
+    private static let thumbnailSizeThreshold = 256
+
     init() {
-        cache.totalCostLimit = 60 * 1024 * 1024
-        cache.countLimit = 180
+        thumbnailCache.totalCostLimit = 24 * 1024 * 1024
+        thumbnailCache.countLimit = 240
+        largeCache.totalCostLimit = 36 * 1024 * 1024
+        largeCache.countLimit = 24
+        memoryWarningObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.trimForMemoryPressure() }
+        }
     }
+
+    private func cache(for size: Int) -> NSCache<NSString, UIImage> {
+        size <= Self.thumbnailSizeThreshold ? thumbnailCache : largeCache
+    }
+
     func cachedImage(id: String, size: Int) -> UIImage? {
-        cache.object(forKey: key(id: id, size: size) as NSString)
+        cache(for: size).object(forKey: key(id: id, size: size) as NSString)
     }
 
     func image(id: String, library: LocalMusicLibrary, size: Int = 600) async -> UIImage? {
         let key = key(id: id, size: size)
-        if let image = cache.object(forKey: key as NSString) { return image }
+        let targetCache = cache(for: size)
+        if let image = targetCache.object(forKey: key as NSString) { return image }
         if let task = tasks[key] { return await task.value }
         let generation = generation
         let url = library.artworkURL(id)
@@ -32,7 +51,7 @@ final class ArtworkCache {
         if let result {
             let cost =
                 result.cgImage.map { $0.bytesPerRow * $0.height } ?? Int(result.size.width * result.size.height * 4)
-            cache.setObject(result, forKey: key as NSString, cost: cost)
+            targetCache.setObject(result, forKey: key as NSString, cost: cost)
         }
         return result
     }
@@ -56,10 +75,15 @@ final class ArtworkCache {
         "\(id):\(size)"
     }
 
+    private func trimForMemoryPressure() {
+        largeCache.removeAllObjects()
+    }
+
     func clear() {
         generation = UUID()
         tasks.values.forEach { $0.cancel() }
         tasks.removeAll()
-        cache.removeAllObjects()
+        thumbnailCache.removeAllObjects()
+        largeCache.removeAllObjects()
     }
 }

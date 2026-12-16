@@ -105,11 +105,20 @@ struct CarbonCard<Content: View>: View {
 struct CarbonGroupedList<Content: View>: View {
     @Environment(\.appTheme) private var theme
     var cornerRadius: CGFloat = Theme.Radius.xl
+    var lazy: Bool = false
     @ViewBuilder var content: () -> Content
 
     var body: some View {
-        VStack(spacing: 0) {
-            content()
+        Group {
+            if lazy {
+                LazyVStack(spacing: 0) {
+                    content()
+                }
+            } else {
+                VStack(spacing: 0) {
+                    content()
+                }
+            }
         }
         .background(theme.surfaceContainer)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
@@ -242,7 +251,7 @@ struct ArtworkView: View {
                         theme.border, lineWidth: 1)
                 }
             }
-            .task(id: "\(store.sessionID.uuidString):\(id ?? ""):\(size)") {
+            .task(id: "\(store.artworkRevision.uuidString):\(id ?? ""):\(size)") {
                 guard let id, let library = store.library else {
                     image = nil
                     return

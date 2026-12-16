@@ -236,6 +236,24 @@ public struct LocalLibraryIndex: Codable, Sendable {
         guard let position = tracks.firstIndex(where: { $0.id == id }) else { return }
         tracks[position].setFingerprint(fingerprint)
     }
+    /// Applies many fingerprint updates in a single O(N) pass instead of repeated linear lookups.
+    public mutating func applyFingerprints(_ updates: [String: FileFingerprint?]) {
+        guard !updates.isEmpty else { return }
+        for position in tracks.indices {
+            if let value = updates[tracks[position].id] {
+                tracks[position].setFingerprint(value)
+            }
+        }
+    }
+    /// Replaces many tracks in a single O(N) pass instead of repeated linear lookups.
+    public mutating func replaceTracks(_ replacements: [String: LocalTrack]) {
+        guard !replacements.isEmpty else { return }
+        for position in tracks.indices {
+            if let replacement = replacements[tracks[position].id] {
+                tracks[position] = replacement
+            }
+        }
+    }
     public var duplicateGroups: [[LocalTrack]] {
         let checked = tracks.filter { $0.fingerprint != nil }
         return Dictionary(grouping: checked, by: { "\($0.fingerprint!.size):\($0.fingerprint!.sha256)" }).values

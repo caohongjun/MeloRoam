@@ -6,6 +6,7 @@ struct PlayerQueueSheet: View {
     @Environment(AppStore.self) private var store
     @EnvironmentObject private var interface: PlaybackInterfaceState
     var body: some View {
+        let queueTheme = store.appearance.theme.library(for: store.effectiveColorTheme)
         NavigationStack {
             PlayerQueueView(onSelect: { dismiss() })
                 .background(AppBackground())
@@ -19,6 +20,8 @@ struct PlayerQueueSheet: View {
                     ToolbarItem(placement: .topBarTrailing) { Button(role: .close) { dismiss() } }
                 }
         }
+        .environment(\.appTheme, queueTheme)
+        .tint(queueTheme.accent)
         .songPrompts()
     }
 }
