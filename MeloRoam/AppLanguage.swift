@@ -5,6 +5,7 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     case english = "en"
     case japanese = "ja"
     case korean = "ko"
+    case simplifiedChinese = "zh-Hans"
     case traditionalChinese = "zh-Hant"
 
     static let storageKey = "appLanguage"
@@ -23,6 +24,7 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         case .english: "English"
         case .japanese: "日本語"
         case .korean: "한국어"
+        case .simplifiedChinese: "简体中文"
         case .traditionalChinese: "繁體中文"
         }
     }
@@ -68,6 +70,9 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
         if languageCode == "zh" || normalized.hasPrefix("zh-") || normalized == "zh" {
             let script = components.languageComponents.script?.identifier.lowercased()
             let region = components.languageComponents.region?.identifier.uppercased()
+            if script == "hans" || normalized.contains("hans") {
+                return .simplifiedChinese
+            }
             if script == "hant"
                 || region == "TW" || region == "HK" || region == "MO"
                 || normalized.contains("hant")
@@ -75,7 +80,7 @@ enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
             {
                 return .traditionalChinese
             }
-            return .english
+            return .simplifiedChinese
         }
         return .english
     }

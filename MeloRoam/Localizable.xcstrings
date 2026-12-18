@@ -25,6 +25,12 @@
             "value" : "“%@”이(가) 이미 있습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」已存在。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -52,6 +58,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@”이(가) 이미 있어 곡을 추가했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」已存在，已将歌曲加入其中。"
           }
         },
         "zh-Hant" : {
@@ -83,6 +95,12 @@
             "value" : "iCloud에서 “%@” 다운로드 중입니다. 잠시 후 다시 시도해 주세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在从 iCloud 下载「%@」，请稍后再试。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -110,6 +128,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@”이(가) 연결되었으며 최신 상태입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」已链接且为最新状态。"
           }
         },
         "zh-Hant" : {
@@ -144,6 +168,12 @@
             "value" : "%@ · 사용 중"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 使用中"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -171,6 +201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · 미리보기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 预览"
           }
         },
         "zh-Hant" : {
@@ -205,6 +241,12 @@
             "value" : "%1$@ / %2$@곡"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@ 首歌曲"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -232,6 +274,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@을(를) 보관함에 추가했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将 %@ 加入你的音乐库。"
           }
         },
         "zh-Hant" : {
@@ -263,6 +311,12 @@
             "value" : "%@ 파일을 가져올 수 없습니다. 기기에서 지원하는 오디오 파일을 선택해 주세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法导入「%@」。请选择设备支持的音频文件。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -290,6 +344,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "현재 Pro 인증을 확인할 수 없어 %@을(를) 추가할 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前无法验证 Pro 状态，因此无法加入 %@。"
           }
         },
         "zh-Hant" : {
@@ -321,6 +381,12 @@
             "value" : "%@ 가져옴"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已导入 %@"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -348,6 +414,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 폴더가 비어 있어 곡을 제거하지 않았습니다. 제거하려면 설정에서 연결을 해제하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」看起来是空的，因此未移除任何歌曲。如需移除，请在「设置」中取消链接。"
           }
         },
         "zh-Hant" : {
@@ -379,6 +451,12 @@
             "value" : "%1$@ 추가 안 됨 (무료 한도: %2$lld곡)."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未加入 %1$@（免费版上限：%2$lld 首歌曲）。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -406,6 +484,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%2$@ 중 %1$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@"
           }
         },
         "zh-Hant" : {
@@ -437,6 +521,12 @@
             "value" : "무료 보관함 남은 슬롯: %@"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费音乐库剩余额度：%@"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -464,6 +554,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다음 재생: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接下来播放：%@"
           }
         },
         "zh-Hant" : {
@@ -501,6 +597,12 @@
             "value" : "%1$lld / %2$lld곡"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld 首歌曲"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -528,6 +630,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "앨범 %lld개"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 张专辑"
           }
         },
         "zh-Hant" : {
@@ -559,6 +667,12 @@
             "value" : "앨범 %lld개 · 로컬 보관함"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 张专辑 · 本机音乐库"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -586,6 +700,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld곡은 이미 대기열에 있음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 首已在队列中"
           }
         },
         "zh-Hant" : {
@@ -617,6 +737,12 @@
             "value" : "아티스트 %lld명 · 로컬 보관함"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 位艺人 · 本机音乐库"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -644,6 +770,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "중복 %lld개"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 首重复"
           }
         },
         "zh-Hant" : {
@@ -675,6 +807,12 @@
             "value" : "중복 %lld곡 건너뜀"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已跳过 %lld 个重复文件"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -702,6 +840,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "실패 %lld개"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 首失败"
           }
         },
         "zh-Hant" : {
@@ -733,6 +877,12 @@
             "value" : "파일 %lld개를 확인할 수 없음"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法检查 %lld 个文件"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -760,6 +910,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld시간"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 小时"
           }
         },
         "zh-Hant" : {
@@ -791,6 +947,12 @@
             "value" : "%1$lld시간 %2$lld분"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld 小时 %2$lld 分钟"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -818,6 +980,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "한도 초과 %lld개"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 首达上限"
           }
         },
         "zh-Hant" : {
@@ -849,6 +1017,12 @@
             "value" : "결과 %lld건"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个结果"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -876,6 +1050,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld분"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 分钟"
           }
         },
         "zh-Hant" : {
@@ -907,6 +1087,12 @@
             "value" : "%2$lld곡 중 %1$lld곡 가져옴"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已导入 %1$lld / %2$lld 首歌曲"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -934,6 +1120,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld곡 준비됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 首已就绪"
           }
         },
         "zh-Hant" : {
@@ -965,6 +1157,12 @@
             "value" : "%lld곡"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 首歌曲"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -992,6 +1190,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld곡 준비됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 首歌曲已就绪"
           }
         },
         "zh-Hant" : {
@@ -1023,6 +1227,12 @@
             "value" : "%lld곡이 MeloRoam에 저장되었습니다. MeloRoam을 열면 보관함에 추가됩니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已为 MeloRoam 保存 %lld 首歌曲。打开 MeloRoam 即可加入音乐库。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1050,6 +1260,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "테마 %lld개"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 款主题"
           }
         },
         "zh-Hant" : {
@@ -1081,6 +1297,12 @@
             "value" : "%lld채널"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 声道"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1108,6 +1330,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "0분"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 分钟"
           }
         },
         "zh-Hant" : {
@@ -1139,6 +1367,12 @@
             "value" : "앨범 1개"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 张专辑"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1166,6 +1400,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "앨범 1개 · 로컬 보관함"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 张专辑 · 本机音乐库"
           }
         },
         "zh-Hant" : {
@@ -1197,6 +1437,12 @@
             "value" : "1곡은 이미 대기열에 있음"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 首已在队列中"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1224,6 +1470,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "아티스트 1명 · 로컬 보관함"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 位艺人 · 本机音乐库"
           }
         },
         "zh-Hant" : {
@@ -1255,6 +1507,12 @@
             "value" : "중복 1곡 건너뜀"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已跳过 1 个重复文件"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1282,6 +1540,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1개 실패"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 个失败"
           }
         },
         "zh-Hant" : {
@@ -1313,6 +1577,12 @@
             "value" : "파일 1개를 확인할 수 없음"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法检查 1 个文件"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1340,6 +1610,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "결과 1건"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 个结果"
           }
         },
         "zh-Hant" : {
@@ -1371,6 +1647,12 @@
             "value" : "1곡 준비됨"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 首已就绪"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1398,6 +1680,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1곡"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 首歌曲"
           }
         },
         "zh-Hant" : {
@@ -1429,6 +1717,12 @@
             "value" : "1곡 준비됨"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 首歌曲已就绪"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1456,6 +1750,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1곡이 MeloRoam에 저장되었습니다. MeloRoam을 열면 보관함에 추가됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已为 MeloRoam 保存 1 首歌曲。打开 MeloRoam 即可加入音乐库。"
           }
         },
         "zh-Hant" : {
@@ -1490,6 +1790,12 @@
             "value" : "2채널 스테레오"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 声道立体声"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1521,6 +1827,12 @@
             "value" : "음악을 전송하기 위해 기기가 iPhone에 연결하려고 합니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有设备正在尝试连接到你的 iPhone 以传输音乐。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1548,6 +1860,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "가나다순"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名称顺序"
           }
         },
         "zh-Hant" : {
@@ -1579,6 +1897,12 @@
             "value" : "%@ 작업"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」的操作"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1606,6 +1930,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사용 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用中"
           }
         },
         "zh-Hant" : {
@@ -1637,6 +1967,12 @@
             "value" : "추가"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1664,6 +2000,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld곡 추가"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入 %lld 首"
           }
         },
         "zh-Hant" : {
@@ -1695,6 +2037,12 @@
             "value" : "보관함에서 추가"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从音乐库加入"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1724,6 +2072,12 @@
             "value" : "음악 추가"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入音乐"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1750,6 +2104,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "컴퓨터에서 음악 추가"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从电脑加入音乐"
           }
         },
         "zh-Hant" : {
@@ -1781,6 +2141,12 @@
             "value" : "곡 추가"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入歌曲"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1808,6 +2174,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "여기에 곡을 추가하거나 곡 메뉴에서 ‘플레이리스트에 추가’를 선택하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在这里加入歌曲，或从任意歌曲菜单选择「加入播放列表」。"
           }
         },
         "zh-Hant" : {
@@ -1839,6 +2211,12 @@
             "value" : "“%@”에 추가"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入「%@」"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1866,6 +2244,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "플레이리스트에 추가"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入播放列表"
           }
         },
         "zh-Hant" : {
@@ -1897,6 +2281,12 @@
             "value" : "대기열에 추가"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入播放队列"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1924,6 +2314,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "추가됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入日期"
           }
         },
         "zh-Hant" : {
@@ -1955,6 +2351,12 @@
             "value" : "보관함에 %@을(를) 추가했습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将 %@ 加入音乐库。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1982,6 +2384,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld곡을 다음 재생에 추가함"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将 %lld 首歌曲设为下一首播放"
           }
         },
         "zh-Hant" : {
@@ -2013,6 +2421,12 @@
             "value" : "%lld곡 추가됨."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已加入 %lld 首。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2040,6 +2454,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@”에 추가됨."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已加入「%@」。"
           }
         },
         "zh-Hant" : {
@@ -2071,6 +2491,12 @@
             "value" : "%3$@에서 %1$lld/%2$lld 추가 중…"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在从「%3$@」加入 %1$lld / %2$lld…"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2098,6 +2524,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "고급 중복 파일 관리"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高级重复项管理"
           }
         },
         "zh-Hant" : {
@@ -2129,6 +2561,12 @@
             "value" : "고급 중복 파일 관리는 MeloRoam Pro에 포함되어 있습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高级重复项管理包含在 MeloRoam Pro 中。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2156,6 +2594,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "앨범"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "专辑"
           }
         },
         "zh-Hant" : {
@@ -2187,6 +2631,12 @@
             "value" : "앨범 작업"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "专辑操作"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2214,6 +2664,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "앨범 아티스트"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "专辑艺人"
           }
         },
         "zh-Hant" : {
@@ -2245,6 +2701,12 @@
             "value" : "앨범 아티스트"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "专辑艺人"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2272,6 +2734,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "앨범 정보"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "专辑信息"
           }
         },
         "zh-Hant" : {
@@ -2303,6 +2771,12 @@
             "value" : "앨범이 제거됨"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "专辑已移除"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2329,6 +2803,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "앨범"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "专辑"
           }
         },
         "zh-Hant" : {
@@ -2360,6 +2840,12 @@
             "value" : "앨범, 아티스트, 트랙"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "专辑、艺人、曲目"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2387,6 +2873,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "전체"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部"
           }
         },
         "zh-Hant" : {
@@ -2418,6 +2910,12 @@
             "value" : "정리 완료"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已清理完成"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2446,6 +2944,12 @@
             "value" : "허용"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2472,6 +2976,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "연결을 허용하시겠습니까?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许连接？"
           }
         },
         "zh-Hant" : {
@@ -2503,6 +3013,12 @@
             "value" : "Wi-Fi로 음악을 전송하려면 설정에서 MeloRoam의 로컬 네트워크 접근을 허용하세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在「设置」中允许 MeloRoam 访问本地网络，以通过 Wi-Fi 传输音乐。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2530,6 +3046,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이미 대기열에 있음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在队列中"
           }
         },
         "zh-Hant" : {
@@ -2561,6 +3083,12 @@
             "value" : "외 %lld개 항목을 읽을 수 없습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另有 %lld 项无法读取。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2588,6 +3116,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "화면"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外观"
           }
         },
         "zh-Hant" : {
@@ -2619,6 +3153,12 @@
             "value" : "화면"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外观"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2648,6 +3188,12 @@
             "value" : "화면 모드"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外观模式"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2674,6 +3220,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 적용 · Pro 잠금 해제"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用 %@ · 解锁 Pro"
           }
         },
         "zh-Hant" : {
@@ -2705,6 +3257,12 @@
             "value" : "아티스트"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "艺人"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2732,6 +3290,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "아티스트 작업"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "艺人操作"
           }
         },
         "zh-Hant" : {
@@ -2763,6 +3327,12 @@
             "value" : "아티스트 정보"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "艺人信息"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2792,6 +3362,12 @@
             "value" : "아티스트 정보 없음"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法显示艺人信息"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2818,6 +3394,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "아티스트"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "艺人"
           }
         },
         "zh-Hant" : {
@@ -2849,6 +3431,12 @@
             "value" : "음악을 가져오면 여기에 아티스트가 표시됩니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入音乐后，艺人会显示在这里。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2878,6 +3466,12 @@
             "value" : "오디오"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音频"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2904,6 +3498,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오디오 및 파일 정보"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音频与文件规格"
           }
         },
         "zh-Hant" : {
@@ -2935,6 +3535,12 @@
             "value" : "오디오 파일 %lld"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音频文件 %lld"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2962,6 +3568,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오디오를 재생할 수 없습니다. 다시 시도해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法开始播放音频，请再试一次。"
           }
         },
         "zh-Hant" : {
@@ -2993,6 +3605,12 @@
             "value" : "뒤로"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返回"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3020,6 +3638,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "보관함으로 돌아가기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返回音乐库"
           }
         },
         "zh-Hant" : {
@@ -3051,6 +3675,12 @@
             "value" : "비트 심도"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位深"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3080,6 +3710,12 @@
             "value" : "열 수 없습니다. 탭하여 다시 연결하세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开，轻点重新链接。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3106,6 +3742,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "취소"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
           }
         },
         "zh-Hant" : {
@@ -3137,6 +3779,12 @@
             "value" : "카본 블랙과 엠버 오렌지"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "炭黑与炽橘点缀"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3164,6 +3812,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "카본 엠버"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "炭黑余烬"
           }
         },
         "zh-Hant" : {
@@ -3195,6 +3849,12 @@
             "value" : "채널"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "声道"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3222,6 +3882,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%2$lld곡 중 %1$lld곡 확인됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已检查 %1$lld / %2$lld 首歌曲"
           }
         },
         "zh-Hant" : {
@@ -3253,6 +3919,12 @@
             "value" : "%3$@에서 %2$lld곡 중 %1$lld곡 확인 중…"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查「%3$@」的 %1$lld / %2$lld…"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3280,6 +3952,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "기존 곡 확인 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查现有歌曲…"
           }
         },
         "zh-Hant" : {
@@ -3311,6 +3989,12 @@
             "value" : "중복 항목 확인 중"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查重复项"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3340,6 +4024,12 @@
             "value" : "확인 중…"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查中…"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3366,6 +4056,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "지금 재생 중 화면의 앨범 아트 스타일을 선택하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择「正在播放」界面的封面样式。"
           }
         },
         "zh-Hant" : {
@@ -3397,6 +4093,12 @@
             "value" : "가사 버전 선택"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择歌词版本"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3424,6 +4126,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "곡 메뉴에서 ‘다음 재생’ 또는 ‘대기열에 추가’를 선택하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从任意歌曲菜单选择「下一首播放」或「加入播放队列」。"
           }
         },
         "zh-Hant" : {
@@ -3455,6 +4163,12 @@
             "value" : "클래식"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "经典"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3482,6 +4196,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "지우기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除"
           }
         },
         "zh-Hant" : {
@@ -3513,6 +4233,12 @@
             "value" : "검색어 지우기"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除搜索"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3540,6 +4266,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다음 재생 지우기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除待播列表"
           }
         },
         "zh-Hant" : {
@@ -3571,6 +4303,12 @@
             "value" : "가사 닫기"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭歌词"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3597,6 +4335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "플레이어 닫기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭播放器"
           }
         },
         "zh-Hant" : {
@@ -3628,6 +4372,12 @@
             "value" : "Pro 잠금 해제 화면 닫기"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭 Pro 解锁界面"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3654,6 +4404,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "컬러 테마"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "色彩主题"
           }
         },
         "zh-Hant" : {
@@ -3685,6 +4441,12 @@
             "value" : "연결된 폴더의 곡을 재생하려면 인터넷 접근을 허용해 주세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请确认允许互联网连接，以播放已链接文件夹中的歌曲。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3711,6 +4473,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "컴퓨터와 iPhone을 같은 Wi-Fi 네트워크에 연결하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请将电脑与 iPhone 连接到相同的 Wi-Fi 网络。"
           }
         },
         "zh-Hant" : {
@@ -3742,6 +4510,12 @@
             "value" : "iPhone과 컴퓨터를 같은 Wi-Fi 네트워크에 연결한 후 다시 시도하세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请将 iPhone 与电脑连接到相同的 Wi-Fi 网络后重试。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3769,6 +4543,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "연결됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已连接"
           }
         },
         "zh-Hant" : {
@@ -3800,6 +4580,12 @@
             "value" : "연결됨 · %@"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已连接 · %@"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3827,6 +4613,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "연결 실패"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接失败"
           }
         },
         "zh-Hant" : {
@@ -3858,6 +4650,12 @@
             "value" : "문의 / 피드백"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "联系 / 意见反馈"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3885,6 +4683,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "문의 및 피드백"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "联系与意见反馈"
           }
         },
         "zh-Hant" : {
@@ -3916,6 +4720,12 @@
             "value" : "복사됨"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已复制"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3943,6 +4753,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MeloRoam 내 복사본은 삭제되며, 연결된 폴더의 파일은 보관함에서만 숨겨집니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MeloRoam 中的副本会被删除；已链接文件夹中的文件只会从音乐库隐藏。"
           }
         },
         "zh-Hant" : {
@@ -3974,6 +4790,12 @@
             "value" : "주소 복사"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制网址"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4001,6 +4823,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "중복 항목을 확인할 수 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法检查重复项"
           }
         },
         "zh-Hant" : {
@@ -4032,6 +4860,12 @@
             "value" : "기존 곡을 확인할 수 없음: %@"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法检查现有歌曲：%@"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4058,6 +4892,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "가사를 불러올 수 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法加载歌词"
           }
         },
         "zh-Hant" : {
@@ -4089,6 +4929,12 @@
             "value" : "선택한 이미지를 불러올 수 없습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法加载所选图片。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4116,6 +4962,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "음악을 받을 수 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法接收音乐"
           }
         },
         "zh-Hant" : {
@@ -4147,6 +4999,12 @@
             "value" : "%@을(를) 새로고침할 수 없습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法刷新 %@。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4174,6 +5032,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "구매를 복원할 수 없습니다. 네트워크 연결을 확인 후 다시 시도해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法恢复购买。请检查网络连接后再试一次。"
           }
         },
         "zh-Hant" : {
@@ -4205,6 +5069,12 @@
             "value" : "로컬 전송 서비스를 시작할 수 없습니다. Wi-Fi 연결을 확인하고 다시 시도하세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法启动本机传输服务。请检查 Wi-Fi 连接后重试。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4234,6 +5104,12 @@
             "value" : "생성"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4260,6 +5136,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "플레이리스트를 만들어 음악을 가져오거나 보관함에서 곡을 추가하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建播放列表以导入音乐，或从音乐库加入歌曲。"
           }
         },
         "zh-Hant" : {
@@ -4291,6 +5173,12 @@
             "value" : "플레이리스트를 만든 뒤 곡 메뉴에서 곡을 추가하세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先创建播放列表，再从任意歌曲菜单加入歌曲。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4318,6 +5206,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "플레이리스트 만들기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建播放列表"
           }
         },
         "zh-Hant" : {
@@ -4349,6 +5243,12 @@
             "value" : "생성일"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建日期"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4378,6 +5278,12 @@
             "value" : "다크"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深色"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4404,6 +5310,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "거부"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拒绝"
           }
         },
         "zh-Hant" : {
@@ -4435,6 +5347,12 @@
             "value" : "딥 네이비 배경과 선명한 블루 포인트"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海蓝底色与利落蓝色点缀"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4464,6 +5382,12 @@
             "value" : "딥 네이비와 스튜디오 블루"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海蓝与录音室蓝"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4490,6 +5414,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "기본"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认"
           }
         },
         "zh-Hant" : {
@@ -4521,6 +5451,12 @@
             "value" : "삭제"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4548,6 +5484,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@”을(를) 삭제할까요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要删除「%@」吗？"
           }
         },
         "zh-Hant" : {
@@ -4579,6 +5521,12 @@
             "value" : "플레이리스트 삭제"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除播放列表"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4606,6 +5554,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "전체 해제"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消全选"
           }
         },
         "zh-Hant" : {
@@ -4637,6 +5591,12 @@
             "value" : "디스크"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "光盘"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4663,6 +5623,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "디스크 %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "光盘 %@"
           }
         },
         "zh-Hant" : {
@@ -4694,6 +5660,12 @@
             "value" : "디스크 %lld"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "光盘 %lld"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4723,6 +5695,12 @@
             "value" : "디스크 %lld"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "光盘 %lld"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4749,6 +5727,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "완료"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
           }
         },
         "zh-Hant" : {
@@ -4780,6 +5764,12 @@
             "value" : "iCloud에서 %@ 다운로드 중입니다. 다음 스캔 시 추가됩니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在从 iCloud 下载 %@，将在下次扫描时加入。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4807,6 +5797,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "중복 항목 정리"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看重复项"
           }
         },
         "zh-Hant" : {
@@ -4838,6 +5834,12 @@
             "value" : "중복 건너뜀"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重复已跳过"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4865,6 +5867,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "중복 항목"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重复项"
           }
         },
         "zh-Hant" : {
@@ -4896,6 +5904,12 @@
             "value" : "재생 시간"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "长度"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4925,6 +5939,12 @@
             "value" : "편집"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4951,6 +5971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "아트워크 편집"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑封面"
           }
         },
         "zh-Hant" : {
@@ -4982,6 +6008,12 @@
             "value" : "순서 편집"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑顺序"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5008,6 +6040,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "태그 편집"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑标签"
           }
         },
         "zh-Hant" : {
@@ -5039,6 +6077,12 @@
             "value" : "트랙 편집"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑曲目"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5065,6 +6109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "편집 내용은 MeloRoam에만 저장되며 원본 오디오 파일은 변경되지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑内容仅保存在 MeloRoam 索引中，不会修改原始音频文件。"
           }
         },
         "zh-Hant" : {
@@ -5096,6 +6146,12 @@
             "value" : "비어 있음"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有歌曲"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5123,6 +6179,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "전용 컬러 테마는 MeloRoam Pro에 포함되어 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "专属色彩主题包含在 MeloRoam Pro 中。"
           }
         },
         "zh-Hant" : {
@@ -5154,6 +6216,12 @@
             "value" : "전용 플레이어 스타일 및 테마"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "专属播放器样式与主题"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5183,6 +6251,12 @@
             "value" : "%lld건 실패."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 项失败。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5209,6 +6283,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "파일 경로"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件路径"
           }
         },
         "zh-Hant" : {
@@ -5240,6 +6320,12 @@
             "value" : "파일 크기"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件大小"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5267,6 +6353,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "파일 크기 · 채널"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件大小 · 声道"
           }
         },
         "zh-Hant" : {
@@ -5298,6 +6390,12 @@
             "value" : "파일 이름"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件名称"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5325,6 +6423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "파일"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件"
           }
         },
         "zh-Hant" : {
@@ -5355,6 +6459,12 @@
             "value" : "앨범, 아티스트 및 트랙을 찾아보세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索专辑、艺人与曲目。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5381,6 +6491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MeloRoam Pro로 중복 파일을 찾아 저장 공간을 확보하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 MeloRoam Pro 找出重复文件，释放存储空间。"
           }
         },
         "zh-Hant" : {
@@ -5412,6 +6528,12 @@
             "value" : "음악 찾는 중…"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在寻找音乐…"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5439,6 +6561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "폴더 작업"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件夹操作"
           }
         },
         "zh-Hant" : {
@@ -5470,6 +6598,12 @@
             "value" : "폴더 연결 해제 안내"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消链接文件夹说明"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5496,6 +6630,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "폴더"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件夹"
           }
         },
         "zh-Hant" : {
@@ -5527,6 +6667,12 @@
             "value" : "따라가기"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跟随"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5554,6 +6700,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "가사 따라가기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跟随歌词"
           }
         },
         "zh-Hant" : {
@@ -5585,6 +6737,12 @@
             "value" : "형식"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "格式"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5614,6 +6772,12 @@
             "value" : "형식 · 재생 시간"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "格式 · 长度"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5640,6 +6804,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "지원 형식"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支持格式"
           }
         },
         "zh-Hant" : {
@@ -5671,6 +6841,12 @@
             "value" : "무료"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5698,6 +6874,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "무료 보관함에서는 플레이리스트를 최대 3개까지 만들 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费版最多可创建 3 个自定义播放列表。"
           }
         },
         "zh-Hant" : {
@@ -5729,6 +6911,12 @@
             "value" : "무료 보관함에서는 음악 폴더를 1개까지 연결할 수 있습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费版可链接 1 个音乐文件夹。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5756,6 +6944,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "무료 보관함 한도 도달"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已达免费音乐库上限"
           }
         },
         "zh-Hant" : {
@@ -5787,6 +6981,12 @@
             "value" : "무료 한도(%lld곡)에 도달했습니다. 나머지 곡을 추가하려면 Pro로 업그레이드하세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已达免费版 %lld 首上限。升级 Pro 以加入其余歌曲。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5814,6 +7014,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "무료 한도(%lld곡)에 도달했습니다. 음악을 더 전송하려면 Pro로 업그레이드하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已达免费版 %lld 首上限。升级 Pro 以继续传输更多音乐。"
           }
         },
         "zh-Hant" : {
@@ -5845,6 +7051,12 @@
             "value" : "무료 한도(100곡)에 도달했습니다. 나머지 곡을 동기화하려면 Pro로 업그레이드하세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已达免费版 100 首上限。升级 Pro 以同步其余歌曲。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5872,6 +7084,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "무료 플랜"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费方案"
           }
         },
         "zh-Hant" : {
@@ -5903,6 +7121,12 @@
             "value" : "장르"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "类型"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5930,6 +7154,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "장르 · 연도"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "类型 · 年份"
           }
         },
         "zh-Hant" : {
@@ -5961,6 +7191,12 @@
             "value" : "장르"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "类型"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5988,6 +7224,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이동"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前往"
           }
         },
         "zh-Hant" : {
@@ -6019,6 +7261,12 @@
             "value" : "앨범으로 이동"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前往专辑"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6046,6 +7294,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "아티스트로 이동"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前往艺人"
           }
         },
         "zh-Hant" : {
@@ -6077,6 +7331,12 @@
             "value" : "확인"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "知道了"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6103,6 +7363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Haruki Sato · 무손실"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haruki Sato · 无损"
           }
         },
         "zh-Hant" : {
@@ -6133,6 +7399,12 @@
             "value" : "iCloud · 기기 내"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud · 本机"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6159,6 +7431,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "동일한 파일"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完全相同的文件"
           }
         },
         "zh-Hant" : {
@@ -6190,6 +7468,12 @@
             "value" : "‘파일’에서 오디오를 가져오거나 보관함에서 곡을 추가하세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从「文件」导入音频，或从音乐库加入歌曲。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6217,6 +7501,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "‘파일’에서 오디오 파일을 가져와 이 플레이리스트에 추가하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从「文件」导入音频文件以加入此播放列表。"
           }
         },
         "zh-Hant" : {
@@ -6248,6 +7538,12 @@
             "value" : "파일 가져오기"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入文件"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6277,6 +7573,12 @@
             "value" : "받기 완료"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接收完成"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6303,6 +7605,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "로컬 오디오 파일을 가져오거나 음악 폴더를 연결해 오프라인으로 감상하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入本机音频文件或链接音乐文件夹，随时离线聆听。"
           }
         },
         "zh-Hant" : {
@@ -6334,6 +7642,12 @@
             "value" : "음악 가져오기"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入音乐"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6360,6 +7674,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "음악 가져오기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入音乐"
           }
         },
         "zh-Hant" : {
@@ -6391,6 +7711,12 @@
             "value" : "음악을 가져오면 MeloRoam이 중복 복사본을 자동으로 찾습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入音乐后，MeloRoam 会自动检测重复副本。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6417,6 +7743,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 아티스트의 앨범을 보려면 음악을 가져오세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入此艺人的音乐以查看其专辑。"
           }
         },
         "zh-Hant" : {
@@ -6448,6 +7780,12 @@
             "value" : "먼저 음악을 가져온 뒤 여기에 추가하세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先导入音乐，再将歌曲加入这里。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6474,6 +7812,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "설정에서 음악을 가져온 뒤 여기에 추가하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先在「设置」导入音乐，再加入这里。"
           }
         },
         "zh-Hant" : {
@@ -6505,6 +7849,12 @@
             "value" : "앨범, 아티스트 및 트랙을 검색하려면 음악을 가져오세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入音乐即可搜索专辑、艺人与曲目。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6532,6 +7882,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "음악을 가져와 플레이리스트로 모아 보세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入音乐，将喜爱的歌曲整理成播放列表。"
           }
         },
         "zh-Hant" : {
@@ -6563,6 +7919,12 @@
             "value" : "‘파일’에서 곡을 가져오면 앨범별로 여기에 표시됩니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从「文件」导入歌曲后，会按专辑分类显示在这里。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6590,6 +7952,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "‘파일’에서 곡을 가져와 감상을 시작하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从「文件」导入歌曲，开始聆听。"
           }
         },
         "zh-Hant" : {
@@ -6621,6 +7989,12 @@
             "value" : "%2$lld개 중 %1$lld개 가져오는 중…"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在导入 %1$lld / %2$lld…"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6647,6 +8021,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "가져오는 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入中…"
           }
         },
         "zh-Hant" : {
@@ -6678,6 +8058,12 @@
             "value" : "순서대로"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顺序播放"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6705,6 +8091,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "인터넷 연결"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "互联网连接"
           }
         },
         "zh-Hant" : {
@@ -6736,6 +8128,12 @@
             "value" : "MeloRoam 음악 폴더에서 해당 파일이 삭제됩니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件将从 MeloRoam 的音乐文件夹中删除。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6765,6 +8163,12 @@
             "value" : "원래 폴더"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原文件夹"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6791,6 +8195,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "곡은 MeloRoam과 플레이리스트에서 제거되지만 원본 파일은 폴더에 그대로 남습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌曲会从 MeloRoam 与播放列表中移除，原始文件会保留在文件夹内。"
           }
         },
         "zh-Hant" : {
@@ -6822,6 +8232,12 @@
             "value" : "동일한 파일 중 가장 오래된 복사본만 남기고 나머지를 제거합니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个相同文件仅保留最早的副本，其余重复项将一并移除。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6848,6 +8264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "전송하는 동안 이 화면을 열어 두세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "传输期间请保持此界面打开。"
           }
         },
         "zh-Hant" : {
@@ -6879,6 +8301,12 @@
             "value" : "이 화면을 열어 두세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请保持此界面打开。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6906,6 +8334,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "유지됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留"
           }
         },
         "zh-Hant" : {
@@ -6937,6 +8371,12 @@
             "value" : "언어"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语言"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6963,6 +8403,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "보관함"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音乐库"
           }
         },
         "zh-Hant" : {
@@ -6994,6 +8440,12 @@
             "value" : "보관함"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音乐库"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7020,6 +8472,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "준비됨 · %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已就绪 · %@"
           }
         },
         "zh-Hant" : {
@@ -7051,6 +8509,12 @@
             "value" : "보관함을 사용할 수 없음"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法使用音乐库"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7077,6 +8541,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "평생 소장"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "永久版"
           }
         },
         "zh-Hant" : {
@@ -7108,6 +8578,12 @@
             "value" : "평생 이용 중 · %@"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "永久版启用中 · %@"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7135,6 +8611,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "라이트"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "浅色"
           }
         },
         "zh-Hant" : {
@@ -7166,6 +8648,12 @@
             "value" : "폴더 연결"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "链接文件夹"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7193,6 +8681,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "폴더 연결"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "链接文件夹"
           }
         },
         "zh-Hant" : {
@@ -7224,6 +8718,12 @@
             "value" : "폴더 연결…"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "链接文件夹…"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7251,6 +8751,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "연결된 폴더"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已链接的文件夹"
           }
         },
         "zh-Hant" : {
@@ -7282,6 +8788,12 @@
             "value" : "연결된 폴더는 앱을 다시 열 때를 포함해 곡 다운로드 및 최신 상태 유지를 위해 인터넷을 사용할 수 있습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已链接的文件夹可能会通过互联网下载歌曲并保持同步（包含重新打开 MeloRoam 时）。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7309,6 +8821,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "가사 불러오는 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加载歌词中"
           }
         },
         "zh-Hant" : {
@@ -7339,6 +8857,12 @@
             "value" : "가격 불러오는 중…"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在加载价格…"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7365,6 +8889,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "로컬 보관함"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本机音乐库"
           }
         },
         "zh-Hant" : {
@@ -7396,6 +8926,12 @@
             "value" : "로컬 보관함 · 무손실"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本机音乐库 · 无损"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7423,6 +8959,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "로컬 네트워크 접근 권한 필요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要本地网络访问权限"
           }
         },
         "zh-Hant" : {
@@ -7454,6 +8996,12 @@
             "value" : "위치"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7481,6 +9029,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "긴 곡순"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由长到短"
           }
         },
         "zh-Hant" : {
@@ -7512,6 +9066,12 @@
             "value" : "가사"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌词"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7539,6 +9099,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "가사"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌词"
           }
         },
         "zh-Hant" : {
@@ -7570,6 +9136,12 @@
             "value" : "가사 · %1$@ · %2$lld"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌词 · %1$@ · %2$lld"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7597,6 +9169,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "가사 버전"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌词版本"
           }
         },
         "zh-Hant" : {
@@ -7628,6 +9206,12 @@
             "value" : "“%@”을(를) 열 수 없습니다. 설정 → 음악 폴더에서 다시 연결해 주세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开「%@」。请前往「设置」→「音乐文件夹」重新链接。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7654,6 +9238,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "음악을 열 수 없습니다. 앱을 재시작한 후 다시 시도해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开您的音乐，请重新启动 App 再试一次。"
           }
         },
         "zh-Hant" : {
@@ -7684,6 +9274,12 @@
             "value" : "MeloRoam에는 MIT 라이선스에 따라 배포되는 오픈소스 소프트웨어가 포함되어 있습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MeloRoam 包含以 MIT 许可证发布的开源软件。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7710,6 +9306,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "메타데이터를 새로고침해도 편집한 내용이 유지됩니다. 원본 오디오 파일은 변경되지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刷新元数据时会保留您的编辑，原始音频文件不会被修改。"
           }
         },
         "zh-Hant" : {
@@ -7744,6 +9346,12 @@
             "value" : "MeloRoam Pro가 복원되었습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已恢复 MeloRoam Pro。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7771,6 +9379,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 작업을 위해 MeloRoam이 App Store에 연결합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "执行此操作时，MeloRoam 将连接到 App Store。"
           }
         },
         "zh-Hant" : {
@@ -7802,6 +9416,12 @@
             "value" : "MeloRoam 폴더를 설정할 수 없습니다: %@"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法设置 MeloRoam 文件夹：%@"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7829,6 +9449,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MeloRoam 음악 폴더를 스캔할 수 없습니다: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法扫描 MeloRoam 音乐文件夹：%@"
           }
         },
         "zh-Hant" : {
@@ -7860,6 +9486,12 @@
             "value" : "MeloRoam 음악 폴더가 최신 상태입니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MeloRoam 音乐文件夹已是最新状态。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7889,6 +9521,12 @@
             "value" : "MeloRoam 공유 저장 공간을 열 수 없습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开 MeloRoam 的共享存储空间。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7915,6 +9553,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "메타데이터 태그"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元数据标签"
           }
         },
         "zh-Hant" : {
@@ -7946,6 +9590,12 @@
             "value" : "미드나잇"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "午夜"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7972,6 +9622,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "한밤의 메아리"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "午夜回响"
           }
         },
         "zh-Hant" : {
@@ -8003,6 +9659,12 @@
             "value" : "미드나잇 스튜디오"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "午夜录音室"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8032,6 +9694,12 @@
             "value" : "플레이어 최소화"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收起播放器"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8059,6 +9727,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "모스 차콜과 세이지 그린"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "苔炭灰与柔和鼠尾草绿"
           }
         },
         "zh-Hant" : {
@@ -8092,6 +9766,12 @@
             "value" : "MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF 지원. 앨범 아트와 LRC 가사를 자동으로 불러옵니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支持 MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF，并自动读取封面与 LRC 歌词。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8119,6 +9799,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "음악"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音乐"
           }
         },
         "zh-Hant" : {
@@ -8150,6 +9836,12 @@
             "value" : "음악 폴더"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音乐文件夹"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8177,6 +9869,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "음악 메타데이터를 새로고침할 수 없습니다: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法刷新音乐元数据：%@"
           }
         },
         "zh-Hant" : {
@@ -8208,6 +9906,12 @@
             "value" : "네트워크 연결이 중단됨"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "网络连接已中断"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8235,6 +9939,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "새 플레이리스트"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增播放列表"
           }
         },
         "zh-Hant" : {
@@ -8266,6 +9976,12 @@
             "value" : "새 플레이리스트"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增播放列表"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8293,6 +10009,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "새 플레이리스트…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增播放列表…"
           }
         },
         "zh-Hant" : {
@@ -8324,6 +10046,12 @@
             "value" : "최신순"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由新到旧"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8351,6 +10079,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다음 트랙"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一首"
           }
         },
         "zh-Hant" : {
@@ -8382,6 +10116,12 @@
             "value" : "앨범 없음"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无专辑"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8409,6 +10149,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "아티스트 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无艺人"
           }
         },
         "zh-Hant" : {
@@ -8440,6 +10186,12 @@
             "value" : "공유된 오디오 파일이 없습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未分享任何音频文件。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8467,6 +10219,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "제거된 복사본이 없습니다. 보관함이 변경되었을 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未移除任何副本，音乐库内容可能已变化。"
           }
         },
         "zh-Hant" : {
@@ -8498,6 +10256,12 @@
             "value" : "중복 없음"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有重复项"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8525,6 +10289,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "가사 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可用歌词"
           }
         },
         "zh-Hant" : {
@@ -8556,6 +10326,12 @@
             "value" : "보관함에 추가된 새 곡이 없습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有新歌曲加入你的音乐库。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8583,6 +10359,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "플레이리스트 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无播放列表"
           }
         },
         "zh-Hant" : {
@@ -8614,6 +10396,12 @@
             "value" : "이 Apple 계정에서 이전 MeloRoam Pro 구매 내역을 찾을 수 없습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到此 Apple 账号的 MeloRoam Pro 购买记录。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8641,6 +10429,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "보관함에 중복된 곡이 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音乐库中没有重复的歌曲。"
           }
         },
         "zh-Hant" : {
@@ -8672,6 +10466,12 @@
             "value" : "읽을 수 있는 곡 중 중복 복사본이 없습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可读取的歌曲中没有重复副本。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8698,6 +10498,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "목록에 곡이 없습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "列表中没有歌曲"
           }
         },
         "zh-Hant" : {
@@ -8729,6 +10535,12 @@
             "value" : "확인할 곡 없음"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可检查的歌曲"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8756,6 +10568,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "선택된 곡이 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未选择任何歌曲。"
           }
         },
         "zh-Hant" : {
@@ -8787,6 +10605,12 @@
             "value" : "곡 없음"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无歌曲"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8813,6 +10637,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无"
           }
         },
         "zh-Hant" : {
@@ -8844,6 +10674,12 @@
             "value" : "공유된 파일을 저장할 수 없습니다. 지원 형식: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存任何分享的文件。支持格式：MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8873,6 +10709,12 @@
             "value" : "저장 공간 부족"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存储空间不足"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8899,6 +10741,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 iPhone에 곡을 더 저장할 공간이 부족합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 iPhone 的存储空间不足，无法保存更多歌曲。"
           }
         },
         "zh-Hant" : {
@@ -8930,6 +10778,12 @@
             "value" : "이 iPhone의 저장 공간이 부족합니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 iPhone 的存储空间不足。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8957,6 +10811,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wi-Fi에 연결되지 않음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未连接 Wi-Fi"
           }
         },
         "zh-Hant" : {
@@ -8988,6 +10848,12 @@
             "value" : "검색할 항목 없음"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可搜索的内容"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9015,6 +10881,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다음 재생 곡 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有待播歌曲"
           }
         },
         "zh-Hant" : {
@@ -9046,6 +10918,12 @@
             "value" : "재생 중"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在播放"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9072,6 +10950,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "지금 재생 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在播放"
           }
         },
         "zh-Hant" : {
@@ -9103,6 +10987,12 @@
             "value" : "재생 중: %2$@의 %1$@. 플레이어 열기"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在播放：%2$@ 的《%1$@》。打开播放器"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9130,6 +11020,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "옵시디언 플럼과 소프트 바이올렛"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "黑曜梅紫与柔雾紫"
           }
         },
         "zh-Hant" : {
@@ -9161,6 +11057,12 @@
             "value" : "끔"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9188,6 +11090,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "확인"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好"
           }
         },
         "zh-Hant" : {
@@ -9219,6 +11127,12 @@
             "value" : "오래된순"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由旧到新"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9248,6 +11162,12 @@
             "value" : "켬"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9274,6 +11194,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1회 결제"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一次买断"
           }
         },
         "zh-Hant" : {
@@ -9305,6 +11231,12 @@
             "value" : "평생 이용권 활성 · %@"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "买断版启用中 · %@"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9331,6 +11263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1회 결제 · 구독 없음."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一次买断，无需订阅。"
           }
         },
         "zh-Hant" : {
@@ -9362,6 +11300,12 @@
             "value" : "앨범 페이지 열기"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开专辑页面"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9389,6 +11333,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "아티스트 페이지 열기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开艺人页面"
           }
         },
         "zh-Hant" : {
@@ -9420,6 +11370,12 @@
             "value" : "전체 가사 열기"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开完整歌词"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9447,6 +11403,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "가사 열기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开歌词"
           }
         },
         "zh-Hant" : {
@@ -9478,6 +11440,12 @@
             "value" : "MeloRoam을 열면 준비된 곡이 보관함에 추가됩니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 MeloRoam 即可将已就绪的歌曲加入音乐库。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9505,6 +11473,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "재생 대기열 열기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开播放队列"
           }
         },
         "zh-Hant" : {
@@ -9536,6 +11510,12 @@
             "value" : "재생 대기열 열기"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开播放队列"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9564,6 +11544,12 @@
             "value" : "설정 열기"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前往设置"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9590,6 +11576,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "컴퓨터에서 이 주소를 여세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在电脑浏览器中打开此网址"
           }
         },
         "zh-Hant" : {
@@ -9621,6 +11613,12 @@
             "value" : "오픈소스 라이선스"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开源许可"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9650,6 +11648,12 @@
             "value" : "순서"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "排序"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9676,6 +11680,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "팔레트"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配色方案"
           }
         },
         "zh-Hant" : {
@@ -9707,6 +11717,12 @@
             "value" : "일시 정지"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂停"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9734,6 +11750,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "일시 정지됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已暂停"
           }
         },
         "zh-Hant" : {
@@ -9764,6 +11786,12 @@
             "value" : "한 번 결제로 평생 소장"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一次买断，永久拥有"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9792,6 +11820,12 @@
             "value" : "한 번 결제로 평생 소장하세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一次付费，永久拥有。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9818,6 +11852,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "재생"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放"
           }
         },
         "zh-Hant" : {
@@ -9849,6 +11889,12 @@
             "value" : "재생 모드"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放模式"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9876,6 +11922,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다음 재생"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一首播放"
           }
         },
         "zh-Hant" : {
@@ -9907,6 +11959,12 @@
             "value" : "트랙 재생"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放曲目"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9934,6 +11992,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "재생을 시작할 수 없습니다. 가져온 파일이 남아 있는지 확인해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法开始播放，请确认导入的文件仍可使用。"
           }
         },
         "zh-Hant" : {
@@ -9965,6 +12029,12 @@
             "value" : "재생 확인 필요"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放发生问题"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9992,6 +12062,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "재생 위치"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放进度"
           }
         },
         "zh-Hant" : {
@@ -10023,6 +12099,12 @@
             "value" : "재생이 중단되었습니다. 다시 시도해 주세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放已中断，请重新播放这首曲目。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10050,6 +12132,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "플레이어 스타일"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放器样式"
           }
         },
         "zh-Hant" : {
@@ -10081,6 +12169,12 @@
             "value" : "플레이어 스타일"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放器样式"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10108,6 +12202,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "플레이어 스타일 (%@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放器样式（%@）"
           }
         },
         "zh-Hant" : {
@@ -10139,6 +12239,12 @@
             "value" : "다음에 재생됨"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已设为下一首播放"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10166,6 +12272,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "플레이리스트 작업"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放列表操作"
           }
         },
         "zh-Hant" : {
@@ -10197,6 +12309,12 @@
             "value" : "플레이리스트가 삭제됨"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放列表已删除"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10224,6 +12342,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "플레이리스트 정보"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放列表信息"
           }
         },
         "zh-Hant" : {
@@ -10255,6 +12379,12 @@
             "value" : "플레이리스트 이름"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放列表名称"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10281,6 +12411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "플레이리스트"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放列表"
           }
         },
         "zh-Hant" : {
@@ -10312,6 +12448,12 @@
             "value" : "플레이리스트를 사용할 수 없습니다. MeloRoam을 재시작해 주세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法使用播放列表，请重新启动 MeloRoam 再试一次。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10338,6 +12480,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "중복 의심 항목"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "疑似重复项"
           }
         },
         "zh-Hant" : {
@@ -10369,6 +12517,12 @@
             "value" : "준비 중…"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "准备中…"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10395,6 +12549,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "미리보기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预览"
           }
         },
         "zh-Hant" : {
@@ -10426,6 +12586,12 @@
             "value" : "미리보기 · Pro"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预览 · Pro"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10455,6 +12621,12 @@
             "value" : "미리보기 중"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预览中"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10481,6 +12653,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "바이닐 미리보기 · Pro 잠금 해제"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预览黑胶样式 · 解锁 Pro"
           }
         },
         "zh-Hant" : {
@@ -10512,6 +12690,12 @@
             "value" : "이전 트랙"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上一首"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10539,6 +12723,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "개인정보 처리방침"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐私政策"
           }
         },
         "zh-Hant" : {
@@ -10572,6 +12762,12 @@
             "value" : "Pro 이용 중"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro 已启用"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10599,6 +12795,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "구매에 실패했습니다. 다시 시도해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "购买失败，请再试一次。"
           }
         },
         "zh-Hant" : {
@@ -10630,6 +12832,12 @@
             "value" : "구매 승인 대기 중입니다. 승인되면 Pro가 자동으로 활성화됩니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "购买正在等待批准，通过后将自动解锁 Pro。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10657,6 +12865,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "구매 상태를 확인할 수 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法确认购买状态"
           }
         },
         "zh-Hant" : {
@@ -10688,6 +12902,12 @@
             "value" : "브랜드 인디고가 어우러진 라이트 & 다크"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "纯净的浅色与深色，搭配品牌靛蓝"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10715,6 +12935,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "음질"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音质"
           }
         },
         "zh-Hant" : {
@@ -10746,6 +12972,12 @@
             "value" : "대기열"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "队列"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10773,6 +13005,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "대기열"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "队列"
           }
         },
         "zh-Hant" : {
@@ -10804,6 +13042,12 @@
             "value" : "준비됨"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已就绪"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10830,6 +13074,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "연결 준비 완료"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已准备好连接"
           }
         },
         "zh-Hant" : {
@@ -10861,6 +13111,12 @@
             "value" : "가져오기 준비 완료"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已准备导入"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10887,6 +13143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "음악을 받을 준비 완료"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已准备好接收音乐"
           }
         },
         "zh-Hant" : {
@@ -10918,6 +13180,12 @@
             "value" : "음악 받는 중"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在接收音乐"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10945,6 +13213,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "받는 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接收中…"
           }
         },
         "zh-Hant" : {
@@ -10976,6 +13250,12 @@
             "value" : "받는 중… %1$lld / %2$lld"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接收中… %1$lld / %2$lld"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11005,6 +13285,12 @@
             "value" : "최근 추가순"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近加入"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11031,6 +13317,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "최근 추가됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近加入"
           }
         },
         "zh-Hant" : {
@@ -11062,6 +13354,12 @@
             "value" : "최근 재생함"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近播放"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11089,6 +13387,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%2$lld곡 중 %1$lld곡 다시 확인 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在重新检查 %1$lld / %2$lld 首歌曲"
           }
         },
         "zh-Hant" : {
@@ -11120,6 +13424,12 @@
             "value" : "다시 연결"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新链接"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11147,6 +13457,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다시 연결…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新链接…"
           }
         },
         "zh-Hant" : {
@@ -11178,6 +13494,12 @@
             "value" : "모든 폴더 새로고침"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刷新所有文件夹"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11206,6 +13528,12 @@
             "value" : "보관함 새로고침"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刷新音乐库"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11232,6 +13560,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "메타데이터 새로고침"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刷新元数据"
           }
         },
         "zh-Hant" : {
@@ -11263,6 +13597,12 @@
             "value" : "제거"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11290,6 +13630,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MeloRoam에서 “%@”을(를) 제거할까요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要从 MeloRoam 移除「%@」吗？"
           }
         },
         "zh-Hant" : {
@@ -11321,6 +13667,12 @@
             "value" : "복사본 %1$lld개 제거 · %2$@"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除 %1$lld 个副本 · %2$@"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11348,6 +13700,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "중복 복사본 %1$lld개 제거 · %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除 %1$lld 个重复副本 · %2$@"
           }
         },
         "zh-Hant" : {
@@ -11379,6 +13737,12 @@
             "value" : "복사본 1개 제거 · %@"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除 1 个副本 · %@"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11406,6 +13770,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "중복 복사본 1개 제거 · %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除 1 个重复副本 · %@"
           }
         },
         "zh-Hant" : {
@@ -11437,6 +13807,12 @@
             "value" : "모든 중복 항목을 제거할까요?"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要移除所有重复项吗？"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11464,6 +13840,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@에서 제거"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 %@ 移除"
           }
         },
         "zh-Hant" : {
@@ -11495,6 +13877,12 @@
             "value" : "MeloRoam에서 제거"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 MeloRoam 移除"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11522,6 +13910,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "대기열에서 제거"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从队列移除"
           }
         },
         "zh-Hant" : {
@@ -11553,6 +13947,12 @@
             "value" : "선택한 복사본을 제거할까요?"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要移除所选副本吗？"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11580,6 +13980,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "복사본 %lld개 제거됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移除 %lld 个副本"
           }
         },
         "zh-Hant" : {
@@ -11611,6 +14017,12 @@
             "value" : "중복 %1$lld개 제거 · %2$@ 확보"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移除 %1$lld 个重复项 · 释放 %2$@"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11638,6 +14050,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "동일한 복사본 %lld개를 제거했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移除 %lld 个相同副本。"
           }
         },
         "zh-Hant" : {
@@ -11669,6 +14087,12 @@
             "value" : "누락된 %lld곡을 제거했습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移除 %lld 首丢失的歌曲。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11696,6 +14120,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "복사본 1개 제거됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移除 1 个副本"
           }
         },
         "zh-Hant" : {
@@ -11727,6 +14157,12 @@
             "value" : "중복 1개 제거 · %@ 확보"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移除 1 个重复项 · 释放 %@"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11754,6 +14190,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "동일한 복사본 1개를 제거했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移除 1 个相同副本。"
           }
         },
         "zh-Hant" : {
@@ -11785,6 +14227,12 @@
             "value" : "누락된 1곡을 제거했습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移除 1 首丢失的歌曲。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11811,6 +14259,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "모두 제거하면 각 곡의 가장 오래된 복사본만 유지됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部移除时，每首歌曲会保留最早的副本。"
           }
         },
         "zh-Hant" : {
@@ -11842,6 +14296,12 @@
             "value" : "중복 항목 제거 중"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在移除重复项"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11869,6 +14329,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이름 변경"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重命名"
           }
         },
         "zh-Hant" : {
@@ -11900,6 +14366,12 @@
             "value" : "플레이리스트 이름 변경"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重命名播放列表"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11927,6 +14399,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "반복"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重复播放"
           }
         },
         "zh-Hant" : {
@@ -11958,6 +14436,12 @@
             "value" : "한 곡 반복"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "单曲循环"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11987,6 +14471,12 @@
             "value" : "다시 스캔"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新扫描"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12014,6 +14504,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "복원"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还原"
           }
         },
         "zh-Hant" : {
@@ -12047,6 +14543,12 @@
             "value" : "파일 태그로 복원"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还原文件标签"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12073,6 +14575,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "구매 복원"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复购买"
           }
         },
         "zh-Hant" : {
@@ -12104,6 +14612,12 @@
             "value" : "다시 시도"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12133,6 +14647,12 @@
             "value" : "다시 재생"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试播放"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12159,6 +14679,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "인증 다시 시도"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试验证"
           }
         },
         "zh-Hant" : {
@@ -12190,6 +14716,12 @@
             "value" : "클래식으로 되돌리기"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复经典样式"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12219,6 +14751,12 @@
             "value" : "세이지 말차"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鼠尾草抹茶"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12245,6 +14783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "제목, 아티스트, 길이가 같은 다른 파일입니다. 제거할 복사본을 탭하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些不同文件具有相同的标题、艺人与长度。点按要移除的副本。"
           }
         },
         "zh-Hant" : {
@@ -12276,6 +14820,12 @@
             "value" : "샘플레이트"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "采样率"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12303,6 +14853,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "샘플레이트 · 비트 심도"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "采样率 · 位深"
           }
         },
         "zh-Hant" : {
@@ -12334,6 +14890,12 @@
             "value" : "저장"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12361,6 +14923,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MeloRoam에 %lld곡을 저장하는 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在为 MeloRoam 保存 %lld 首歌曲…"
           }
         },
         "zh-Hant" : {
@@ -12392,6 +14960,12 @@
             "value" : "MeloRoam에 1곡을 저장하는 중…"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在为 MeloRoam 保存 1 首歌曲…"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12419,6 +14993,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다시 스캔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新扫描"
           }
         },
         "zh-Hant" : {
@@ -12450,6 +15030,12 @@
             "value" : "스캔됨: %@"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已扫描：%@"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12477,6 +15063,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 스캔 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在扫描「%@」…"
           }
         },
         "zh-Hant" : {
@@ -12508,6 +15100,12 @@
             "value" : "스캔 중…"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扫描中…"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12534,6 +15132,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "검색"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索"
           }
         },
         "zh-Hant" : {
@@ -12565,6 +15169,12 @@
             "value" : "검색 필터"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索筛选"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12594,6 +15204,12 @@
             "value" : "보관함 검색"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索音乐库"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12620,6 +15236,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "보관함 검색"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索音乐库"
           }
         },
         "zh-Hant" : {
@@ -12651,6 +15273,12 @@
             "value" : "검색 중"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索中"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12677,6 +15305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "모두 보기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看全部"
           }
         },
         "zh-Hant" : {
@@ -12708,6 +15342,12 @@
             "value" : "이 줄로 이동"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳到这一行"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12735,6 +15375,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "전체 선택"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全选"
           }
         },
         "zh-Hant" : {
@@ -12766,6 +15412,12 @@
             "value" : "파일 선택"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择文件"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12795,6 +15447,12 @@
             "value" : "컴퓨터 브라우저에서 음악 파일을 선택하거나 끌어다 놓으세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在电脑浏览器中选择或拖放音乐文件。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12821,6 +15479,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "설정"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置"
           }
         },
         "zh-Hant" : {
@@ -12852,6 +15516,12 @@
             "value" : "짧은 곡순"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由短到长"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12879,6 +15549,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "제거된 %lld곡 보기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示 %lld 首已移除的歌曲"
           }
         },
         "zh-Hant" : {
@@ -12910,6 +15586,12 @@
             "value" : "제거된 1곡 보기"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示 1 首已移除的歌曲"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12937,6 +15619,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "접기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收起"
           }
         },
         "zh-Hant" : {
@@ -12967,6 +15655,12 @@
             "value" : "가사 보기"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示歌词"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12993,6 +15687,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "대기열 보기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示队列"
           }
         },
         "zh-Hant" : {
@@ -13024,6 +15724,12 @@
             "value" : "제거된 곡 보기"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示已移除的歌曲"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13051,6 +15757,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "셔플"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "随机播放"
           }
         },
         "zh-Hant" : {
@@ -13082,6 +15794,12 @@
             "value" : "크기"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大小"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13109,6 +15827,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "중복 %lld건 건너뜀."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已跳过 %lld 个重复项。"
           }
         },
         "zh-Hant" : {
@@ -13140,6 +15864,12 @@
             "value" : "중복 1건 건너뜀."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已跳过 1 个重复项。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13167,6 +15897,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "편안한 감상을 위한 부드러운 페이퍼 톤"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "柔和羊皮纸色调，放松聆听"
           }
         },
         "zh-Hant" : {
@@ -13198,6 +15934,12 @@
             "value" : "무료 한도(%lld곡)에 도달하여 일부 곡이 추가되지 않았습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "因已达免费版 %lld 首上限，部分歌曲未能加入。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13225,6 +15967,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "보관함을 읽는 중 문제가 발생했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "读取音乐库时发生错误。"
           }
         },
         "zh-Hant" : {
@@ -13256,6 +16004,12 @@
             "value" : "곡"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌曲"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13282,6 +16036,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "연결된 폴더의 곡은 원래 위치에서 바로 재생되며 MeloRoam에 복사되지 않습니다. 추가·이동·삭제된 파일은 앱을 열 때 자동으로 반영됩니다. iCloud Drive 폴더는 오프라인 재생을 위해 ‘파일’ 앱에서 ‘다운로드 유지’를 선택하세요. MeloRoam은 연결된 폴더의 파일을 변경하거나 삭제하지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已链接文件夹中的歌曲会直接在原位置播放，不会复制到 MeloRoam。打开 App 时会自动检测新增、移动或删除的文件。如果使用 iCloud 云盘，请在「文件」中将文件夹设为「保留下载项」以便离线播放。MeloRoam 绝不会修改或删除文件夹中的文件。"
           }
         },
         "zh-Hant" : {
@@ -13313,6 +16073,12 @@
             "value" : "곡, 아티스트, 앨범"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌曲、艺人、专辑"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13340,6 +16106,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "앨범 정렬"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "排序专辑"
           }
         },
         "zh-Hant" : {
@@ -13371,6 +16143,12 @@
             "value" : "정렬 기준"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "排序方式"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13398,6 +16176,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "정렬 방향"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "排序方向"
           }
         },
         "zh-Hant" : {
@@ -13429,6 +16213,12 @@
             "value" : "플레이리스트 정렬"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "排序播放列表"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13458,6 +16248,12 @@
             "value" : "곡 정렬"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "排序歌曲"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13484,6 +16280,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wi-Fi 서비스 시작 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在启动 Wi-Fi 服务…"
           }
         },
         "zh-Hant" : {
@@ -13515,6 +16317,12 @@
             "value" : "지원 및 정보"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支持与关于"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13542,6 +16350,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "지원 및 법적 고지"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支持与法务"
           }
         },
         "zh-Hant" : {
@@ -13573,6 +16387,12 @@
             "value" : "지원 형식 안내"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支持格式说明"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13600,6 +16420,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "싱크"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步"
           }
         },
         "zh-Hant" : {
@@ -13631,6 +16457,12 @@
             "value" : "시스템"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13658,6 +16490,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "태그 편집 안내"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标签编辑说明"
           }
         },
         "zh-Hant" : {
@@ -13689,6 +16527,12 @@
             "value" : "플레이리스트의 하트를 탭하면 여기에 표시됩니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点播放列表的爱心，即可收藏在这里。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13716,6 +16560,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "앨범, 아티스트 또는 플레이리스트의 별표를 탭하면 여기에 표시됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点专辑、艺人或播放列表的星号，即可收藏在这里。"
           }
         },
         "zh-Hant" : {
@@ -13747,6 +16597,12 @@
             "value" : "탭하여 전환, 길게 눌러 선택"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点切换，长按选择"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13774,6 +16630,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "탭하여 미리보기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点预览"
           }
         },
         "zh-Hant" : {
@@ -13805,6 +16667,12 @@
             "value" : "탭하여 내장 가사 보기"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点查看内嵌歌词"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13832,6 +16700,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이용약관"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用条款"
           }
         },
         "zh-Hant" : {
@@ -13863,6 +16737,12 @@
             "value" : "텍스트"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "纯文字"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13890,6 +16770,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MeloRoam 전용 음악 폴더입니다. iCloud Drive 등 다른 위치의 폴더를 선택해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这是 MeloRoam 的专用音乐文件夹，请选择其他位置（如 iCloud 云盘）。"
           }
         },
         "zh-Hant" : {
@@ -13921,6 +16807,12 @@
             "value" : "파일은 “%@”에 그대로 남습니다. 설정의 ‘음악 폴더’에서 다시 표시할 수 있습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件会保留在「%@」中。您随时可在「设置」→「音乐文件夹」重新显示。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13948,6 +16840,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "폴더 연결을 해제할 수 없습니다: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法取消链接文件夹：%@"
           }
         },
         "zh-Hant" : {
@@ -13979,6 +16877,12 @@
             "value" : "구매를 완료할 수 없습니다. 다시 시도해 주세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法完成购买，请再试一次。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14006,6 +16910,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "공유된 파일을 읽을 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取分享的文件。"
           }
         },
         "zh-Hant" : {
@@ -14037,6 +16947,12 @@
             "value" : "곡을 업데이트할 수 없습니다: %@"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法更新歌曲：%@"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14063,6 +16979,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "곡은 보관함에 그대로 남습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌曲仍会保留在音乐库中。"
           }
         },
         "zh-Hant" : {
@@ -14094,6 +17016,12 @@
             "value" : "전송 포트(1234–1236)가 사용 중입니다. 다른 로컬 서버를 종료한 후 다시 시도하세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "传输端口（1234–1236）目前被占用。请关闭其他本机服务后重试。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14122,6 +17050,12 @@
             "value" : "테마"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外观"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14148,6 +17082,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 앨범은 더 이상 보관함에 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此专辑已不在音乐库中。"
           }
         },
         "zh-Hant" : {
@@ -14179,6 +17119,12 @@
             "value" : "이 오디오 형식은 재생할 수 없습니다. 지원하는 파일을 가져와 다시 시도해 주세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法播放此音频格式，请导入支持的文件后再试。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14208,6 +17154,12 @@
             "value" : "이 파일을 읽을 수 없습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取此文件。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14234,6 +17186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 파일에 내장된 가사가 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件没有内嵌歌词。"
           }
         },
         "zh-Hant" : {
@@ -14265,6 +17223,12 @@
             "value" : "이 파일이 비어 있어 가져올 수 없습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件为空，无法导入。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14292,6 +17256,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 파일은 MeloRoam에 없습니다. ‘파일’에서 다시 가져와 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件已不在 MeloRoam 中，请从「文件」重新导入。"
           }
         },
         "zh-Hant" : {
@@ -14323,6 +17293,12 @@
             "value" : "이 링크는 MeloRoam 외부에서 열리며 인터넷을 사용할 수 있습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此链接将在 MeloRoam 外部打开，并可能使用互联网。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14349,6 +17325,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "비어 있는 플레이리스트"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此播放列表是空的"
           }
         },
         "zh-Hant" : {
@@ -14380,6 +17362,12 @@
             "value" : "이 곡에 아티스트 메타데이터가 없습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此歌曲没有艺人信息。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14407,6 +17395,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@”에서 이 곡을 찾을 수 없습니다. ‘파일’에서 이동 또는 삭제되었을 수 있으니 설정 → 음악 폴더에서 다시 스캔해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」中已找不到此歌曲，可能已在「文件」中被移动或删除；请前往「设置」→「音乐文件夹」重新扫描。"
           }
         },
         "zh-Hant" : {
@@ -14438,6 +17432,12 @@
             "value" : "제목"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标题"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14464,6 +17464,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "인기 트랙"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "热门曲目"
           }
         },
         "zh-Hant" : {
@@ -14495,6 +17501,12 @@
             "value" : "트랙"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲目"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14522,6 +17534,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "트랙 · 디스크"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲目 · 光盘"
           }
         },
         "zh-Hant" : {
@@ -14553,6 +17571,12 @@
             "value" : "트랙 정보"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲目信息"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14579,6 +17603,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "트랙 정보 및 태그"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲目信息与标签"
           }
         },
         "zh-Hant" : {
@@ -14610,6 +17640,12 @@
             "value" : "트랙 정보 및 메타데이터"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲目信息与元数据"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14637,6 +17673,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "트랙을 사용할 수 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲目已无法使用"
           }
         },
         "zh-Hant" : {
@@ -14667,6 +17709,12 @@
             "value" : "트랙"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲目"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14693,6 +17741,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "트랙, 앨범, 아티스트 또는 태그"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲目、专辑、艺人或标签"
           }
         },
         "zh-Hant" : {
@@ -14723,6 +17777,12 @@
             "value" : "다시 전송"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再次传输"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14749,6 +17809,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "전송 완료"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "传输完成"
           }
         },
         "zh-Hant" : {
@@ -14780,6 +17846,12 @@
             "value" : "전송 실패"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "传输失败"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14807,6 +17879,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "음악 전송 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在传输音乐"
           }
         },
         "zh-Hant" : {
@@ -14838,6 +17916,12 @@
             "value" : "다시 시도"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再试一次"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14864,6 +17948,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다시 시도"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试"
           }
         },
         "zh-Hant" : {
@@ -14894,6 +17984,12 @@
             "value" : "지금은 구매 상태를 확인할 수 없습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前无法确认您的购买状态。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14920,6 +18016,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App Store 가격을 불러올 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法加载 App Store 价格。"
           }
         },
         "zh-Hant" : {
@@ -14951,6 +18053,12 @@
             "value" : "구매 정보를 불러올 수 없습니다. 네트워크 연결을 확인 후 다시 시도해 주세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法加载购买信息，请检查网络连接后再试一次。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14978,6 +18086,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "구매 상태를 확인할 수 없습니다. 잠시 후 다시 시도해 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法验证购买状态，请稍后再试。"
           }
         },
         "zh-Hant" : {
@@ -15009,6 +18123,12 @@
             "value" : "무제한 음악 폴더"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无限音乐文件夹"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15036,6 +18156,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "무제한 곡 및 플레이리스트"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无限歌曲与播放列表"
           }
         },
         "zh-Hant" : {
@@ -15067,6 +18193,12 @@
             "value" : "곡, 플레이리스트 및 폴더 무제한"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无限歌曲、播放列表与文件夹"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15094,6 +18226,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "연결 해제"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消链接"
           }
         },
         "zh-Hant" : {
@@ -15125,6 +18263,12 @@
             "value" : "“%@” 연결을 해제할까요?"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要取消链接「%@」吗？"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15154,6 +18298,12 @@
             "value" : "폴더 연결 해제"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消链接文件夹"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15180,6 +18330,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "폴더 연결을 해제해도 원본 파일은 삭제되지 않으며 MeloRoam에서만 제거됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消链接只会从 MeloRoam 移除，不会删除原始文件。"
           }
         },
         "zh-Hant" : {
@@ -15211,6 +18367,12 @@
             "value" : "Pro 잠금 해제"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解锁 Pro"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15238,6 +18400,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pro 잠금 해제 · %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解锁 Pro · %@"
           }
         },
         "zh-Hant" : {
@@ -15269,6 +18437,12 @@
             "value" : "지원하지 않는 형식"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不支持的格式"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15296,6 +18470,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "지원하지 않는 형식입니다. 지원 형식: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不支持的格式。支持：MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF。"
           }
         },
         "zh-Hant" : {
@@ -15327,6 +18507,12 @@
             "value" : "다음 재생"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接下来播放"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15354,6 +18540,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "업데이트됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新日期"
           }
         },
         "zh-Hant" : {
@@ -15385,6 +18577,12 @@
             "value" : "업데이트: %@"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新于 %@"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15412,6 +18610,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이동된 %lld곡을 업데이트했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已更新 %lld 首移动的歌曲。"
           }
         },
         "zh-Hant" : {
@@ -15443,6 +18647,12 @@
             "value" : "이동된 1곡을 업데이트했습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已更新 1 首移动的歌曲。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15472,6 +18682,12 @@
             "value" : "업그레이드"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "升级"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15499,6 +18715,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pro로 업그레이드"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "升级至 Pro"
           }
         },
         "zh-Hant" : {
@@ -15533,6 +18755,12 @@
             "value" : "벨벳 바이닐"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "丝绒黑胶"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15562,6 +18790,12 @@
             "value" : "버전"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15588,6 +18822,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "모두 보기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看全部"
           }
         },
         "zh-Hant" : {
@@ -15619,6 +18859,12 @@
             "value" : "App Store 가격 보기"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看 App Store 价格"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15645,6 +18891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "보관함에서 보기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前往音乐库查看"
           }
         },
         "zh-Hant" : {
@@ -15676,6 +18928,12 @@
             "value" : "곡 보기"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看歌曲"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15703,6 +18961,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "바이닐"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "黑胶"
           }
         },
         "zh-Hant" : {
@@ -15734,6 +18998,12 @@
             "value" : "바이닐 플레이어 스타일은 MeloRoam Pro에 포함되어 있습니다."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "黑胶播放器样式包含在 MeloRoam Pro 中。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15761,6 +19031,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "보관함 작업이 완료될 때까지 기다려 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请等待音乐库操作完成。"
           }
         },
         "zh-Hant" : {
@@ -15792,6 +19068,12 @@
             "value" : "대기 중"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待中"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15818,6 +19100,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "연결 대기 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待连接中…"
           }
         },
         "zh-Hant" : {
@@ -15849,6 +19137,12 @@
             "value" : "대기 중…"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待中…"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15878,6 +19172,12 @@
             "value" : "웜 페이퍼"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暖纸"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15904,6 +19204,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wi-Fi 전송"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi 传输"
           }
         },
         "zh-Hant" : {
@@ -15935,6 +19241,12 @@
             "value" : "제거 예정"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将移除"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15962,6 +19274,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "연도"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年份"
           }
         },
         "zh-Hant" : {
@@ -15995,6 +19313,12 @@
             "value" : "컬렉션"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的收藏"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16022,6 +19346,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "무료 보관함이 가득 찼습니다 (100곡)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费音乐库已达上限（100 首歌曲）。"
           }
         },
         "zh-Hant" : {
@@ -16053,6 +19383,12 @@
             "value" : "보관함을 열 수 없습니다: %@"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开音乐库：%@"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16082,6 +19418,12 @@
             "value" : "보관함을 저장할 수 없습니다: %@"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存音乐库：%@"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16108,6 +19450,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "당신의 음악이 시작되는 곳."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的音乐，从这里开始。"
           }
         },
         "zh-Hant" : {
@@ -16139,6 +19487,12 @@
             "value" : "플레이리스트를 읽을 수 없습니다: %@"
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取播放列表：%@"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16166,6 +19520,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "플레이리스트를 저장할 수 없습니다: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存播放列表：%@"
           }
         },
         "zh-Hant" : {
@@ -16197,6 +19557,12 @@
             "value" : "구매를 확인할 수 없습니다. ‘구매 복원’을 시도해 주세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法验证您的购买，请尝试「恢复购买」。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16226,6 +19592,12 @@
             "value" : "Wi-Fi 연결이 변경되었거나 끊어졌습니다. Wi-Fi에 다시 연결한 후 시도하세요."
           }
         },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi 连接已更改或中断。请重新连接 Wi-Fi 后重试。"
+          }
+        },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16253,6 +19625,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "역순"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名称倒序"
           }
         },
         "zh-Hant" : {

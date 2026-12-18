@@ -163,7 +163,7 @@ enum ShareLocalization {
     static var languageCode: String {
         let shared = UserDefaults(suiteName: ShareImportConstants.appGroupID)
         if let stored = shared?.string(forKey: ShareImportConstants.SharedDefaultsKey.appLanguage),
-            ["en", "ja", "ko", "zh-Hant"].contains(stored)
+            ["en", "ja", "ko", "zh-Hans", "zh-Hant"].contains(stored)
         {
             return stored
         }
@@ -194,11 +194,16 @@ enum ShareLocalization {
         if code == "zh" || normalized.hasPrefix("zh") {
             let script = components.languageComponents.script?.identifier.lowercased()
             let region = components.languageComponents.region?.identifier.uppercased()
+            if script == "hans" || normalized.contains("hans") {
+                return "zh-Hans"
+            }
             if script == "hant" || region == "TW" || region == "HK" || region == "MO"
                 || normalized.contains("hant")
+                || normalized.hasSuffix("-tw") || normalized.hasSuffix("-hk") || normalized.hasSuffix("-mo")
             {
                 return "zh-Hant"
             }
+            return "zh-Hans"
         }
         return "en"
     }

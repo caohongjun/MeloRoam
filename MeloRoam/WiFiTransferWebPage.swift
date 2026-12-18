@@ -133,6 +133,38 @@ enum WiFiTransferWebPage {
                 connectionLost: "연결이 끊어졌습니다. iPhone에서 Wi-Fi 전송 화면을 열어 둔 상태로 새로고침하세요.",
                 clearFinished: "목록 지우기"
             )
+        case .simplifiedChinese:
+            Strings(
+                pageTitle: "MeloRoam · Wi-Fi 传输",
+                headingPrefix: "将音乐加入你的",
+                headingAccent: "音乐库",
+                subtitle: "将音乐文件拖放到这里，或点击选择文件。",
+                waitingTitle: "正在等待 iPhone 确认连接",
+                waitingSubtitle: "请在 MeloRoam 中轻点「允许」以开始传输音乐。",
+                declinedTitle: "连接已拒绝",
+                declinedSubtitle: "iPhone 已拒绝此次连接请求。",
+                retryButton: "重新请求",
+                connectedLabel: "已连接到 iPhone",
+                dropTitle: "将音乐文件拖放到这里",
+                dropSubtitle: "或点击选择文件",
+                chooseFiles: "选择文件",
+                uploadOnlyNote: "局域网私密传输 · 仅支持上传 · 文件不经过外部服务器",
+                quotaRemaining: "免费版剩余可导入额度：{n} 首",
+                quotaReached: "已达免费版上限（100 首）。请在 iPhone 上升级 Pro 以继续导入。",
+                statusQueued: "等待中",
+                statusUploading: "上传中",
+                statusImporting: "导入中…",
+                statusImported: "已导入",
+                statusDuplicate: "已跳过重复项",
+                statusUnsupported: "不支持的格式",
+                statusQuotaReached: "导入额度不足",
+                statusStorageFull: "iPhone 存储空间不足",
+                statusFailed: "失败",
+                summaryUploading: "正在上传 {n} 个文件 · {pct}%",
+                summaryComplete: "传输完成 · 已导入 {added} 首",
+                connectionLost: "连接已中断。请保持 iPhone 的 Wi-Fi 传输页面打开并刷新此页面。",
+                clearFinished: "清除列表"
+            )
         case .traditionalChinese:
             Strings(
                 pageTitle: "MeloRoam · Wi-Fi 傳輸",
