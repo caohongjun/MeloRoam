@@ -19,9 +19,9 @@ struct EqualizerView: View {
                 Group {
                     presetsCard
                     equalizerCard
-                    preampCard
                     bassBoostCard
                     reverbCard
+                    preampCard
                 }
                 .opacity(config.isEnabled ? 1 : 0.65)
                 .animation(Theme.Motion.stateChange, value: config.isEnabled)
@@ -100,8 +100,8 @@ struct EqualizerView: View {
                     .fill(theme.accentSoft)
                     .frame(width: 40, height: 40)
                     .overlay {
-                        Image(systemName: "waveform")
-                            .font(.system(size: 18, weight: .semibold))
+                        Image(systemName: "slider.vertical.3")
+                            .font(.system(size: 18, weight: .medium))
                             .foregroundStyle(theme.accent)
                     }
                     .accessibilityHidden(true)
@@ -252,47 +252,13 @@ struct EqualizerView: View {
         }
     }
 
-    // MARK: 4. Preamp
-
-    private var preampCard: some View {
-        CarbonCard(padding: Theme.Spacing.gutterLG, cornerRadius: Theme.Radius.xl) {
-            VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
-                HStack(spacing: Theme.Spacing.gutterSM) {
-                    Image(systemName: "dot.radiowaves.left.and.right")
-                        .font(.system(size: 16, weight: .medium))
-                        .foregroundStyle(theme.onSurfaceVariant)
-                        .frame(width: 22)
-                    Text("Preamp")
-                        .font(Theme.Typography.titleMd)
-                        .foregroundStyle(theme.onSurface)
-                    if !isPro {
-                        proBadge
-                    }
-                    Spacer()
-                    Text(Self.formatDecibels(config.preampDB))
-                        .font(Theme.Typography.monoMd)
-                        .monospacedDigit()
-                        .foregroundStyle(theme.onSurfaceVariant)
-                }
-
-                AudioEffectHorizontalSlider(
-                    value: config.preampDB,
-                    range: AudioEffectsConfiguration.preampRange,
-                    isLocked: !isPro,
-                    onChange: { store.setPreampDB($0) },
-                    onLockedAttempt: { store.pro.presentPaywall(.audioEffects) }
-                )
-            }
-        }
-    }
-
-    // MARK: 5. Bass Boost
+    // MARK: 4. Bass Boost
 
     private var bassBoostCard: some View {
         CarbonCard(padding: Theme.Spacing.gutterLG, cornerRadius: Theme.Radius.xl) {
             VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
                 HStack(spacing: Theme.Spacing.gutterSM) {
-                    Image(systemName: "circle")
+                    Image(systemName: "hifispeaker")
                         .font(.system(size: 16, weight: .medium))
                         .foregroundStyle(theme.onSurfaceVariant)
                         .frame(width: 22)
@@ -320,14 +286,14 @@ struct EqualizerView: View {
         }
     }
 
-    // MARK: 6. Reverb
+    // MARK: 5. Reverb
 
     private var reverbCard: some View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 3)
         return CarbonCard(padding: Theme.Spacing.gutterLG, cornerRadius: Theme.Radius.xl) {
             VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
                 HStack(spacing: Theme.Spacing.gutterSM) {
-                    Image(systemName: "dot.radiowaves.left.and.right")
+                    Image(systemName: "wave.3.right")
                         .font(.system(size: 16, weight: .medium))
                         .foregroundStyle(theme.onSurfaceVariant)
                         .frame(width: 22)
@@ -363,6 +329,40 @@ struct EqualizerView: View {
                         .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
+            }
+        }
+    }
+
+    // MARK: 6. Preamp
+
+    private var preampCard: some View {
+        CarbonCard(padding: Theme.Spacing.gutterLG, cornerRadius: Theme.Radius.xl) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
+                HStack(spacing: Theme.Spacing.gutterSM) {
+                    Image(systemName: "dot.radiowaves.left.and.right")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundStyle(theme.onSurfaceVariant)
+                        .frame(width: 22)
+                    Text("Preamp")
+                        .font(Theme.Typography.titleMd)
+                        .foregroundStyle(theme.onSurface)
+                    if !isPro {
+                        proBadge
+                    }
+                    Spacer()
+                    Text(Self.formatDecibels(config.preampDB))
+                        .font(Theme.Typography.monoMd)
+                        .monospacedDigit()
+                        .foregroundStyle(theme.onSurfaceVariant)
+                }
+
+                AudioEffectHorizontalSlider(
+                    value: config.preampDB,
+                    range: AudioEffectsConfiguration.preampRange,
+                    isLocked: !isPro,
+                    onChange: { store.setPreampDB($0) },
+                    onLockedAttempt: { store.pro.presentPaywall(.audioEffects) }
+                )
             }
         }
     }
