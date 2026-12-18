@@ -155,8 +155,9 @@ struct RootView: View {
 
     private var appContent: some View {
         // Keep tabContent full-height so NavigationStack never resizes mid-transition when a
-        // detail page (such as Equalizer) hides bottomControls, while still reserving and clipping
-        // the bottom chrome strip so active page content never shows beneath the tab bar.
+        // detail page (such as Equalizer) hides bottomControls. Content scrolls underneath the
+        // floating Liquid Glass chrome so it blurs through, while the bottom safeAreaInset lets
+        // scrollable pages bring their bottom-most items above the navigation bar.
         ZStack(alignment: .bottom) {
             tabContent
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -165,17 +166,9 @@ struct RootView: View {
                         .frame(height: store.hidesBottomControls ? 0 : bottomControlsHeight)
                         .allowsHitTesting(false)
                 }
-                .mask {
-                    VStack(spacing: 0) {
-                        Rectangle()
-                        Color.clear.frame(height: store.hidesBottomControls ? 0 : bottomControlsHeight)
-                    }
-                    .ignoresSafeArea(edges: store.hidesBottomControls ? .all : [.top, .horizontal])
-                }
 
             if !store.hidesBottomControls {
                 bottomControls
-                    .contentShape(Rectangle())
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bottomControlsHeight = $0 }
                     .transition(.opacity)
             }
