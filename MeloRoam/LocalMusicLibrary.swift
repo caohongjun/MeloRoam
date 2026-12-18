@@ -425,27 +425,51 @@ final class LocalMusicLibrary {
     func importFile(_ source: URL, originalFilename overrideFilename: String? = nil) async throws -> MusicImportResult {
         let access = source.startAccessingSecurityScopedResource()
         defer { if access { source.stopAccessingSecurityScopedResource() } }
+        let resolvedSource = MusicFolderScan.placeholderTarget(source) ?? source
         // A file opened from MeloRoam's own folder in Files is already in place.
-        if let filename = MusicFolderScan.relativePath(of: source, in: root) {
+        if let filename = MusicFolderScan.relativePath(of: resolvedSource, in: root) {
             if let existing = index.tracks.first(where: { $0.folderID == nil && $0.filename == filename }) {
                 return .duplicate(of: existing.id)
             }
-            return try await addExistingFile(source)
+            return try await addExistingFile(resolvedSource)
         }
-        let temporary = Self.isAppOwnedTemporary(source)
-        defer { if temporary { try? FileManager.default.removeItem(at: source) } }
+        let temporary = Self.isAppOwnedTemporary(resolvedSource)
+        defer { if temporary { try? FileManager.default.removeItem(at: resolvedSource) } }
         let id = UUID().uuidString
-        let displayFilename = overrideFilename ?? source.lastPathComponent
-        let filename = id + "." + source.pathExtension.lowercased()
+        let displayFilename = overrideFilename ?? resolvedSource.lastPathComponent
+        let ext = resolvedSource.pathExtension.lowercased()
+        let filename = ext.isEmpty ? id : "\(id).\(ext)"
         let destination = root.appendingPathComponent(filename)
         var committed = false
         defer { if !committed { try? FileManager.default.removeItem(at: destination) } }
-        // File providers may need time to materialize cloud files; keep that work off the UI thread.
+        // File providers (including iCloud Drive) may need time to materialize cloud files;
+        // keep that work off the UI thread.
         let moved = await Task.detached(priority: .userInitiated) {
-            temporary && (try? FileManager.default.moveItem(at: source, to: destination)) != nil
+            temporary && (try? FileManager.default.moveItem(at: resolvedSource, to: destination)) != nil
         }.value
         if !moved {
-            try await Self.coordinatedRead(source) { try FileManager.default.copyItem(at: $0, to: destination) }
+            let isDirectory = (try? resolvedSource.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
+            if isDirectory {
+                throw LocalLibraryError.unsupported(displayFilename)
+            }
+            let isUbiquitous = (try? resolvedSource.resourceValues(forKeys: [.isUbiquitousItemKey]).isUbiquitousItem) ?? false
+            if isUbiquitous {
+                let status = try? resolvedSource.resourceValues(forKeys: [.ubiquitousItemDownloadingStatusKey])
+                    .ubiquitousItemDownloadingStatus
+                if status != .current {
+                    try? FileManager.default.startDownloadingUbiquitousItem(at: resolvedSource)
+                }
+            }
+            do {
+                try await Self.coordinatedRead(resolvedSource) {
+                    try FileManager.default.copyItem(at: $0, to: destination)
+                }
+            } catch {
+                if isUbiquitous {
+                    throw LocalLibraryError.iCloudDownloadFailed(displayFilename)
+                }
+                throw error
+            }
         }
         let result = try await addTrack(
             id: id, file: destination, filename: filename, originalFilename: displayFilename)
@@ -884,6 +908,7 @@ enum LocalLibraryError: LocalizedError {
     case missing, unsupported(String), folderUnavailable(String), downloading(String), ownFolder
     case missingFromFolder(String)
     case linkedFolderAccessRequired
+    case iCloudDownloadFailed(String)
     var errorDescription: String? {
         switch self {
         case .missing:
@@ -902,6 +927,8 @@ enum LocalLibraryError: LocalizedError {
         case .ownFolder:
             L("That’s MeloRoam’s own music folder. Choose a folder elsewhere, such as in iCloud Drive."
             )
+        case .iCloudDownloadFailed(let name):
+            L("“\(name)” couldn’t be downloaded from iCloud Drive. Check your connection and try again.")
         }
     }
 }

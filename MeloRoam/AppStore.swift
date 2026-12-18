@@ -932,6 +932,23 @@ final class AppStore {
         return result
     }
 
+    /// Imports a single downloaded audio file (e.g. from Import from URL), reusing the library's
+    /// deduplication, metadata/artwork extraction, and Free/Pro track quota rules.
+    func importDownloadedFile(at url: URL, originalFilename: String?) async throws -> MusicImportResult {
+        await waitUntilLoaded()
+        guard let library else { throw LocalLibraryError.missing }
+        _ = try? await library.ensureMissingFingerprints()
+        let result = try await library.importFile(url, originalFilename: originalFilename)
+        if case .added = result {
+            library.flush()
+            libraryDidChange()
+            if FeatureAccessPolicy.canCommitNewTrack(existingTrackCount: currentTrackCount, status: pro.status) {
+                backgroundQuotaWarning = nil
+            }
+        }
+        return result
+    }
+
     // MARK: Linked folders
 
     private func withLinkedFolderAccess(_ action: @escaping @MainActor () -> Void) {

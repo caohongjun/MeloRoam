@@ -176,6 +176,72 @@ struct LibraryHomeView: View {
                         .disabled(store.libraryBusy)
                     }
                     .fixedSize(horizontal: false, vertical: true)
+
+                    HStack(spacing: Theme.Spacing.gutterMD) {
+                        NavigationLink {
+                            CloudImportView(provider: .googleDrive)
+                        } label: {
+                            emptyLibraryCloudTile(provider: .googleDrive, title: "Google Drive")
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(store.libraryBusy)
+
+                        NavigationLink {
+                            CloudImportView(provider: .dropbox)
+                        } label: {
+                            emptyLibraryCloudTile(provider: .dropbox, title: "Dropbox")
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(store.libraryBusy)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+
+                    HStack(spacing: Theme.Spacing.gutterMD) {
+                        NavigationLink {
+                            URLImportView()
+                        } label: {
+                            emptyLibraryActionTile(
+                                systemName: "link",
+                                title: "Import from URL",
+                                subtitle: "Paste a direct audio link"
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(store.libraryBusy)
+
+                        NavigationLink {
+                            AppleMusicImportView()
+                        } label: {
+                            VStack(spacing: Theme.Spacing.gutterSM) {
+                                AppleMusicIconBadge(size: 32, cornerRadius: Theme.Radius.sm + 2)
+                                VStack(spacing: 3) {
+                                    Text(verbatim: "Apple Music")
+                                        .font(Theme.Typography.labelLg)
+                                        .foregroundStyle(theme.onSurface)
+                                        .multilineTextAlignment(.center)
+                                    Text("Import from your music library")
+                                        .font(Theme.Typography.labelSm)
+                                        .foregroundStyle(theme.onSurfaceVariant)
+                                        .multilineTextAlignment(.center)
+                                }
+                            }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .padding(.vertical, Theme.Spacing.gutterMD)
+                            .padding(.horizontal, Theme.Spacing.gutterSM)
+                            .background(
+                                RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
+                                    .fill(theme.surfaceContainerHigh)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
+                                    .strokeBorder(theme.outlineVariant, lineWidth: 1)
+                            )
+                            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(store.libraryBusy)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Divider()
@@ -219,6 +285,34 @@ struct LibraryHomeView: View {
                     .foregroundStyle(theme.onSurface)
                     .multilineTextAlignment(.center)
                 Text(subtitle)
+                    .font(Theme.Typography.labelSm)
+                    .foregroundStyle(theme.onSurfaceVariant)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.vertical, Theme.Spacing.gutterMD)
+        .padding(.horizontal, Theme.Spacing.gutterSM)
+        .background(
+            RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
+                .fill(theme.surfaceContainerHigh)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
+                .strokeBorder(theme.outlineVariant, lineWidth: 1)
+        )
+        .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
+    }
+
+    private func emptyLibraryCloudTile(provider: CloudProvider, title: String) -> some View {
+        VStack(spacing: Theme.Spacing.gutterSM) {
+            CloudProviderIconBadge(provider: provider, size: 32, cornerRadius: Theme.Radius.sm + 2)
+            VStack(spacing: 3) {
+                Text(verbatim: title)
+                    .font(Theme.Typography.labelLg)
+                    .foregroundStyle(theme.onSurface)
+                    .multilineTextAlignment(.center)
+                Text("Connect and import")
                     .font(Theme.Typography.labelSm)
                     .foregroundStyle(theme.onSurfaceVariant)
                     .multilineTextAlignment(.center)
@@ -316,6 +410,10 @@ struct LibraryHomeView: View {
             .fixedSize(horizontal: false, vertical: true)
 
             wifiTransferEntryRow
+            googleDriveEntryRow
+            urlImportEntryRow
+            appleMusicEntryRow
+            dropboxEntryRow
 
             VStack(alignment: .leading, spacing: Theme.Spacing.gutterXS) {
                 HStack(spacing: Theme.Spacing.gutterSM) {
@@ -389,26 +487,93 @@ struct LibraryHomeView: View {
     }
 
     private var wifiTransferEntryRow: some View {
-        NavigationLink {
+        importEntryRow(
+            title: "Wi-Fi Transfer",
+            subtitle: "Add music from your computer"
+        ) {
             WiFiTransferView()
+        } icon: {
+            accentImportRowIcon(systemName: "wifi")
+        }
+    }
+
+    private var googleDriveEntryRow: some View {
+        importEntryRow(
+            title: "Google Drive",
+            subtitle: "Connect and import"
+        ) {
+            CloudImportView(provider: .googleDrive)
+        } icon: {
+            CloudProviderIconBadge(provider: .googleDrive)
+        }
+    }
+
+    private var urlImportEntryRow: some View {
+        importEntryRow(
+            title: "Import from URL",
+            subtitle: "Paste a direct audio link"
+        ) {
+            URLImportView()
+        } icon: {
+            accentImportRowIcon(systemName: "link")
+        }
+    }
+
+    private var appleMusicEntryRow: some View {
+        importEntryRow(
+            title: "Apple Music",
+            subtitle: "Import from your music library"
+        ) {
+            AppleMusicImportView()
+        } icon: {
+            AppleMusicIconBadge()
+        }
+    }
+
+    private var dropboxEntryRow: some View {
+        importEntryRow(
+            title: "Dropbox",
+            subtitle: "Connect and import"
+        ) {
+            CloudImportView(provider: .dropbox)
+        } icon: {
+            CloudProviderIconBadge(provider: .dropbox)
+        }
+    }
+
+    private func accentImportRowIcon(systemName: String) -> some View {
+        RoundedRectangle(cornerRadius: Theme.Radius.md, style: .continuous)
+            .fill(theme.accentSoft)
+            .frame(width: 40, height: 40)
+            .overlay {
+                RoundedRectangle(cornerRadius: Theme.Radius.md, style: .continuous)
+                    .strokeBorder(theme.accent.opacity(0.30), lineWidth: 1)
+            }
+            .overlay {
+                Image(systemName: systemName)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(theme.accent)
+            }
+    }
+
+    private func importEntryRow<Destination: View, Icon: View>(
+        title: LocalizedStringKey,
+        subtitle: LocalizedStringKey,
+        @ViewBuilder destination: () -> Destination,
+        @ViewBuilder icon: () -> Icon
+    ) -> some View {
+        NavigationLink {
+            destination()
         } label: {
             HStack(spacing: Theme.Spacing.gutterMD) {
-                Circle()
-                    .fill(theme.accentSoft)
-                    .frame(width: 40, height: 40)
-                    .overlay(Circle().strokeBorder(theme.accent.opacity(0.30), lineWidth: 1))
-                    .overlay {
-                        Image(systemName: "wifi")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(theme.accent)
-                    }
+                icon()
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Wi-Fi Transfer")
+                    Text(title)
                         .font(Theme.Typography.titleMd)
                         .foregroundStyle(theme.onSurface)
                         .lineLimit(1)
-                    Text("Add music from your computer")
+                    Text(subtitle)
                         .font(Theme.Typography.labelSm)
                         .foregroundStyle(theme.onSurfaceVariant)
                         .lineLimit(1)
@@ -423,14 +588,14 @@ struct LibraryHomeView: View {
             .padding(.horizontal, Theme.Spacing.gutterLG)
             .padding(.vertical, Theme.Spacing.gutterMD)
             .background(
-                RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
+                RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
                     .fill(theme.surfaceContainer)
             )
             .overlay {
-                RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
+                RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
                     .strokeBorder(theme.outlineVariant, lineWidth: 1)
             }
-            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
         }
         .buttonStyle(.plain)
         .disabled(store.libraryBusy)

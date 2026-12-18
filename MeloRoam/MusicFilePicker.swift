@@ -23,9 +23,11 @@ struct MusicFilePicker: UIViewControllerRepresentable {
             // Opened in place (not as a copy) for lasting, recursive access to the folder.
             picker = UIDocumentPickerViewController(forOpeningContentTypes: [.folder])
         case .files:
-            // Some providers expose audio (especially FLAC) as generic data. Let users select
-            // those files and validate the actual audio with AVFoundation during import.
-            picker = UIDocumentPickerViewController(forOpeningContentTypes: [.data], asCopy: true)
+            // Reuse the system document picker (covering On My iPhone and iCloud Drive).
+            // Some providers expose audio (especially FLAC) as generic data, so include `.data`
+            // alongside `.audio` and validate actual audio playability with AVFoundation during import.
+            picker = UIDocumentPickerViewController(forOpeningContentTypes: [.audio, .data], asCopy: true)
+            picker.shouldShowFileExtensions = true
         }
         picker.allowsMultipleSelection = mode == .files
         picker.delegate = context.coordinator

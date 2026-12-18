@@ -43,6 +43,8 @@
 	<false/>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>MeloRoam uses your local Wi-Fi network to let you transfer music files from your computer’s web browser.</string>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>MeloRoam accesses your local Apple Music library so you can import downloaded, DRM-free songs for offline playback.</string>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>UIBackgroundModes</key>
@@ -51,5 +53,9 @@
 	</array>
 	<key>UIFileSharingEnabled</key>
 	<true/>
+	<key>GoogleDriveOAuthClientID</key>
+	<string></string>
+	<key>DropboxOAuthClientID</key>
+	<string></string>
 </dict>
 </plist>
