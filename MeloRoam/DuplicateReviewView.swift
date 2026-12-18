@@ -184,7 +184,7 @@ struct DuplicateReviewView: View {
             }
             .scrollIndicators(.never)
             .navigationTitle(warningsTitle).navigationBarTitleDisplayMode(.inline)
-            .pageBackground()
+            .pageBackground(reservesBottomChrome: false)
         }
         .presentationDetents([.medium, .large])
     }

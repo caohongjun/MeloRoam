@@ -178,6 +178,12 @@ struct NetworkAccessPrompt {
     let proceed: @MainActor () -> Void
 }
 
+extension EnvironmentValues {
+    /// Height reserved for the floating bottom chrome (mini player + tab bar), injected by `RootView`
+    /// so every scrollable page inside a `NavigationStack` can scroll its bottom content above the bar.
+    @Entry var bottomChromeInset: CGFloat = 0
+}
+
 extension View {
     func networkAccessAlert(_ request: Binding<NetworkAccessPrompt?>) -> some View {
         alert(
@@ -199,29 +205,41 @@ extension View {
         }
     }
 
-    func pageBackground() -> some View {
-        modifier(PageBackground())
+    func pageBackground(reservesBottomChrome: Bool = true) -> some View {
+        modifier(PageBackground(reservesBottomChrome: reservesBottomChrome))
     }
 }
 
 private struct PageBackground: ViewModifier {
+    @Environment(\.bottomChromeInset) private var bottomChromeInset
+    var reservesBottomChrome: Bool = true
+
     func body(content: Content) -> some View {
+        let inset = reservesBottomChrome ? bottomChromeInset : 0
+        let base = content
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if inset > 0 {
+                    Color.clear
+                        .frame(height: inset)
+                        .allowsHitTesting(false)
+                }
+            }
+            .background(AppBackground())
+            .scrollContentBackground(.hidden)
+            .scrollEdgeEffectStyle(.soft, for: .all)
         #if compiler(>=6.4)
             if #available(iOS 27.0, *) {
-                content.background(AppBackground()).scrollContentBackground(.hidden).scrollEdgeEffectStyle(
-                    .soft, for: .all
-                )
-                .toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
-                // Bars still shrink on scroll, but the page's insets stay put. Otherwise a swipe back that starts
-                // with shrunk bars loops forever (iOS 27): new insets move the scroll offset, which resizes the bars.
-                .toolbarMinimizationSafeAreaAdjustment(.disabled, for: .navigationBar)
-                .toolbarMinimizationSafeAreaAdjustment(.disabled, for: .tabBar)
+                base
+                    .toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
+                    // Bars still shrink on scroll, but the page's insets stay put. Otherwise a swipe back that starts
+                    // with shrunk bars loops forever (iOS 27): new insets move the scroll offset, which resizes the bars.
+                    .toolbarMinimizationSafeAreaAdjustment(.disabled, for: .navigationBar)
+                    .toolbarMinimizationSafeAreaAdjustment(.disabled, for: .tabBar)
             } else {
-                content.background(AppBackground()).scrollContentBackground(.hidden).scrollEdgeEffectStyle(
-                    .soft, for: .all)
+                base
             }
         #else
-            content.background(AppBackground()).scrollContentBackground(.hidden).scrollEdgeEffectStyle(.soft, for: .all)
+            base
         #endif
     }
 }

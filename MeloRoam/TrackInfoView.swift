@@ -358,7 +358,7 @@ private struct TrackEditView: View {
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Edit Track")
             .navigationBarTitleDisplayMode(.inline)
-            .pageBackground()
+            .pageBackground(reservesBottomChrome: false)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }

@@ -647,7 +647,7 @@ private struct CustomPresetsSheet: View {
             .scrollIndicators(.never)
             .navigationTitle("Custom Presets")
             .navigationBarTitleDisplayMode(.inline)
-            .pageBackground()
+            .pageBackground(reservesBottomChrome: false)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(role: .close) { dismiss() }

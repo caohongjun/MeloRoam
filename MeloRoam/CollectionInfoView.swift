@@ -58,7 +58,7 @@ struct CollectionInfoView: View {
             }
             .scrollIndicators(.never)
             .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
-            .pageBackground()
+            .pageBackground(reservesBottomChrome: false)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(role: .close) { dismiss() } } }
             .task(id: selectedPhoto) {
                 guard let item = selectedPhoto, let playlistID else { return }

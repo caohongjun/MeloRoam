@@ -360,7 +360,7 @@ struct PlaylistSongPicker: View {
             }
             .searchable(text: $query, prompt: "Songs, artists, albums")
             .navigationTitle("Add to “\(playlist.name)”").navigationBarTitleDisplayMode(.inline)
-            .pageBackground()
+            .pageBackground(reservesBottomChrome: false)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {

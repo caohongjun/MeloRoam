@@ -39,7 +39,7 @@ struct PlayerStylePickerView: View {
             .scrollIndicators(.never)
             .navigationTitle("Player Style")
             .navigationBarTitleDisplayMode(.inline)
-            .pageBackground()
+            .pageBackground(reservesBottomChrome: false)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(role: .close) { dismiss() }
