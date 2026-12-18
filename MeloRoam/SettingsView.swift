@@ -1,4 +1,5 @@
 import SwiftUI
+import MessageUI
 import MeloRoamCore
 
 struct SettingsView: View {
@@ -9,6 +10,7 @@ struct SettingsView: View {
 
     @State private var showingStylePicker = false
     @State private var showingLanguagePicker = false
+    @State private var showingMailComposer = false
     @State private var restoreAlertMessage: String?
     @State private var networkAccessPrompt: NetworkAccessPrompt?
 
@@ -49,6 +51,13 @@ struct SettingsView: View {
                 .environment(\.locale, store.appLanguage.locale)
                 .presentationDetents([.medium])
                 .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $showingMailComposer) {
+            MailComposeSheet(
+                recipient: LegalLinks.contactEmail,
+                subject: feedbackSubject
+            )
+            .ignoresSafeArea()
         }
         .alert(
             "Restore Purchases",
@@ -427,8 +436,22 @@ struct SettingsView: View {
 
     // MARK: 4. Support & Legal
 
+    private var feedbackSubject: String {
+        "MeloRoam v\(shortVersion) Feedback"
+    }
+
     private func confirmExternalLink(_ url: URL) {
         networkAccessPrompt = NetworkAccessPrompt(purpose: .externalLink) { openURL(url) }
+    }
+
+    private func openContactFeedback() {
+        networkAccessPrompt = NetworkAccessPrompt(purpose: .externalLink) {
+            if MFMailComposeViewController.canSendMail() {
+                showingMailComposer = true
+            } else {
+                openURL(LegalLinks.contactURL(subject: feedbackSubject))
+            }
+        }
     }
 
     private var supportSection: some View {
@@ -446,7 +469,7 @@ struct SettingsView: View {
                 Divider().overlay(theme.outlineVariant)
 
                 Button {
-                    confirmExternalLink(LegalLinks.contact)
+                    openContactFeedback()
                 } label: {
                     settingsRow(title: "Contact & Feedback", trailing: nil)
                 }
@@ -527,6 +550,43 @@ struct LibraryProgressRow: View {
                     .font(Theme.Typography.labelMd)
                     .foregroundStyle(theme.onSurfaceVariant)
             }
+        }
+    }
+}
+
+private struct MailComposeSheet: UIViewControllerRepresentable {
+    let recipient: String
+    let subject: String
+
+    @Environment(\.dismiss) private var dismiss
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(dismiss: dismiss)
+    }
+
+    func makeUIViewController(context: Context) -> MFMailComposeViewController {
+        let vc = MFMailComposeViewController()
+        vc.mailComposeDelegate = context.coordinator
+        vc.setToRecipients([recipient])
+        vc.setSubject(subject)
+        return vc
+    }
+
+    func updateUIViewController(_ uiViewController: MFMailComposeViewController, context: Context) {}
+
+    final class Coordinator: NSObject, MFMailComposeViewControllerDelegate {
+        private let dismiss: DismissAction
+
+        init(dismiss: DismissAction) {
+            self.dismiss = dismiss
+        }
+
+        func mailComposeController(
+            _ controller: MFMailComposeViewController,
+            didFinishWith result: MFMailComposeResult,
+            error: Error?
+        ) {
+            dismiss()
         }
     }
 }

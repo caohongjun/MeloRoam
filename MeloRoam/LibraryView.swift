@@ -178,17 +178,13 @@ struct LibraryHomeView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                     HStack(spacing: Theme.Spacing.gutterMD) {
-                        NavigationLink {
-                            CloudImportView(provider: .googleDrive)
-                        } label: {
+                        NavigationLink(value: CloudProvider.googleDrive) {
                             emptyLibraryCloudTile(provider: .googleDrive, title: "Google Drive")
                         }
                         .buttonStyle(.plain)
                         .disabled(store.libraryBusy)
 
-                        NavigationLink {
-                            CloudImportView(provider: .dropbox)
-                        } label: {
+                        NavigationLink(value: CloudProvider.dropbox) {
                             emptyLibraryCloudTile(provider: .dropbox, title: "Dropbox")
                         }
                         .buttonStyle(.plain)
@@ -500,10 +496,9 @@ struct LibraryHomeView: View {
     private var googleDriveEntryRow: some View {
         importEntryRow(
             title: "Google Drive",
-            subtitle: "Connect and import"
+            subtitle: "Connect and import",
+            value: CloudProvider.googleDrive
         ) {
-            CloudImportView(provider: .googleDrive)
-        } icon: {
             CloudProviderIconBadge(provider: .googleDrive)
         }
     }
@@ -533,10 +528,9 @@ struct LibraryHomeView: View {
     private var dropboxEntryRow: some View {
         importEntryRow(
             title: "Dropbox",
-            subtitle: "Connect and import"
+            subtitle: "Connect and import",
+            value: CloudProvider.dropbox
         ) {
-            CloudImportView(provider: .dropbox)
-        } icon: {
             CloudProviderIconBadge(provider: .dropbox)
         }
     }
@@ -565,40 +559,61 @@ struct LibraryHomeView: View {
         NavigationLink {
             destination()
         } label: {
-            HStack(spacing: Theme.Spacing.gutterMD) {
-                icon()
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(Theme.Typography.titleMd)
-                        .foregroundStyle(theme.onSurface)
-                        .lineLimit(1)
-                    Text(subtitle)
-                        .font(Theme.Typography.labelSm)
-                        .foregroundStyle(theme.onSurfaceVariant)
-                        .lineLimit(1)
-                }
-
-                Spacer(minLength: Theme.Spacing.gutterSM)
-
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(theme.onSurfaceVariant)
-            }
-            .padding(.horizontal, Theme.Spacing.gutterLG)
-            .padding(.vertical, Theme.Spacing.gutterMD)
-            .background(
-                RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
-                    .fill(theme.surfaceContainer)
-            )
-            .overlay {
-                RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
-                    .strokeBorder(theme.outlineVariant, lineWidth: 1)
-            }
-            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
+            importEntryRowLabel(title: title, subtitle: subtitle, icon: icon)
         }
         .buttonStyle(.plain)
         .disabled(store.libraryBusy)
+    }
+
+    private func importEntryRow<Value: Hashable, Icon: View>(
+        title: LocalizedStringKey,
+        subtitle: LocalizedStringKey,
+        value: Value,
+        @ViewBuilder icon: () -> Icon
+    ) -> some View {
+        NavigationLink(value: value) {
+            importEntryRowLabel(title: title, subtitle: subtitle, icon: icon)
+        }
+        .buttonStyle(.plain)
+        .disabled(store.libraryBusy)
+    }
+
+    private func importEntryRowLabel<Icon: View>(
+        title: LocalizedStringKey,
+        subtitle: LocalizedStringKey,
+        @ViewBuilder icon: () -> Icon
+    ) -> some View {
+        HStack(spacing: Theme.Spacing.gutterMD) {
+            icon()
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(Theme.Typography.titleMd)
+                    .foregroundStyle(theme.onSurface)
+                    .lineLimit(1)
+                Text(subtitle)
+                    .font(Theme.Typography.labelSm)
+                    .foregroundStyle(theme.onSurfaceVariant)
+                    .lineLimit(1)
+            }
+
+            Spacer(minLength: Theme.Spacing.gutterSM)
+
+            Image(systemName: "chevron.right")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(theme.onSurfaceVariant)
+        }
+        .padding(.horizontal, Theme.Spacing.gutterLG)
+        .padding(.vertical, Theme.Spacing.gutterMD)
+        .background(
+            RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
+                .fill(theme.surfaceContainer)
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
+                .strokeBorder(theme.outlineVariant, lineWidth: 1)
+        }
+        .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
     }
 
     private func importActionTile<Icon: View, Badge: View, Subtitle: View>(

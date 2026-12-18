@@ -774,7 +774,6 @@ struct CloudImportView: View {
                     .buttonStyle(.plain)
                 } else if viewModel.importedCount > 0 {
                     Button {
-                        dismiss()
                         store.pageRequest = .songs
                     } label: {
                         Text("View in Library")

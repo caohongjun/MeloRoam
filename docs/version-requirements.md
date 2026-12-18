@@ -17,9 +17,17 @@
 - 优化首页Library新用户导入页面布局
 - 优化歌曲信息的布局，以及支持编辑歌单和歌曲封面和恢复元数据
 
-## V1.2.0（开发中）
+## V1.2.0（开发完成）
 
 - 支持简中语言
 - 支持iCloud Drive、URL、Google Drive、Dropbox、Apple Music导入Libray
 - 新增均衡器功能
-- 优化app icon展示
+- 性能优化与bug修复
+- 更新一版商店图
+
+## V1.3.0（开发中）
+
+- 适配Ipad
+- 优化歌词部分
+- 优化付费引导
+- 支持文件格式.OGG, .WMA

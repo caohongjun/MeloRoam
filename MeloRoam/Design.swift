@@ -155,7 +155,18 @@ struct CarbonIconButton: View {
 enum LegalLinks {
     static let privacyPolicy = URL(string: "https://caohongjun.github.io/MeloRoam_official_website/privacy.html")!
     static let termsOfUse = URL(string: "https://caohongjun.github.io/MeloRoam_official_website/terms.html")!
-    static let contact = URL(string: "mailto:caohongjun666@gmail.com")!
+    static let contactEmail = "caohongjun666@gmail.com"
+    static let contact = contactURL()
+
+    static func contactURL(subject: String = "MeloRoam Feedback") -> URL {
+        var components = URLComponents()
+        components.scheme = "mailto"
+        components.path = contactEmail
+        components.queryItems = [
+            URLQueryItem(name: "subject", value: subject)
+        ]
+        return components.url ?? URL(string: "mailto:\(contactEmail)")!
+    }
 }
 
 struct NetworkAccessPrompt {

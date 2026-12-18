@@ -29,6 +29,7 @@ struct AlbumNavigationStack<Root: View>: View {
             root.navigationDestination(for: Album.self) { AlbumDetailView(album: $0) }
                 .navigationDestination(for: Artist.self) { ArtistDetailView(artist: $0) }
                 .navigationDestination(for: LibraryCategory.self) { LibraryView(category: $0) }
+                .navigationDestination(for: CloudProvider.self) { CloudImportView(provider: $0) }
         }
         .environment(\.openAlbum) { path.append($0) }
         .onChange(of: store.pageRequest, initial: true) { openRequestedPage() }
