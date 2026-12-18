@@ -305,18 +305,51 @@ final class PlayerStore: ObservableObject {
         }
         updateNowPlaying(force: true)
     }
-    func play(_ songs: [Song], at index: Int = 0, shuffle: Bool = false) {
+    func play(_ songs: [Song], at index: Int = 0, shuffle: Bool = false, source: PlaybackSource? = nil) {
         guard !songs.isEmpty else { return }
-        queue.replace(songs, startingAt: index, shuffle: shuffle)
+        queue.replace(songs, startingAt: index, shuffle: shuffle, source: source)
         loadCurrent()
+    }
+
+    /// Starts playing a list from its Play button, honoring Shuffle if the user already chose it.
+    func playList(_ songs: [Song], source: PlaybackSource? = nil) {
+        guard !songs.isEmpty else { return }
+        if queue.shuffled {
+            shuffle(songs, source: source)
+        } else {
+            play(songs, at: 0, shuffle: false, source: source)
+        }
     }
 
     /// Playing a song from a list, as its row does. Tapping the song that's already playing keeps
     /// it where it is (resuming if paused) instead of starting it over.
-    func playRow(_ songs: [Song], at index: Int) {
+    func playRow(_ songs: [Song], at index: Int, source: PlaybackSource? = nil) {
         guard songs.indices.contains(index) else { return }
-        guard !carriesOn(with: songs[index]) else { return }
-        play(songs, at: index)
+        if carriesOn(with: songs[index]) {
+            var updated = queue
+            let sourceChanged = updated.source != source
+            updated.source = source
+            if updated.sync(with: songs) || sourceChanged {
+                queue = updated
+                updateNowPlaying(force: true)
+            }
+            return
+        }
+        play(songs, at: index, shuffle: queue.shuffled, source: source)
+    }
+
+    /// Keeps the active queue aligned when its source collection is edited, sorted, or receives imports.
+    func syncQueue(for source: PlaybackSource, songs: [Song]) {
+        guard queue.source == source, queue.current != nil else { return }
+        var updated = queue
+        guard updated.sync(with: songs) else { return }
+        queue = updated
+        updateNowPlaying(force: true)
+    }
+
+    func clearSource() {
+        guard queue.source != nil else { return }
+        queue.source = nil
     }
 
     /// True when `song` is the current one, so the taps that pick it needn't load it again.
@@ -327,9 +360,9 @@ final class PlayerStore: ObservableObject {
     }
 
     /// Plays the songs in random order, starting from a random one.
-    func shuffle(_ songs: [Song]) {
+    func shuffle(_ songs: [Song], source: PlaybackSource? = nil) {
         guard !songs.isEmpty else { return }
-        play(songs, at: Int.random(in: songs.indices), shuffle: true)
+        play(songs, at: Int.random(in: songs.indices), shuffle: true, source: source)
     }
 
     /// Queues the songs right after the current one, in order. With nothing playing they play now.
@@ -367,15 +400,16 @@ final class PlayerStore: ObservableObject {
     }
 
     /// Advances to the next play mode. With nothing playing, `songs` start in the new mode.
-    func cyclePlayMode(over songs: [Song] = []) {
-        setPlayMode(playMode.next, over: songs)
+    func cyclePlayMode(over songs: [Song] = [], source: PlaybackSource? = nil) {
+        setPlayMode(playMode.next, over: songs, source: source)
     }
 
     /// Applies `mode` without interrupting what is playing; starts `songs` when the queue is empty.
-    func setPlayMode(_ mode: PlayMode, over songs: [Song] = []) {
+    func setPlayMode(_ mode: PlayMode, over songs: [Song] = [], source: PlaybackSource? = nil) {
         guard queue.current != nil else {
             guard !songs.isEmpty else { return }
-            play(songs, shuffle: mode == .shuffle)
+            let start = mode == .shuffle ? Int.random(in: songs.indices) : 0
+            play(songs, at: start, shuffle: mode == .shuffle, source: source)
             apply(mode)
             return
         }

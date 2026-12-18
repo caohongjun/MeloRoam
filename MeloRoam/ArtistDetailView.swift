@@ -91,7 +91,7 @@ struct ArtistDetailView: View {
             }
 
             if !songs.isEmpty {
-                ListPlayControls(songs: songs)
+                ListPlayControls(songs: songs, source: .artist(artist.id))
                     .padding(.top, Theme.Spacing.gutterXS)
             }
         }
@@ -134,7 +134,7 @@ struct ArtistDetailView: View {
 
         return HStack(spacing: Theme.Spacing.gutterMD) {
             Button {
-                store.player.playRow(allSongs, at: index)
+                store.player.playRow(allSongs, at: index, source: .artist(artist.id))
                 store.player.expanded = true
             } label: {
                 HStack(spacing: Theme.Spacing.gutterMD) {

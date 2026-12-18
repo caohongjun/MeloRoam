@@ -708,7 +708,10 @@ struct LibraryHomeView: View {
                         .buttonStyle(.plain)
                         .frame(width: 168)
                         .contextMenu {
-                            SongCollectionActions(songs: store.album(album.id)?.songs ?? album.songs)
+                            SongCollectionActions(
+                                songs: store.album(album.id)?.songs ?? album.songs,
+                                source: .album(album.id)
+                            )
                         } preview: {
                             AlbumPreview(album: album).environment(store).environment(\.appTheme, theme)
                         }
@@ -970,7 +973,10 @@ struct RecentlyAddedAlbumsView: View {
                 }
                 .buttonStyle(.plain)
                 .contextMenu {
-                    SongCollectionActions(songs: store.album(album.id)?.songs ?? album.songs)
+                    SongCollectionActions(
+                        songs: store.album(album.id)?.songs ?? album.songs,
+                        source: .album(album.id)
+                    )
                 } preview: {
                     AlbumPreview(album: album).environment(store).environment(\.appTheme, theme)
                 }
@@ -1118,7 +1124,10 @@ struct LibraryView: View {
                         }
                         .buttonStyle(.plain)
                         .contextMenu {
-                            SongCollectionActions(songs: store.album(album.id)?.songs ?? album.songs)
+                            SongCollectionActions(
+                                songs: store.album(album.id)?.songs ?? album.songs,
+                                source: .album(album.id)
+                            )
                         } preview: {
                             AlbumPreview(album: album).environment(store).environment(\.appTheme, theme)
                         }
@@ -1158,7 +1167,7 @@ struct LibraryView: View {
         case .songs:
             VStack(alignment: .leading, spacing: Theme.Spacing.gutterXL) {
                 VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
-                    ListPlayControls(songs: songs)
+                    ListPlayControls(songs: songs, source: .allSongs)
 
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: Theme.Spacing.gutterSM) {
@@ -1217,7 +1226,7 @@ struct LibraryView: View {
         return HStack(spacing: Theme.Spacing.gutterMD) {
             Button {
                 let index = songs.firstIndex(where: { $0.id == song.id }) ?? 0
-                player.playRow(songs, at: index)
+                player.playRow(songs, at: index, source: .allSongs)
                 // Playing a song opens its page.
                 store.player.expanded = true
             } label: {

@@ -27,6 +27,7 @@ final class AppStore {
         didSet {
             UserDefaults.standard.set(albumOrder.rawValue, forKey: "albumOrder")
             albums = albumOrder == .newest ? catalog.newestAlbums : catalog.albums
+            syncActiveQueue()
         }
     }
     var songOrder = SongSortOrder(rawValue: UserDefaults.standard.string(forKey: "songSortOrder") ?? "") ?? .recentlyAdded {
@@ -352,6 +353,7 @@ final class AppStore {
         artists = catalog.artists
         recentAlbums = Array(catalog.newestAlbums.prefix(40))
         albums = albumOrder == .newest ? catalog.newestAlbums : catalog.albums
+        syncActiveQueue()
     }
     /// Writes library changes still waiting, for example from a long import, before the app is
     /// suspended. The write runs in the background, so the app asks for time to finish it.
@@ -390,6 +392,7 @@ final class AppStore {
         guard let library else { return }
         catalog.sortSongs(library.index, by: songOrder, reversed: songSortReversed)
         songs = catalog.songs
+        syncActiveQueue()
     }
     /// The album with this ID as the library has it now, with its songs in disc and track order.
     func album(_ id: String?) -> Album? { id.flatMap { catalog.albumsByID[$0] } }
@@ -754,11 +757,34 @@ final class AppStore {
         do {
             let result = try playlistLibrary.update(change)
             playlists = playlistLibrary.collection.playlists
+            syncActiveQueue()
             return result
         } catch {
             notice = L("Your playlists couldn’t be saved: \(error.localizedDescription)")
             return nil
         }
+    }
+    /// Keeps the active playback queue aligned when its source collection changes
+    /// (for example after importing new files, adding/removing/reordering playlist songs,
+    /// or changing library sort order).
+    private func syncActiveQueue() {
+        guard let source = player.queue.source else { return }
+        let updatedSongs: [Song]?
+        switch source {
+        case .playlist(let id):
+            updatedSongs = playlist(id).map { songs(in: $0) }
+        case .allSongs:
+            updatedSongs = songs
+        case .album(let id):
+            updatedSongs = album(id)?.songs
+        case .artist(let id):
+            updatedSongs = artist(id).map { songs(by: $0) }
+        }
+        guard let updatedSongs else {
+            player.clearSource()
+            return
+        }
+        player.syncQueue(for: source, songs: updatedSongs)
     }
     /// Keeps playlists in step with library removals. Saves only when something changed, and never
     /// overwrites a playlist file that couldn't be read.

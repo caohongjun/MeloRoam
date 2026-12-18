@@ -129,7 +129,7 @@ struct PlaylistDetailView: View {
             }
 
             if !songs.isEmpty {
-                ListPlayControls(songs: songs)
+                ListPlayControls(songs: songs, source: .playlist(playlist.id))
                     .padding(.top, Theme.Spacing.gutterXS)
             }
         }
@@ -160,7 +160,7 @@ struct PlaylistDetailView: View {
                             store.removeFromPlaylist(playlist, at: IndexSet(integer: index), entries: entries)
                         }
                     ) {
-                        store.player.playRow(songs, at: index)
+                        store.player.playRow(songs, at: index, source: .playlist(playlist.id))
                         store.player.expanded = true
                     }
                     .opacity(draggingSongID == entry.song.id ? 0.5 : 1)

@@ -2,16 +2,27 @@ import Foundation
 
 public enum RepeatMode: String, CaseIterable, Sendable { case off, all, one }
 
+public enum PlaybackSource: Equatable, Hashable, Sendable {
+    case playlist(String)
+    case allSongs
+    case album(String)
+    case artist(String)
+}
+
 public struct PlaybackQueue: Sendable {
     public private(set) var songs: [Song] = []
     public private(set) var index: Int = 0
     /// In order, cycling back to the first song after the last, as the play-mode button shows.
     public var repeatMode: RepeatMode = .all
     public private(set) var shuffled = false
+    public var source: PlaybackSource?
     private var original: [Song] = []
     public var current: Song? { songs.indices.contains(index) ? songs[index] : nil }
     public init() {}
-    public mutating func replace(_ songs: [Song], startingAt index: Int = 0, shuffle: Bool = false) {
+    public mutating func replace(
+        _ songs: [Song], startingAt index: Int = 0, shuffle: Bool = false, source: PlaybackSource? = nil
+    ) {
+        self.source = songs.isEmpty ? nil : source
         original = songs
         self.songs = songs
         self.index = max(0, min(index, songs.count - 1))
@@ -20,6 +31,40 @@ public struct PlaybackQueue: Sendable {
             self.songs = [current] + songs.enumerated().filter { $0.offset != self.index }.map(\.element).shuffled()
             self.index = 0
         }
+    }
+    /// Synchronizes the queue with an updated source list (such as an edited playlist) without
+    /// interrupting the currently playing song. Returns whether the queue changed.
+    @discardableResult
+    public mutating func sync(with updated: [Song]) -> Bool {
+        guard let playing = current else { return false }
+        let updatedByID = updated.reduce(into: [String: Song]()) { $0[$1.id] = $1 }
+        guard updatedByID[playing.id] != nil else { return false }
+
+        if !shuffled {
+            let newIndex = updated.firstIndex(where: { $0.id == playing.id }) ?? 0
+            if songs == updated && original == updated && index == newIndex {
+                return false
+            }
+            original = updated
+            songs = updated
+            index = newIndex
+            return true
+        }
+
+        let prefix = songs[...index].compactMap { updatedByID[$0.id] }
+        let existingUpcoming = songs[(index + 1)...].compactMap { updatedByID[$0.id] }
+        let existingIDs = Set(prefix.map(\.id)).union(existingUpcoming.map(\.id))
+        let added = updated.filter { !existingIDs.contains($0.id) }
+        let upcoming = added.isEmpty ? existingUpcoming : (existingUpcoming + added).shuffled()
+        let newSongs = prefix + upcoming
+        let newIndex = max(0, prefix.count - 1)
+        if songs == newSongs && original == updated && index == newIndex {
+            return false
+        }
+        original = updated
+        songs = newSongs
+        index = newIndex
+        return true
     }
     public mutating func refreshMetadata(_ updated: [Song]) {
         let byID = updated.reduce(into: [String: Song]()) { $0[$1.id] = $1 }

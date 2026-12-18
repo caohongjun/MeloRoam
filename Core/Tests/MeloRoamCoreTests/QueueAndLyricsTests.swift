@@ -173,9 +173,104 @@ final class QueueAndLyricsTests: XCTestCase {
         XCTAssertEqual(queue.current?.id, "1")
     }
 
-    private func decodeSongs() throws -> [Song] {
-        try JSONDecoder().decode(
-            [Song].self,
-            from: Data(#"[{"id":"1","title":"One"},{"id":"2","title":"Two"},{"id":"3","title":"Three"}]"#.utf8))
+    func testSyncAppendsNewSongsInSequentialModeAndLoopsThroughLatestList() throws {
+        let initial = try decodeSongs()
+        let extra = try decodeSongs(#"[{"id":"4","title":"Four"},{"id":"5","title":"Five"}]"#)
+        let updated = initial + extra
+        var queue = PlaybackQueue()
+        queue.replace(initial, startingAt: 1, source: .playlist("p1"))
+        XCTAssertEqual(queue.source, .playlist("p1"))
+        XCTAssertEqual(queue.current?.id, "2")
+
+        // Identical list is a no-op.
+        XCTAssertFalse(queue.sync(with: initial))
+
+        // Appending newly imported songs keeps current song and advances through them before looping.
+        XCTAssertTrue(queue.sync(with: updated))
+        XCTAssertEqual(queue.songs.map(\.id), ["1", "2", "3", "4", "5"])
+        XCTAssertEqual(queue.current?.id, "2")
+        XCTAssertEqual(queue.index, 1)
+
+        XCTAssertTrue(queue.advance(automatic: true)); XCTAssertEqual(queue.current?.id, "3")
+        XCTAssertTrue(queue.advance(automatic: true)); XCTAssertEqual(queue.current?.id, "4")
+        XCTAssertTrue(queue.advance(automatic: true)); XCTAssertEqual(queue.current?.id, "5")
+        XCTAssertTrue(queue.advance(automatic: true)); XCTAssertEqual(queue.current?.id, "1")
+    }
+
+    func testSyncInShuffleModeAddsNewSongsToUpcomingAndUpdatesOriginalOrder() throws {
+        let initial = try decodeSongs()
+        let extra = try decodeSongs(#"[{"id":"4","title":"Four"},{"id":"5","title":"Five"}]"#)
+        let updated = initial + extra
+        var queue = PlaybackQueue()
+        queue.replace(initial, startingAt: 1, shuffle: true, source: .allSongs)
+        XCTAssertEqual(queue.source, .allSongs)
+        XCTAssertEqual(queue.current?.id, "2")
+        XCTAssertEqual(queue.index, 0)
+
+        // Advance to the last song in the shuffled queue, then import new songs.
+        XCTAssertTrue(queue.advance()); XCTAssertTrue(queue.advance())
+        let lastBeforeSync = try XCTUnwrap(queue.current)
+        let prefixBeforeSync = queue.songs.map(\.id)
+
+        XCTAssertTrue(queue.sync(with: updated))
+        XCTAssertEqual(queue.current?.id, lastBeforeSync.id)
+        XCTAssertEqual(queue.index, 2)
+        XCTAssertEqual(Array(queue.songs.prefix(3).map(\.id)), prefixBeforeSync)
+        XCTAssertEqual(Set(queue.upcoming.map(\.id)), Set(["4", "5"]))
+        XCTAssertEqual(Set(queue.songs.map(\.id)), Set(updated.map(\.id)))
+
+        // Turning shuffle off restores the latest list order while keeping the current song.
+        queue.toggleShuffle()
+        XCTAssertEqual(queue.songs.map(\.id), ["1", "2", "3", "4", "5"])
+        XCTAssertEqual(queue.current?.id, lastBeforeSync.id)
+    }
+
+    func testSyncInRepeatOneKeepsRepeatingCurrentWhileUpdatingUnderlyingList() throws {
+        let initial = try decodeSongs()
+        let extra = try decodeSongs(#"[{"id":"4","title":"Four"}]"#)
+        var queue = PlaybackQueue()
+        queue.replace(initial, startingAt: 1, source: .album("alb1"))
+        queue.repeatMode = .one
+        XCTAssertEqual(queue.source, .album("alb1"))
+
+        XCTAssertTrue(queue.sync(with: initial + extra))
+        XCTAssertEqual(queue.songs.map(\.id), ["1", "2", "3", "4"])
+        XCTAssertEqual(queue.current?.id, "2")
+        XCTAssertTrue(queue.advance(automatic: true))
+        XCTAssertEqual(queue.current?.id, "2")
+
+        // Switching back to repeat-all immediately loops through the updated list including the new song.
+        queue.repeatMode = .all
+        XCTAssertTrue(queue.advance(automatic: true)); XCTAssertEqual(queue.current?.id, "3")
+        XCTAssertTrue(queue.advance(automatic: true)); XCTAssertEqual(queue.current?.id, "4")
+        XCTAssertTrue(queue.advance(automatic: true)); XCTAssertEqual(queue.current?.id, "1")
+    }
+
+    func testSyncHandlesReordersRemovalsAndMissingCurrentSong() throws {
+        let initial = try decodeSongs()
+        var queue = PlaybackQueue()
+        queue.replace(initial, startingAt: 1, source: .artist("art1"))
+        XCTAssertEqual(queue.source, .artist("art1"))
+
+        // Reordering moves current song's index without interrupting it.
+        let reordered = [initial[2], initial[0], initial[1]]
+        XCTAssertTrue(queue.sync(with: reordered))
+        XCTAssertEqual(queue.songs.map(\.id), ["3", "1", "2"])
+        XCTAssertEqual(queue.current?.id, "2")
+        XCTAssertEqual(queue.index, 2)
+
+        // Removing another song shrinks the queue around the current song.
+        XCTAssertTrue(queue.sync(with: [initial[2], initial[1]]))
+        XCTAssertEqual(queue.songs.map(\.id), ["3", "2"])
+        XCTAssertEqual(queue.current?.id, "2")
+        XCTAssertEqual(queue.index, 1)
+
+        // If the currently playing song is absent from the updated list, playback is not disrupted.
+        XCTAssertFalse(queue.sync(with: [initial[0], initial[2]]))
+        XCTAssertEqual(queue.current?.id, "2")
+    }
+
+    private func decodeSongs(_ json: String = #"[{"id":"1","title":"One"},{"id":"2","title":"Two"},{"id":"3","title":"Three"}]"#) throws -> [Song] {
+        try JSONDecoder().decode([Song].self, from: Data(json.utf8))
     }
 }

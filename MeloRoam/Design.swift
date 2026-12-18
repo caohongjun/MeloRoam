@@ -355,7 +355,10 @@ struct AlbumGrid: View {
                     if let openAlbum {
                         Button("Go to Album", systemImage: "info.circle") { openAlbum(album) }
                     }
-                    SongCollectionActions(songs: store.album(album.id)?.songs ?? album.songs)
+                    SongCollectionActions(
+                        songs: store.album(album.id)?.songs ?? album.songs,
+                        source: .album(album.id)
+                    )
                 } preview: {
                     // Previews are drawn outside this view, so hand them what the artwork needs.
                     AlbumPreview(album: album).environment(store).environment(\.appTheme, theme)
@@ -369,11 +372,12 @@ struct AlbumGrid: View {
 struct SongCollectionActions: View {
     @Environment(AppStore.self) private var store
     let songs: [Song]
+    var source: PlaybackSource? = nil
     private var player: PlayerStore { store.player }
     var body: some View {
         Section {
-            Button("Play", systemImage: "play.fill") { player.play(songs) }
-            Button("Shuffle", systemImage: "shuffle") { player.shuffle(songs) }
+            Button("Play", systemImage: "play.fill") { player.play(songs, source: source) }
+            Button("Shuffle", systemImage: "shuffle") { player.shuffle(songs, source: source) }
             Button("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward") { player.playNext(songs) }
         }
         .disabled(songs.isEmpty)
@@ -780,6 +784,7 @@ struct ListPlayControls: View {
     @Environment(\.appTheme) private var theme
     @EnvironmentObject private var interface: PlaybackInterfaceState
     let songs: [Song]
+    var source: PlaybackSource? = nil
 
     private var playMode: PlayMode {
         if interface.queue.shuffled { return .shuffle }
@@ -789,7 +794,7 @@ struct ListPlayControls: View {
     var body: some View {
         HStack(spacing: Theme.Spacing.gutterMD) {
             Button {
-                if !songs.isEmpty { store.player.play(songs) }
+                if !songs.isEmpty { store.player.playList(songs, source: source) }
             } label: {
                 HStack(spacing: Theme.Spacing.gutterSM) {
                     Image(systemName: "play.fill")
@@ -807,7 +812,7 @@ struct ListPlayControls: View {
             .accessibilityLabel("Play")
 
             Button {
-                store.player.cyclePlayMode(over: songs)
+                store.player.cyclePlayMode(over: songs, source: source)
             } label: {
                 HStack(spacing: Theme.Spacing.gutterSM) {
                     Image(systemName: playMode.symbol)
@@ -828,7 +833,7 @@ struct ListPlayControls: View {
             .accessibilityLabel("Play mode")
             .accessibilityValue(playMode.localizedName)
             .accessibilityHint("Tap to cycle, touch and hold to choose")
-            .playModeMenu(playMode) { store.player.setPlayMode($0, over: songs) }
+            .playModeMenu(playMode) { store.player.setPlayMode($0, over: songs, source: source) }
         }
         .disabled(songs.isEmpty)
         .opacity(songs.isEmpty ? 0.5 : 1)

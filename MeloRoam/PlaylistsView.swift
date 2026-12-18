@@ -315,10 +315,16 @@ struct PlaylistsView: View {
         .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 
+    private var displayedSource: PlaybackSource? {
+        displayedPlaylist.map { .playlist($0.id) }
+    }
+
     private var playbackControls: some View {
         HStack(spacing: Theme.Spacing.gutterMD) {
             Button {
-                if !displayedSongs.isEmpty { store.player.play(displayedSongs) }
+                if !displayedSongs.isEmpty {
+                    store.player.playList(displayedSongs, source: displayedSource)
+                }
             } label: {
                 HStack(spacing: Theme.Spacing.gutterSM) {
                     Image(systemName: "play.fill")
@@ -336,7 +342,7 @@ struct PlaylistsView: View {
             .accessibilityLabel("Play")
 
             Button {
-                store.player.cyclePlayMode(over: displayedSongs)
+                store.player.cyclePlayMode(over: displayedSongs, source: displayedSource)
             } label: {
                 HStack(spacing: Theme.Spacing.gutterSM) {
                     Image(systemName: currentPlayMode.symbol)
@@ -357,7 +363,9 @@ struct PlaylistsView: View {
             .accessibilityLabel("Play mode")
             .accessibilityValue(currentPlayMode.localizedName)
             .accessibilityHint("Tap to cycle, touch and hold to choose")
-            .playModeMenu(currentPlayMode) { store.player.setPlayMode($0, over: displayedSongs) }
+            .playModeMenu(currentPlayMode) {
+                store.player.setPlayMode($0, over: displayedSongs, source: displayedSource)
+            }
         }
         .disabled(displayedSongs.isEmpty)
         .opacity(displayedSongs.isEmpty ? 0.5 : 1)
@@ -435,7 +443,7 @@ struct PlaylistsView: View {
                                 store.removeFromPlaylist(playlist, at: IndexSet(integer: index), entries: entries)
                             }
                         ) {
-                            store.player.playRow(songs, at: index)
+                            store.player.playRow(songs, at: index, source: .playlist(playlist.id))
                             // Playing a row opens the song's page, like the player's own list.
                             store.player.expanded = true
                         }

@@ -59,7 +59,7 @@ struct AlbumDetailView: View {
 
             if exists {
                 Menu {
-                    SongCollectionActions(songs: songs)
+                    SongCollectionActions(songs: songs, source: .album(shown.id))
                     Button("Album Info", systemImage: "info.circle") { showingInfo = true }
                 } label: {
                     Image(systemName: "text.badge.plus")
@@ -120,7 +120,7 @@ struct AlbumDetailView: View {
             }
 
             if exists {
-                ListPlayControls(songs: songs)
+                ListPlayControls(songs: songs, source: .album(shown.id))
                     .padding(.top, Theme.Spacing.gutterXS)
             }
         }
@@ -185,7 +185,7 @@ struct AlbumDetailView: View {
                                 showArtist: song.artistName != albumArtist,
                                 showsAlbum: false
                             ) {
-                                store.player.playRow(songs, at: songIndex)
+                                store.player.playRow(songs, at: songIndex, source: .album(album.id))
                                 store.player.expanded = true
                             }
                         }
