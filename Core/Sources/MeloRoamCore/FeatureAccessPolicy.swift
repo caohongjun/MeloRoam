@@ -34,6 +34,7 @@ public enum ProUpgradeReason: String, Identifiable, Equatable, Sendable {
     case playerStyle
     case theme
     case duplicateReview
+    case audioEffects
     case manualUpgrade
 
     public var id: String { rawValue }
@@ -97,6 +98,14 @@ public enum FeatureAccessPolicy {
     }
 
     public static func canUseDuplicateReview(status: ProEntitlementStatus) -> Bool {
+        status.isPro
+    }
+
+    public static func canUseAudioEffectPreset(_ preset: AudioEffectPreset, status: ProEntitlementStatus) -> Bool {
+        !preset.requiresPro || status.isPro
+    }
+
+    public static func canUseAdvancedAudioEffects(status: ProEntitlementStatus) -> Bool {
         status.isPro
     }
 }

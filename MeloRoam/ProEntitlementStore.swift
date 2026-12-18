@@ -16,7 +16,12 @@ final class ProEntitlementStore {
     static let productID = "app.meloroam.music.pro.lifetime"
     private static let verifiedProKey = "hasVerifiedLifetimePro"
 
-    private(set) var status: ProEntitlementStatus
+    private(set) var status: ProEntitlementStatus {
+        didSet {
+            if oldValue != status { onStatusChanged?() }
+        }
+    }
+    @ObservationIgnored var onStatusChanged: (@MainActor () -> Void)?
     private(set) var product: Product?
     private(set) var isLoadingProduct = false
     private(set) var productLoadFailed = false

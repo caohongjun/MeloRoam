@@ -159,9 +159,16 @@ struct RootView: View {
             tabContent
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .clipped()
-            bottomControls
+            if !store.hidesBottomControls {
+                bottomControls
+            }
         }
-        .onChange(of: selection) { choseStartTab = true }
+        .onChange(of: selection) {
+            choseStartTab = true
+            if selection != .settings && store.hidesBottomControls {
+                store.hidesBottomControls = false
+            }
+        }
         // Settings has no library pages, so pages opened from the player go to Library.
         .onChange(of: store.pageRequest) { _, page in
             if page != nil, selection == .settings { selection = .library }

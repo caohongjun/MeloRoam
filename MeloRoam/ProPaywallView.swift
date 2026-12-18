@@ -86,6 +86,8 @@ struct ProPaywallView: View {
             benefitRow(symbol: "paintpalette", title: L("Exclusive player styles & themes"))
             Divider().overlay(theme.outlineVariant)
             benefitRow(symbol: "square.on.square", title: L("Advanced duplicate management"))
+            Divider().overlay(theme.outlineVariant)
+            benefitRow(symbol: "slider.vertical.3", title: L("Advanced EQ & Audio Effects"))
         }
     }
 
@@ -266,6 +268,8 @@ struct ProPaywallView: View {
             return L("Exclusive color themes are included in MeloRoam Pro.")
         case .duplicateReview:
             return L("Advanced duplicate management is included in MeloRoam Pro.")
+        case .audioEffects:
+            return L("Advanced equalizer, presets, reverb, preamp & bass boost are included in MeloRoam Pro.")
         case .manualUpgrade:
             return nil
         }
@@ -279,6 +283,7 @@ struct ProPaywallView: View {
         case .playerStyle: "opticaldisc"
         case .theme: "paintpalette"
         case .duplicateReview: "square.on.square"
+        case .audioEffects: "slider.vertical.3"
         case .manualUpgrade: "sparkles"
         }
     }

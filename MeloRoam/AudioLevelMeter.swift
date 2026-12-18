@@ -69,7 +69,7 @@ final class AudioLevelMeter: @unchecked Sendable {
 
     /// Mixes the channels to mono and analyses each full block of samples. The player hands the
     /// tap 32-bit float channels, one buffer per channel. Zero heap allocations on the audio thread.
-    private func consume(_ buffers: UnsafeMutableAudioBufferListPointer, frames: Int) {
+    func consume(_ buffers: UnsafeMutableAudioBufferListPointer, frames: Int) {
         guard frames > 0, !buffers.isEmpty else { return }
         var channelCount = 0
         var frameCount = frames

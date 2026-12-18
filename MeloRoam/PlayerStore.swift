@@ -79,6 +79,7 @@ final class PlayerStore: ObservableObject {
     var onLinkedFolderAccessRequired: (@MainActor (@escaping @MainActor () -> Void) -> Void)?
     private var recordedPlaybackID: UUID?
     private let player = AVPlayer()
+    let audioEffects = AudioEffectsProcessor()
     private var library: LocalMusicLibrary?
     private var periodic: Any?
     private var timeControlObservation: NSKeyValueObservation?
@@ -631,14 +632,15 @@ final class PlayerStore: ObservableObject {
         }
     }
 
-    /// Feeds the item's audio to the visualizer. It's set once the audio track has loaded, which
-    /// doesn't interrupt playback.
+    /// Feeds the item's audio through the effects processor and into the visualizer. It's set once
+    /// the audio track has loaded, which doesn't interrupt playback.
     private func meterAudio(of asset: AVAsset, item: AVPlayerItem) {
         let meter = interface.levels
+        let effects = audioEffects
         meter.reset()
         Task { [weak item] in
             guard let track = try? await asset.loadTracks(withMediaType: .audio).first, let item else { return }
-            item.audioMix = meter.audioMix(for: track)
+            item.audioMix = effects.audioMix(for: track, meter: meter)
         }
     }
 

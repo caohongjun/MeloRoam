@@ -132,6 +132,16 @@ final class AppStore {
     let appearance = ArtworkAppearance()
     let pro = ProEntitlementStore()
     private let reviewPrompt = ReviewPromptCoordinator()
+    /// Set by full-bleed detail pages (such as Equalizer) that hide the bottom navigation bar.
+    var hidesBottomControls = false
+
+    private static let audioEffectsKey = "audioEffectsConfiguration"
+    var audioEffects: AudioEffectsConfiguration {
+        didSet {
+            persistAudioEffects()
+            syncAudioEffectsToPlayer()
+        }
+    }
 
     private var hasActiveModal: Bool {
         notice != nil
@@ -175,6 +185,10 @@ final class AppStore {
         let artwork = ArtworkCache()
         self.artwork = artwork
         self.player = PlayerStore(artwork: artwork)
+        self.audioEffects =
+            UserDefaults.standard.data(forKey: Self.audioEffectsKey)
+            .flatMap { try? JSONDecoder().decode(AudioEffectsConfiguration.self, from: $0) }
+            ?? AudioEffectsConfiguration()
         // Earlier versions kept these beside the music, where Files showed them.
         do { try LibraryLocations.moveSavedData() } catch {
             notice = L("MeloRoam’s folders couldn’t be set up: \(error.localizedDescription)")
@@ -199,6 +213,10 @@ final class AppStore {
         self.player.onLinkedFolderAccessRequired = { [weak self] retry in
             self?.withLinkedFolderAccess(retry)
         }
+        self.pro.onStatusChanged = { [weak self] in
+            self?.syncAudioEffectsToPlayer()
+        }
+        syncAudioEffectsToPlayer()
         syncSharedPreferences()
         // Reading a large library takes a moment, so the first screen doesn't wait for it.
         loading = Task { await loadLibrary() }
@@ -557,6 +575,103 @@ final class AppStore {
             return
         }
         selectedColorTheme = theme
+    }
+
+    // MARK: Equalizer & Audio Effects
+
+    private func persistAudioEffects() {
+        if let data = try? JSONEncoder().encode(audioEffects) {
+            UserDefaults.standard.set(data, forKey: Self.audioEffectsKey)
+        }
+    }
+
+    func syncAudioEffectsToPlayer() {
+        player.audioEffects.update(audioEffects.effectiveRenderState(for: pro.status))
+    }
+
+    func setAudioEffectsEnabled(_ enabled: Bool) {
+        audioEffects.isEnabled = enabled
+    }
+
+    func selectAudioEffectPreset(_ preset: AudioEffectPreset) {
+        guard FeatureAccessPolicy.canUseAudioEffectPreset(preset, status: pro.status) else {
+            pro.presentPaywall(.audioEffects) { [weak self] in
+                self?.audioEffects.selectBuiltIn(preset)
+            }
+            return
+        }
+        audioEffects.selectBuiltIn(preset)
+    }
+
+    func setEqualizerBandGain(at index: Int, to value: Float) {
+        guard FeatureAccessPolicy.canUseAdvancedAudioEffects(status: pro.status) else {
+            pro.presentPaywall(.audioEffects)
+            return
+        }
+        audioEffects.setBandGain(at: index, to: value)
+    }
+
+    func setPreampDB(_ value: Float) {
+        guard FeatureAccessPolicy.canUseAdvancedAudioEffects(status: pro.status) else {
+            pro.presentPaywall(.audioEffects)
+            return
+        }
+        audioEffects.setPreamp(value)
+    }
+
+    func setBassBoostDB(_ value: Float) {
+        guard FeatureAccessPolicy.canUseAdvancedAudioEffects(status: pro.status) else {
+            pro.presentPaywall(.audioEffects)
+            return
+        }
+        audioEffects.setBassBoost(value)
+    }
+
+    func selectReverbPreset(_ preset: ReverbPreset) {
+        if preset.requiresPro && !FeatureAccessPolicy.canUseAdvancedAudioEffects(status: pro.status) {
+            pro.presentPaywall(.audioEffects) { [weak self] in
+                self?.audioEffects.setReverb(preset)
+            }
+            return
+        }
+        audioEffects.setReverb(preset)
+    }
+
+    func resetAudioEffects() {
+        audioEffects.resetToDefaults()
+    }
+
+    @discardableResult
+    func saveCustomAudioEffectPreset(name: String) -> CustomAudioEffectPreset? {
+        guard FeatureAccessPolicy.canUseAdvancedAudioEffects(status: pro.status) else {
+            pro.presentPaywall(.audioEffects)
+            return nil
+        }
+        return audioEffects.saveCustomPreset(name: name)
+    }
+
+    func selectCustomAudioEffectPreset(id: String) {
+        guard FeatureAccessPolicy.canUseAdvancedAudioEffects(status: pro.status) else {
+            pro.presentPaywall(.audioEffects)
+            return
+        }
+        audioEffects.selectCustomPreset(id: id)
+    }
+
+    func renameCustomAudioEffectPreset(id: String, to name: String) {
+        guard FeatureAccessPolicy.canUseAdvancedAudioEffects(status: pro.status) else {
+            pro.presentPaywall(.audioEffects)
+            return
+        }
+        audioEffects.renameCustomPreset(id: id, to: name)
+    }
+
+    func deleteCustomAudioEffectPreset(id: String) {
+        guard FeatureAccessPolicy.canUseAdvancedAudioEffects(status: pro.status) else {
+            pro.presentPaywall(.audioEffects)
+            return
+        }
+        audioEffects.deleteCustomPreset(id: id)
     }
 
     @discardableResult

@@ -21,6 +21,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: Theme.Spacing.gutterXL) {
                 header
                 proCard
+                playbackAudioSection
                 appearanceSection
                 librarySection
                 supportSection
@@ -150,6 +151,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: Theme.Spacing.gutterXS) {
                     proBullet("Unlimited songs, playlists & folders")
                     proBullet("Exclusive player styles & themes")
+                    proBullet("Advanced EQ & Audio Effects")
                 }
 
                 if store.pro.status == .unknown {
@@ -235,6 +237,52 @@ struct SettingsView: View {
             Text(text)
                 .font(Theme.Typography.bodyMd)
                 .foregroundStyle(theme.onSurface)
+        }
+    }
+
+    // MARK: 1.5 Playback & Audio
+
+    private var playbackAudioSection: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
+            sectionHeader("PLAYBACK & AUDIO")
+
+            CarbonGroupedList {
+                NavigationLink {
+                    EqualizerView()
+                } label: {
+                    HStack(spacing: Theme.Spacing.gutterMD) {
+                        Image(systemName: "slider.vertical.3")
+                            .font(.system(size: 18, weight: .medium))
+                            .foregroundStyle(theme.accent)
+                            .frame(width: 28)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Equalizer & Audio Effects")
+                                .font(Theme.Typography.bodyMd)
+                                .foregroundStyle(theme.onSurface)
+                            Text("EQ, presets, reverb & more")
+                                .font(Theme.Typography.labelMd)
+                                .foregroundStyle(theme.onSurfaceVariant)
+                                .lineLimit(1)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
+                        Text(store.audioEffects.isEnabled ? L("On") : L("Off"))
+                            .font(Theme.Typography.labelMd)
+                            .foregroundStyle(
+                                store.audioEffects.isEnabled ? theme.accent : theme.onSurfaceVariant
+                            )
+
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(theme.onSurfaceVariant)
+                    }
+                    .padding(.horizontal, Theme.Spacing.gutterLG)
+                    .padding(.vertical, Theme.Spacing.gutterMD)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
         }
     }
 
