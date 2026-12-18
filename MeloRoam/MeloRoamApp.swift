@@ -41,6 +41,7 @@ struct RootView: View {
     @State private var searchFieldFocused = false
     /// Picked once, after the music and playlists have loaded.
     @State private var choseStartTab = false
+    @State private var bottomControlsHeight: CGFloat = 0
 
     var body: some View {
         @Bindable var store = store
@@ -153,16 +154,33 @@ struct RootView: View {
     }
 
     private var appContent: some View {
-        // Align page content above the mini player and tab bar so the bottom chrome never covers
-        // active page content.
-        VStack(spacing: 0) {
+        // Keep tabContent full-height so NavigationStack never resizes mid-transition when a
+        // detail page (such as Equalizer) hides bottomControls, while still reserving and clipping
+        // the bottom chrome strip so active page content never shows beneath the tab bar.
+        ZStack(alignment: .bottom) {
             tabContent
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .clipped()
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    Color.clear
+                        .frame(height: store.hidesBottomControls ? 0 : bottomControlsHeight)
+                        .allowsHitTesting(false)
+                }
+                .mask {
+                    VStack(spacing: 0) {
+                        Rectangle()
+                        Color.clear.frame(height: store.hidesBottomControls ? 0 : bottomControlsHeight)
+                    }
+                    .ignoresSafeArea(edges: store.hidesBottomControls ? .all : [.top, .horizontal])
+                }
+
             if !store.hidesBottomControls {
                 bottomControls
+                    .contentShape(Rectangle())
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bottomControlsHeight = $0 }
+                    .transition(.opacity)
             }
         }
+        .animation(Theme.Motion.stateChange, value: store.hidesBottomControls)
         .onChange(of: selection) {
             choseStartTab = true
             if selection != .settings && store.hidesBottomControls {
@@ -266,15 +284,33 @@ struct KeyboardDismissalLayer: UIViewRepresentable {
         @objc private func dismissKeyboardAction() { dismissKeyboard() }
 
         /// Taps inside a field (or a field's own controls) must focus it, not close it.
+        /// Taps while a UIAlertController is presented must reach the alert's own buttons
+        /// without resigning first responder first (otherwise saving a text-field alert takes two taps).
         func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
-            var view = touch.view
-            while let current = view {
-                if current is UITextField || current is UITextView || current is UISearchBar {
+            if Self.hasPresentedAlert(in: touch.window ?? window) {
+                return false
+            }
+            var responder: UIResponder? = touch.view
+            while let current = responder {
+                if current is UITextField
+                    || current is UITextView
+                    || current is UISearchBar
+                    || current is UIAlertController
+                {
                     return false
                 }
-                view = current.superview
+                responder = current.next
             }
             return true
+        }
+
+        private static func hasPresentedAlert(in window: UIWindow?) -> Bool {
+            var controller = window?.rootViewController
+            while let current = controller {
+                if current is UIAlertController { return true }
+                controller = current.presentedViewController
+            }
+            return false
         }
 
         func gestureRecognizer(
