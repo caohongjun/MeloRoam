@@ -500,7 +500,7 @@ final class PlayerStore: ObservableObject {
     }
 
     func previous() {
-        if elapsed <= 3, queue.previous() {
+        if queue.previous() {
             loadCurrent()
         } else {
             seek(0)
