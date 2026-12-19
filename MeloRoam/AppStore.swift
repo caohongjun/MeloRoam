@@ -478,14 +478,13 @@ final class AppStore {
         }
         return playlistCovers(songs)
     }
-    /// Up to four different covers from the most recently added songs, newest first, for a
-    /// split cover. Songs sharing an album, or an identical picture, count as one cover.
+    /// Use the first four distinct covers in playlist order, skipping repeated albums and images.
     func playlistCovers(_ songs: [Song]) -> [String] {
         _ = artworkKeysRevision
         var albums = Set<String>()
         var pictures = Set<String>()
         var covers: [String] = []
-        for song in songs.reversed() {
+        for song in songs {
             guard covers.count < 4 else { break }
             guard let cover = song.coverArt else { continue }
             if let album = song.albumId, !albums.insert(album).inserted { continue }

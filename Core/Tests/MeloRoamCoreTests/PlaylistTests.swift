@@ -25,20 +25,50 @@ final class PlaylistTests: XCTestCase {
         XCTAssertEqual(playlists.playlists.map(\.id), [named.id])
     }
 
-    func testAddRemoveAndMoveKeepOrderAndDeduplicate() {
+    func testAddPrependsOnlyNewSongsInSelectionOrder() {
         var playlists = PlaylistCollection()
         let id = playlists.create(name: "Mix", songIDs: ["a", "b", "a"], now: start).id
         XCTAssertEqual(playlists.playlist(id)?.songIDs, ["a", "b"])
 
         playlists.add(["c", "a", "d", "c"], to: id, now: later)
-        XCTAssertEqual(playlists.playlist(id)?.songIDs, ["a", "b", "c", "d"])
+        XCTAssertEqual(playlists.playlist(id)?.songIDs, ["c", "d", "a", "b"])
         XCTAssertEqual(playlists.playlist(id)?.modified, later)
 
         // Adding only songs already in the playlist is a no-op and keeps the modified date.
         let evenLater = Date(timeIntervalSince1970: 300)
         playlists.add(["a", "c"], to: id, now: evenLater)
-        XCTAssertEqual(playlists.playlist(id)?.songIDs, ["a", "b", "c", "d"])
+        XCTAssertEqual(playlists.playlist(id)?.songIDs, ["c", "d", "a", "b"])
         XCTAssertEqual(playlists.playlist(id)?.modified, later)
+
+        playlists.add(["e"], to: id, now: evenLater)
+        XCTAssertEqual(playlists.playlist(id)?.songIDs, ["e", "c", "d", "a", "b"])
+    }
+
+    func testPrependingSongsKeepsCurrentTrackAndPlaysNewBatchAfterWraparound() throws {
+        let library = LocalLibraryIndex(
+            tracks: ["a", "b", "c", "d", "e"].map {
+                LocalTrack(id: $0, filename: "\($0).mp3", title: $0, artist: nil, album: nil)
+            })
+        var playlists = PlaylistCollection()
+        let playlist = playlists.create(name: "Mix", songIDs: ["a", "b", "c"])
+        var queue = PlaybackQueue()
+        let initial = PlaylistCollection.songs(in: playlist, library: library)
+        queue.replace(initial, startingAt: 1, source: .playlist(playlist.id))
+
+        playlists.add(["e", "d"], to: playlist.id)
+        let updated = try XCTUnwrap(playlists.playlist(playlist.id))
+        XCTAssertTrue(queue.sync(with: PlaylistCollection.songs(in: updated, library: library)))
+        XCTAssertEqual(queue.current?.id, "b")
+        XCTAssertEqual(queue.index, 3)
+        for expected in ["c", "e", "d", "a"] {
+            XCTAssertTrue(queue.advance(automatic: true))
+            XCTAssertEqual(queue.current?.id, expected)
+        }
+    }
+
+    func testRemoveAndMoveKeepOrder() {
+        var playlists = PlaylistCollection()
+        let id = playlists.create(name: "Mix", songIDs: ["a", "b", "c", "d"]).id
 
         // Same meaning as SwiftUI onMove: destination is an index before the move.
         playlists.move(from: [0], to: 3, in: id)

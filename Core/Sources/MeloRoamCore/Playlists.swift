@@ -65,13 +65,14 @@ public struct PlaylistCollection: Codable, Sendable {
 
     public mutating func delete(_ id: String) { playlists.removeAll { $0.id == id } }
 
+    /// Inserts only new songs at the top, preserving the order of the incoming batch.
     public mutating func add(_ songIDs: [String], to id: String, now: Date = Date()) {
         guard !songIDs.isEmpty,
             let index = playlists.firstIndex(where: { $0.id == id })
         else { return }
         let uniqueNew = Self.deduplicated(songIDs, excluding: Set(playlists[index].songIDs))
         guard !uniqueNew.isEmpty else { return }
-        playlists[index].songIDs.append(contentsOf: uniqueNew)
+        playlists[index].songIDs.insert(contentsOf: uniqueNew, at: 0)
         playlists[index].modified = now
     }
 

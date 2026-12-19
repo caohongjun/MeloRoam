@@ -275,7 +275,7 @@ struct PlaylistTrackDropDelegate: DropDelegate {
     }
 }
 
-/// Picks library songs to append to a playlist, in the order they were tapped.
+/// Picks songs to add at the top of the playlist in the order they were tapped.
 struct PlaylistSongPicker: View {
     @Environment(\.appTheme) private var theme
     @Environment(AppStore.self) private var store
