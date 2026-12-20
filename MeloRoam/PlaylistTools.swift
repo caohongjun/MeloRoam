@@ -3,41 +3,56 @@ import UniformTypeIdentifiers
 import MeloRoamCore
 
 struct PlaylistTools: View {
-    @Environment(AppStore.self) private var store
     @Environment(\.appTheme) private var theme
-    @State private var importing = false
-    @State private var reading = false
-    @State private var review: PlaylistImport?
     var body: some View {
-        VStack(spacing: 12) {
-            HStack {
-                NavigationLink {
-                    AutomaticPlaylist(ranked: false)
-                } label: {
-                    Label("Recently added", systemImage: "clock")
-                }
-                Spacer()
-                NavigationLink {
-                    AutomaticPlaylist(ranked: true)
-                } label: {
-                    Label("Most Played", systemImage: "chart.bar.fill")
-                }
-            }
-            Divider()
-            Button {
-                importing = true
+        HStack {
+            NavigationLink {
+                AutomaticPlaylist(ranked: false)
             } label: {
-                Label("Import M3U", systemImage: "square.and.arrow.down")
-                Spacer()
-                if reading { ProgressView() }
+                Label("Recently added", systemImage: "clock")
             }
-            .disabled(reading || store.playlistsLocked)
+            Spacer()
+            NavigationLink {
+                AutomaticPlaylist(ranked: true)
+            } label: {
+                Label("Most Played", systemImage: "chart.bar.fill")
+            }
         }
         .font(Theme.Typography.labelLg)
         .foregroundStyle(theme.accent)
         .padding()
         .background(theme.surfaceContainer, in: RoundedRectangle(cornerRadius: Theme.Radius.lg))
         .padding(.horizontal, Theme.Spacing.pageMargin)
+    }
+}
+
+struct PlaylistsMenu: View {
+    @Environment(AppStore.self) private var store
+    @Environment(\.appTheme) private var theme
+    @State private var importing = false
+    @State private var reading = false
+    @State private var review: PlaylistImport?
+
+    var body: some View {
+        Menu {
+            Button("Import M3U", systemImage: "square.and.arrow.down") { importing = true }
+        } label: {
+            Group {
+                if reading {
+                    ProgressView()
+                } else {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(theme.onSurface)
+                }
+            }
+            .frame(width: 44, height: 44)
+            .background(Circle().fill(theme.surfaceContainer))
+            .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 1))
+            .contentShape(.circle)
+        }
+        .accessibilityLabel("Playlist actions")
+        .disabled(reading || store.playlistsLocked)
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
             guard let url = try? result.get(), let tracks = store.library?.index.tracks else { return }
             reading = true

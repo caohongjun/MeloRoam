@@ -125,10 +125,14 @@ struct PlaylistsView: View {
     }
 
     private var header: some View {
-        Text("Playlists")
-            .font(Theme.Typography.displayLgMobile)
-            .foregroundStyle(theme.onSurface)
-            .accessibilityAddTraits(.isHeader)
+        HStack {
+            Text("Playlists")
+                .font(Theme.Typography.displayLgMobile)
+                .foregroundStyle(theme.onSurface)
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
+            if store.library != nil { PlaylistsMenu() }
+        }
     }
 
     private func createPlaylist() {
