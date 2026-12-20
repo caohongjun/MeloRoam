@@ -4,6 +4,78 @@ import Testing
 
 @Suite("URLImportHelper")
 struct URLImportHelperTests {
+    @Test("Dropbox preview links become downloads without rewriting signed values or retry input")
+    func dropboxFileLinks() {
+        let file = "https://www.dropbox.com/scl/fi/id/My%20Song.mp3?rlkey=x%2By%26z&dl=0&st=a+b#part"
+        let direct = file.replacingOccurrences(of: "dl=0", with: "dl=1")
+        let batch = URLImportBatch("\(file)\n\(direct)")
+        #expect(batch.links.count == 1)
+        #expect(batch.next?.validation == .valid(URL(string: direct)!))
+        #expect(batch.remainingInput == file)
+        #expect(URLImportHelper.validate(direct) == .valid(URL(string: direct)!))
+
+        let legacy = "https://dropbox.com/s/id/song.flac"
+        #expect(URLImportHelper.validate(legacy) == .valid(URL(string: legacy + "?dl=1")!))
+        let shared = "https://www.dropbox.com/scl/fi/id/song.mp3?rlkey=key"
+        #expect(URLImportHelper.validate(shared) == .valid(URL(string: shared + "&dl=1")!))
+    }
+
+    @Test("Dropbox folders, raw files and other hosts keep their URLs")
+    func unrelatedLinks() {
+        for text in [
+            "https://www.dropbox.com/scl/fo/id/music?dl=0",
+            "https://www.dropbox.com/s/id/song.mp3?raw=1",
+            "https://www.dropbox.com.example.com/scl/fi/id/song.mp3?dl=0",
+            "https://example.com/song.mp3?dl=0",
+        ] {
+            #expect(URLImportHelper.validate(text) == .valid(URL(string: text)!))
+        }
+        #expect(URLImportHelper.validate("http://www.dropbox.com/s/id/song.mp3?dl=0") == .httpsRequired)
+    }
+
+    @Test("Multiline input keeps order, original line numbers and distinct signed URLs")
+    func parseBatch() {
+        let first = "https://cdn.example.com/song.mp3?key=a%2Bb&n=1"
+        let second = "https://cdn.example.com/song.mp3?key=a%2Bb&n=2"
+        let batch = URLImportBatch("\n  \(first)\r\n \t\r\n\(second)\r\(first) \n")
+        #expect(batch.links.map(\.text) == [first, second])
+        #expect(batch.links.map(\.line) == [2, 4])
+        #expect(URLImportBatch(" \r\n\t \n").next == nil)
+        #expect(URLImportBatch("  \(first)\n").next?.text == first)
+        #expect(URLImportHelper.validate("\(first) \(second)") == .invalidURL)
+    }
+
+    @Test("Partial failure and cancellation leave only failed and pending links for editing")
+    func retryBatch() {
+        let first = "https://cdn.example.com/one.mp3"
+        let last = "https://cdn.example.com/two.flac"
+        var batch = URLImportBatch("\(first)\n\ninvalid\nhttps://cdn.example.com/copy.mp3\n\(last)")
+        batch.record(.added)
+        batch.recordFailure("Invalid link")
+        #expect(batch.failures.first?.link.line == 3)
+        batch.record(.duplicate)
+        #expect(batch.next?.text == last)
+        #expect(batch.remainingInput == "invalid\n\(last)")
+        batch.record(.added)
+        #expect(batch.next == nil)
+        #expect(batch.added == 2)
+        #expect(batch.duplicates == 1)
+        #expect(batch.processed == 4)
+        #expect(batch.remainingInput == "invalid")
+    }
+
+    @Test("Quota stops before consuming the current link")
+    func quota() {
+        let remaining = "https://cdn.example.com/b.mp3\nhttps://cdn.example.com/c.mp3"
+        var batch = URLImportBatch("https://cdn.example.com/a.mp3\n\(remaining)")
+        batch.record(.added)
+        batch.record(.quotaReached)
+        #expect(batch.next == nil)
+        #expect(batch.quotaReached)
+        #expect(batch.processed == 1)
+        #expect(batch.remainingInput == remaining)
+    }
+
     @Test("Validates HTTPS URLs and rejects HTTP or invalid input")
     func validation() {
         #expect(URLImportHelper.validate("") == .empty)

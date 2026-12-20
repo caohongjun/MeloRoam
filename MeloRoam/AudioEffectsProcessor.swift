@@ -29,7 +29,7 @@ final class AudioEffectsProcessor: @unchecked Sendable {
 
     /// Creates an `AVAudioMix` that processes `track`'s audio through the active effects chain
     /// and feeds the resulting buffers into `meter` for the visualizer.
-    func audioMix(for track: AVAssetTrack, meter: AudioLevelMeter) -> AVAudioMix? {
+    func audioMix(for track: AVAssetTrack, meter: AudioLevelMeter, fadeDuration: Double = 0) -> AVAudioMix? {
         let client = TapClient(processor: self, meter: meter)
         var callbacks = MTAudioProcessingTapCallbacks(
             version: kMTAudioProcessingTapCallbacksVersion_0,
@@ -70,6 +70,15 @@ final class AudioEffectsProcessor: @unchecked Sendable {
 
         let parameters = AVMutableAudioMixInputParameters(track: track)
         parameters.audioTapProcessor = tap
+        let ramp = PlaybackTransition.rampDuration(fadeDuration)
+        if ramp > 0 {
+            let length = CMTime(seconds: ramp, preferredTimescale: 48000)
+            let start = CMTime(seconds: fadeDuration - ramp, preferredTimescale: 48000)
+            parameters.setVolumeRamp(
+                fromStartVolume: 0, toEndVolume: 1, timeRange: CMTimeRange(start: .zero, duration: length))
+            parameters.setVolumeRamp(
+                fromStartVolume: 1, toEndVolume: 0, timeRange: CMTimeRange(start: start, duration: length))
+        }
         let mix = AVMutableAudioMix()
         mix.inputParameters = [parameters]
         return mix

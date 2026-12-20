@@ -31,6 +31,30 @@ private struct SongPrompts: ViewModifier {
         @Bindable var store = store
         let removing = isActive ? store.songRemovalRequest : nil
         content
+            .overlay(alignment: .top) {
+                if isActive, let feedback = store.playlistFeedback {
+                    HStack(spacing: Theme.Spacing.gutterMD) {
+                        Image(systemName: feedback.removed == nil ? "music.note.list" : "minus.circle")
+                        Text(feedback.message)
+                            .lineLimit(2)
+                        if feedback.removed != nil {
+                            Button("Undo") { store.undoPlaylistRemoval(feedback.id) }
+                                .buttonStyle(.bordered)
+                                .frame(minHeight: 44)
+                        }
+                    }
+                    .font(Theme.Typography.labelLg)
+                    .padding(.horizontal, Theme.Spacing.gutterLG)
+                    .frame(minHeight: 48)
+                    .glassEffect(.regular, in: Capsule())
+                    .padding(.horizontal, Theme.Spacing.pageMargin)
+                    .padding(.top, 8)
+                    .allowsHitTesting(feedback.removed != nil)
+                    .id(feedback.id)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+            }
+            .animation(Theme.Motion.stateChange, value: store.playlistFeedback?.id)
             .playlistNameAlert(
                 "New Playlist", item: isActive ? $store.newPlaylistRequest : .constant(nil),
                 initialName: { _ in "" }, confirmTitle: "Create"

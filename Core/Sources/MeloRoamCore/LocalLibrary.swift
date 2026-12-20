@@ -334,6 +334,21 @@ public struct LocalLibraryIndex: Codable, Sendable {
     }
 }
 
+extension Song {
+    func matchesSearch(_ term: String) -> Bool {
+        title.localizedStandardContains(term)
+            || artistName.searchableArtist.localizedStandardContains(term)
+            || albumArtist?.searchableArtist.localizedStandardContains(term) == true
+            || album?.searchableAlbum.localizedStandardContains(term) == true
+    }
+}
+
+extension String {
+    // These are display defaults for missing tags, not searchable metadata.
+    var searchableArtist: String { self == "Unknown artist" ? "" : self }
+    var searchableAlbum: String { self == "Unknown album" ? "" : self }
+}
+
 extension SearchResults {
     /// Albums, artists and songs matching `query`, ignoring case and accents. Matching songs are
     /// listed by title; albums and artists keep the given order.
@@ -342,14 +357,11 @@ extension SearchResults {
         guard !term.isEmpty else { return SearchResults() }
         return SearchResults(
             album: albums.filter {
-                $0.name.localizedStandardContains(term) || $0.artistName.localizedStandardContains(term)
+                $0.name.searchableAlbum.localizedStandardContains(term)
+                    || $0.artistName.searchableArtist.localizedStandardContains(term)
             },
-            artist: artists.filter { $0.name.localizedStandardContains(term) },
-            song: songs.filter {
-                $0.title.localizedStandardContains(term) || $0.artistName.localizedStandardContains(term)
-                    || ($0.albumArtist?.localizedStandardContains(term) ?? false)
-                    || ($0.album?.localizedStandardContains(term) ?? false)
-            }
+            artist: artists.filter { $0.name.searchableArtist.localizedStandardContains(term) },
+            song: songs.filter { $0.matchesSearch(term) }
             .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending })
     }
 }

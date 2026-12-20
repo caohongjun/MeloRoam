@@ -42,7 +42,7 @@ struct CollectionInfoView: View {
                         }
                     }
                     field("Songs", String(songs.count))
-                    field("Duration", TimeLabel.localizedDuration(songs.reduce(0) { $0 + ($1.duration ?? 0) }))
+                    field("Duration", TimeLabel.localizedDuration(TimeLabel.totalSeconds(songs)))
                 }
                 .listRowBackground(theme.surface)
                 if !tracks.isEmpty {

@@ -23,6 +23,18 @@ with zipfile.ZipFile(ipa) as archive:
     if icon.get("CFBundleIconName") == "MeloRoamIcon":
         assert app + "Assets.car" in names, "Compiled icon catalog missing"
         icon_kind = "native icon"
+    elif icon.get("CFBundleIconName") == "AppIcon":
+        assert app + "Assets.car" in names, "Compiled icon catalog missing"
+        assert "AppIcon60x60" in icon.get("CFBundleIconFiles", []), "Missing primary iPhone icon"
+        png = archive.read(app + "AppIcon60x60@2x.png")
+        assert png[:8] == b"\x89PNG\r\n\x1a\n", "Invalid compiled PNG icon"
+        # Xcode may insert a CgBI chunk ahead of the PNG header.
+        header = 8
+        if png[12:16] == b"CgBI":
+            header += 12 + int.from_bytes(png[8:12], "big")
+        assert png[header + 4:header + 8] == b"IHDR", "Missing PNG header"
+        assert png[header + 8:header + 16] == (120).to_bytes(4, "big") * 2, "Expected a 120px icon"
+        icon_kind = "compiled AppIcon"
     else:
         assert icon.get("CFBundleIconFiles") == ["AppIcon"], "Unexpected PNG icon selection"
         assert archive.read(app + "AppIcon.png") == Path("AppIcon.png").read_bytes(), "Unexpected PNG icon"
@@ -33,6 +45,12 @@ with zipfile.ZipFile(ipa) as archive:
     assert info.get("LSSupportsOpeningDocumentsInPlace") is True, "Document access missing"
     assert any("public.audio" in document.get("LSItemContentTypes", [])
                for document in info.get("CFBundleDocumentTypes", [])), "Audio file association missing"
+    widget = app + "PlugIns/MeloRoamWidget.appex/"
+    widget_info = plistlib.loads(archive.read(widget + "Info.plist"))
+    assert widget_info["CFBundleIdentifier"] == info["CFBundleIdentifier"] + ".Widget"
+    assert widget_info["NSExtension"]["NSExtensionPointIdentifier"] == "com.apple.widgetkit-extension"
+    assert widget + widget_info["CFBundleExecutable"] in names, "Widget executable missing"
+    assert any("meloroam" in item.get("CFBundleURLSchemes", []) for item in info.get("CFBundleURLTypes", []))
     assert app + "PrivacyInfo.xcprivacy" in names, "Privacy manifest missing"
     assert "NSAppTransportSecurity" not in info, "Unexpected network transport exception"
     assert not any("/_CodeSignature/" in name or name.endswith("embedded.mobileprovision") for name in names), "IPA must be unsigned"

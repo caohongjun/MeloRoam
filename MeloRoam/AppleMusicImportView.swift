@@ -8,12 +8,6 @@ struct AppleMusicImportView: View {
     @Environment(AppStore.self) private var store
     @State private var viewModel = AppleMusicImportViewModel()
 
-    private var remainingFreeSlots: Int? {
-        FeatureAccessPolicy.remainingTrackSlots(
-            existingTrackCount: store.currentTrackCount,
-            status: store.pro.status
-        )
-    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -145,7 +139,7 @@ struct AppleMusicImportView: View {
                     Divider().overlay(theme.outlineVariant)
                     infoBullet(
                         symbol: "lock.slash",
-                        text: "Apple Music streaming tracks and cloud-only items are protected and skipped"
+                        text: "Protected songs can’t be exported. Download cloud-only songs in Music first."
                     )
                     Divider().overlay(theme.outlineVariant)
                     infoBullet(
@@ -224,7 +218,7 @@ struct AppleMusicImportView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
-                    if let remaining = remainingFreeSlots, remaining <= 0 {
+                    if let remaining = store.remainingFreeSlots, remaining <= 0 {
                         let maxTracks = FeatureAccessPolicy.maxFreeTracks
                         quotaBanner(
                             message: L("Free limit of \(maxTracks) songs reached. Upgrade to Pro to import more music.")
@@ -400,10 +394,10 @@ struct AppleMusicImportView: View {
                         .foregroundStyle(importable ? theme.onSurface : theme.onSurfaceVariant)
                         .lineLimit(1)
 
-                    Text(trackSubtitle(track))
+                    Text(importable ? trackSubtitle(track) : viewModel.reasonText(for: track.eligibility))
                         .font(Theme.Typography.labelSm)
                         .foregroundStyle(importable ? theme.onSurfaceVariant : Theme.warning)
-                        .lineLimit(1)
+                        .lineLimit(importable ? 1 : 3)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -744,19 +738,22 @@ struct AppleMusicImportView: View {
             EmptyView()
 
         case .browsing:
-            if viewModel.selectedCount > 0 {
-                Button {
-                    viewModel.startImport(store: store)
-                } label: {
-                    Text(L("Import \(countedSongs(viewModel.selectedCount))"))
-                        .font(Theme.Typography.titleMd)
-                        .foregroundStyle(theme.inverseOnSurface)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 15)
-                        .background(Capsule().fill(theme.accent))
+            VStack(spacing: 0) {
+                ImportAllowanceLabel(selected: viewModel.selectedCount)
+                if viewModel.selectedCount > 0 {
+                    Button {
+                        viewModel.startImport(store: store)
+                    } label: {
+                        Text(L("Import \(countedSongs(viewModel.selectedCount))"))
+                            .font(Theme.Typography.titleMd)
+                            .foregroundStyle(theme.inverseOnSurface)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 15)
+                            .background(Capsule().fill(theme.accent))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(store.libraryBusy)
                 }
-                .buttonStyle(.plain)
-                .disabled(store.libraryBusy)
             }
 
         case .importing:
@@ -775,11 +772,19 @@ struct AppleMusicImportView: View {
 
         case .completed:
             VStack(spacing: Theme.Spacing.gutterSM) {
-                if viewModel.failedCount > 0 {
+                if viewModel.retryableCount > 0 {
                     Button {
-                        viewModel.retryFailed(store: store)
+                        if store.canImportNewTrack {
+                            viewModel.retryFailed(store: store)
+                        } else {
+                            store.pro.presentPaywall(.songLimit)
+                        }
                     } label: {
-                        Text(L("Retry Failed (\(viewModel.failedCount))"))
+                        Text(
+                            viewModel.quotaSkippedCount > 0
+                                ? L("Retry") + " (\(viewModel.retryableCount))"
+                                : L("Retry Failed (\(viewModel.failedCount))")
+                        )
                             .font(Theme.Typography.titleMd)
                             .foregroundStyle(theme.inverseOnSurface)
                             .frame(maxWidth: .infinity)
@@ -787,19 +792,9 @@ struct AppleMusicImportView: View {
                             .background(Capsule().fill(theme.accent))
                     }
                     .buttonStyle(.plain)
-                } else if viewModel.importedCount > 0 {
-                    Button {
-                        dismiss()
-                        store.pageRequest = .songs
-                    } label: {
-                        Text("View in Library")
-                            .font(Theme.Typography.titleMd)
-                            .foregroundStyle(theme.inverseOnSurface)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 15)
-                            .background(Capsule().fill(theme.accent))
-                    }
-                    .buttonStyle(.plain)
+                }
+                if viewModel.importedCount > 0 {
+                    ViewImportedSongsButton(songIDs: viewModel.importedSongIDs)
                 }
 
                 Button {

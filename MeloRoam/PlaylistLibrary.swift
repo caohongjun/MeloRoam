@@ -1,32 +1,15 @@
 import Foundation
 import MeloRoamCore
 
-/// Stores playlists in Playlists.json next to the music library's own index (see `LibraryLocations`).
-@MainActor
-final class PlaylistLibrary {
-    private let file: URL
-    private(set) var collection = PlaylistCollection()
-    /// Set when an existing file couldn't be read. It is left in place until the user changes a playlist.
-    private(set) var loadError: Error?
-
-    init() throws {
-        file = LibraryLocations.playlists
-        guard FileManager.default.fileExists(atPath: file.path) else { return }
-        do {
-            collection = try JSONDecoder().decode(PlaylistCollection.self, from: Data(contentsOf: file))
-        } catch {
-            loadError = error
-        }
-    }
-
-    /// Applies a change and saves it. Nothing changes in memory if the file can't be written.
-    @discardableResult
-    func update<Result>(_ change: (inout PlaylistCollection) -> Result) throws -> Result {
-        var updated = collection
-        let result = change(&updated)
-        try JSONEncoder().encode(updated).write(to: file, options: .atomic)
-        collection = updated
-        loadError = nil
-        return result
+extension PlaylistLibrary {
+    convenience init() {
+        let file = LibraryLocations.playlists
+        let legacy = LibraryLocations.music.appendingPathComponent(file.lastPathComponent)
+        // If migration failed, read the existing collection instead of creating a new
+        // empty library that would shadow it on the next launch.
+        let useLegacy =
+            !FileManager.default.fileExists(atPath: file.path)
+            && FileManager.default.fileExists(atPath: legacy.path)
+        self.init(file: useLegacy ? legacy : file)
     }
 }

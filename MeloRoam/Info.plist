@@ -6,6 +6,17 @@
 	<true/>
 	<key>CFBundleDisplayName</key>
 	<string>MeloRoam</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>app.hojun.meloroam.player</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>meloroam</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
@@ -56,6 +67,6 @@
 	<key>GoogleDriveOAuthClientID</key>
 	<string>396709451286-q5p7m3t5ns4ius1jjfnd0ggqbfmtdbj0.apps.googleusercontent.com</string>
 	<key>DropboxOAuthClientID</key>
-	<string></string>
+	<string>0iu7dwofn34lpv5</string>
 </dict>
 </plist>

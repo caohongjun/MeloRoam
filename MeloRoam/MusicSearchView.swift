@@ -224,10 +224,12 @@ struct MusicSearchView: View {
                         .font(Theme.Typography.titleLg)
                         .foregroundStyle(theme.onSurface)
                 }
-                CarbonGroupedList {
-                    ForEach(Array(results.songs.enumerated()), id: \.element.id) { index, song in
-                        if index > 0 { Divider().overlay(theme.outlineVariant) }
-                        searchTrackRow(song: song, index: index)
+                CarbonGroupedList(lazy: true) {
+                    ForEach(results.songs.enumerated(), id: \.element.id) { index, song in
+                        VStack(spacing: 0) {
+                            if index > 0 { Divider().overlay(theme.outlineVariant) }
+                            searchTrackRow(song: song, index: index)
+                        }
                     }
                 }
             }
@@ -280,30 +282,32 @@ struct MusicSearchView: View {
                         .font(Theme.Typography.titleLg)
                         .foregroundStyle(theme.onSurface)
                 }
-                CarbonGroupedList {
-                    ForEach(Array(results.artists.enumerated()), id: \.element.id) { index, artist in
-                        if index > 0 { Divider().overlay(theme.outlineVariant) }
-                        NavigationLink {
-                            ArtistDetailView(artist: artist)
-                        } label: {
-                            HStack(spacing: Theme.Spacing.gutterMD) {
-                                ArtistPortraitView(artist: artist, cornerRadius: 22, size: 128)
-                                    .frame(width: 44, height: 44)
-                                    .clipShape(Circle())
-                                Text(artist.name)
-                                    .font(Theme.Typography.titleMd)
-                                    .foregroundStyle(theme.onSurface)
-                                    .lineLimit(1)
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .font(.system(size: 13, weight: .semibold))
-                                    .foregroundStyle(theme.onSurfaceVariant)
+                CarbonGroupedList(lazy: true) {
+                    ForEach(results.artists.enumerated(), id: \.element.id) { index, artist in
+                        VStack(spacing: 0) {
+                            if index > 0 { Divider().overlay(theme.outlineVariant) }
+                            NavigationLink {
+                                ArtistDetailView(artist: artist)
+                            } label: {
+                                HStack(spacing: Theme.Spacing.gutterMD) {
+                                    ArtistPortraitView(artist: artist, cornerRadius: 22, size: 128)
+                                        .frame(width: 44, height: 44)
+                                        .clipShape(Circle())
+                                    Text(artist.name)
+                                        .font(Theme.Typography.titleMd)
+                                        .foregroundStyle(theme.onSurface)
+                                        .lineLimit(1)
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                        .font(.system(size: 13, weight: .semibold))
+                                        .foregroundStyle(theme.onSurfaceVariant)
+                                }
+                                .padding(.horizontal, Theme.Spacing.gutterLG)
+                                .padding(.vertical, Theme.Spacing.gutterMD)
+                                .contentShape(Rectangle())
                             }
-                            .padding(.horizontal, Theme.Spacing.gutterLG)
-                            .padding(.vertical, Theme.Spacing.gutterMD)
-                            .contentShape(Rectangle())
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
                     }
                 }
             }

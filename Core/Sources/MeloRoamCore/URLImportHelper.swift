@@ -7,13 +7,74 @@ public enum URLImportValidationResult: Equatable, Sendable {
     case invalidURL
 }
 
+/// Keeps original line numbers for feedback and the unmodified links for retry.
+public struct URLImportBatch: Sendable {
+    public struct Link: Sendable {
+        public let line: Int
+        public let text: String
+        public let validation: URLImportValidationResult
+    }
+
+    public enum Outcome: Equatable, Sendable {
+        case added, duplicate, quotaReached
+    }
+
+    public let links: [Link]
+    public private(set) var added = 0
+    public private(set) var duplicates = 0
+    public private(set) var failures: [(link: Link, reason: String)] = []
+    public private(set) var quotaReached = false
+
+    public init(_ input: String) {
+        var seen = Set<String>()
+        links = input.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
+            .enumerated().compactMap { index, line in
+                let text = line.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !text.isEmpty else { return nil }
+                let validation = URLImportHelper.validate(text)
+                let key = if case .valid(let url) = validation { url.absoluteString } else { text }
+                guard seen.insert(key).inserted else { return nil }
+                return Link(line: index + 1, text: text, validation: validation)
+            }
+    }
+
+    public var processed: Int { added + duplicates + failures.count }
+
+    public var next: Link? {
+        guard !quotaReached, processed < links.count else { return nil }
+        return links[processed]
+    }
+
+    public mutating func record(_ outcome: Outcome) {
+        guard next != nil else { return }
+        switch outcome {
+        case .added: added += 1
+        case .duplicate: duplicates += 1
+        case .quotaReached: quotaReached = true
+        }
+    }
+
+    public mutating func recordFailure(_ message: String) {
+        guard let next else { return }
+        failures.append((next, message))
+    }
+
+    public var remainingInput: String {
+        (failures.map(\.link.text) + links.dropFirst(processed).map(\.text)).joined(separator: "\n")
+    }
+}
+
 public enum URLImportHelper {
-    /// Validates that the user-supplied string is a direct HTTPS URL with a valid host.
+    /// Validates HTTPS and resolves supported file shares to the URL used for downloading.
     public static func validate(_ rawInput: String) -> URLImportValidationResult {
         let trimmed = rawInput.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return .empty }
+        // URLComponents would otherwise escape the space and send both links to the first host.
+        guard trimmed.range(of: #"\s+https?://"#, options: [.regularExpression, .caseInsensitive]) == nil else {
+            return .invalidURL
+        }
 
-        guard let components = URLComponents(string: trimmed),
+        guard var components = URLComponents(string: trimmed),
             let scheme = components.scheme?.lowercased()
         else {
             return .invalidURL
@@ -25,9 +86,25 @@ public enum URLImportHelper {
         guard scheme == "https" else {
             return .invalidURL
         }
-        guard let host = components.host, !host.isEmpty, let url = components.url else {
+        guard let host = components.host?.lowercased(), !host.isEmpty else {
             return .invalidURL
         }
+        let path = components.percentEncodedPath
+        if (host == "www.dropbox.com" || host == "dropbox.com"),
+            path.hasPrefix("/scl/fi/") || path.hasPrefix("/s/")
+        {
+            // Preserve signed parameters byte-for-byte. Dropbox folder links would download a ZIP.
+            var items = components.percentEncodedQueryItems ?? []
+            if !items.contains(where: { $0.name == "raw" && $0.value == "1" }) {
+                if let index = items.firstIndex(where: { $0.name == "dl" }) {
+                    items[index].value = "1"
+                } else {
+                    items.append(URLQueryItem(name: "dl", value: "1"))
+                }
+                components.percentEncodedQueryItems = items
+            }
+        }
+        guard let url = components.url else { return .invalidURL }
         return .valid(url)
     }
 

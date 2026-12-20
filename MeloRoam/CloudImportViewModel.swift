@@ -33,6 +33,7 @@ struct CloudDownloadItem: Identifiable, Equatable {
 
     let entry: CloudEntry
     var status: Status
+    var importedSongID: String? = nil
     var downloadedSizeBytes: Int64
 
     var id: String { entry.id }
@@ -83,10 +84,11 @@ final class CloudImportViewModel {
     private(set) var authError: String?
 
     private(set) var folderStack: [FolderNode] = []
-    private(set) var entries: [CloudEntry] = []
-    private(set) var nextPageToken: String?
-    private(set) var loadingFolder = false
-    private(set) var loadingMore = false
+    private let contents = CloudFolderContents()
+    var entries: [CloudEntry] { contents.entries }
+    var nextPageToken: String? { contents.nextPageToken }
+    var loadingFolder: Bool { contents.loadingFolder }
+    var loadingMore: Bool { contents.loadingMore }
     private(set) var browseError: String?
 
     private(set) var selectedEntries: [String: CloudEntry] = [:]
@@ -95,7 +97,8 @@ final class CloudImportViewModel {
     private(set) var wasCancelled = false
 
     @ObservationIgnored private let service = CloudImportService.shared
-    @ObservationIgnored private let downloader = StreamingFileDownloader()
+    @ObservationIgnored private var batchID: UUID?
+    @ObservationIgnored private weak var batchStore: AppStore?
     @ObservationIgnored private var transferTask: Task<Void, Never>?
 
     init(provider: CloudProvider) {
@@ -135,9 +138,11 @@ final class CloudImportViewModel {
         return audio.allSatisfy { selectedEntries[$0.id] != nil }
     }
 
+    var importedSongIDs: [String] { downloadItems.compactMap(\.importedSongID) }
     var importedCount: Int { downloadItems.filter { $0.status.isImported }.count }
     var duplicateCount: Int { downloadItems.filter { $0.status == .duplicate }.count }
     var quotaSkippedCount: Int { downloadItems.filter { $0.status == .quotaReached }.count }
+    var retryableCount: Int { failedCount + quotaSkippedCount }
     var failedCount: Int { downloadItems.filter { $0.status.isFailed }.count }
 
     var totalBytesImported: Int64 {
@@ -206,7 +211,7 @@ final class CloudImportViewModel {
             accountLabel = token.displayAccountLabel
             folderStack = [Self.rootNode(for: provider)]
             selectedEntries = [:]
-            entries = []
+            contents.reset()
             mode = .browsing
             await loadCurrentFolder()
         } catch CloudImportError.userCancelled {
@@ -218,34 +223,32 @@ final class CloudImportViewModel {
 
     func disconnect() async {
         cancelTransfer()
-        await service.disconnect(provider: provider)
+        contents.reset()
         accountLabel = nil
-        entries = []
-        nextPageToken = nil
         selectedEntries = [:]
         downloadItems = []
         folderStack = [Self.rootNode(for: provider)]
         authError = nil
         browseError = nil
         mode = .disconnected
+        await service.disconnect(provider: provider)
     }
 
     // MARK: - Folder Browsing
 
-    func loadCurrentFolder() async {
-        guard !loadingFolder else { return }
-        loadingFolder = true
-        browseError = nil
-        defer { loadingFolder = false }
+    func cancelBrowsing() { contents.cancel() }
 
+    func loadCurrentFolder() async { await loadFolder(more: false) }
+    func loadNextPage() async { await loadFolder(more: true) }
+
+    private func loadFolder(more: Bool) async {
+        guard mode == .browsing else { return }
+        browseError = nil
         do {
-            let page = try await service.listFolder(
-                provider: provider,
-                folderID: currentFolder.apiIdentifier,
-                pageToken: nil
-            )
-            entries = page.entries
-            nextPageToken = page.nextPageToken
+            try await contents.load(folderID: currentFolder.apiIdentifier, more: more) {
+                [service, provider] folder, token in
+                try await service.listFolder(provider: provider, folderID: folder, pageToken: token)
+            }
         } catch CloudImportError.sessionExpired {
             accountLabel = nil
             authError = CloudImportError.sessionExpired.localizedDescription
@@ -258,32 +261,10 @@ final class CloudImportViewModel {
         }
     }
 
-    func loadNextPage() async {
-        guard let token = nextPageToken, !loadingMore, !loadingFolder else { return }
-        loadingMore = true
-        defer { loadingMore = false }
-
-        do {
-            let page = try await service.listFolder(
-                provider: provider,
-                folderID: currentFolder.apiIdentifier,
-                pageToken: token
-            )
-            let existingIDs = Set(entries.map(\.id))
-            let newEntries = page.entries.filter { !existingIDs.contains($0.id) }
-            entries.append(contentsOf: newEntries)
-            nextPageToken = page.nextPageToken
-        } catch {
-            browseError = error.localizedDescription
-        }
-    }
-
     func openFolder(_ entry: CloudEntry) async {
-        guard entry.isFolder else { return }
+        guard mode == .browsing, entry.isFolder, entries.contains(entry) else { return }
         let apiID = provider == .dropbox ? (entry.path ?? entry.id) : entry.id
         folderStack.append(FolderNode(id: entry.id, apiIdentifier: apiID, name: entry.name))
-        entries = []
-        nextPageToken = nil
         await loadCurrentFolder()
     }
 
@@ -292,16 +273,12 @@ final class CloudImportViewModel {
             index < folderStack.count - 1
         else { return }
         folderStack = Array(folderStack.prefix(index + 1))
-        entries = []
-        nextPageToken = nil
         await loadCurrentFolder()
     }
 
     func navigateUp() async {
         guard folderStack.count > 1 else { return }
         folderStack.removeLast()
-        entries = []
-        nextPageToken = nil
         await loadCurrentFolder()
     }
 
@@ -344,7 +321,8 @@ final class CloudImportViewModel {
         let chosen = selectedEntries.values.sorted {
             $0.name.localizedStandardCompare($1.name) == .orderedAscending
         }
-        guard !chosen.isEmpty else { return }
+        guard mode == .browsing, !chosen.isEmpty else { return }
+        contents.cancel()
         downloadItems = chosen.map {
             CloudDownloadItem(entry: $0, status: .waiting, downloadedSizeBytes: $0.sizeBytes ?? 0)
         }
@@ -355,8 +333,11 @@ final class CloudImportViewModel {
     }
 
     func retryFailed(store: AppStore) {
-        let failedIndices = downloadItems.indices.filter { downloadItems[$0].status.isFailed }
-        guard !failedIndices.isEmpty else { return }
+        let failedIndices = downloadItems.indices.filter {
+            downloadItems[$0].status.isFailed || downloadItems[$0].status == .quotaReached
+        }
+        guard mode == .completed, !failedIndices.isEmpty else { return }
+        quotaReachedHit = false
         for idx in failedIndices {
             downloadItems[idx].status = .waiting
         }
@@ -366,17 +347,18 @@ final class CloudImportViewModel {
     }
 
     func cancelTransfer() {
+        guard mode == .transferring else { return }
+        batchID = nil
+        batchStore?.flushPendingImports()
+        batchStore = nil
         wasCancelled = true
         transferTask?.cancel()
         transferTask = nil
-        downloader.cancel()
         UIApplication.shared.isIdleTimerDisabled = false
-        if mode == .transferring {
-            for idx in downloadItems.indices where !downloadItems[idx].status.isTerminal {
-                downloadItems[idx].status = .failed(L("Cancelled"))
-            }
-            mode = .completed
+        for idx in downloadItems.indices where !downloadItems[idx].status.isTerminal {
+            downloadItems[idx].status = .failed(L("Cancelled"))
         }
+        mode = .completed
     }
 
     func returnToBrowser() {
@@ -386,34 +368,57 @@ final class CloudImportViewModel {
         quotaReachedHit = false
         wasCancelled = false
         mode = .browsing
+        if entries.isEmpty { Task { await loadCurrentFolder() } }
+    }
+
+    private func isCurrent(_ batch: UUID, at index: Int, id: String) -> Bool {
+        batchID == batch && downloadItems.indices.contains(index) && downloadItems[index].id == id
     }
 
     private func runTransferLoop(indices: [Int], store: AppStore) {
+        let batch = UUID()
+        batchID = batch
+        batchStore = store
         UIApplication.shared.isIdleTimerDisabled = true
 
         transferTask = Task { [weak self] in
-            guard let self else { return }
+            guard let self, self.batchID == batch else { return }
             defer {
-                UIApplication.shared.isIdleTimerDisabled = false
-                self.transferTask = nil
+                if self.batchID == batch {
+                    UIApplication.shared.isIdleTimerDisabled = false
+                    self.batchID = nil
+                    self.batchStore = nil
+                    self.transferTask = nil
+                    self.mode = .completed
+                }
             }
 
-            await store.prepareWiFiTransferFingerprints()
+            await store.prepareImportBatch()
 
-            for idx in indices {
-                guard !Task.isCancelled else { break }
+            for (offset, idx) in indices.enumerated() {
+                guard self.batchID == batch, self.downloadItems.indices.contains(idx) else { return }
+                guard store.canImportNewTrack else {
+                    self.pauseForQuota(indices[offset...])
+                    break
+                }
                 let entry = self.downloadItems[idx].entry
                 self.downloadItems[idx].status = .downloading(received: 0, total: entry.sizeBytes ?? -1)
 
                 do {
                     let request = try await self.service.makeDownloadRequest(provider: self.provider, entry: entry)
-                    let downloaded = try await self.downloader.download(
+                    guard self.isCurrent(batch, at: idx, id: entry.id) else { return }
+                    guard store.canImportNewTrack else {
+                        self.pauseForQuota(indices[offset...])
+                        break
+                    }
+                    // Delegate callbacks from a cancelled request must never reach a new continuation.
+                    let downloaded = try await StreamingFileDownloader().download(
                         request: request,
                         filenameHint: entry.name,
                         rejectNonAudioContentType: false
                     ) { [weak self] received, total, _ in
                         Task { @MainActor [weak self] in
-                            guard let self, self.downloadItems.indices.contains(idx) else { return }
+                            guard let self, self.isCurrent(batch, at: idx, id: entry.id) else { return }
                             if case .downloading = self.downloadItems[idx].status {
                                 self.downloadItems[idx].status = .downloading(
                                     received: received,
@@ -423,49 +428,53 @@ final class CloudImportViewModel {
                         }
                     }
 
-                    guard !Task.isCancelled else {
-                        try? FileManager.default.removeItem(at: downloaded.tempURL)
-                        break
-                    }
+                    defer { try? FileManager.default.removeItem(at: downloaded.tempURL) }
+                    guard self.isCurrent(batch, at: idx, id: entry.id) else { return }
 
                     self.downloadItems[idx].downloadedSizeBytes = downloaded.fileSize
                     self.downloadItems[idx].status = .importing
-
-                    defer { try? FileManager.default.removeItem(at: downloaded.tempURL) }
 
                     let result = try await store.importDownloadedFile(
                         at: downloaded.tempURL,
                         originalFilename: entry.name
                     )
 
+                    guard self.isCurrent(batch, at: idx, id: entry.id) else { return }
                     switch result {
-                    case .added:
+                    case .added(let songID):
+                        self.downloadItems[idx].importedSongID = songID
                         let fmt = entry.fileExtension.uppercased()
                         self.downloadItems[idx].status = .imported(format: fmt)
                     case .duplicate:
                         self.downloadItems[idx].status = .duplicate
                     case .quotaReached:
-                        self.quotaReachedHit = true
-                        self.downloadItems[idx].status = .quotaReached
+                        self.pauseForQuota(indices[offset...])
                     }
                 } catch CloudImportError.sessionExpired {
+                    guard self.isCurrent(batch, at: idx, id: entry.id) else { return }
                     self.downloadItems[idx].status = .failed(CloudImportError.sessionExpired.localizedDescription)
                     self.accountLabel = nil
                     break
                 } catch DownloadTaskError.cancelled {
+                    guard self.isCurrent(batch, at: idx, id: entry.id) else { return }
                     self.downloadItems[idx].status = .failed(L("Cancelled"))
                     break
                 } catch is CancellationError {
+                    guard self.isCurrent(batch, at: idx, id: entry.id) else { return }
                     self.downloadItems[idx].status = .failed(L("Cancelled"))
                     break
                 } catch {
+                    guard self.isCurrent(batch, at: idx, id: entry.id) else { return }
                     self.downloadItems[idx].status = .failed(error.localizedDescription)
                 }
+                if self.quotaReachedHit { break }
             }
-
-            if self.mode == .transferring {
-                self.mode = .completed
-            }
+            await store.finishImportBatch()
         }
+    }
+
+    private func pauseForQuota(_ remaining: ArraySlice<Int>) {
+        quotaReachedHit = true
+        for index in remaining { downloadItems[index].status = .quotaReached }
     }
 }

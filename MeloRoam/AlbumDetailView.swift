@@ -130,9 +130,7 @@ struct AlbumDetailView: View {
         var parts: [String] = []
         if let year = album.year { parts.append(String(year)) }
         if !songs.isEmpty {
-            parts.append(countedSongs(songs.count))
-            let totalSeconds = songs.reduce(0) { $0 + ($1.duration ?? 0) }
-            if totalSeconds > 0 { parts.append(TimeLabel.clock(Double(totalSeconds))) }
+            parts.append(SongSummary.text(songs))
             if let suffix = songs.first?.suffix?.trimmingCharacters(in: .whitespacesAndNewlines), !suffix.isEmpty {
                 parts.append(suffix.uppercased())
             }
@@ -230,11 +228,13 @@ struct AlbumTrackRow: View {
                             .font(Theme.Typography.titleMd)
                             .foregroundStyle(isPlaying ? theme.accent : theme.onSurface)
                             .lineLimit(1)
-                        Text(subtitle)
-                            .font(Theme.Typography.labelSm)
-                            .monospacedDigit()
-                            .foregroundStyle(isPlaying ? theme.accent : theme.onSurfaceVariant)
-                            .lineLimit(1)
+                        if !subtitle.isEmpty {
+                            Text(subtitle)
+                                .font(Theme.Typography.labelSm)
+                                .monospacedDigit()
+                                .foregroundStyle(isPlaying ? theme.accent : theme.onSurfaceVariant)
+                                .lineLimit(1)
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -250,7 +250,8 @@ struct AlbumTrackRow: View {
     }
 
     private var subtitle: String {
-        let clock = TimeLabel.clock(Double(song.duration ?? 0))
+        guard let duration = song.duration, duration > 0 else { return showArtist ? song.artistName : "" }
+        let clock = TimeLabel.clock(Double(duration))
         if showArtist {
             return "\(song.artistName) · \(clock)"
         }

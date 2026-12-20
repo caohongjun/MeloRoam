@@ -50,7 +50,7 @@ private struct MetadataCheck: Sendable {
 }
 
 struct FolderSyncResult {
-    var added = 0
+    var addedIDs: [String] = []
     var duplicates = 0
     /// Valid new songs left unindexed because the free track quota is full.
     var quotaSkipped = 0
@@ -337,7 +337,10 @@ final class LocalMusicLibrary {
         }
         let paths = scan.files.compactMap { MusicFolderScan.relativePath(of: $0, in: directory) }
         let changes = LinkedFolderChanges(folderID: id, scanned: paths, index: index)
-        var missing = changes.missing
+        let absent = changes.missing
+        var missing = await Task.detached(priority: .userInitiated) {
+            scan.missingTracks(in: directory, among: absent)
+        }.value
         var candidates: [(path: String, file: URL, fingerprint: FileFingerprint)] = []
         for (position, path) in changes.added.enumerated() {
             progress(L("Checking \(position + 1) of \(changes.added.count) in \(folder.name)…"))
@@ -359,7 +362,7 @@ final class LocalMusicLibrary {
         }
         // A folder that reads as empty while it still has songs is more likely unreachable than
         // emptied; keep the songs rather than wiping them.
-        if paths.isEmpty && !index.tracks(inFolder: id).isEmpty {
+        if paths.isEmpty && scan.placeholders.isEmpty && !index.tracks(inFolder: id).isEmpty {
             result.failures.insert(
                 L("\(folder.name) looks empty, so no songs were removed. Unlink it in Settings to remove them."
                 ),
@@ -386,8 +389,8 @@ final class LocalMusicLibrary {
                     folderID: id
                 )
                 switch added {
-                case .added:
-                    result.added += 1
+                case .added(let songID):
+                    result.addedIDs.append(songID)
                 case .duplicate:
                     result.duplicates += 1
                     skipped.append(candidate.path)
@@ -403,12 +406,13 @@ final class LocalMusicLibrary {
         if var scanned = updated.folder(id) {
             scanned.lastScan = Date()
             // Removing missing songs above may have cleared the list; paths no longer present are dropped.
-            let present = Set(paths)
+            let pending = scan.placeholders.compactMap { MusicFolderScan.relativePath(of: $0, in: directory) }
+            let present = Set(paths + pending)
             scanned.skipped = scanned.skipped.filter(present.contains) + skipped
             updated.updateFolder(scanned)
         }
         // A rescan that changed no songs only records when it ran, which needn't be written now.
-        let changedSongs = !missing.isEmpty || result.added > 0 || result.moved > 0
+        let changedSongs = !missing.isEmpty || !result.addedIDs.isEmpty || result.moved > 0
         save(updated, changedSongs ? .now : .later)
         result.removed = missing
         return result
@@ -421,8 +425,10 @@ final class LocalMusicLibrary {
     }
 
     /// Copies a file into MeloRoam's folder. App-owned temporary copies (from the Files picker or
-    /// another app's "Open in") are moved instead, and are never left behind.
-    func importFile(_ source: URL, originalFilename overrideFilename: String? = nil) async throws -> MusicImportResult {
+    /// another app's "Open in") are moved. The picker can retain a failed copy for retry.
+    func importFile(
+        _ source: URL, originalFilename overrideFilename: String? = nil, retainOnFailure: Bool = false
+    ) async throws -> MusicImportResult {
         let access = source.startAccessingSecurityScopedResource()
         defer { if access { source.stopAccessingSecurityScopedResource() } }
         let resolvedSource = MusicFolderScan.placeholderTarget(source) ?? source
@@ -434,19 +440,27 @@ final class LocalMusicLibrary {
             return try await addExistingFile(resolvedSource)
         }
         let temporary = Self.isAppOwnedTemporary(resolvedSource)
-        defer { if temporary { try? FileManager.default.removeItem(at: resolvedSource) } }
+        var completed = false
+        defer {
+            if temporary && (completed || !retainOnFailure) { try? FileManager.default.removeItem(at: resolvedSource) }
+        }
         let id = UUID().uuidString
         let displayFilename = overrideFilename ?? resolvedSource.lastPathComponent
         let ext = resolvedSource.pathExtension.lowercased()
         let filename = ext.isEmpty ? id : "\(id).\(ext)"
         let destination = root.appendingPathComponent(filename)
         var committed = false
-        defer { if !committed { try? FileManager.default.removeItem(at: destination) } }
         // File providers (including iCloud Drive) may need time to materialize cloud files;
         // keep that work off the UI thread.
         let moved = await Task.detached(priority: .userInitiated) {
             temporary && (try? FileManager.default.moveItem(at: resolvedSource, to: destination)) != nil
         }.value
+        defer {
+            if moved && !completed && retainOnFailure {
+                try? FileManager.default.moveItem(at: destination, to: resolvedSource)
+            }
+            if !committed { try? FileManager.default.removeItem(at: destination) }
+        }
         if !moved {
             let isDirectory = (try? resolvedSource.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
             if isDirectory {
@@ -473,30 +487,19 @@ final class LocalMusicLibrary {
         }
         let result = try await addTrack(
             id: id, file: destination, filename: filename, originalFilename: displayFilename)
+        completed = true
         if case .added = result { committed = true }
         return result
     }
 
     /// Indexes an audio file the user placed in MeloRoam's folder, where it is, without copying it.
-    /// A byte-identical copy of a song already in the library is deleted: its contents are kept.
+    /// Discovery can report duplicates, but never deletes the user's files.
     func addExistingFile(_ url: URL) async throws -> MusicImportResult {
         guard let filename = MusicFolderScan.relativePath(of: url, in: root),
             !index.tracks.contains(where: { $0.folderID == nil && $0.filename == filename })
         else { throw LocalLibraryError.unsupported(url.lastPathComponent) }
-        let fingerprint = try await Self.fingerprint(url)
-        if let original = track(matching: fingerprint) {
-            // Only delete when the kept copy is MeloRoam's own and still on disk. A copy that only
-            // exists in a linked folder would be lost if that folder were unlinked.
-            if original.folderID == nil,
-                FileManager.default.fileExists(atPath: root.appendingPathComponent(original.filename).path)
-            {
-                try FileManager.default.removeItem(at: url)
-            }
-            return .duplicate(of: original.id)
-        }
         return try await addTrack(
-            id: UUID().uuidString, file: url, filename: filename, originalFilename: url.lastPathComponent,
-            fingerprint: fingerprint)
+            id: UUID().uuidString, file: url, filename: filename, originalFilename: url.lastPathComponent)
     }
 
     private func addTrack(
@@ -504,24 +507,33 @@ final class LocalMusicLibrary {
         folderID: String? = nil
     ) async throws -> MusicImportResult {
         let artworkName = id + ".artwork"
-        var committed = false
-        defer { if !committed { try? FileManager.default.removeItem(at: artworkFile(artworkName)) } }
         let fingerprint: FileFingerprint
         if let known { fingerprint = known } else { fingerprint = try await Self.fingerprint(file) }
-        if let existing = track(matching: fingerprint) { return .duplicate(of: existing.id) }
+        try Task.checkCancellation()
+        if let existing = try await verifiedMatch(for: fingerprint) { return .duplicate(of: existing.id) }
+        try Task.checkCancellation()
         let asset = AVURLAsset(url: file)
         let audioTracks = try await asset.loadTracks(withMediaType: .audio)
         guard try await asset.load(.isPlayable), !audioTracks.isEmpty else {
             throw LocalLibraryError.unsupported(originalFilename)
         }
-        guard
-            FeatureAccessPolicy.canCommitNewTrack(
-                existingTrackCount: index.tracks.count, status: currentEntitlementStatus)
-        else {
-            return .quotaReached
+        func rejection() -> MusicImportResult? {
+            if let existing = track(matching: fingerprint), url(for: existing) != nil {
+                return .duplicate(of: existing.id)
+            }
+            guard
+                FeatureAccessPolicy.canCommitNewTrack(
+                    existingTrackCount: index.tracks.count, status: currentEntitlementStatus)
+            else { return .quotaReached }
+            return nil
         }
+        if let result = rejection() { return result }
         let (metadata, artworkData) = try await LocalMetadataReader.readWithArtwork(
             file, asset: asset, audioTracks: audioTracks, includeMetadata: true, includeArtwork: true)
+        try Task.checkCancellation()
+        // Another importer can commit while metadata is loading. Keep this final check,
+        // atomic artwork write and index update together on the main actor without yielding.
+        if let result = rejection() { return result }
         var artworkFilename: String?
         if let artworkData {
             try artworkData.write(to: artworkFile(artworkName), options: .atomic)
@@ -538,8 +550,24 @@ final class LocalMusicLibrary {
         var updated = index
         updated.append(entry)
         save(updated, .batched)
-        committed = true
         return .added(id)
+    }
+
+    /// A stale index entry must not claim a different file after an in-place replacement.
+    private func verifiedMatch(for fingerprint: FileFingerprint) async throws -> LocalTrack? {
+        while let existing = track(matching: fingerprint) {
+            guard let original = url(for: existing) else { return nil }
+            let actual = try await Self.fingerprint(original)
+            try Task.checkCancellation()
+            guard let current = track(existing.id), current.filename == existing.filename,
+                current.fingerprint == existing.fingerprint
+            else { continue }
+            if actual.sha256 == fingerprint.sha256 && actual.size == fingerprint.size { return current }
+            var updated = index
+            updated.setFingerprint(actual, for: current.id)
+            save(updated, .batched)
+        }
+        return nil
     }
 
     private static func fingerprintKey(_ fingerprint: FileFingerprint) -> String {
@@ -591,13 +619,10 @@ final class LocalMusicLibrary {
     }
 
     /// Drops songs whose files were deleted from MeloRoam's folder (for example in the Files app).
-    func removeMissingFiles() async throws -> [LocalTrack] {
-        // Never treat an unreadable folder as an empty one.
-        guard FileManager.default.fileExists(atPath: root.path) else { return [] }
-        // Linked folders are checked by their own scans.
+    func removeMissingFiles(after scan: MusicFolderScan) async -> [LocalTrack] {
         let tracks = index.tracks(inFolder: nil), root = root
         let missing = await Task.detached(priority: .userInitiated) {
-            tracks.filter { !FileManager.default.fileExists(atPath: root.appendingPathComponent($0.filename).path) }
+            scan.missingTracks(in: root, among: tracks)
         }.value
         // Songs removed while the files were checked are already gone.
         let current = missing.filter { track($0.id) != nil }
@@ -617,6 +642,7 @@ final class LocalMusicLibrary {
         var updates: [String: FileFingerprint?] = [:]
         var failures: [String] = []
         for track in missing {
+            try Task.checkCancellation()
             guard let url = url(for: track),
                 track.folderID == nil || FileManager.default.fileExists(atPath: url.path)
             else { continue }
@@ -671,7 +697,7 @@ final class LocalMusicLibrary {
     }
 
     /// Files the system hands MeloRoam as private copies: the picker's and "Open in" inboxes.
-    private nonisolated static func isAppOwnedTemporary(_ url: URL) -> Bool {
+    nonisolated static func isAppOwnedTemporary(_ url: URL) -> Bool {
         var roots = [FileManager.default.temporaryDirectory]
         if let documents = try? FileManager.default.url(
             for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false)
@@ -818,6 +844,45 @@ final class LocalMusicLibrary {
         return try? await LocalMetadataReader.readWithArtwork(
             fileURL, includeMetadata: false, includeArtwork: true
         ).artwork
+    }
+
+    /// Verify against the reviewed pair while holding coordinated access through deletion.
+    /// Linked copies are only hidden, so both URLs need read access in that case.
+    func removeReviewedCopy(_ copy: LocalTrack, keeping original: LocalTrack) async throws {
+        guard let keptURL = url(for: original), let copyURL = url(for: copy),
+            let keptHash = original.fingerprint, let copyHash = copy.fingerprint,
+            track(original.id)?.filename == original.filename, track(copy.id)?.filename == copy.filename
+        else { throw LocalLibraryError.missing }
+        let deleteFile = copy.folderID == nil
+        if deleteFile {
+            try await Task.detached(priority: .userInitiated) {
+                var error: NSError?
+                var result: Result<Void, Error>?
+                NSFileCoordinator().coordinate(
+                    readingItemAt: keptURL, options: [], writingItemAt: copyURL, options: .forDeleting,
+                    error: &error
+                ) { kept, other in
+                    result = Result {
+                        try FileFingerprint.verifyPair(
+                            keeping: kept, expectedOriginal: keptHash, removing: other, expectedCopy: copyHash)
+                        try FileManager.default.removeItem(at: other)
+                    }
+                }
+                if let error { throw error }
+                guard let result else { throw CocoaError(.fileReadUnknown) }
+                try result.get()
+            }.value
+        } else {
+            guard try await Self.fingerprint(keptURL) == keptHash, try await Self.fingerprint(copyURL) == copyHash
+            else { throw CocoaError(.fileReadCorruptFile) }
+        }
+        guard track(copy.id)?.filename == copy.filename, track(original.id)?.filename == original.filename else {
+            throw LocalLibraryError.missing
+        }
+        var updated = index
+        if deleteFile { updated.remove(copy.id) } else { updated.hide(copy.id) }
+        save(updated)
+        deleteArtwork(of: [copy])
     }
 
     /// Deletes an imported copy. A linked song is only hidden: its file stays in the folder.

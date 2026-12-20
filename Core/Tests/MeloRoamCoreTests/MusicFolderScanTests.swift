@@ -91,3 +91,54 @@ final class MusicFolderScanTests: XCTestCase {
         try body(root)
     }
 }
+
+extension MusicFolderScanTests {
+    func testMixedFolderKeepsCloudRelationshipsAndDefersRemovalOnErrors() throws {
+        try withFolder { root in
+            try Data().write(to: root.appendingPathComponent("local.mp3"))
+            try Data().write(to: root.appendingPathComponent(".cloud.mp3.icloud"))
+            let tracks = ["local", "cloud", "gone"].map {
+                LocalTrack(id: $0, filename: $0 + ".mp3", title: $0, artist: nil, album: nil, folderID: "f")
+            }
+            let scan = try MusicFolderScan.scan(root)
+            XCTAssertEqual(scan.placeholders.map(\.lastPathComponent), ["cloud.mp3"])
+            let missing = Set(scan.missingTracks(in: root, among: tracks).map(\.id))
+            XCTAssertEqual(missing, ["gone"])
+            var list = PlaylistCollection()
+            let mix = list.create(name: "Test", songIDs: tracks.map(\.id))
+            var recent = RecentlyPlayedHistory()
+            recent.recordPlay(trackID: "cloud")
+            list.removeSongs(missing)
+            recent.removeTracks(missing)
+            XCTAssertEqual(list.playlist(mix.id)?.songIDs, ["local", "cloud"])
+            XCTAssertEqual(recent.entries.first?.trackID, "cloud")
+            let partial = MusicFolderScan(files: scan.files, warnings: ["provider unavailable"])
+            XCTAssertTrue(partial.missingTracks(in: root, among: tracks).isEmpty)
+        }
+    }
+
+    func testReviewRejectsReplacedKeptOrRemovedFilesEvenWithSameStamp() throws {
+        try withFolder { root in
+            let a = root.appendingPathComponent("a.mp3"), b = root.appendingPathComponent("b.mp3")
+            let original = Data("original".utf8)
+            try original.write(to: a)
+            try original.write(to: b)
+            let first = try FileFingerprint.read(a), second = try FileFingerprint.read(b)
+            func verify() throws {
+                try FileFingerprint.verifyPair(keeping: a, expectedOriginal: first, removing: b, expectedCopy: second)
+            }
+            try verify()
+            let changed = Data("replaced".utf8)
+            try changed.write(to: a)
+            try FileManager.default.setAttributes([.modificationDate: first.modified], ofItemAtPath: a.path)
+            _ = try MusicFolderScan.scan(root)
+            XCTAssertThrowsError(try verify())
+            XCTAssertEqual(try Data(contentsOf: a), changed)
+            XCTAssertEqual(try Data(contentsOf: b), original)
+            try original.write(to: a)
+            try FileManager.default.setAttributes([.modificationDate: first.modified], ofItemAtPath: a.path)
+            try changed.write(to: b)
+            XCTAssertThrowsError(try verify())
+        }
+    }
+}

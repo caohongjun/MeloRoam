@@ -13,8 +13,11 @@ struct PlaylistDetailView: View {
     @State private var renaming: Playlist?
     @State private var confirmingDelete = false
     @State private var addingSongs = false
+    @State private var query = ""
+    @State private var managing = false
+    @State private var exporting = false
+    @State private var document: M3UDocument?
     @State private var showingInfo = false
-    @State private var draggingSongID: String?
 
     private var playlist: Playlist? { store.playlist(playlistID) }
 
@@ -31,6 +34,8 @@ struct PlaylistDetailView: View {
 
     private func content(_ playlist: Playlist, entries: [PlaylistEntry]) -> some View {
         let songs = entries.map(\.song)
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let matches = term.isEmpty ? entries : entries.filter { $0.matches(term) }
         return ScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.gutterXL) {
                 header(playlist, songs: songs)
@@ -38,7 +43,35 @@ struct PlaylistDetailView: View {
                 if entries.isEmpty {
                     emptyPlaylist(playlist)
                 } else {
-                    trackList(playlist, entries: entries)
+                    HStack {
+                        Image(systemName: "magnifyingglass").foregroundStyle(theme.secondary)
+                        TextField("Search playlist", text: $query).autocorrectionDisabled()
+                        if !query.isEmpty {
+                            Button("Clear", systemImage: "xmark.circle.fill") { query = "" }.labelStyle(.iconOnly)
+                        }
+                    }
+                    .padding(12)
+                    .background(theme.surfaceContainer, in: RoundedRectangle(cornerRadius: 12))
+                    if term.isEmpty {
+                        trackList(playlist, entries: entries)
+                    } else if matches.isEmpty {
+                        ContentUnavailableView.search(text: term)
+                    } else {
+                        CarbonGroupedList(lazy: true) {
+                            ForEach(matches, id: \.song.id) { entry in
+                                SongRow(
+                                    song: entry.song,
+                                    removal: SongRemoval(title: L("Remove from \(playlist.name)")) {
+                                        store.removeFromPlaylist(playlist, songID: entry.song.id)
+                                    }
+                                ) {
+                                    guard let index = entries.firstIndex(of: entry) else { return }
+                                    store.player.playRow(songs, at: index, source: .playlist(playlist.id))
+                                    store.player.expanded = true
+                                }
+                            }
+                        }
+                    }
                 }
             }
             .padding(.horizontal, Theme.Spacing.pageMargin)
@@ -49,6 +82,15 @@ struct PlaylistDetailView: View {
         .scrollIndicators(.never)
         .toolbar(.hidden, for: .navigationBar)
         .pageBackground()
+        .scrollDismissesKeyboard(.interactively)
+        .sheet(isPresented: $managing) { ManageSongs(songs: matches.map(\.song), playlist: playlist) }
+        .fileExporter(
+            isPresented: $exporting, document: document, contentType: M3UDocument.readableContentTypes[0],
+            defaultFilename: playlist.name + ".m3u"
+        ) { result in
+            document = nil
+            if case .failure(let error) = result { store.notice = error.localizedDescription }
+        }
         .sheet(isPresented: $addingSongs) { PlaylistSongPicker(playlist: playlist) }
         .sheet(isPresented: $showingInfo) {
             CollectionInfoView(
@@ -139,9 +181,7 @@ struct PlaylistDetailView: View {
     private func metaLine(_ playlist: Playlist, songs: [Song]) -> String {
         var parts: [String] = []
         if !songs.isEmpty {
-            parts.append(countedSongs(songs.count))
-            let totalSeconds = songs.reduce(0) { $0 + ($1.duration ?? 0) }
-            if totalSeconds > 0 { parts.append(TimeLabel.clock(Double(totalSeconds))) }
+            parts.append(SongSummary.text(songs))
         }
         let updated = playlist.modified.formatted(date: .abbreviated, time: .omitted)
         parts.append(L("Updated \(updated)"))
@@ -151,37 +191,7 @@ struct PlaylistDetailView: View {
     private func trackList(_ playlist: Playlist, entries: [PlaylistEntry]) -> some View {
         let songs = entries.map(\.song)
         return VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
-            CarbonGroupedList {
-                ForEach(Array(entries.enumerated()), id: \.element.song.id) { index, entry in
-                    if index > 0 { Divider().overlay(theme.outlineVariant) }
-                    AlbumTrackRow(
-                        song: entry.song, number: index + 1, showArtist: true,
-                        removal: SongRemoval(title: L("Remove from \(playlist.name)")) {
-                            store.removeFromPlaylist(playlist, at: IndexSet(integer: index), entries: entries)
-                        }
-                    ) {
-                        store.player.playRow(songs, at: index, source: .playlist(playlist.id))
-                        store.player.expanded = true
-                    }
-                    .opacity(draggingSongID == entry.song.id ? 0.5 : 1)
-                    .onDrag {
-                        draggingSongID = entry.song.id
-                        return NSItemProvider(object: entry.song.id as NSString)
-                    }
-                    .onDrop(
-                        of: [UTType.text],
-                        delegate: PlaylistTrackDropDelegate(
-                            targetSongID: entry.song.id,
-                            draggingSongID: $draggingSongID,
-                            entries: entries
-                        ) { from, destination in
-                            withAnimation(Theme.Motion.stateChange) {
-                                store.movePlaylistSongs(playlist, from: from, to: destination, entries: entries)
-                            }
-                        }
-                    )
-                }
-            }
+            PlaylistTrackList(playlist: playlist, entries: entries)
 
             Text(SongSummary.text(songs))
                 .font(Theme.Typography.labelMd)
@@ -193,6 +203,11 @@ struct PlaylistDetailView: View {
 
     private func actions(_ playlist: Playlist, songs: [Song]) -> some View {
         Menu {
+            Button("Select Songs", systemImage: "checkmark.circle") { managing = true }.disabled(songs.isEmpty)
+            Button("Export M3U", systemImage: "square.and.arrow.up") {
+                document = M3UDocument(tracks: songs.compactMap { store.track($0.id) })
+                exporting = true
+            }.disabled(songs.isEmpty)
             Button("Playlist Info", systemImage: "info.circle") { showingInfo = true }
             Button("Add Songs", systemImage: "plus") { addingSongs = true }
             Button("Import Music", systemImage: "square.and.arrow.down") {
@@ -249,20 +264,96 @@ struct PlaylistDetailView: View {
     }
 }
 
-/// Reorders playlist songs live when dragging a row over another row.
-struct PlaylistTrackDropDelegate: DropDelegate {
-    let targetSongID: String
-    @Binding var draggingSongID: String?
+/// The home and detail pages share the same visible rows and drag transaction.
+struct PlaylistTrackList: View {
+    @Environment(\.appTheme) private var theme
+    @Environment(AppStore.self) private var store
+    let playlist: Playlist
     let entries: [PlaylistEntry]
-    let onMove: (IndexSet, Int) -> Void
+    var previewLimit: Int? = nil
+    @State private var drag: PlaylistDrag?
+
+    var body: some View {
+        let preview = drag?.entryCount == entries.count ? drag?.preview : nil
+        let rows = PlaylistRows(entries: entries, preview: preview)
+        CarbonGroupedList(lazy: true) {
+            ForEach(rows.prefix(previewLimit ?? entries.count).enumerated(), id: \.element.song.id) { index, entry in
+                VStack(spacing: 0) {
+                    if index > 0 { Divider().overlay(theme.outlineVariant) }
+                    AlbumTrackRow(
+                        song: entry.song, number: index + 1, showArtist: true,
+                        removal: SongRemoval(title: L("Remove from \(playlist.name)")) {
+                            store.removeFromPlaylist(playlist, songID: entry.song.id)
+                        }
+                    ) {
+                        store.player.playRow(entries.map(\.song), at: index, source: .playlist(playlist.id))
+                        store.player.expanded = true
+                    }
+                }
+                .opacity(preview?.target == index ? 0.5 : 1)
+                .onDrag {
+                    let session = PlaylistDrag(entryCount: entries.count, preview: .init(source: index))
+                    drag = session
+                    let provider = PlaylistDragProvider(object: entry.song.id as NSString)
+                    provider.onEnd = {
+                        Task { @MainActor in
+                            if drag?.id == session.id { drag = nil }
+                        }
+                    }
+                    return provider
+                }
+                .onDrop(
+                    of: [UTType.text],
+                    delegate: PlaylistTrackDropDelegate(index: index, drag: $drag) { move, destination in
+                        guard store.playlist(playlist.id)?.songIDs == playlist.songIDs else { return }
+                        store.movePlaylistSongs(playlist, from: [move.source], to: destination, entries: entries)
+                    }
+                )
+            }
+        }
+        .onChange(of: playlist.songIDs) { drag = nil }
+        .onChange(of: entries.count) { drag = nil }
+        .onDisappear { drag = nil }
+    }
+}
+
+/// SwiftUI may read row identities off the main thread during a drag. Resolve them
+/// using only this immutable snapshot, without capturing the view or its state.
+private struct PlaylistRows: RandomAccessCollection, Sendable {
+    let entries: [PlaylistEntry]
+    let preview: PlaylistReorderPreview?
+
+    var startIndex: Int { entries.startIndex }
+    var endIndex: Int { entries.endIndex }
+
+    subscript(index: Int) -> PlaylistEntry {
+        entries[preview?.originalIndex(at: index) ?? index]
+    }
+}
+
+private struct PlaylistDrag {
+    let id = UUID()
+    let entryCount: Int
+    var preview: PlaylistReorderPreview
+}
+
+/// On iOS 26 a cancelled drag has no performDrop callback. The provider is released
+/// when the system ends that drag, including when dropped outside the playlist.
+final class PlaylistDragProvider: NSItemProvider, @unchecked Sendable {
+    var onEnd: (@Sendable () -> Void)?
+    deinit { onEnd?() }
+}
+
+private struct PlaylistTrackDropDelegate: DropDelegate {
+    let index: Int
+    @Binding var drag: PlaylistDrag?
+    let onMove: (PlaylistReorderPreview, Int) -> Void
+
+    func validateDrop(info: DropInfo) -> Bool { drag != nil }
 
     func dropEntered(info: DropInfo) {
-        guard let draggingSongID, draggingSongID != targetSongID,
-            let fromIndex = entries.firstIndex(where: { $0.song.id == draggingSongID }),
-            let toIndex = entries.firstIndex(where: { $0.song.id == targetSongID })
-        else { return }
-        let destination = toIndex > fromIndex ? toIndex + 1 : toIndex
-        onMove(IndexSet(integer: fromIndex), destination)
+        guard let current = drag?.preview, current.target != index else { return }
+        withAnimation(Theme.Motion.stateChange) { drag?.preview.target = index }
     }
 
     func dropUpdated(info: DropInfo) -> DropProposal? {
@@ -270,7 +361,9 @@ struct PlaylistTrackDropDelegate: DropDelegate {
     }
 
     func performDrop(info: DropInfo) -> Bool {
-        draggingSongID = nil
+        guard let preview = drag?.preview else { return false }
+        drag = nil
+        if let destination = preview.destination { onMove(preview, destination) }
         return true
     }
 }
@@ -284,63 +377,35 @@ struct PlaylistSongPicker: View {
     @State private var query = ""
     @State private var selected: [String] = []
 
-    private var existingSongIDs: Set<String> {
-        Set((store.playlist(playlist.id) ?? playlist).songIDs)
-    }
-
-    private var results: [Song] {
-        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !term.isEmpty else { return store.songs }
-        return store.songs.filter {
-            $0.title.localizedStandardContains(term) || $0.artistName.localizedStandardContains(term)
-                || ($0.album?.localizedStandardContains(term) ?? false)
-        }
-    }
-
-    private var selectableResultIDs: [String] {
-        results.map(\.id).filter { !existingSongIDs.contains($0) }
-    }
-
-    private var allSelectableSelected: Bool {
-        !selectableResultIDs.isEmpty && selectableResultIDs.allSatisfy { selected.contains($0) }
-    }
-
-    private func toggleSelectAll() {
-        if allSelectableSelected {
-            let toRemove = Set(selectableResultIDs)
-            selected.removeAll { toRemove.contains($0) }
-        } else {
-            let existing = Set(selected)
-            selected.append(contentsOf: selectableResultIDs.filter { !existing.contains($0) })
-        }
-    }
-
     var body: some View {
+        let results = PlaylistPickerResults(
+            songs: store.songs, query: query, existingIDs: (store.playlist(playlist.id) ?? playlist).songIDs,
+            selection: selected)
         NavigationStack {
             Group {
                 if store.songs.isEmpty {
                     ContentUnavailableView(
                         "No songs yet", systemImage: "music.note",
                         description: Text("Import music in Settings, then add it here."))
-                } else if results.isEmpty {
+                } else if results.songs.isEmpty {
                     ContentUnavailableView.search(text: query)
                 } else {
                     List {
-                        if !selectableResultIDs.isEmpty {
+                        if !results.selectableIDs.isEmpty {
                             HStack {
                                 Spacer()
                                 Button {
-                                    toggleSelectAll()
+                                    results.toggleAll(in: &selected)
                                 } label: {
                                     HStack(spacing: 6) {
                                         Text(
-                                            allSelectableSelected
+                                            results.allSelected
                                                 ? L("Deselect All")
                                                 : L("Select All")
                                         )
                                         .font(.subheadline.weight(.medium))
                                         Image(
-                                            systemName: allSelectableSelected
+                                            systemName: results.allSelected
                                                 ? "checkmark.circle.fill" : "circle"
                                         )
                                         .font(.title3)
@@ -351,7 +416,11 @@ struct PlaylistSongPicker: View {
                             }
                             .listRowBackground(Color.clear)
                         }
-                        ForEach(results) { song in row(song) }
+                        ForEach(results.songs) { song in
+                            row(
+                                song, alreadyAdded: results.existing.contains(song.id),
+                                isSelected: results.selected.contains(song.id))
+                        }
                     }
                     .scrollIndicators(.never)
                     .listStyle(.plain)
@@ -365,8 +434,7 @@ struct PlaylistSongPicker: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(selected.isEmpty ? L("Add") : L("Add \(selected.count)")) {
-                        let byID = Dictionary(store.songs.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-                        store.addToPlaylist(selected.compactMap { byID[$0] }, playlist)
+                        store.addToPlaylist(songIDs: selected, playlist)
                         dismiss()
                     }
                     .disabled(selected.isEmpty)
@@ -375,9 +443,7 @@ struct PlaylistSongPicker: View {
         }
     }
 
-    private func row(_ song: Song) -> some View {
-        let alreadyAdded = existingSongIDs.contains(song.id)
-        let isSelected = selected.contains(song.id)
+    private func row(_ song: Song, alreadyAdded: Bool, isSelected: Bool) -> some View {
         return Button {
             guard !alreadyAdded else { return }
             if isSelected { selected.removeAll { $0 == song.id } } else { selected.append(song.id) }

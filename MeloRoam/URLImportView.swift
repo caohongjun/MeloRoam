@@ -8,12 +8,6 @@ struct URLImportView: View {
     @State private var viewModel = URLImportViewModel()
     @FocusState private var isURLFieldFocused: Bool
 
-    private var remainingFreeSlots: Int? {
-        FeatureAccessPolicy.remainingTrackSlots(
-            existingTrackCount: store.currentTrackCount,
-            status: store.pro.status
-        )
-    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -27,6 +21,8 @@ struct URLImportView: View {
                     switch viewModel.phase {
                     case .completed(let result):
                         completedContent(result)
+                    case .batchCompleted(let cancelled):
+                        batchSummary(cancelled: cancelled)
                     default:
                         inputAndStatusContent
                     }
@@ -36,6 +32,7 @@ struct URLImportView: View {
                 .padding(.bottom, Theme.Spacing.section)
             }
             .scrollIndicators(.never)
+            .scrollDismissesKeyboard(.interactively)
 
             bottomBar
                 .padding(.horizontal, Theme.Spacing.pageMargin)
@@ -91,18 +88,29 @@ struct URLImportView: View {
                 .padding(.top, Theme.Spacing.gutterSM)
 
                 VStack(spacing: Theme.Spacing.gutterXS) {
-                    Text("Direct Audio Link")
-                        .font(Theme.Typography.headlineMd)
-                        .foregroundStyle(theme.onSurface)
-                    Text("Paste an HTTPS link to an audio file to download and import it offline.")
-                        .font(Theme.Typography.bodyMd)
-                        .foregroundStyle(theme.onSurfaceVariant)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: 310)
+                    if viewModel.isWorking {
+                        if viewModel.batch.links.count > 1 {
+                            Text(L("Importing \(viewModel.batch.processed + 1) of \(viewModel.batch.links.count)…"))
+                                .font(Theme.Typography.headlineMd)
+                                .foregroundStyle(theme.onSurface)
+                        }
+                        Text("Keep this screen open while downloading.")
+                    } else {
+                        Text("Direct Audio Links")
+                            .font(Theme.Typography.headlineMd)
+                            .foregroundStyle(theme.onSurface)
+                        Text("Paste HTTPS audio links or Dropbox file links, one per line.")
+                    }
                 }
+                .font(Theme.Typography.bodyMd)
+                .foregroundStyle(theme.onSurfaceVariant)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 310)
             }
 
-            urlInputCard
+            if !viewModel.isWorking {
+                urlInputCard
+            }
 
             switch viewModel.phase {
             case .downloading(let filename, let receivedBytes, let totalBytes):
@@ -113,7 +121,7 @@ struct URLImportView: View {
                 errorCard(message: message)
             case .idle:
                 idleFooter
-            case .completed:
+            case .completed, .batchCompleted:
                 EmptyView()
             }
         }
@@ -123,7 +131,7 @@ struct URLImportView: View {
         CarbonCard(padding: Theme.Spacing.gutterLG, cornerRadius: Theme.Radius.xl) {
             VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
                 HStack {
-                    Text("Audio URL")
+                    Text("Audio URLs")
                         .font(Theme.Typography.labelMd)
                         .foregroundStyle(theme.onSurfaceVariant)
                     Spacer()
@@ -143,37 +151,33 @@ struct URLImportView: View {
                         .overlay(Capsule().strokeBorder(theme.accent.opacity(0.30), lineWidth: 1))
                     }
                     .buttonStyle(.plain)
-                    .disabled(viewModel.isWorking)
                 }
 
-                HStack(spacing: Theme.Spacing.gutterSM) {
+                HStack(alignment: .top, spacing: Theme.Spacing.gutterSM) {
                     TextField(
                         "https://example.com/song.mp3",
-                        text: $viewModel.urlInput
+                        text: $viewModel.urlInput,
+                        axis: .vertical
                     )
+                    .lineLimit(4...8)
+                    .accessibilityLabel("Audio URLs")
                     .font(Theme.Typography.bodyMd)
                     .foregroundStyle(theme.onSurface)
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .submitLabel(.go)
                     .focused($isURLFieldFocused)
-                    .disabled(viewModel.isWorking)
-                    .onSubmit {
-                        isURLFieldFocused = false
-                        viewModel.startImport(store: store)
-                    }
 
-                    if !viewModel.urlInput.isEmpty && !viewModel.isWorking {
+                    if !viewModel.urlInput.isEmpty {
                         Button {
-                            viewModel.clearInput()
+                            viewModel.urlInput = ""
                         } label: {
                             Image(systemName: "xmark.circle.fill")
                                 .font(.system(size: 16))
                                 .foregroundStyle(theme.onSurfaceVariant)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Clear URL")
+                        .accessibilityLabel("Clear URLs")
                     }
                 }
                 .padding(.horizontal, Theme.Spacing.gutterMD)
@@ -287,7 +291,9 @@ struct URLImportView: View {
     }
 
     private func errorCard(message: String) -> some View {
-        CarbonCard(padding: Theme.Spacing.gutterLG, cornerRadius: Theme.Radius.xl, borderColor: Theme.error.opacity(0.4)) {
+        CarbonCard(
+            padding: Theme.Spacing.gutterLG, cornerRadius: Theme.Radius.xl, borderColor: Theme.error.opacity(0.4)
+        ) {
             HStack(alignment: .top, spacing: Theme.Spacing.gutterMD) {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .font(.system(size: 18, weight: .semibold))
@@ -308,7 +314,7 @@ struct URLImportView: View {
 
     @ViewBuilder
     private var idleFooter: some View {
-        if let remaining = remainingFreeSlots, remaining <= 0 {
+        if let remaining = store.remainingFreeSlots, remaining <= 0 {
             let maxTracks = FeatureAccessPolicy.maxFreeTracks
             quotaBanner(
                 message: L("Free limit of \(maxTracks) songs reached. Upgrade to Pro to import more music.")
@@ -408,28 +414,89 @@ struct URLImportView: View {
         }
     }
 
+    private func batchSummary(cancelled: Bool) -> some View {
+        let batch = viewModel.batch
+        let failures = batch.failures.count
+        let title: LocalizedStringKey =
+            cancelled
+            ? "Import Cancelled" : (failures == batch.links.count ? "Import Failed" : "Import Complete")
+        return VStack(spacing: Theme.Spacing.gutterLG) {
+            Image(systemName: batch.added > 0 ? "checkmark.circle" : "exclamationmark.circle")
+                .font(.system(size: 56, weight: .medium))
+                .foregroundStyle(batch.added > 0 ? theme.accent : Theme.warning)
+            Text(title)
+                .font(Theme.Typography.headlineMd)
+                .foregroundStyle(theme.onSurface)
+
+            VStack(spacing: Theme.Spacing.gutterSM) {
+                Text(
+                    batch.added > 0
+                        ? L("\(countedSongs(batch.added)) added to your library.")
+                        : L("No new songs were added to your library."))
+                if batch.duplicates > 0 {
+                    Text(batch.duplicates == 1 ? L("1 duplicate skipped") : L("\(batch.duplicates) duplicates skipped"))
+                }
+                if failures > 0 {
+                    Text(failures == 1 ? L("1 failed") : L("\(failures) failed"))
+                        .foregroundStyle(Theme.error)
+                }
+                if batch.links.count > batch.processed {
+                    Text(L("Remaining links: \(batch.links.count - batch.processed)"))
+                }
+            }
+            .font(Theme.Typography.bodyMd)
+            .foregroundStyle(theme.onSurfaceVariant)
+            .multilineTextAlignment(.center)
+
+            if batch.quotaReached {
+                let limit = FeatureAccessPolicy.maxFreeTracks
+                quotaBanner(
+                    message: L("Some songs weren’t added because the free limit of \(limit) songs was reached."))
+            }
+
+            LazyVStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
+                ForEach(batch.failures, id: \.link.line) { failure in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(L("Line \(failure.link.line)"))
+                            .font(Theme.Typography.labelMd)
+                            .foregroundStyle(Theme.error)
+                        Text(failure.reason)
+                            .font(Theme.Typography.bodyMd)
+                            .foregroundStyle(theme.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+    }
+
     // MARK: - Bottom Bar
 
     @ViewBuilder
     private var bottomBar: some View {
         switch viewModel.phase {
-        case .idle:
-            Button {
-                isURLFieldFocused = false
-                viewModel.startImport(store: store)
-            } label: {
-                Text("Download & Import")
-                    .font(Theme.Typography.titleMd)
-                    .foregroundStyle(theme.inverseOnSurface)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 15)
-                    .background(Capsule().fill(theme.accent))
+        case .idle, .failed:
+            VStack(spacing: 0) {
+                ImportAllowanceLabel(selected: URLImportBatch(viewModel.urlInput).links.count)
+                Button {
+                    isURLFieldFocused = false
+                    viewModel.startImport(store: store)
+                } label: {
+                    Text(viewModel.isRetry ? "Try Again" : "Download & Import")
+                        .font(Theme.Typography.titleMd)
+                        .foregroundStyle(theme.inverseOnSurface)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 15)
+                        .background(Capsule().fill(theme.accent))
+                }
+                .buttonStyle(.plain)
+                .disabled(!viewModel.canStart || store.libraryBusy)
+                .opacity((!viewModel.canStart || store.libraryBusy) ? 0.5 : 1)
             }
-            .buttonStyle(.plain)
-            .disabled(!viewModel.canStart || store.libraryBusy)
-            .opacity((!viewModel.canStart || store.libraryBusy) ? 0.5 : 1)
 
-        case .downloading:
+        case .importing where viewModel.batch.processed + 1 == viewModel.batch.links.count:
+            EmptyView()
+
+        case .downloading, .importing:
             Button {
                 viewModel.cancel()
             } label: {
@@ -443,54 +510,32 @@ struct URLImportView: View {
             }
             .buttonStyle(.plain)
 
-        case .importing:
-            EmptyView()
+        case .completed(let result):
+            completionActions(added: result.outcome == .added, hasRemaining: result.outcome == .quotaReached)
+        case .batchCompleted:
+            let batch = viewModel.batch
+            completionActions(added: batch.added > 0, hasRemaining: batch.added + batch.duplicates < batch.links.count)
+        }
+    }
 
-        case .failed:
+    private func completionActions(added: Bool, hasRemaining: Bool) -> some View {
+        VStack(spacing: Theme.Spacing.gutterSM) {
+            if added {
+                ViewImportedSongsButton(songIDs: viewModel.importedSongIDs)
+            }
+
             Button {
-                isURLFieldFocused = false
-                viewModel.retry(store: store)
+                viewModel.resetForAnother(remainingOnly: hasRemaining)
             } label: {
-                Text("Try Again")
+                Text(hasRemaining ? "Review Remaining Links" : "Import Another")
                     .font(Theme.Typography.titleMd)
-                    .foregroundStyle(theme.inverseOnSurface)
+                    .foregroundStyle(theme.onSurface)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 15)
-                    .background(Capsule().fill(theme.accent))
+                    .background(Capsule().fill(theme.surfaceContainer))
+                    .overlay(Capsule().strokeBorder(theme.outlineVariant, lineWidth: 1))
             }
             .buttonStyle(.plain)
-            .disabled(store.libraryBusy)
-
-        case .completed(let result):
-            VStack(spacing: Theme.Spacing.gutterSM) {
-                if result.outcome == .added {
-                    Button {
-                        dismiss()
-                        store.pageRequest = .songs
-                    } label: {
-                        Text("View in Library")
-                            .font(Theme.Typography.titleMd)
-                            .foregroundStyle(theme.inverseOnSurface)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 15)
-                            .background(Capsule().fill(theme.accent))
-                    }
-                    .buttonStyle(.plain)
-                }
-
-                Button {
-                    viewModel.resetForAnother()
-                } label: {
-                    Text("Import Another")
-                        .font(Theme.Typography.titleMd)
-                        .foregroundStyle(theme.onSurface)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 15)
-                        .background(Capsule().fill(theme.surfaceContainer))
-                        .overlay(Capsule().strokeBorder(theme.outlineVariant, lineWidth: 1))
-                }
-                .buttonStyle(.plain)
-            }
         }
     }
 

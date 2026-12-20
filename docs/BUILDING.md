@@ -24,7 +24,7 @@ Run core tests and format checks:
 
 ```sh
 swift test --package-path Core
-swift format lint --strict --recursive MeloRoam Core/Sources Core/Tests Scripts Package.swift Core/Package.swift
+swift format lint --strict --recursive MeloRoam MeloRoamWidget Core/Sources Core/Tests Scripts Package.swift Core/Package.swift
 ```
 
 Device validation:
@@ -37,6 +37,8 @@ Device validation:
 6. Update a library imported by build 1 or 2 and verify missing embedded artwork, artist/album tags, and lyrics are recovered without reimporting.
 7. Pull down on artist pages and verify the portrait stretches to cover the top edge without a black refresh gap. Check artist rows and pages for local album artwork or unified placeholder.
 8. Open an audio file through Files → Share → MeloRoam and confirm it imports.
+9. Start with an empty library and import two different HTTPS audio links, one per line. Tap **View in Library** and verify that **Songs** shows both tracks. Tap Back once and verify that the Library home appears. Repeat with a new single URL in the populated library.
+10. Repeat the Songs and Back checks after Google Drive, Dropbox, Apple Music, and Wi-Fi imports. For partial successes, verify that retry remains available alongside the option to view added songs. For Files, shared files, and manually linked folders, use **View Songs** in the success alert. Confirm that background rescans stay silent.
 
 Core tests cover FLAC comments, legacy library upgrades, LRC timestamps/offsets, grouping, disc/track ordering, persistence, search, deletion, queue behavior, playback timing, now-playing publication, player dismissal, entitlement policy, and recently played history. UI, file provider, metadata extraction, and audio output checks require a device.
 
@@ -45,6 +47,17 @@ The **Build iOS IPA** GitHub Actions workflow also builds and launches MeloRoam 
 The picker uses the system document picker in copy mode and permits generic files because some providers do not classify audio correctly. AVFoundation validates each selected file before adding it to the library. No iCloud container or custom document-access entitlement is required by this import path.
 
 To compare FLAC extraction against an independent metadata oracle, run the core tests with `MELOROAM_METADATA_FIXTURE` pointing to a FLAC and `MELOROAM_METADATA_EXPECTED` pointing to a JSON TrackMetadata document. The real-file test is skipped when these variables are absent.
+
+## Playback and playlists
+
+For a signed iPhone build, use the same signing team for the app, share extension and `MeloRoamWidget`. The widget bundle ID is `app.hojun.meloroam.Widget`. All three targets use the `group.app.hojun.meloroam` App Group. The app writes the current title, artist and a thumbnail to this group. The widget opens `meloroam://player` and requests a timeline refresh on track changes. Check both widget sizes with an empty queue, then with two different covers. WidgetKit controls refresh timing.
+
+1. Seek into a song, pause and relaunch. Verify that the queue, repeat or shuffle mode and position return silently. Resume and check the player and lock screen. Repeat with a missing file.
+2. In the player menu, test **Sleep Timer** while the device is locked. Test cancellation, then **End of Track** with repeat-one and gapless playback. Drag the last upcoming song into the next position and confirm the current track keeps playing.
+3. In **Playlists**, search inside a playlist, clear the search and compare the original order. Check multi-selection, cancellation, mixed new and existing selections, and removal without file deletion. Export a playlist containing spaces and non-ASCII filenames. Import the UTF-8 M3U or M3U8 under a new name and check the order and unmatched paths.
+4. Check that **Recently added** and **Most Played** work when the manual playlist allowance is exhausted. The listening threshold is the smaller of 30 seconds and half the track. Seeking does not earn listening time. Counts stay on the device.
+5. In **Settings → Playback & Audio**, choose one transition mode. **Standard** is the default. **Gapless** prepares up to 64 consecutive local tracks on a shared timeline. A changed next song, an unavailable source or the end of a batch can require a new timeline. **Fade** uses separate ramps of up to two seconds each, capped at a quarter of the track length.
+6. For gapless validation, split a continuous 48 kHz recording at known frame boundaries, play the parts in sequence and compare the captured samples on both sides of each boundary with the source. Test the built-in speaker and headphones. For **Volume Leveling**, compare two tracks of different RMS levels with the setting on and off. The adjustment only attenuates loud tracks during playback.
 
 ## App icon
 

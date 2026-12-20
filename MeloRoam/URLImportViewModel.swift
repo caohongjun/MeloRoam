@@ -72,7 +72,11 @@ final class StreamingFileDownloader: NSObject, URLSessionDownloadDelegate, @unch
                 self.destinationFilenameHint = filenameHint
                 lock.unlock()
 
-                newTask.resume()
+                if Task.isCancelled {
+                    cancel()
+                } else {
+                    newTask.resume()
+                }
             }
         } onCancel: { [weak self] in
             self?.cancel()
@@ -106,7 +110,12 @@ final class StreamingFileDownloader: NSObject, URLSessionDownloadDelegate, @unch
         lock.unlock()
 
         currentSession?.finishTasksAndInvalidate()
-        pending?.resume(with: result)
+        if let pending {
+            pending.resume(with: result)
+        } else if case .success(let file) = result {
+            // Cancellation may have won the race with the final move to temporary storage.
+            try? FileManager.default.removeItem(at: file.tempURL)
+        }
     }
 
     // MARK: - URLSessionDownloadDelegate
@@ -199,7 +208,8 @@ final class StreamingFileDownloader: NSObject, URLSessionDownloadDelegate, @unch
             try FileManager.default.moveItem(at: location, to: destination)
             let attrs = try? FileManager.default.attributesOfItem(atPath: destination.path)
             let fileSize = (attrs?[.size] as? NSNumber)?.int64Value ?? 0
-            finish(with: .success(DownloadedFileResult(tempURL: destination, response: httpResponse, fileSize: fileSize)))
+            finish(
+                with: .success(DownloadedFileResult(tempURL: destination, response: httpResponse, fileSize: fileSize)))
         } catch {
             try? FileManager.default.removeItem(at: destination)
             finish(with: .failure(DownloadTaskError.missingFile))
@@ -232,16 +242,10 @@ final class StreamingFileDownloader: NSObject, URLSessionDownloadDelegate, @unch
 @Observable
 final class URLImportViewModel {
     struct CompletedResult: Equatable {
-        enum Outcome: Equatable {
-            case added
-            case duplicate
-            case quotaReached
-        }
-
         let filename: String
         let format: String
         let sizeBytes: Int64
-        let outcome: Outcome
+        let outcome: URLImportBatch.Outcome
     }
 
     enum Phase: Equatable {
@@ -249,26 +253,34 @@ final class URLImportViewModel {
         case downloading(filename: String?, receivedBytes: Int64, totalBytes: Int64)
         case importing(filename: String)
         case completed(CompletedResult)
+        case batchCompleted(cancelled: Bool)
         case failed(String)
     }
 
     var urlInput: String = "" {
         didSet {
-            if validationError != nil { validationError = nil }
+            validationError = nil
+            if case .failed = phase { phase = .idle }
         }
     }
     private(set) var validationError: String?
     private(set) var phase: Phase = .idle
+    private(set) var batch = URLImportBatch("")
+    private(set) var importedSongIDs: [String] = []
 
-    @ObservationIgnored private let downloader = StreamingFileDownloader()
     @ObservationIgnored private var activeTask: Task<Void, Never>?
-    @ObservationIgnored private var lastAttemptedURL: URL?
+    @ObservationIgnored private weak var currentDownload: StreamingFileDownloader?
 
     var isWorking: Bool {
         switch phase {
         case .downloading, .importing: true
         default: false
         }
+    }
+
+    var isRetry: Bool {
+        if case .failed = phase { return true }
+        return false
     }
 
     var canStart: Bool {
@@ -280,175 +292,130 @@ final class URLImportViewModel {
             !pasted.isEmpty
         else { return }
         urlInput = pasted
-        validationError = nil
-        if case .failed = phase {
-            phase = .idle
-        }
-    }
-
-    func clearInput() {
-        urlInput = ""
-        validationError = nil
-        if case .failed = phase {
-            phase = .idle
-        }
     }
 
     func startImport(store: AppStore) {
-        guard !isWorking else { return }
-        switch URLImportHelper.validate(urlInput) {
-        case .empty:
+        guard activeTask == nil else { return }
+        importedSongIDs = []
+        batch = URLImportBatch(urlInput)
+        guard batch.next != nil else {
             validationError = L("Enter an HTTPS audio link.")
-        case .httpsRequired:
-            validationError = L("Only HTTPS links are supported.")
-        case .invalidURL:
-            validationError = L("Enter a valid HTTPS link to an audio file.")
-        case .valid(let url):
-            validationError = nil
-            lastAttemptedURL = url
-            beginDownload(url: url, store: store)
+            return
         }
-    }
-
-    func retry(store: AppStore) {
-        guard !isWorking else { return }
-        if let url = lastAttemptedURL {
-            validationError = nil
-            beginDownload(url: url, store: store)
-        } else {
-            startImport(store: store)
+        validationError = nil
+        phase = .downloading(filename: nil, receivedBytes: 0, totalBytes: -1)
+        activeTask = Task {
+            defer { activeTask = nil }
+            await runImport(store: store)
         }
     }
 
     func cancel() {
         activeTask?.cancel()
-        activeTask = nil
-        downloader.cancel()
-        if isWorking {
-            phase = .idle
-        }
     }
 
-    func resetForAnother() {
-        cancel()
-        urlInput = ""
-        validationError = nil
-        lastAttemptedURL = nil
+    func resetForAnother(remainingOnly: Bool = false) {
+        urlInput = remainingOnly ? batch.remainingInput : ""
+        batch = URLImportBatch("")
         phase = .idle
     }
 
-    private func beginDownload(url: URL, store: AppStore) {
+    private func runImport(store: AppStore) async {
+        await store.prepareImportBatch()
+        let multiple = batch.links.count > 1
+        while let link = batch.next, !Task.isCancelled {
+            guard case .valid(let url) = link.validation else {
+                let message =
+                    link.validation == .httpsRequired
+                    ? L("Only HTTPS links are supported.")
+                    : L("Enter a valid HTTPS link to an audio file.")
+                if !multiple {
+                    validationError = message
+                    phase = .idle
+                    return
+                }
+                batch.recordFailure(message)
+                continue
+            }
+
+            if !store.canImportNewTrack {
+                batch.record(.quotaReached)
+                break
+            }
+
+            do {
+                let result = try await downloadAndImport(url: url, store: store)
+                batch.record(result.outcome)
+                if !multiple {
+                    await store.finishImportBatch()
+                    phase = .completed(result)
+                    return
+                }
+            } catch {
+                if Task.isCancelled { break }
+                if !multiple {
+                    phase = .failed(error.localizedDescription)
+                    return
+                }
+                batch.recordFailure(error.localizedDescription)
+            }
+        }
+        await store.finishImportBatch()
+        phase = multiple || batch.quotaReached ? .batchCompleted(cancelled: Task.isCancelled) : .idle
+    }
+
+    private func downloadAndImport(url: URL, store: AppStore) async throws -> CompletedResult {
         let initialName = URLImportHelper.resolveFilename(
             url: url, suggestedFilename: nil, contentDisposition: nil, contentType: nil
         ).displayFilename
         phase = .downloading(filename: initialName, receivedBytes: 0, totalBytes: -1)
 
         var request = URLRequest(url: url)
-        request.httpMethod = "GET"
         request.cachePolicy = .reloadIgnoringLocalCacheData
 
-        activeTask = Task { [weak self] in
-            guard let self else { return }
-            do {
-                let downloaded = try await self.downloader.download(
-                    request: request,
-                    rejectNonAudioContentType: true
-                ) { [weak self] received, total, response in
-                    Task { @MainActor [weak self] in
-                        guard let self, case .downloading = self.phase else { return }
-                        let resolvedName = URLImportHelper.resolveFilename(
-                            url: url,
-                            suggestedFilename: response?.suggestedFilename,
-                            contentDisposition: response?.value(forHTTPHeaderField: "Content-Disposition"),
-                            contentType: response?.value(forHTTPHeaderField: "Content-Type")
-                        ).displayFilename
-                        self.phase = .downloading(
-                            filename: resolvedName,
-                            receivedBytes: received,
-                            totalBytes: total
-                        )
-                    }
-                }
-
-                guard !Task.isCancelled else {
-                    try? FileManager.default.removeItem(at: downloaded.tempURL)
-                    self.phase = .idle
-                    return
-                }
-
-                let resolved = URLImportHelper.resolveFilename(
+        // Each download owns its delegate so late callbacks cannot complete the next request.
+        let downloader = StreamingFileDownloader()
+        currentDownload = downloader
+        let downloaded = try await downloader.download(
+            request: request, rejectNonAudioContentType: true
+        ) { [weak self, weak downloader] received, total, response in
+            Task { @MainActor [weak self, weak downloader] in
+                guard let self, let downloader, self.currentDownload === downloader,
+                    case .downloading = self.phase
+                else { return }
+                let resolvedName = URLImportHelper.resolveFilename(
                     url: url,
-                    suggestedFilename: downloaded.response?.suggestedFilename,
-                    contentDisposition: downloaded.response?.value(forHTTPHeaderField: "Content-Disposition"),
-                    contentType: downloaded.response?.value(forHTTPHeaderField: "Content-Type")
-                )
-
-                self.phase = .importing(filename: resolved.displayFilename)
-
-                // Ensure the temporary file carries the resolved audio extension for AVURLAsset.
-                let importFileURL: URL
-                let currentExt = downloaded.tempURL.pathExtension.lowercased()
-                if !resolved.fileExtension.isEmpty && currentExt != resolved.fileExtension {
-                    let renamed = FileManager.default.temporaryDirectory
-                        .appendingPathComponent("meloroam-url-\(UUID().uuidString).\(resolved.fileExtension)")
-                    if (try? FileManager.default.moveItem(at: downloaded.tempURL, to: renamed)) != nil {
-                        importFileURL = renamed
-                    } else {
-                        importFileURL = downloaded.tempURL
-                    }
-                } else {
-                    importFileURL = downloaded.tempURL
-                }
-
-                defer { try? FileManager.default.removeItem(at: importFileURL) }
-
-                let result = try await store.importDownloadedFile(
-                    at: importFileURL,
-                    originalFilename: resolved.displayFilename
-                )
-
-                let format = resolved.fileExtension.uppercased()
-                switch result {
-                case .added:
-                    self.phase = .completed(
-                        CompletedResult(
-                            filename: resolved.displayFilename,
-                            format: format,
-                            sizeBytes: downloaded.fileSize,
-                            outcome: .added
-                        )
-                    )
-                case .duplicate:
-                    self.phase = .completed(
-                        CompletedResult(
-                            filename: resolved.displayFilename,
-                            format: format,
-                            sizeBytes: downloaded.fileSize,
-                            outcome: .duplicate
-                        )
-                    )
-                case .quotaReached:
-                    self.phase = .completed(
-                        CompletedResult(
-                            filename: resolved.displayFilename,
-                            format: format,
-                            sizeBytes: downloaded.fileSize,
-                            outcome: .quotaReached
-                        )
-                    )
-                }
-            } catch let error as DownloadTaskError {
-                if case .cancelled = error {
-                    self.phase = .idle
-                } else {
-                    self.phase = .failed(error.localizedDescription)
-                }
-            } catch is CancellationError {
-                self.phase = .idle
-            } catch {
-                self.phase = .failed(error.localizedDescription)
+                    suggestedFilename: response?.suggestedFilename,
+                    contentDisposition: response?.value(forHTTPHeaderField: "Content-Disposition"),
+                    contentType: response?.value(forHTTPHeaderField: "Content-Type")
+                ).displayFilename
+                self.phase = .downloading(filename: resolvedName, receivedBytes: received, totalBytes: total)
             }
-            self.activeTask = nil
         }
+
+        defer { try? FileManager.default.removeItem(at: downloaded.tempURL) }
+        try Task.checkCancellation()
+        let resolved = URLImportHelper.resolveFilename(
+            url: url,
+            suggestedFilename: downloaded.response?.suggestedFilename,
+            contentDisposition: downloaded.response?.value(forHTTPHeaderField: "Content-Disposition"),
+            contentType: downloaded.response?.value(forHTTPHeaderField: "Content-Type")
+        )
+        phase = .importing(filename: resolved.displayFilename)
+        let result = try await store.importDownloadedFile(
+            at: downloaded.tempURL, originalFilename: resolved.displayFilename
+        )
+        let outcome: URLImportBatch.Outcome
+        switch result {
+        case .added(let id):
+            importedSongIDs.append(id)
+            outcome = .added
+        case .duplicate: outcome = .duplicate
+        case .quotaReached: outcome = .quotaReached
+        }
+        return CompletedResult(
+            filename: resolved.displayFilename, format: resolved.fileExtension.uppercased(),
+            sizeBytes: downloaded.fileSize, outcome: outcome
+        )
     }
 }

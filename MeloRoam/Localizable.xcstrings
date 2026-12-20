@@ -989,6 +989,40 @@
         }
       }
     },
+    "%lld plays": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld plays"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 次"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 次"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 回"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld회"
+          }
+        }
+      }
+    },
     "%lld ready": {
       "extractionState": "stale",
       "localizations": {
@@ -1020,6 +1054,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld 首已就緒"
+          }
+        }
+      }
+    },
+    "%lld sec": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sec"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 秒"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld초"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 秒"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 秒"
           }
         }
       }
@@ -1724,6 +1792,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "有裝置正嘗試連線至你的 iPhone 以傳輸音樂。"
+          }
+        }
+      }
+    },
+    "A play counts after 30 seconds or half a track, whichever comes first.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A play counts after 30 seconds or half a track, whichever comes first."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每次实际听满 30 秒或半首歌计一次，以较短者为准。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每次實際聽滿 30 秒或半首歌計一次，以較短者為準。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 秒または曲の半分の短い方を聴くと、1 回と数えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30초 또는 곡의 절반 중 더 짧은 시간만큼 들으면 1회로 집계됩니다."
           }
         }
       }
@@ -2459,6 +2561,40 @@
         }
       }
     },
+    "Added to “%@”: %lld.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added to “%@”: %lld."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%1$@」に%2$lld曲追加しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%1$@’에 %2$lld곡을 추가했습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已将 %2$lld 首歌曲加入“%1$@”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已將 %2$lld 首歌曲加入「%1$@」。"
+          }
+        }
+      }
+    },
     "Adding %lld of %lld from %@…": {
       "extractionState": "stale",
       "localizations": {
@@ -3186,6 +3322,74 @@
         }
       }
     },
+    "Already in playlist: %lld.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already in playlist: %lld."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プレイリストに追加済みの曲は%lld曲です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld곡은 이미 플레이리스트에 있습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已有 %lld 首歌曲在歌单中。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已有 %lld 首歌曲在播放列表中。"
+          }
+        }
+      }
+    },
+    "Already in “%@”.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already in “%@”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すでに「%@」に追加されています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미 “%@”에 있습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在歌单“%@”中。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在播放清單「%@」中。"
+          }
+        }
+      }
+    },
     "Already queued": {
       "extractionState": "stale",
       "localizations": {
@@ -3638,18 +3842,18 @@
         }
       }
     },
-    "Audio URL": {
+    "Audio URLs": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Audio URL"
+            "value": "Audio URLs"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "音声URL"
+            "value": "音声ファイルのURL"
           }
         },
         "ko": {
@@ -4014,6 +4218,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "取消"
+          }
+        }
+      }
+    },
+    "Cancel Timer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel Timer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消定时"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消計時"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タイマーを解除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "타이머 취소"
           }
         }
       }
@@ -4402,6 +4640,40 @@
         }
       }
     },
+    "Choose a different playlist name.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a different playlist name."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歌单已存在，请换一个名称。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放清單已存在，請換一個名稱。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のプレイリスト名を入力してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 플레이리스트 이름을 입력하세요."
+          }
+        }
+      }
+    },
     "Choose downloaded, DRM-free songs from your iPhone’s Music library to import into MeloRoam.": {
       "localizations": {
         "en": {
@@ -4575,36 +4847,36 @@
         }
       }
     },
-    "Clear URL": {
+    "Clear URLs": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clear URL"
+            "value": "Clear URLs"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "URLを消去"
+            "value": "URLをすべて消去"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "URL 지우기"
+            "value": "URL 모두 지우기"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "清除链接"
+            "value": "清空链接"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "清除連結"
+            "value": "清除所有連結"
           }
         }
       }
@@ -5265,6 +5537,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "複製網址"
+          }
+        }
+      }
+    },
+    "Could not read this M3U playlist.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not read this M3U playlist."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取此 M3U 歌单，请选择 UTF-8 编码的 M3U 或 M3U8 文件。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取此 M3U 播放清單，請選擇 UTF-8 編碼的 M3U 或 M3U8 檔案。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "M3U を読み込めません。UTF-8 の M3U または M3U8 を選択してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UTF-8 형식의 M3U 또는 M3U8 파일을 선택하세요."
           }
         }
       }
@@ -6308,18 +6614,18 @@
         }
       }
     },
-    "Direct Audio Link": {
+    "Direct Audio Links": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Direct Audio Link"
+            "value": "Direct Audio Links"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "音声ファイルの直接リンク"
+            "value": "音声ファイルへの直接リンク"
           }
         },
         "ko": {
@@ -6331,13 +6637,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "直接音频链接"
+            "value": "音频直链"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "直接音訊連結"
+            "value": "音訊直接連結"
           }
         }
       }
@@ -7101,6 +7407,40 @@
         }
       }
     },
+    "End of Track": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End of Track"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前歌曲结束后"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前歌曲結束後"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この曲の終了時"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "현재 곡이 끝나면"
+          }
+        }
+      }
+    },
     "Enter a valid HTTPS link to an audio file.": {
       "localizations": {
         "en": {
@@ -7239,6 +7579,74 @@
         }
       }
     },
+    "Export Legacy Favorites": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Legacy Favorites"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以前のお気に入りを書き出す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이전 즐겨찾기 내보내기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出旧版收藏"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯出舊版收藏"
+          }
+        }
+      }
+    },
+    "Export M3U": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export M3U"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出 M3U"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯出 M3U"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "M3U を書き出す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "M3U 내보내기"
+          }
+        }
+      }
+    },
     "Exporting… %lld%%": {
       "localizations": {
         "en": {
@@ -7269,6 +7677,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在匯出… %lld%%"
+          }
+        }
+      }
+    },
+    "Fade": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fade"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡入淡出"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡入淡出"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フェード"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페이드"
+          }
+        }
+      }
+    },
+    "Fade out and in for up to two seconds. Gapless playback is off.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fade out and in for up to two seconds. Gapless playback is off."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "曲尾淡出、曲首淡入，最长各 2 秒。无缝播放已关闭。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "曲尾淡出、曲首淡入，最長各 2 秒。無縫播放已關閉。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "曲の前後に最大 2 秒のフェードを適用します。ギャップレス再生はオフになります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "곡 시작과 끝에 최대 2초씩 페이드를 적용합니다. 끊김 없는 재생은 꺼집니다."
           }
         }
       }
@@ -8279,6 +8755,40 @@
         }
       }
     },
+    "Gapless": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gapless"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无缝播放"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無縫播放"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ギャップレス"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "끊김 없이"
+          }
+        }
+      }
+    },
     "Genre": {
       "extractionState": "stale",
       "localizations": {
@@ -8862,6 +9372,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "接收完成"
+          }
+        }
+      }
+    },
+    "Import M3U": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import M3U"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入 M3U"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯入 M3U"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "M3U を読み込む"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "M3U 가져오기"
           }
         }
       }
@@ -9967,6 +10511,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "音樂庫"
+          }
+        }
+      }
+    },
+    "Line %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Line %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld行目"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld번째 줄"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %lld 行"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %lld 行"
           }
         }
       }
@@ -11434,6 +12012,40 @@
         }
       }
     },
+    "Most Played": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most Played"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常听榜"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常聽榜"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生回数ランキング"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "많이 재생한 곡"
+          }
+        }
+      }
+    },
     "Music": {
       "extractionState": "stale",
       "localizations": {
@@ -12753,6 +13365,40 @@
         }
       }
     },
+    "Nothing Playing": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing Playing"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无播放"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未播放"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生停止中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "재생 중인 곡 없음"
+          }
+        }
+      }
+    },
     "Nothing to search": {
       "extractionState": "stale",
       "localizations": {
@@ -13201,6 +13847,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "僅支援 HTTPS 連結。"
+          }
+        }
+      }
+    },
+    "Only upcoming songs will leave the queue. Your library and playlists won’t change.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only upcoming songs will leave the queue. Your library and playlists won’t change."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次に再生する曲だけをキューから削除します。ライブラリやプレイリストは変更されません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음에 재생할 곡만 대기열에서 제거합니다. 보관함과 플레이리스트는 변경되지 않습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只清空当前歌曲之后的待播歌曲，音乐库和歌单不受影响。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只清除目前歌曲之後的待播歌曲，音樂庫和播放清單不受影響。"
           }
         }
       }
@@ -13693,70 +14373,70 @@
         }
       }
     },
-    "Paste a direct audio link": {
+    "Paste direct audio links": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paste a direct audio link"
+            "value": "Paste direct audio links"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "音声ファイルの直接リンクを貼り付け"
+            "value": "音声ファイルへの直接リンクを貼り付け"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "오디오 파일 직접 링크 붙여넣기"
+            "value": "오디오 직접 링크 붙여넣기"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "粘贴直接音频文件链接"
+            "value": "粘贴音频直链"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "貼上直接音訊檔案連結"
+            "value": "貼上音訊直接連結"
           }
         }
       }
     },
-    "Paste an HTTPS link to an audio file to download and import it offline.": {
+    "Paste HTTPS audio links or Dropbox file links, one per line.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paste an HTTPS link to an audio file to download and import it offline."
+            "value": "Paste HTTPS audio links or Dropbox file links, one per line."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "音声ファイルのHTTPSリンクを貼り付けてダウンロードし、オフラインライブラリに追加します。"
+            "value": "音声ファイルのHTTPS直接リンクまたはDropboxのファイル共有リンクを、1行に1件ずつ貼り付けてください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "오디오 파일의 HTTPS 링크를 붙여넣어 다운로드하고 오프라인 라이브러리에 가져옵니다."
+            "value": "HTTPS 오디오 직접 링크 또는 Dropbox 파일 공유 링크를 한 줄에 하나씩 붙여넣으세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "粘贴音频文件的 HTTPS 直链，下载并导入到本地离线曲库。"
+            "value": "可粘贴多个 HTTPS 音频直链或 Dropbox 文件分享链接，每行一个，按回车换行。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "貼上音訊檔案的 HTTPS 直接連結，下載並匯入至本機離線資料庫。"
+            "value": "可貼上多個 HTTPS 音訊直接連結或 Dropbox 檔案分享連結，每行一個，按 Return 鍵換行。"
           }
         }
       }
@@ -14108,6 +14788,40 @@
         }
       }
     },
+    "Playback options": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playback options"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放选项"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放選項"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生オプション"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "재생 옵션"
+          }
+        }
+      }
+    },
     "Playback position": {
       "extractionState": "stale",
       "localizations": {
@@ -14388,6 +15102,40 @@
         }
       }
     },
+    "Playlist changes are paused. Open Playlists to retry or recover your data.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlist changes are paused. Open Playlists to retry or recover your data."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プレイリストの編集を一時停止しています。「プレイリスト」で再試行または復元してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "편집이 일시 중지되었습니다. 플레이리스트에서 다시 시도하거나 데이터를 복원하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歌单已暂停修改。请前往「歌单」重试或恢复数据。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放列表已暫停修改。請前往「播放列表」重試或還原資料。"
+          }
+        }
+      }
+    },
     "Playlist deleted": {
       "extractionState": "stale",
       "localizations": {
@@ -14523,6 +15271,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法使用播放清單，請重新啟動 MeloRoam 再試一次。"
+          }
+        }
+      }
+    },
+    "Playlists unavailable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlists unavailable"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プレイリストを利用できません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "플레이리스트를 사용할 수 없음"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歌单暂不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放列表暫時無法使用"
           }
         }
       }
@@ -14902,6 +15684,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "受保護"
+          }
+        }
+      }
+    },
+    "Protected songs can’t be exported. Download cloud-only songs in Music first.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protected songs can’t be exported. Download cloud-only songs in Music first."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保護された曲は書き出せません。クラウド上の曲は先に「ミュージック」でダウンロードしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보호된 곡은 내보낼 수 없습니다. 클라우드에만 있는 곡은 먼저 음악 앱에서 다운로드하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受保护的歌曲无法导出。仅在云端的歌曲，请先在“音乐”中下载。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受保護的歌曲無法輸出。僅在雲端的歌曲，請先在「音樂」中下載。"
           }
         }
       }
@@ -15705,6 +16521,40 @@
         }
       }
     },
+    "Reduces loud tracks during playback. Original files stay unchanged.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reduces loud tracks during playback. Original files stay unchanged."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放时降低过响歌曲的音量，保留原始文件。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放時降低過響歌曲的音量，保留原始檔案。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生時に大きすぎる音量を下げます。元のファイルは変更しません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "재생할 때 큰 소리를 줄입니다. 원본 파일은 변경되지 않습니다."
+          }
+        }
+      }
+    },
     "Refresh": {
       "localizations": {
         "en": {
@@ -15838,6 +16688,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "重新整理所有資料夾"
+          }
+        }
+      }
+    },
+    "Remaining links: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remaining links: %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未処理のリンク：%lld件"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "남은 링크: %lld개"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待处理链接：%lld 条"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待處理連結：%lld 個"
           }
         }
       }
@@ -16017,6 +16901,40 @@
         }
       }
     },
+    "Remove Only from Queue": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove Only from Queue"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キューからのみ削除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대기열에서만 제거"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅从队列移除"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "僅從佇列移除"
+          }
+        }
+      }
+    },
     "Remove all duplicates?": {
       "extractionState": "stale",
       "localizations": {
@@ -16118,6 +17036,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "從 MeloRoam 移除"
+          }
+        }
+      }
+    },
+    "Remove from Playlist": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from Playlist"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移出歌单"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移出播放清單"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プレイリストから削除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "플레이리스트에서 제거"
           }
         }
       }
@@ -16507,6 +17459,74 @@
         }
       }
     },
+    "Removed from “%@”.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removed from “%@”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」から削除しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@”에서 제거했습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已从歌单“%@”移除。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已從播放清單「%@」移除。"
+          }
+        }
+      }
+    },
+    "Removed from “%@”: %lld.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removed from “%@”: %lld."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已从“%@”移除 %lld 首歌。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已從「%@」移除 %lld 首歌曲。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」から %lld 曲を削除しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’에서 %lld곡을 제거했습니다."
+          }
+        }
+      }
+    },
     "Removing all keeps the oldest copy of each song.": {
       "localizations": {
         "en": {
@@ -16642,6 +17662,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "重新命名播放清單"
+          }
+        }
+      }
+    },
+    "Reorder Up Next": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reorder Up Next"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调整待播顺序"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "調整待播順序"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生待ちの曲を並べ替え"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 곡 순서 변경"
           }
         }
       }
@@ -16782,6 +17836,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "還原"
+          }
+        }
+      }
+    },
+    "Restore Backup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Backup"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バックアップを復元"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백업 복원"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从备份恢复"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從備份還原"
           }
         }
       }
@@ -17516,6 +18604,40 @@
         }
       }
     },
+    "Search playlist": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search playlist"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索歌单内歌曲"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜尋播放清單內的歌曲"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プレイリスト内を検索"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "플레이리스트에서 검색"
+          }
+        }
+      }
+    },
     "Search songs, artists, albums": {
       "localizations": {
         "en": {
@@ -17754,6 +18876,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "選擇檔案"
+          }
+        }
+      }
+    },
+    "Select Songs": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select Songs"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择歌曲"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇歌曲"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "曲を選択"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "곡 선택"
           }
         }
       }
@@ -18414,6 +19570,40 @@
         }
       }
     },
+    "Sleep Timer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep Timer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠定时"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠計時器"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スリープタイマー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "취침 타이머"
+          }
+        }
+      }
+    },
     "Soft parchment tones for relaxed listening": {
       "extractionState": "stale",
       "localizations": {
@@ -18828,6 +20018,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "排序歌曲"
+          }
+        }
+      }
+    },
+    "Standard": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标准"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "標準"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "標準"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "표준"
           }
         }
       }
@@ -19425,6 +20649,40 @@
         }
       }
     },
+    "The last track is no longer available.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The last track is no longer available."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次播放的歌曲已不可用，请检查文件。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次播放的歌曲已無法使用，請檢查檔案。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回の曲が見つかりません。ファイルを確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최근 재생한 곡의 파일을 확인하세요."
+          }
+        }
+      }
+    },
     "The purchase could not be completed. Please try again.": {
       "extractionState": "stale",
       "localizations": {
@@ -19629,6 +20887,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "外觀"
+          }
+        }
+      }
+    },
+    "This Import": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Import"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今回の読み込み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이번에 가져온 곡"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本次导入"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本次匯入"
           }
         }
       }
@@ -20323,6 +21615,40 @@
         }
       }
     },
+    "Track Transition": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Track Transition"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切歌方式"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切歌方式"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "曲の切り替え"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "곡 전환"
+          }
+        }
+      }
+    },
     "Track info and metadata": {
       "extractionState": "stale",
       "localizations": {
@@ -20943,6 +22269,40 @@
         }
       }
     },
+    "Undo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元に戻す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실행 취소"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撤销"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復原"
+          }
+        }
+      }
+    },
     "Unlimited music folders": {
       "extractionState": "stale",
       "localizations": {
@@ -21253,6 +22613,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "解鎖 Pro · %@"
+          }
+        }
+      }
+    },
+    "Unmatched (%lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unmatched (%lld)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未匹配（%lld）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未配對（%lld）"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "見つからない曲（%lld）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일치하지 않는 항목(%lld)"
           }
         }
       }
@@ -21780,6 +23174,40 @@
         }
       }
     },
+    "View This Import": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View This Import"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今回読み込んだ曲を表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이번에 가져온 곡 보기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看本次导入"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檢視本次匯入"
+          }
+        }
+      }
+    },
     "View in Library": {
       "localizations": {
         "en": {
@@ -21810,6 +23238,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "前往音樂庫查看"
+          }
+        }
+      }
+    },
+    "View the current track and open the player.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View the current track and open the player."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看当前歌曲，轻点打开播放页。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看目前歌曲，點一下開啟播放頁。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生中の曲を確認し、プレーヤーを開きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "현재 곡을 확인하고 플레이어를 엽니다."
           }
         }
       }
@@ -21880,6 +23342,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "黑膠播放器樣式包含在 MeloRoam Pro 中。"
+          }
+        }
+      }
+    },
+    "Volume Leveling": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume Leveling"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音量均衡"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音量平衡"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音量を均一化"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음량 평준화"
           }
         }
       }
@@ -22367,6 +23863,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "您的音樂，從這裡開始。"
+          }
+        }
+      }
+    },
+    "Your playlists couldn’t be read. Changes are paused to protect the original file.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your playlists couldn’t be read. Changes are paused to protect the original file."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プレイリストを読み込めませんでした。元のファイルを保護するため、編集を一時停止しています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "플레이리스트를 읽을 수 없습니다. 원본 파일을 보호하기 위해 편집을 일시 중지했습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取歌单。为保护原文件，已暂停修改。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取播放列表。為保護原始檔案，已暫停修改。"
           }
         }
       }
@@ -23369,6 +24899,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "팝"
+          }
+        }
+      }
+    },
+    "Review Remaining Links": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review Remaining Links"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未完了のリンクを確認"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "남은 링크 검토"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看未导入的链接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檢視未匯入的連結"
           }
         }
       }

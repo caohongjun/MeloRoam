@@ -22,12 +22,6 @@ struct CloudImportView: View {
         }
     }
 
-    private var remainingFreeSlots: Int? {
-        FeatureAccessPolicy.remainingTrackSlots(
-            existingTrackCount: store.currentTrackCount,
-            status: store.pro.status
-        )
-    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -80,6 +74,7 @@ struct CloudImportView: View {
             await viewModel.onAppear()
         }
         .onDisappear {
+            viewModel.cancelBrowsing()
             viewModel.cancelTransfer()
         }
         .confirmationDialog(
@@ -226,7 +221,7 @@ struct CloudImportView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
-                    if let remaining = remainingFreeSlots, remaining <= 0 {
+                    if let remaining = store.remainingFreeSlots, remaining <= 0 {
                         let maxTracks = FeatureAccessPolicy.maxFreeTracks
                         quotaBanner(
                             message: L("Free limit of \(maxTracks) songs reached. Upgrade to Pro to import more music.")
@@ -729,19 +724,22 @@ struct CloudImportView: View {
             .disabled(viewModel.authenticating)
 
         case .browsing:
-            if viewModel.selectedCount > 0 {
-                Button {
-                    viewModel.startSelectedImport(store: store)
-                } label: {
-                    Text(L("Import \(countedSongs(viewModel.selectedCount))"))
-                        .font(Theme.Typography.titleMd)
-                        .foregroundStyle(theme.inverseOnSurface)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 15)
-                        .background(Capsule().fill(theme.accent))
+            VStack(spacing: 0) {
+                ImportAllowanceLabel(selected: viewModel.selectedCount)
+                if viewModel.selectedCount > 0 {
+                    Button {
+                        viewModel.startSelectedImport(store: store)
+                    } label: {
+                        Text(L("Import \(countedSongs(viewModel.selectedCount))"))
+                            .font(Theme.Typography.titleMd)
+                            .foregroundStyle(theme.inverseOnSurface)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 15)
+                            .background(Capsule().fill(theme.accent))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(store.libraryBusy)
                 }
-                .buttonStyle(.plain)
-                .disabled(store.libraryBusy)
             }
 
         case .transferring:
@@ -760,11 +758,19 @@ struct CloudImportView: View {
 
         case .completed:
             VStack(spacing: Theme.Spacing.gutterSM) {
-                if viewModel.failedCount > 0 {
+                if viewModel.retryableCount > 0 {
                     Button {
-                        viewModel.retryFailed(store: store)
+                        if store.canImportNewTrack {
+                            viewModel.retryFailed(store: store)
+                        } else {
+                            store.pro.presentPaywall(.songLimit)
+                        }
                     } label: {
-                        Text(L("Retry Failed (\(viewModel.failedCount))"))
+                        Text(
+                            viewModel.quotaSkippedCount > 0
+                                ? L("Retry") + " (\(viewModel.retryableCount))"
+                                : L("Retry Failed (\(viewModel.failedCount))")
+                        )
                             .font(Theme.Typography.titleMd)
                             .foregroundStyle(theme.inverseOnSurface)
                             .frame(maxWidth: .infinity)
@@ -772,18 +778,9 @@ struct CloudImportView: View {
                             .background(Capsule().fill(theme.accent))
                     }
                     .buttonStyle(.plain)
-                } else if viewModel.importedCount > 0 {
-                    Button {
-                        store.pageRequest = .songs
-                    } label: {
-                        Text("View in Library")
-                            .font(Theme.Typography.titleMd)
-                            .foregroundStyle(theme.inverseOnSurface)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 15)
-                            .background(Capsule().fill(theme.accent))
-                    }
-                    .buttonStyle(.plain)
+                }
+                if viewModel.importedCount > 0 {
+                    ViewImportedSongsButton(songIDs: viewModel.importedSongIDs)
                 }
 
                 Button {

@@ -151,6 +151,21 @@ final class QueueAndLyricsTests: XCTestCase {
         XCTAssertEqual(queue.songs.count, 5)
     }
 
+    func testEditingUpNextDoesNotMutateOrRefillFromSource() throws {
+        let songs = try decodeSongs()
+        var queue = PlaybackQueue()
+        queue.replace(songs, startingAt: 1, source: .playlist("Mix"))
+        queue.append(songs[2], next: true)
+        queue.removeUpcoming(at: [2])
+        XCTAssertEqual(queue.source, .playlist("Mix"))
+        XCTAssertEqual(queue.songs, songs)
+        queue.clearUpcoming()
+        XCTAssertNil(queue.source)
+        XCTAssertEqual(queue.current, songs[1])
+        XCTAssertEqual(queue.songs, Array(songs.prefix(2)))
+        XCTAssertEqual(songs.count, 3)
+    }
+
     func testRemovingUpcomingSongsKeepsTheCurrentOne() throws {
         let songs = try decodeSongs()
         var queue = PlaybackQueue()
@@ -272,5 +287,61 @@ final class QueueAndLyricsTests: XCTestCase {
 
     private func decodeSongs(_ json: String = #"[{"id":"1","title":"One"},{"id":"2","title":"Two"},{"id":"3","title":"Three"}]"#) throws -> [Song] {
         try JSONDecoder().decode([Song].self, from: Data(json.utf8))
+    }
+}
+
+extension QueueAndLyricsTests {
+    func testPlayNextSurvivesSourceSyncAndShuffleWithoutDuplicatingRequests() throws {
+        let songs = try decodeSongs()
+        let extra = try decodeSongs(#"[{"id":"x","title":"X"},{"id":"y","title":"Y"}]"#)
+        for shuffled in [false, true] {
+            var queue = PlaybackQueue()
+            queue.replace(songs, startingAt: 1, shuffle: shuffled, source: .playlist("p"))
+            queue.append([extra[0], songs[2]], next: true)
+            XCTAssertFalse(queue.sync(with: songs))
+            XCTAssertTrue(queue.sync(with: [extra[1]] + songs))
+            XCTAssertFalse(queue.sync(with: [extra[1]] + songs))
+            XCTAssertEqual(queue.current?.id, "2")
+            XCTAssertEqual(queue.upcoming.prefix(2).map(\.id), ["x", "3"])
+            XCTAssertEqual(queue.songs.count, 6)
+            queue.toggleShuffle()
+            XCTAssertEqual(queue.upcoming.prefix(2).map(\.id), ["x", "3"])
+            queue.removeUpcoming(at: [queue.index + 1])
+            XCTAssertTrue(queue.sync(with: songs))
+            XCTAssertEqual(queue.upcoming.first?.id, "3")
+            XCTAssertFalse(queue.songs.contains { $0.id == "x" })
+            XCTAssertTrue(queue.advance())
+            XCTAssertTrue(queue.sync(with: [extra[1]] + songs))
+            XCTAssertEqual(queue.songs.filter { $0.id == "3" }.count, 1)
+        }
+    }
+
+    func testSteppingBackBeforeSourceSyncDoesNotDuplicateRegularSongs() throws {
+        let songs = try decodeSongs()
+        let extra = try decodeSongs(#"[{"id":"x","title":"X"},{"id":"y","title":"Y"}]"#)
+        var queue = PlaybackQueue()
+        queue.replace(songs, startingAt: 1, source: .playlist("p"))
+        queue.append(extra[0], next: true)
+        XCTAssertTrue(queue.previous())
+        XCTAssertFalse(queue.sync(with: songs))
+        XCTAssertTrue(queue.sync(with: [extra[1]] + songs))
+        XCTAssertEqual(queue.current?.id, "1")
+        XCTAssertEqual(queue.songs.map(\.id), ["y", "1", "2", "x", "3"])
+        XCTAssertTrue(queue.advance())
+        XCTAssertEqual(queue.upcoming.first?.id, "x")
+    }
+
+    func testManualSkippingWrapsAndKeepsRepeatOne() throws {
+        var queue = PlaybackQueue()
+        queue.replace(try decodeSongs())
+        queue.repeatMode = .one
+        XCTAssertTrue(queue.previous())
+        XCTAssertEqual(queue.current?.id, "3")
+        XCTAssertTrue(queue.advance())
+        XCTAssertEqual(queue.current?.id, "1")
+        XCTAssertTrue(queue.advance())
+        XCTAssertTrue(queue.advance(automatic: true))
+        XCTAssertEqual(queue.current?.id, "2")
+        XCTAssertEqual(queue.repeatMode, .one)
     }
 }

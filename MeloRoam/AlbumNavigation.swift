@@ -13,6 +13,17 @@ enum LibraryPage: Hashable {
     case songs
 }
 
+/// Value-based routes stay in the same path even when the first import replaces the empty library UI.
+enum LibraryImportRoute: Hashable {
+    case url, wiFi, appleMusic
+    case cloud(CloudProvider)
+}
+
+struct ImportPageVisible: PreferenceKey {
+    static let defaultValue = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
+}
+
 /// A tab's navigation stack, with stable routes for opening albums from menus and pages the
 /// player asks for (see `AppStore.pageRequest`).
 struct AlbumNavigationStack<Root: View>: View {
@@ -29,7 +40,17 @@ struct AlbumNavigationStack<Root: View>: View {
             root.navigationDestination(for: Album.self) { AlbumDetailView(album: $0) }
                 .navigationDestination(for: Artist.self) { ArtistDetailView(artist: $0) }
                 .navigationDestination(for: LibraryCategory.self) { LibraryView(category: $0) }
-                .navigationDestination(for: CloudProvider.self) { CloudImportView(provider: $0) }
+                .navigationDestination(for: LibraryImportRoute.self) { route in
+                    Group {
+                        switch route {
+                        case .url: URLImportView()
+                        case .wiFi: WiFiTransferView()
+                        case .appleMusic: AppleMusicImportView()
+                        case .cloud(let provider): CloudImportView(provider: provider)
+                        }
+                    }
+                    .preference(key: ImportPageVisible.self, value: true)
+                }
         }
         .environment(\.openAlbum) { path.append($0) }
         .onChange(of: store.pageRequest, initial: true) { openRequestedPage() }
@@ -44,6 +65,79 @@ struct AlbumNavigationStack<Root: View>: View {
         case .album(let album): path.append(album)
         case .artist(let artist): path.append(artist)
         case .songs: path = NavigationPath([LibraryCategory.songs])
+        }
+    }
+}
+
+struct ViewImportedSongsButton: View {
+    @Environment(AppStore.self) private var store
+    @Environment(\.appTheme) private var theme
+    let songIDs: [String]
+
+    var body: some View {
+        Button {
+            store.presentedImport = ImportReceipt(songIDs: songIDs)
+        } label: {
+            Text("View This Import")
+                .font(Theme.Typography.titleMd)
+                .foregroundStyle(theme.inverseOnSurface)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 15)
+                .background(Capsule().fill(theme.accent))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// A sheet leaves the underlying completion screen and its retry actions in place.
+struct ImportedSongsView: View {
+    @Environment(AppStore.self) private var store
+    @Environment(\.appTheme) private var theme
+    @Environment(\.dismiss) private var dismiss
+    @State private var ready = false
+    let receipt: ImportReceipt
+
+    var body: some View {
+        let songs = store.importedSongs(receipt.songIDs)
+        NavigationStack {
+            List {
+                if !ready {
+                    ProgressView()
+                } else if songs.isEmpty {
+                    ContentUnavailableView("No songs in this list", systemImage: "music.note.list")
+                } else {
+                    Section {
+                        ForEach(songs.enumerated(), id: \.element.id) { index, song in
+                            SongRow(song: song) {
+                                store.player.playRow(songs, at: index)
+                            }
+                        }
+                    } header: {
+                        Text(SongSummary.text(songs))
+                    }
+                    .listRowBackground(theme.surfaceContainer)
+                }
+                if !receipt.failedFiles.isEmpty {
+                    Button(L("Retry Failed (\(receipt.failedFiles.count))")) {
+                        dismiss()
+                        Task { await store.retryFailedFiles(receipt) }
+                    }
+                }
+            }
+            .navigationTitle("This Import")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { Button(role: .close) { dismiss() } }
+            }
+            .pageBackground(reservesBottomChrome: false)
+        }
+        .songPrompts()
+        .task {
+            await store.finishImportBatch()
+            ready = true
+        }
+        .onChange(of: store.pageRequest) { _, page in
+            if page != nil { dismiss() }
         }
     }
 }

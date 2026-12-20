@@ -154,6 +154,7 @@ struct NowPlayingView: View {
             Spacer(minLength: 0)
 
             Menu {
+                SleepMenu()
                 Button("Track Info & Tags", systemImage: "info.circle") {
                     presentedSheet = .trackInfo
                 }
@@ -171,7 +172,7 @@ struct NowPlayingView: View {
                     }
                 }
             } label: {
-                Image(systemName: "ellipsis")
+                Image(systemName: interface.sleep == .off ? "ellipsis" : "moon.fill")
                     .font(.system(size: 18, weight: .medium))
                     .foregroundStyle(theme.onSurface)
                     .frame(width: 44, height: 44)
@@ -179,7 +180,7 @@ struct NowPlayingView: View {
                     .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 1))
                     .contentShape(.circle)
             }
-            .accessibilityLabel("Track info and metadata")
+            .accessibilityLabel("Playback options")
         }
     }
 

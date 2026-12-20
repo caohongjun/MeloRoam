@@ -47,7 +47,7 @@ protocol WiFiTransferServerDelegate: AnyObject {
         itemID: String, tempFileURL: URL, originalFilename: String, fileSize: Int64
     ) async -> WiFiTransferUploadOutcome
     func handleUploadRejected(itemID: String, statusCode: String, message: String)
-    func handleBatchComplete()
+    func handleBatchComplete() async
 }
 
 /// Embedded temporary HTTP/1.1 server built on Apple's Network.framework with streaming disk writes.
@@ -406,7 +406,10 @@ final class WiFiTransferServer: @unchecked Sendable {
                     if let decoded = try? JSONDecoder().decode(BatchPayload.self, from: body) {
                         delegate.handleBatchStart(items: decoded.items)
                     }
-                    let resp = Self.encodeJSON(["ok": true])
+                    let quota = delegate.currentQuotaSnapshot()
+                    var payload: [String: Any] = ["ok": true, "isPro": quota.isPro]
+                    payload["remainingSlots"] = quota.remainingSlots
+                    let resp = Self.encodeJSON(payload)
                     server.queue.async {
                         server.sendJSONDataResponse(on: connection, status: 200, reason: "OK", body: resp)
                     }
@@ -431,7 +434,7 @@ final class WiFiTransferServer: @unchecked Sendable {
                     }
                     return
                 }
-                delegate.handleBatchComplete()
+                await delegate.handleBatchComplete()
                 let resp = Self.encodeJSON(["ok": true])
                 server.queue.async {
                     server.sendJSONDataResponse(on: connection, status: 200, reason: "OK", body: resp)

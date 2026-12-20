@@ -22,6 +22,7 @@ public struct LibraryCatalog: Sendable {
         let name: String
     }
 
+    public private(set) var recentlyAdded: [Song] = []
     /// Albums by name.
     public private(set) var albums: [Album] = []
     /// Albums with the most recently added first.
@@ -62,32 +63,32 @@ public struct LibraryCatalog: Sendable {
         artistCoverArtByID = coverByArtist
 
         var added: [String: Date] = [:]
-        var durationSum = 0
         for track in index.tracks {
             let album = track.song.albumId ?? ""
             if added[album].map({ track.added > $0 }) ?? true { added[album] = track.added }
-            durationSum += track.song.duration ?? 0
         }
-        totalDuration = durationSum
         newestAlbums = albums.sorted { (added[$0.id] ?? .distantPast) > (added[$1.id] ?? .distantPast) }
         songsByID = Dictionary(index.tracks.map { ($0.id, $0.song) }, uniquingKeysWith: { first, _ in first })
         sortSongs(index, by: songOrder, reversed: reversed)
+        recentlyAdded = songOrder == .recentlyAdded && !reversed ? songs : index.songs(sortedBy: .recentlyAdded)
+        totalDuration = TimeLabel.totalSeconds(songs)
 
         // Pre-fold search keys once per catalog build so repeated queries skip ICU folding per track.
         foldedAlbums = albums.map {
-            FoldedAlbum(album: $0, name: Self.fold($0.name), artist: Self.fold($0.artistName))
+            FoldedAlbum(
+                album: $0, name: Self.fold($0.name.searchableAlbum), artist: Self.fold($0.artistName.searchableArtist))
         }
         foldedArtists = artists.map {
-            FoldedArtist(artist: $0, name: Self.fold($0.name))
+            FoldedArtist(artist: $0, name: Self.fold($0.name.searchableArtist))
         }
         let titleSorted = index.songs
         foldedSongs = titleSorted.map {
             FoldedSong(
                 song: $0,
                 title: Self.fold($0.title),
-                artist: Self.fold($0.artistName),
-                albumArtist: $0.albumArtist.map(Self.fold),
-                album: $0.album.map(Self.fold))
+                artist: Self.fold($0.artistName.searchableArtist),
+                albumArtist: $0.albumArtist.map { Self.fold($0.searchableArtist) },
+                album: $0.album.map { Self.fold($0.searchableAlbum) })
         }
     }
 

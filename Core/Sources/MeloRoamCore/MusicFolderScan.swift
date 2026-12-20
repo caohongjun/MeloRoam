@@ -18,7 +18,8 @@ public struct MusicFolderScan: Sendable {
         guard name.hasPrefix("."), name.hasSuffix(".icloud") else { return nil }
         let real = String(name.dropFirst().dropLast(".icloud".count))
         guard !real.isEmpty else { return nil }
-        return url.deletingLastPathComponent().appendingPathComponent(real)
+        // Only the parent exists until the file downloads. Resolve /var aliases there.
+        return url.deletingLastPathComponent().resolvingSymlinksInPath().appendingPathComponent(real)
     }
 
     /// The slash-separated path of `file` inside `directory`, or nil when it lies outside it.
@@ -30,6 +31,27 @@ public struct MusicFolderScan: Sendable {
         return parts.dropFirst(base.count).joined(separator: "/")
     }
 
+    /// A partial enumeration cannot establish that a song was deleted.
+    public func missingTracks(in directory: URL, among tracks: [LocalTrack]) -> [LocalTrack] {
+        guard !tracks.isEmpty, warnings.isEmpty,
+            (try? directory.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true
+        else { return [] }
+        let present = Set((files + placeholders).compactMap { Self.relativePath(of: $0, in: directory) })
+        return tracks.filter { track in
+            guard !present.contains(track.filename) else { return false }
+            // The index can also contain playable files with an unrecognized extension.
+            let url = directory.appendingPathComponent(track.filename)
+            do {
+                _ = try url.resourceValues(forKeys: [.isRegularFileKey])
+                return false
+            } catch CocoaError.fileReadNoSuchFile, CocoaError.fileNoSuchFile {
+                return true
+            } catch {
+                return false
+            }
+        }
+    }
+
     /// Discovery only. The importer checks actual playability before adding a file.
     public static func scan(_ directory: URL) throws -> MusicFolderScan {
         let rootValues = try directory.resourceValues(forKeys: [.isDirectoryKey])
@@ -39,7 +61,9 @@ public struct MusicFolderScan: Sendable {
                 userInfo: [NSLocalizedDescriptionKey: "Choose a folder containing music."])
         }
         let extensions = audioExtensions
-        let keys: Set<URLResourceKey> = [.isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey]
+        let keys: Set<URLResourceKey> = [
+            .isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey, .ubiquitousItemDownloadingStatusKey,
+        ]
         var warnings: [String] = []
         guard
             let enumerator = FileManager.default.enumerator(
@@ -71,7 +95,11 @@ public struct MusicFolderScan: Sendable {
                 guard values.isRegularFile == true, extensions.contains(url.pathExtension.lowercased()) else {
                     continue
                 }
-                files.append(url)
+                if values.ubiquitousItemDownloadingStatus == .notDownloaded {
+                    placeholders.append(url)
+                } else {
+                    files.append(url)
+                }
             } catch { warnings.append("\(url.lastPathComponent): \(error.localizedDescription)") }
         }
         return MusicFolderScan(

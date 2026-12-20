@@ -3,6 +3,17 @@
     import Foundation
 
     extension FileFingerprint {
+        /// Check both files against the exact versions shown in duplicate review, even if
+        /// their sizes and modification dates still look unchanged.
+        public static func verifyPair(
+            keeping original: URL, expectedOriginal: FileFingerprint,
+            removing copy: URL, expectedCopy: FileFingerprint
+        ) throws {
+            guard original.resolvingSymlinksInPath() != copy.resolvingSymlinksInPath(),
+                try read(original) == expectedOriginal, try read(copy) == expectedCopy
+            else { throw CocoaError(.fileReadCorruptFile) }
+        }
+
         /// Reads a file incrementally and rejects files that change during hashing.
         public static func read(_ url: URL, cached: FileFingerprint? = nil) throws -> FileFingerprint {
             func stamp() throws -> (Int64, Date) {

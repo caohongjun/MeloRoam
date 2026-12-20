@@ -2,6 +2,40 @@ import SwiftUI
 import Observation
 import MeloRoamCore
 
+struct ImportFileSource {
+    let url: URL
+    var originalFilename: String?
+}
+
+/// A snapshot of this import, independent of subsequent imports and the library's sort order.
+struct ImportReceipt: Identifiable {
+    /// Picker copies live only until the user retries or dismisses the receipt.
+    final class FailedFile {
+        private let source: ImportFileSource
+        let playlistID: String?
+        private var ownsCopy: Bool
+
+        init(source: ImportFileSource, playlistID: String?) {
+            self.source = source
+            self.playlistID = playlistID
+            ownsCopy = LocalMusicLibrary.isAppOwnedTemporary(source.url)
+        }
+
+        func takeSource() -> ImportFileSource {
+            ownsCopy = false
+            return source
+        }
+
+        deinit {
+            if ownsCopy { try? FileManager.default.removeItem(at: source.url) }
+        }
+    }
+
+    let id = UUID()
+    let songIDs: [String]
+    var failedFiles: [FailedFile] = []
+}
+
 struct NewPlaylistRequest {
     let songs: [Song]
     let onCreated: (@MainActor (Playlist) -> Void)?
@@ -21,31 +55,40 @@ final class AppStore {
     private(set) var artists: [Artist] = []
     private(set) var songs: [Song] = []
     private(set) var totalSongsDuration = 0
-    var albumOrder =
+    private(set) var albumOrder =
         AlbumOrder(rawValue: UserDefaults.standard.string(forKey: "albumOrder") ?? "") ?? .newest
-    {
-        didSet {
-            UserDefaults.standard.set(albumOrder.rawValue, forKey: "albumOrder")
-            albums = albumOrder == .newest ? catalog.newestAlbums : catalog.albums
-            syncActiveQueue()
-        }
+    private(set) var albumSortReversed = UserDefaults.standard.bool(forKey: "albumSortReversed")
+
+    func selectAlbumOrder(_ order: AlbumOrder) {
+        albumSortReversed = albumOrder == order && !albumSortReversed
+        albumOrder = order
+        UserDefaults.standard.set(order.rawValue, forKey: "albumOrder")
+        UserDefaults.standard.set(albumSortReversed, forKey: "albumSortReversed")
+        updateAlbumOrder()
     }
-    var songOrder = SongSortOrder(rawValue: UserDefaults.standard.string(forKey: "songSortOrder") ?? "") ?? .recentlyAdded {
-        didSet {
-            UserDefaults.standard.set(songOrder.rawValue, forKey: "songSortOrder")
-            refreshSongOrder()
-        }
+
+    private func updateAlbumOrder() {
+        let ordered = albumOrder == .newest ? catalog.newestAlbums : catalog.albums
+        albums = albumSortReversed ? Array(ordered.reversed()) : ordered
     }
-    var songSortReversed = UserDefaults.standard.bool(forKey: "songSortReversed") {
-        didSet {
-            UserDefaults.standard.set(songSortReversed, forKey: "songSortReversed")
-            refreshSongOrder()
-        }
+
+    private(set) var songOrder =
+        SongSortOrder(rawValue: UserDefaults.standard.string(forKey: "songSortOrder") ?? "") ?? .recentlyAdded
+    private(set) var songSortReversed = UserDefaults.standard.bool(forKey: "songSortReversed")
+
+    func selectSongOrder(_ order: SongSortOrder) {
+        songSortReversed = songOrder == order && !songSortReversed
+        songOrder = order
+        UserDefaults.standard.set(order.rawValue, forKey: "songSortOrder")
+        UserDefaults.standard.set(songSortReversed, forKey: "songSortReversed")
+        refreshSongOrder()
     }
+
     var notice: String? {
-        didSet { noticeShowsSongs = false }
+        didSet { noticeImport = nil }
     }
-    private(set) var noticeShowsSongs = false
+    private(set) var noticeImport: ImportReceipt?
+    var presentedImport: ImportReceipt?
     var noticeUpgradeReason: ProUpgradeReason?
     var networkAccessPrompt: NetworkAccessPrompt?
     private var allowsLinkedFolderAccess = UserDefaults.standard.bool(forKey: "allowsLinkedFolderAccess") {
@@ -75,23 +118,23 @@ final class AppStore {
     /// False while only a background rescan of linked folders runs, which shows no banner.
     private(set) var importShowsProgress = false
     private struct ImportSummary {
-        var added = 0
-        /// IDs added by a file batch, for imports started from a playlist.
         var addedIDs: [String] = []
+        var added: Int { addedIDs.count }
+        var failedFiles: [ImportReceipt.FailedFile] = []
+        /// New and reused library IDs in picker order.
+        var resolvedIDs: [String] = []
         var duplicates = 0
         var quotaSkipped = 0
-        /// Identical copies deleted from MeloRoam's own folder during a refresh.
-        var removedCopies = 0
         var missing = 0
         var moved = 0
         var downloading = 0
         var failures: [String] = []
-        var changedLibrary: Bool { added > 0 || removedCopies > 0 || missing > 0 || moved > 0 }
+        var changedLibrary: Bool { added > 0 || missing > 0 || moved > 0 }
         mutating func merge(_ other: ImportSummary) {
-            added += other.added
+            addedIDs += other.addedIDs
+            failedFiles += other.failedFiles
             duplicates += other.duplicates
             quotaSkipped += other.quotaSkipped
-            removedCopies += other.removedCopies
             missing += other.missing
             moved += other.moved
             downloading += other.downloading
@@ -99,7 +142,7 @@ final class AppStore {
         }
     }
     private enum ImportSelection {
-        case files([URL], playlistID: String?)
+        case files([ImportFileSource], playlistID: String?)
         /// Links a folder, or reconnects the linked folder with the given ID.
         case link(URL, replacing: String?)
         /// Rescans a linked folder. Quiet rescans (at launch) only report through the library.
@@ -110,9 +153,18 @@ final class AppStore {
     /// Set before showing the folder picker to reconnect a linked folder instead of adding one.
     var reconnectingFolderID: String?
     private var pendingImports: [ImportSelection] = []
-    private let playlistLibrary: PlaylistLibrary?
+    private let playlistLibrary: PlaylistLibrary
+    private(set) var playlistsLocked = false
+    var hasPlaylistBackup: Bool { playlistLibrary.hasBackup }
+    let legacyFavorites = LibraryLocations.legacyFavorites
     private(set) var playlists: [Playlist] = []
     var newPlaylistRequest: NewPlaylistRequest?
+    private(set) var playCounts =
+        (try? Data(contentsOf: LibraryLocations.counts))
+        .flatMap { try? JSONDecoder().decode(PlayCounts.self, from: $0) } ?? PlayCounts()
+    var mostPlayedSongs: [Song] { playCounts.ranked(in: catalog.songsByID) }
+    var recentlyAddedSongs: [Song] { catalog.recentlyAdded }
+
     private(set) var recentlyPlayed = RecentlyPlayedHistory()
     @ObservationIgnored private var recentlyPlayedDirty = false
     @ObservationIgnored private var recentlyPlayedSaveTask: Task<Void, Never>?
@@ -194,16 +246,22 @@ final class AppStore {
         do { try LibraryLocations.moveSavedData() } catch {
             notice = L("MeloRoam’s folders couldn’t be set up: \(error.localizedDescription)")
         }
-        let playlistLibrary = try? PlaylistLibrary()
+        let playlistLibrary = PlaylistLibrary()
         self.playlistLibrary = playlistLibrary
-        playlists = playlistLibrary?.collection.playlists ?? []
-        if let error = playlistLibrary?.loadError {
+        playlists = playlistLibrary.collection.playlists
+        if let error = playlistLibrary.loadError {
+            playlistsLocked = true
             notice = L("Your playlists couldn’t be read: \(error.localizedDescription)")
         }
         recentlyPlayed =
             (try? Data(contentsOf: LibraryLocations.recentlyPlayed)).flatMap {
                 try? JSONDecoder().decode(RecentlyPlayedHistory.self, from: $0)
             } ?? RecentlyPlayedHistory()
+        self.player.onValidPlay = { [weak self] song in
+            guard let self else { return }
+            playCounts.record(song.id)
+            PlaybackStorage.save(playCounts, to: LibraryLocations.counts)
+        }
         self.player.onTrackStartedPlaying = { [weak self] song in
             self?.recordRecentlyPlayed(song)
         }
@@ -251,6 +309,9 @@ final class AppStore {
             player.configure(library: library)
             libraryRevision += 1
             apply(catalog)
+            if !player.restore(in: catalog.songsByID) && notice == nil {
+                notice = L("The last track is no longer available.")
+            }
             // The order may have changed while the library was read.
             if songOrder != order || songSortReversed != reversed { refreshSongOrder() }
         } catch { notice = L("Your library couldn’t be opened: \(error.localizedDescription)") }
@@ -293,13 +354,14 @@ final class AppStore {
         do {
             importProgress = L("Finding music…")
             // Songs deleted from the folder in Files would otherwise only fail when played.
-            missing = try await library.removeMissingFiles()
+            let scan = try await library.filesForRefresh()
+            missing = await library.removeMissingFiles(after: scan)
             let missingIDs = Set(missing.map(\.id))
             player.removeFromQueue(missingIDs)
             syncPlaylists { $0.removeSongs(missingIDs) }
             if recentlyPlayed.removeTracks(missingIDs) { scheduleSaveRecentlyPlayed() }
-            let scan = try await library.filesForRefresh()
-            var summary = await importBatch(library.unindexedFiles(scan.files), into: library, inPlace: true)
+            let files = library.unindexedFiles(scan.files).map { ImportFileSource(url: $0) }
+            var summary = await importBatch(files, into: library, inPlace: true)
             summary.missing += missing.count
             summary.failures.insert(contentsOf: scan.warnings, at: 0)
             if allowsLinkedFolderAccess {
@@ -308,56 +370,85 @@ final class AppStore {
                 }
             }
             if summary.changedLibrary { libraryDidChange() }
-            showImportSummary(summary, emptyMessage: L("MeloRoam’s music folder is up to date."))
+            showImportSummary(
+                summary, emptyMessage: L("MeloRoam’s music folder is up to date."))
         } catch {
             if !missing.isEmpty { libraryDidChange() }
             notice = L("MeloRoam’s music folder couldn’t be scanned: \(error.localizedDescription)")
         }
     }
     @ObservationIgnored private var catalogBuildTask: Task<Void, Never>?
-    @ObservationIgnored private var catalogBuildGeneration = 0
+    private var pendingImportCount = 0
 
     func refreshLibrary(refreshPlayerMetadata: Bool = false, artworkChanged: Bool = false) {
         guard let library else { return }
         libraryRevision += 1
+        catalogBuildTask?.cancel()
+        catalogBuildTask = nil
         let index = library.index
-        let order = songOrder
-        let reversed = songSortReversed
-        // Small libraries rebuild instantaneously; large ones build off the main thread to avoid UI jank.
         if index.tracks.count < 200 {
-            catalogBuildTask?.cancel()
-            catalogBuildGeneration += 1
-            apply(LibraryCatalog(index: index, songOrder: order, reversed: reversed))
+            apply(LibraryCatalog(index: index, songOrder: songOrder, reversed: songSortReversed))
             if refreshPlayerMetadata { player.refreshMetadata(songs, artworkChanged: artworkChanged) }
             return
         }
-        catalogBuildGeneration += 1
-        let generation = catalogBuildGeneration
-        catalogBuildTask?.cancel()
+        scheduleCatalogUpdate(
+            index: index, rebuild: true, refreshPlayerMetadata: refreshPlayerMetadata,
+            artworkChanged: artworkChanged)
+    }
+
+    /// One worker per index snapshot. A sort change during a rebuild reuses the new catalog
+    /// and only replaces its song order. A newer index invalidates the entire worker.
+    private func scheduleCatalogUpdate(
+        index: LocalLibraryIndex, rebuild: Bool, refreshPlayerMetadata: Bool = false, artworkChanged: Bool = false
+    ) {
         catalogBuildTask = Task { [weak self] in
-            let built = await Task.detached(priority: .userInitiated) {
-                LibraryCatalog(index: index, songOrder: order, reversed: reversed)
-            }.value
-            guard !Task.isCancelled, let self, self.catalogBuildGeneration == generation else { return }
-            self.apply(built)
-            if self.songOrder != order || self.songSortReversed != reversed {
-                self.refreshSongOrder()
+            guard let self, !Task.isCancelled else { return }
+            var result = self.catalog
+            var needsBuild = rebuild
+            while !Task.isCancelled {
+                let order = self.songOrder, reversed = self.songSortReversed
+                if needsBuild {
+                    result = await Task.detached(priority: .userInitiated) {
+                        LibraryCatalog(index: index, songOrder: order, reversed: reversed)
+                    }.value
+                    needsBuild = false
+                } else {
+                    result = await Task.detached(priority: .userInitiated) { [result] in
+                        var sorted = result
+                        sorted.sortSongs(index, by: order, reversed: reversed)
+                        return sorted
+                    }.value
+                }
+                guard !Task.isCancelled else { return }
+                guard order == self.songOrder, reversed == self.songSortReversed else { continue }
+                self.catalogBuildTask = nil
+                if rebuild {
+                    self.apply(result)
+                    if refreshPlayerMetadata { self.player.refreshMetadata(self.songs, artworkChanged: artworkChanged) }
+                } else {
+                    self.catalog = result
+                    self.songs = result.songs
+                    self.syncActiveQueue()
+                }
+                return
             }
-            if refreshPlayerMetadata { self.player.refreshMetadata(self.songs, artworkChanged: artworkChanged) }
         }
     }
+
     private func apply(_ catalog: LibraryCatalog) {
         self.catalog = catalog
+        sessionID = UUID()
         songs = catalog.songs
         totalSongsDuration = catalog.totalDuration
         artists = catalog.artists
         recentAlbums = Array(catalog.newestAlbums.prefix(40))
-        albums = albumOrder == .newest ? catalog.newestAlbums : catalog.albums
+        updateAlbumOrder()
         syncActiveQueue()
     }
     /// Writes library changes still waiting, for example from a long import, before the app is
     /// suspended. The write runs in the background, so the app asks for time to finish it.
     func saveLibrary() {
+        player.saveProgress()
         flushRecentlyPlayed()
         guard let library else { return }
         library.flush()
@@ -386,14 +477,17 @@ final class AppStore {
             artworkRevision = UUID()
         }
         refreshLibrary(refreshPlayerMetadata: refreshPlayerMetadata)
-        sessionID = UUID()
     }
+
     private func refreshSongOrder() {
         guard let library else { return }
-        catalog.sortSongs(library.index, by: songOrder, reversed: songSortReversed)
-        songs = catalog.songs
-        syncActiveQueue()
+        if pendingImportCount > 0 {
+            flushPendingImports()
+        } else if catalogBuildTask == nil {
+            scheduleCatalogUpdate(index: library.index, rebuild: false)
+        }
     }
+
     /// The album with this ID as the library has it now, with its songs in disc and track order.
     func album(_ id: String?) -> Album? { id.flatMap { catalog.albumsByID[$0] } }
     func artist(_ id: String?) -> Artist? { id.flatMap { catalog.artistsByID[$0] } }
@@ -422,11 +516,8 @@ final class AppStore {
     // MARK: Recently Played
 
     var recentlyPlayedSongs: [Song] {
-        _ = libraryRevision
-        let existing = Set(catalog.songsByID.keys)
-        return recentlyPlayed.resolvedTrackIDs(existingTrackIDs: existing, limit: 8).compactMap {
-            catalog.songsByID[$0]
-        }
+        let byID = catalog.songsByID
+        return Array(recentlyPlayed.entries.lazy.compactMap { byID[$0.trackID] }.prefix(8))
     }
 
     private func recordRecentlyPlayed(_ song: Song) {
@@ -458,6 +549,21 @@ final class AppStore {
     }
 
     // MARK: Playlists
+
+    func recoverPlaylists(fromBackup: Bool) {
+        do {
+            if fromBackup {
+                try playlistLibrary.restoreBackup()
+            } else {
+                try playlistLibrary.reload()
+            }
+            playlists = playlistLibrary.collection.playlists
+            playlistsLocked = false
+            syncActiveQueue()
+        } catch {
+            notice = L("Your playlists couldn’t be read: \(error.localizedDescription)")
+        }
+    }
 
     func playlist(_ id: String) -> Playlist? { playlists.first { $0.id == id } }
     /// The playlist with this name, ignoring case and surrounding spaces.
@@ -515,13 +621,17 @@ final class AppStore {
     }
 
     var currentTrackCount: Int {
+        _ = pendingImportCount
         _ = libraryRevision
         return library?.index.tracks.count ?? songs.count
     }
 
     func requestImportFiles(into playlist: Playlist? = nil) {
         guard !libraryBusy else { return }
-        guard FeatureAccessPolicy.canCommitNewTrack(existingTrackCount: currentTrackCount, status: pro.status) else {
+        guard
+            playlist != nil
+                || FeatureAccessPolicy.canCommitNewTrack(existingTrackCount: currentTrackCount, status: pro.status)
+        else {
             pro.presentPaywall(.songLimit)
             return
         }
@@ -530,6 +640,10 @@ final class AppStore {
     }
 
     func requestNewPlaylist(songs: [Song] = [], onCreated: (@MainActor (Playlist) -> Void)? = nil) {
+        guard !playlistsLocked else {
+            notice = L("Playlist changes are paused. Open Playlists to retry or recover your data.")
+            return
+        }
         let request = NewPlaylistRequest(songs: songs, onCreated: onCreated)
         guard FeatureAccessPolicy.canCreatePlaylist(existingPlaylistCount: playlists.count, status: pro.status) else {
             pro.presentPaywall(.playlistLimit) { [weak self] in
@@ -680,11 +794,11 @@ final class AppStore {
     func createPlaylist(name: String, songs: [Song] = []) -> Playlist? {
         // A name already in use never makes a second playlist; its songs join the existing one.
         if let existing = playlist(named: name) {
-            if !songs.isEmpty { addToPlaylist(songs, existing) }
-            let message =
-                songs.isEmpty
-                ? L("“\(existing.name)” already exists.")
-                : L("“\(existing.name)” already exists. The songs were added to it.")
+            if !songs.isEmpty {
+                addToPlaylist(songs, existing)
+                return existing
+            }
+            let message = L("“\(existing.name)” already exists.")
             // The prompt that asked for the name is still closing, so wait before showing this.
             Task {
                 try? await Task.sleep(for: .milliseconds(350))
@@ -696,7 +810,11 @@ final class AppStore {
             pro.presentPaywall(.playlistLimit)
             return nil
         }
-        return changePlaylists { $0.create(name: name, songIDs: songs.map(\.id)) }
+        let created = changePlaylists { $0.create(name: name, songIDs: songs.map(\.id)) }
+        if let created, !created.songIDs.isEmpty {
+            showPlaylistFeedback(L("Added to “\(created.name)”: \(created.songIDs.count)."))
+        }
+        return created
     }
     func renamePlaylist(_ playlist: Playlist, to name: String) {
         changePlaylists { $0.rename(playlist.id, to: name) }
@@ -732,14 +850,65 @@ final class AppStore {
             return false
         }
     }
+    struct PlaylistFeedback: Identifiable {
+        let id = UUID()
+        let message: String
+        let removed: PlaylistCollection.RemovedSong?
+    }
+
+    private(set) var playlistFeedback: PlaylistFeedback?
+    @ObservationIgnored private var feedbackTimeout: Task<Void, Never>?
+
+    private func showPlaylistFeedback(_ message: String, removed: PlaylistCollection.RemovedSong? = nil) {
+        feedbackTimeout?.cancel()
+        playlistFeedback = PlaylistFeedback(message: message, removed: removed)
+        UIAccessibility.post(notification: .announcement, argument: message)
+        feedbackTimeout = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(removed == nil ? 3 : 6))
+            guard !Task.isCancelled else { return }
+            self?.playlistFeedback = nil
+        }
+    }
+
     func addToPlaylist(_ songs: [Song], _ playlist: Playlist) {
-        changePlaylists { $0.add(songs.map(\.id), to: playlist.id) }
+        addToPlaylist(songIDs: songs.map(\.id), playlist)
     }
-    /// `offsets` index the visible entries shown for the playlist.
-    func removeFromPlaylist(_ playlist: Playlist, at offsets: IndexSet, entries: [PlaylistEntry]) {
-        let stored = IndexSet(offsets.compactMap { entries.indices.contains($0) ? entries[$0].position : nil })
-        changePlaylists { $0.remove(at: stored, from: playlist.id) }
+
+    func addToPlaylist(songIDs: [String], _ playlist: Playlist) {
+        guard let current = self.playlist(playlist.id) else { return }
+        var known = Set(current.songIDs)
+        let available = songIDs.filter { catalog.songsByID[$0] != nil }
+        guard !available.isEmpty else { return }
+        let newIDs = available.filter { known.insert($0).inserted }
+        guard !newIDs.isEmpty else {
+            showPlaylistFeedback(L("Already in “\(current.name)”."))
+            return
+        }
+        if changePlaylists({ $0.add(newIDs, to: current.id) }) != nil {
+            showPlaylistFeedback(L("Added to “\(current.name)”: \(newIDs.count)."))
+        }
     }
+
+    func removeSelectedSongs(_ ids: Set<String>, from playlist: Playlist) {
+        guard let count = changePlaylists({ $0.removeSongs(ids, from: playlist.id) }), count > 0 else { return }
+        showPlaylistFeedback(L("Removed from “\(playlist.name)”: \(count)."))
+    }
+
+    func removeFromPlaylist(_ playlist: Playlist, songID: String) {
+        guard let removed = changePlaylists({ $0.removeSong(songID, from: playlist.id) }) ?? nil else { return }
+        showPlaylistFeedback(L("Removed from “\(playlist.name)”."), removed: removed)
+    }
+
+    func undoPlaylistRemoval(_ feedbackID: UUID) {
+        guard let feedback = playlistFeedback, feedback.id == feedbackID, let removed = feedback.removed else { return }
+        feedbackTimeout?.cancel()
+        playlistFeedback = nil
+        guard track(removed.songID) != nil, let current = playlist(removed.playlistID),
+            !current.songIDs.contains(removed.songID)
+        else { return }
+        changePlaylists { $0.restore(removed) }
+    }
+
     func movePlaylistSongs(
         _ playlist: Playlist, from offsets: IndexSet, to destination: Int, entries: [PlaylistEntry]
     ) {
@@ -749,10 +918,6 @@ final class AppStore {
     }
     @discardableResult
     private func changePlaylists<Result>(_ change: (inout PlaylistCollection) -> Result) -> Result? {
-        guard let playlistLibrary else {
-            notice = L("Playlists are unavailable. Restart MeloRoam to try again.")
-            return nil
-        }
         do {
             let result = try playlistLibrary.update(change)
             playlists = playlistLibrary.collection.playlists
@@ -788,7 +953,7 @@ final class AppStore {
     /// Keeps playlists in step with library removals. Saves only when something changed, and never
     /// overwrites a playlist file that couldn't be read.
     private func syncPlaylists(_ change: (inout PlaylistCollection) -> Bool) {
-        guard let playlistLibrary, playlistLibrary.loadError == nil else { return }
+        guard !playlistsLocked else { return }
         var probe = playlistLibrary.collection
         guard change(&probe) else { return }
         changePlaylists { _ = change(&$0) }
@@ -797,7 +962,7 @@ final class AppStore {
     // MARK: Imports
 
     func importFiles(_ urls: [URL], playlistID: String? = nil) async {
-        pendingImports.append(.files(urls, playlistID: playlistID))
+        pendingImports.append(.files(urls.map { ImportFileSource(url: $0) }, playlistID: playlistID))
         await processImports()
     }
 
@@ -826,7 +991,7 @@ final class AppStore {
         defer { importing = false; importShowsProgress = false; importProgress = "" }
         var summary = ImportSummary()
         var requested = false
-        var showsSongs = false
+        var backgroundChanged = false
         var playlistNotes: [String] = []
         var emptyMessage = L("No songs were selected.")
         while !pendingImports.isEmpty {
@@ -842,21 +1007,26 @@ final class AppStore {
                 importShowsProgress = true
             }
             switch selection {
-            case .files(let urls, let playlistID):
-                let batch = await importBatch(urls, into: library)
-                summary.merge(batch)
-                guard !batch.addedIDs.isEmpty else { continue }
-                if let playlistID, let playlist = playlist(playlistID) {
-                    let saved: Void? = changePlaylists { $0.add(batch.addedIDs, to: playlistID) }
-                    if saved != nil {
-                        playlistNotes.append(L("Added to “\(playlist.name)”."))
-                    } else {
-                        if let notice { playlistNotes.append(notice) }
-                        showsSongs = true
+            case .files(let files, let playlistID):
+                var batch = await importBatch(files, into: library, playlistID: playlistID)
+                if let playlistID, let playlist = playlist(playlistID), !batch.resolvedIDs.isEmpty {
+                    batch.duplicates = 0
+                    var known = Set(playlist.songIDs)
+                    let newIDs = batch.resolvedIDs.filter { known.insert($0).inserted }
+                    let alreadyInPlaylist = batch.resolvedIDs.count - newIDs.count
+                    if !newIDs.isEmpty {
+                        let saved: Void? = changePlaylists { $0.add(newIDs, to: playlistID) }
+                        if saved != nil {
+                            playlistNotes.append(L("Added to “\(playlist.name)”: \(newIDs.count)."))
+                        } else if let notice {
+                            playlistNotes.append(notice)
+                        }
                     }
-                } else {
-                    showsSongs = true
+                    if alreadyInPlaylist > 0 {
+                        playlistNotes.append(L("Already in playlist: \(alreadyInPlaylist)."))
+                    }
                 }
+                summary.merge(batch)
             case .link(let url, let replacing):
                 // An already linked folder is recognised by its open URL.
                 await library.openLinkedFolders()
@@ -874,11 +1044,19 @@ final class AppStore {
                 do {
                     let folder = try library.link(url, replacing: replacing)
                     emptyMessage = L("“\(folder.name)” is linked and up to date.")
-                    summary.merge(await syncFolder(folder.id, in: library))
+                    let batch = await syncFolder(folder.id, in: library)
+                    summary.merge(batch)
                 } catch {
                     summary.failures.append("\(url.lastPathComponent): \(error.localizedDescription)")
                 }
-            case .sync(let id, _): summary.merge(await syncFolder(id, in: library))
+            case .sync(let id, let quiet):
+                var batch = await syncFolder(id, in: library)
+                // A simultaneous background rescan does not belong to the user's import.
+                if quiet {
+                    backgroundChanged = backgroundChanged || batch.changedLibrary
+                    batch.addedIDs = []
+                }
+                summary.merge(batch)
             case .sharedQueue:
                 guard let queue = ShareImportQueue.appGroupQueue() else { continue }
                 let items = await Task.detached(priority: .userInitiated) { queue.pendingItems() }.value
@@ -887,7 +1065,6 @@ final class AppStore {
                 importShowsProgress = true
                 let batch = await importSharedBatch(items, from: queue, into: library)
                 summary.merge(batch)
-                if !batch.addedIDs.isEmpty { showsSongs = true }
             }
         }
         // Launch-time rescans that found nothing stay out of the way.
@@ -900,16 +1077,16 @@ final class AppStore {
                 backgroundQuotaWarning = nil
             }
         }
-        guard requested || summary.changedLibrary else { return }
+        guard requested || backgroundChanged || summary.changedLibrary else { return }
         libraryDidChange()
         guard requested else { return }
-        showImportSummary(summary, emptyMessage: emptyMessage, playlistNotes: playlistNotes, showsSongs: showsSongs)
+        showImportSummary(summary, emptyMessage: emptyMessage, playlistNotes: playlistNotes)
     }
     private func showImportSummary(
-        _ summary: ImportSummary, emptyMessage: String, playlistNotes: [String] = [], showsSongs: Bool = false
+        _ summary: ImportSummary, emptyMessage: String, playlistNotes: [String] = []
     ) {
         guard
-            summary.changedLibrary || summary.duplicates > 0 || summary.quotaSkipped > 0
+            !playlistNotes.isEmpty || summary.changedLibrary || summary.duplicates > 0 || summary.quotaSkipped > 0
                 || summary.downloading > 0 || !summary.failures.isEmpty
         else {
             noticeUpgradeReason = nil
@@ -917,10 +1094,8 @@ final class AppStore {
             return
         }
         var parts: [String] = []
-        if showsSongs {
+        if summary.added > 0 {
             parts.append(L("Added \(countedSongs(summary.added)) to your library."))
-        } else if summary.added > 0 || summary.quotaSkipped == 0 {
-            parts.append(L("Added \(summary.added)."))
         }
         if summary.duplicates > 0 {
             parts.append(
@@ -941,12 +1116,6 @@ final class AppStore {
             noticeUpgradeReason = .songLimit
         } else {
             noticeUpgradeReason = nil
-        }
-        if summary.removedCopies > 0 {
-            parts.append(
-                summary.removedCopies == 1
-                    ? L("Removed 1 identical copy.")
-                    : L("Removed \(summary.removedCopies) identical copies."))
         }
         if summary.moved > 0 {
             parts.append(
@@ -971,7 +1140,21 @@ final class AppStore {
                 " " + L("Failed \(summary.failures.count).") + "\n\n" + Self.list(summary.failures)
         }
         notice = message
-        noticeShowsSongs = showsSongs
+        if !summary.addedIDs.isEmpty || !summary.failedFiles.isEmpty {
+            noticeImport = ImportReceipt(songIDs: summary.addedIDs, failedFiles: summary.failedFiles)
+        }
+    }
+
+    func retryFailedFiles(_ receipt: ImportReceipt) async {
+        let groups = Dictionary(grouping: receipt.failedFiles, by: \.playlistID)
+        for (playlistID, files) in groups {
+            pendingImports.append(.files(files.map { $0.takeSource() }, playlistID: playlistID))
+        }
+        await processImports()
+    }
+
+    func importedSongs(_ ids: [String]) -> [Song] {
+        ids.compactMap { catalog.songsByID[$0] }
     }
     private static func list(_ failures: [String]) -> String {
         var text = failures.prefix(5).joined(separator: "\n\n")
@@ -981,28 +1164,37 @@ final class AppStore {
         return text
     }
     /// `inPlace` indexes files already in MeloRoam's folder instead of copying them in.
-    private func importBatch(_ urls: [URL], into library: LocalMusicLibrary, inPlace: Bool = false) async
-        -> ImportSummary
-    {
+    private func importBatch(
+        _ files: [ImportFileSource], into library: LocalMusicLibrary, inPlace: Bool = false, playlistID: String? = nil
+    ) async -> ImportSummary {
         var summary = ImportSummary()
         importProgress = L("Checking existing songs…")
         do { summary.failures += try await library.ensureMissingFingerprints() } catch {
+            summary.failedFiles = files.map { .init(source: $0, playlistID: playlistID) }
             summary.failures.append(L("Couldn’t check existing songs: \(error.localizedDescription)"))
             return summary
         }
-        for (index, url) in urls.enumerated() {
-            importProgress = L("Importing \(index + 1) of \(urls.count)…")
+        for (index, file) in files.enumerated() {
+            let url = file.url
+            importProgress = L("Importing \(index + 1) of \(files.count)…")
             do {
-                switch try await inPlace ? library.addExistingFile(url) : library.importFile(url) {
+                let result =
+                    try await inPlace
+                    ? library.addExistingFile(url)
+                    : library.importFile(url, originalFilename: file.originalFilename, retainOnFailure: true)
+                switch result {
                 case .added(let id):
-                    summary.added += 1
                     summary.addedIDs.append(id)
-                case .duplicate where inPlace: summary.removedCopies += 1
-                case .duplicate: summary.duplicates += 1
+                    summary.resolvedIDs.append(id)
+                case .duplicate(let id):
+                    summary.resolvedIDs.append(id)
+                    summary.duplicates += 1
                 case .quotaReached: summary.quotaSkipped += 1
                 }
             } catch {
-                summary.failures.append("\(url.lastPathComponent): \(error.localizedDescription)")
+                summary.failedFiles.append(.init(source: file, playlistID: playlistID))
+                let name = file.originalFilename ?? url.lastPathComponent
+                summary.failures.append("\(name): \(error.localizedDescription)")
             }
         }
         // Songs are added with batched saves; write the rest now.
@@ -1032,7 +1224,6 @@ final class AppStore {
             do {
                 switch try await library.importFile(stagedURL, originalFilename: item.originalFilename) {
                 case .added(let id):
-                    summary.added += 1
                     summary.addedIDs.append(id)
                 case .duplicate:
                     summary.duplicates += 1
@@ -1041,6 +1232,14 @@ final class AppStore {
                 }
             } catch {
                 summary.failures.append("\(item.originalFilename): \(error.localizedDescription)")
+                // Keep failures out of the automatic share queue, but available for explicit retry.
+                let retryURL = FileManager.default.temporaryDirectory
+                    .appendingPathComponent(UUID().uuidString)
+                    .appendingPathExtension(stagedURL.pathExtension)
+                if (try? FileManager.default.moveItem(at: stagedURL, to: retryURL)) != nil {
+                    let source = ImportFileSource(url: retryURL, originalFilename: item.originalFilename)
+                    summary.failedFiles.append(.init(source: source, playlistID: nil))
+                }
             }
             queue.removeItem(id: item.id)
         }
@@ -1049,44 +1248,45 @@ final class AppStore {
         return summary
     }
 
-    /// Computes missing fingerprints once before a Wi-Fi Transfer batch so deduplication is accurate.
-    func prepareWiFiTransferFingerprints() async {
+    var remainingFreeSlots: Int? {
+        FeatureAccessPolicy.remainingTrackSlots(existingTrackCount: currentTrackCount, status: pro.status)
+    }
+
+    var canImportNewTrack: Bool {
+        FeatureAccessPolicy.canCommitNewTrack(existingTrackCount: currentTrackCount, status: pro.status)
+    }
+
+    func prepareImportBatch() async {
         await waitUntilLoaded()
         guard let library else { return }
         _ = try? await library.ensureMissingFingerprints()
     }
 
-    /// Imports a single streamed file received over Wi-Fi Transfer, reusing the library's deduplication,
-    /// metadata/artwork extraction, and Free/Pro track quota rules.
-    func importWiFiTransferredFile(at url: URL) async throws -> MusicImportResult {
+    /// All streaming sources share the live index for quota checks. Publish the more
+    /// expensive catalog in chunks during long transfers, then drain the final chunk.
+    func importDownloadedFile(at url: URL, originalFilename: String?) async throws -> MusicImportResult {
         await waitUntilLoaded()
         guard let library else { throw LocalLibraryError.missing }
-        let result = try await library.importFile(url)
+        try Task.checkCancellation()
+        let result = try await library.importFile(url, originalFilename: originalFilename)
         if case .added = result {
-            library.flush()
-            libraryDidChange()
-            if FeatureAccessPolicy.canCommitNewTrack(existingTrackCount: currentTrackCount, status: pro.status) {
-                backgroundQuotaWarning = nil
-            }
+            pendingImportCount += 1
+            if canImportNewTrack { backgroundQuotaWarning = nil }
+            if pendingImportCount >= 32 { flushPendingImports() }
         }
         return result
     }
 
-    /// Imports a single downloaded audio file (e.g. from Import from URL), reusing the library's
-    /// deduplication, metadata/artwork extraction, and Free/Pro track quota rules.
-    func importDownloadedFile(at url: URL, originalFilename: String?) async throws -> MusicImportResult {
-        await waitUntilLoaded()
-        guard let library else { throw LocalLibraryError.missing }
-        _ = try? await library.ensureMissingFingerprints()
-        let result = try await library.importFile(url, originalFilename: originalFilename)
-        if case .added = result {
-            library.flush()
-            libraryDidChange()
-            if FeatureAccessPolicy.canCommitNewTrack(existingTrackCount: currentTrackCount, status: pro.status) {
-                backgroundQuotaWarning = nil
-            }
-        }
-        return result
+    func flushPendingImports() {
+        guard pendingImportCount > 0 else { return }
+        pendingImportCount = 0
+        library?.flush()
+        libraryDidChange()
+    }
+
+    func finishImportBatch() async {
+        flushPendingImports()
+        while let task = catalogBuildTask { await task.value }
     }
 
     // MARK: Linked folders
@@ -1173,7 +1373,7 @@ final class AppStore {
             player.removeFromQueue(removed)
             syncPlaylists { $0.removeSongs(removed) }
             if recentlyPlayed.removeTracks(removed) { scheduleSaveRecentlyPlayed() }
-            summary.added = result.added
+            summary.addedIDs = result.addedIDs
             summary.duplicates = result.duplicates
             summary.quotaSkipped = result.quotaSkipped
             summary.moved = result.moved
@@ -1229,9 +1429,10 @@ final class AppStore {
             duplicateWarnings = try await library.refreshFingerprints { checked, total in
                 self.duplicateProgress = L("Rechecking \(checked) of \(total) songs")
             }
-            // "Remove all" only touches identical files; similar ones need the user's choice.
+            // Never broaden a confirmation to newly discovered copies, or downgrade a
+            // changed identical pair to a similar pair. Both hashes must still match the review.
             let currentGroups = accessibleDuplicateGroups(
-                library.index.duplicateGroups + (ids == nil ? [] : library.index.similarGroups))
+                duplicateGroups + (ids == nil ? [] : similarGroups))
             var removed = 0
             var removedBytes: Int64 = 0
             for group in currentGroups {
@@ -1246,7 +1447,8 @@ final class AppStore {
                 guard let kept = group.first(where: { !chosenIDs.contains($0.id) }) else { continue }
                 for track in chosen {
                     do {
-                        try library.remove(track.id)
+                        try await library.removeReviewedCopy(track, keeping: kept)
+                        playCounts.remove(track.id, replacingWith: kept.id)
                         player.removeFromQueue([], replacements: [track.id: kept.song])
                         syncPlaylists { $0.replaceSong(track.id, with: kept.id) }
                         if recentlyPlayed.replaceTrack(track.id, with: kept.id) { scheduleSaveRecentlyPlayed() }
@@ -1263,7 +1465,10 @@ final class AppStore {
             }
             duplicateGroups = accessibleDuplicateGroups(library.index.duplicateGroups)
             similarGroups = accessibleDuplicateGroups(library.index.similarGroups)
-            if removed > 0 { libraryDidChange() }
+            if removed > 0 {
+                PlaybackStorage.save(playCounts, to: LibraryLocations.counts)
+                libraryDidChange()
+            }
             if removed == 0 {
                 duplicateResult = L("No copies removed. The library may have changed.")
             } else {
@@ -1336,7 +1541,12 @@ final class AppStore {
             return
         }
         do {
-            try library?.remove(song.id)
+            guard let library, let track = library.track(song.id) else { return }
+            try library.remove(song.id)
+            if track.folderID == nil {
+                playCounts.remove(song.id)
+                PlaybackStorage.save(playCounts, to: LibraryLocations.counts)
+            }
             player.removeFromQueue([song.id])
             syncPlaylists { $0.removeSongs([song.id]) }
             if recentlyPlayed.removeTracks([song.id]) { scheduleSaveRecentlyPlayed() }

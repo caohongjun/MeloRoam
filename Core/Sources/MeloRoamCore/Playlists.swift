@@ -76,6 +76,33 @@ public struct PlaylistCollection: Codable, Sendable {
         playlists[index].modified = now
     }
 
+    /// Retain only the removed entry and its neighbors, not an old copy of the playlist.
+    public struct RemovedSong: Sendable {
+        public let playlistID: String
+        public let songID: String
+        fileprivate let position: Int
+        fileprivate let previous: String?
+        fileprivate let next: String?
+    }
+
+    public mutating func removeSong(_ songID: String, from id: String, now: Date = Date()) -> RemovedSong? {
+        guard let ids = playlist(id)?.songIDs, let position = ids.firstIndex(of: songID) else { return nil }
+        let removed = RemovedSong(
+            playlistID: id, songID: songID, position: position,
+            previous: position > 0 ? ids[position - 1] : nil,
+            next: position + 1 < ids.count ? ids[position + 1] : nil)
+        remove(at: [position], from: id, now: now)
+        return removed
+    }
+
+    public mutating func restore(_ removed: RemovedSong, now: Date = Date()) {
+        guard let ids = playlist(removed.playlistID)?.songIDs, !ids.contains(removed.songID) else { return }
+        let before = removed.next.flatMap { ids.firstIndex(of: $0) }
+        let after = removed.previous.flatMap { ids.firstIndex(of: $0) }.map { $0 + 1 }
+        let position = before ?? after ?? min(removed.position, ids.count)
+        update(removed.playlistID, now: now) { $0.songIDs.insert(removed.songID, at: position) }
+    }
+
     /// Removes the entries at `offsets` (positions in the playlist, not song IDs).
     public mutating func remove(at offsets: IndexSet, from id: String, now: Date = Date()) {
         update(id, now: now) { playlist in
@@ -173,5 +200,59 @@ public struct PlaylistCollection: Codable, Sendable {
         guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
         change(&playlists[index])
         playlists[index].modified = now
+    }
+}
+
+/// Reuse membership sets for every row in the filter, keeping tap order for insertion.
+public struct PlaylistPickerResults {
+    public let songs: [Song]
+    public let existing: Set<String>
+    public let selectableIDs: [String]
+    public let selected: Set<String>
+    public let allSelected: Bool
+
+    public init(songs: [Song], query: String, existingIDs: [String], selection: [String]) {
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let matches = term.isEmpty ? songs : songs.filter { $0.matchesSearch(term) }
+        let existing = Set(existingIDs)
+        let selected = Set(selection)
+        let selectable = matches.compactMap { existing.contains($0.id) ? nil : $0.id }
+        self.songs = matches
+        self.existing = existing
+        self.selected = selected
+        selectableIDs = selectable
+        allSelected = !selectable.isEmpty && selectable.allSatisfy(selected.contains)
+    }
+
+    public func toggleAll(in selection: inout [String]) {
+        if allSelected {
+            let removed = Set(selectableIDs)
+            selection.removeAll(where: removed.contains)
+        } else {
+            selection.append(contentsOf: selectableIDs.filter { !selected.contains($0) })
+        }
+    }
+}
+
+/// Map a visible row back to the original playlist without copying or moving tracks on hover.
+public struct PlaylistReorderPreview: Sendable {
+    public let source: Int
+    public var target: Int
+
+    public init(source: Int) {
+        self.source = source
+        target = source
+    }
+
+    public func originalIndex(at row: Int) -> Int {
+        if row == target { return source }
+        if source <= row && row < target { return row + 1 }
+        if target < row && row <= source { return row - 1 }
+        return row
+    }
+
+    public var destination: Int? {
+        guard source != target else { return nil }
+        return target > source ? target + 1 : target
     }
 }

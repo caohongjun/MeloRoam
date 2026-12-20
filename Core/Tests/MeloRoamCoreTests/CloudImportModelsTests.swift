@@ -86,3 +86,68 @@ struct CloudImportModelsTests {
         #expect(decoded?["path"] == "/音乐/星月神话.mp3")
     }
 }
+
+extension CloudImportModelsTests {
+    @MainActor
+    @Test("Both providers skip consecutive filtered pages and stop on a repeated cursor")
+    func filteredPages() async throws {
+        for provider in CloudProvider.allCases {
+            let contents = CloudFolderContents()
+            var tokens: [String?] = []
+            try await contents.load(folderID: "music", more: false) { folder, token in
+                #expect(folder == "music")
+                tokens.append(token)
+                let name = token == "2" ? "music.mp3" : "cover.jpg"
+                let next = String(tokens.count)
+                switch provider {
+                case .googleDrive:
+                    let json = #"{"files":[{"id":"f","name":"\#(name)"}],"nextPageToken":"\#(next)"}"#
+                    return try CloudAPIParser.parseGoogleDriveFiles(Data(json.utf8))
+                case .dropbox:
+                    let json = #"{"entries":[{".tag":"file","name":"\#(name)"}],"cursor":"\#(next)","has_more":true}"#
+                    return try CloudAPIParser.parseDropboxListFolder(Data(json.utf8))
+                }
+            }
+            #expect(tokens == [nil, "1", "2"])
+            #expect(contents.entries.map(\.name) == ["music.mp3"])
+            #expect(contents.nextPageToken == "3")
+            try await contents.load(folderID: "music", more: true) { _, token in
+                CloudFolderPage(entries: [], nextPageToken: token)
+            }
+            #expect(contents.nextPageToken == nil)
+            #expect(contents.entries.count == 1)
+        }
+    }
+
+    @MainActor
+    @Test("Delayed child and paging responses cannot replace a newer directory")
+    func stalePage() async throws {
+        let contents = CloudFolderContents()
+        let parent = CloudEntry(id: "dir", name: "Music", isFolder: true)
+        let child = CloudEntry(id: "song", name: "a.mp3", isFolder: false)
+        for paging in [false, true] {
+            try await contents.load(folderID: "child", more: false) { _, _ in
+                CloudFolderPage(entries: [child], nextPageToken: "old")
+            }
+            var response: CheckedContinuation<CloudFolderPage, Never>?
+            let old = Task {
+                try await contents.load(folderID: "child", more: paging) { _, _ in
+                    await withCheckedContinuation { response = $0 }
+                }
+            }
+            while response == nil { await Task.yield() }
+            try await contents.load(folderID: nil, more: false) { _, _ in
+                CloudFolderPage(entries: [parent], nextPageToken: "parent")
+            }
+            response?.resume(returning: CloudFolderPage(entries: [child], nextPageToken: "stale"))
+            try await old.value
+            #expect(contents.entries == [parent])
+            #expect(contents.nextPageToken == "parent")
+            #expect(!contents.loadingFolder && !contents.loadingMore)
+            try await contents.load(folderID: "child", more: true) { _, _ in
+                Issue.record("Wrong directory requested the parent cursor")
+                return CloudFolderPage(entries: [])
+            }
+        }
+    }
+}

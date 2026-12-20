@@ -1,5 +1,4 @@
 import SwiftUI
-import UniformTypeIdentifiers
 import MeloRoamCore
 
 /// How the Playlists page lists playlists.
@@ -31,7 +30,6 @@ struct PlaylistsView: View {
     /// The playlist whose "Add from Library" picker is open.
     @State private var addingSongsTo: Playlist?
     @State private var infoPlaylist: Playlist?
-    @State private var draggingSongID: String?
 
     /// Newest first, matching the carousel's left-to-right order.
     private var visiblePlaylists: [Playlist] {
@@ -46,17 +44,26 @@ struct PlaylistsView: View {
         return visiblePlaylists.first
     }
 
-    private var displayedSongs: [Song] {
-        displayedPlaylist.map { store.songs(in: $0) } ?? []
-    }
-
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.gutterXL) {
                 header
                     .padding(.horizontal, Theme.Spacing.pageMargin)
 
-                if store.library == nil {
+                if store.library != nil { PlaylistTools() }
+                if store.playlistsLocked {
+                    ContentUnavailableView {
+                        Label("Playlists unavailable", systemImage: "exclamationmark.triangle")
+                    } description: {
+                        Text("Your playlists couldn’t be read. Changes are paused to protect the original file.")
+                    } actions: {
+                        Button("Try Again") { store.recoverPlaylists(fromBackup: false) }
+                        if store.hasPlaylistBackup {
+                            Button("Restore Backup") { store.recoverPlaylists(fromBackup: true) }
+                        }
+                    }
+                    .padding(.horizontal, Theme.Spacing.pageMargin)
+                } else if store.library == nil {
                     LibraryEmptyState(title: "No playlists yet", symbol: "music.note.list", message: "")
                         .padding(.horizontal, Theme.Spacing.pageMargin)
                         .padding(.top, 48)
@@ -77,9 +84,10 @@ struct PlaylistsView: View {
                         .padding(.horizontal, Theme.Spacing.pageMargin)
                     if let playlist = displayedPlaylist {
                         carouselSection
-                        playbackControls
+                        let entries = store.entries(in: playlist)
+                        playbackControls(displayedSongs: entries.map(\.song))
                             .padding(.horizontal, Theme.Spacing.pageMargin)
-                        tracksSection(playlist)
+                        tracksSection(playlist, entries: entries)
                             .padding(.horizontal, Theme.Spacing.pageMargin)
                     }
                 }
@@ -319,7 +327,7 @@ struct PlaylistsView: View {
         displayedPlaylist.map { .playlist($0.id) }
     }
 
-    private var playbackControls: some View {
+    private func playbackControls(displayedSongs: [Song]) -> some View {
         HStack(spacing: Theme.Spacing.gutterMD) {
             Button {
                 if !displayedSongs.isEmpty {
@@ -371,7 +379,7 @@ struct PlaylistsView: View {
         .opacity(displayedSongs.isEmpty ? 0.5 : 1)
     }
 
-    private func tracksSection(_ playlist: Playlist) -> some View {
+    private func tracksSection(_ playlist: Playlist, entries: [PlaylistEntry]) -> some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
             HStack(spacing: Theme.Spacing.gutterSM) {
                 Text(playlist.name)
@@ -392,7 +400,7 @@ struct PlaylistsView: View {
                 .buttonStyle(.plain)
             }
 
-            if displayedSongs.isEmpty {
+            if entries.isEmpty {
                 CarbonCard(padding: Theme.Spacing.gutterXL, cornerRadius: Theme.Radius.xl) {
                     VStack(spacing: Theme.Spacing.gutterMD) {
                         Image(systemName: "music.note.list")
@@ -429,43 +437,8 @@ struct PlaylistsView: View {
                     .frame(maxWidth: .infinity)
                 }
             } else {
-                let entries = store.entries(in: playlist)
-                let songs = entries.map(\.song)
-                CarbonGroupedList {
-                    ForEach(Array(entries.enumerated()), id: \.element.song.id) { index, entry in
-                        if index > 0 {
-                            Divider().overlay(theme.outlineVariant)
-                        }
-                        // Same numbered row as the playlist's own page.
-                        AlbumTrackRow(
-                            song: entry.song, number: index + 1, showArtist: true,
-                            removal: SongRemoval(title: L("Remove from \(playlist.name)")) {
-                                store.removeFromPlaylist(playlist, at: IndexSet(integer: index), entries: entries)
-                            }
-                        ) {
-                            store.player.playRow(songs, at: index, source: .playlist(playlist.id))
-                            // Playing a row opens the song's page, like the player's own list.
-                            store.player.expanded = true
-                        }
-                        .opacity(draggingSongID == entry.song.id ? 0.5 : 1)
-                        .onDrag {
-                            draggingSongID = entry.song.id
-                            return NSItemProvider(object: entry.song.id as NSString)
-                        }
-                        .onDrop(
-                            of: [UTType.text],
-                            delegate: PlaylistTrackDropDelegate(
-                                targetSongID: entry.song.id,
-                                draggingSongID: $draggingSongID,
-                                entries: entries
-                            ) { from, destination in
-                                withAnimation(Theme.Motion.stateChange) {
-                                    store.movePlaylistSongs(playlist, from: from, to: destination, entries: entries)
-                                }
-                            }
-                        )
-                    }
-                }
+                PlaylistTrackList(playlist: playlist, entries: entries, previewLimit: 10)
+                    .id(playlist.id)
             }
         }
     }

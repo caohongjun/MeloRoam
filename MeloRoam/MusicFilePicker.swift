@@ -80,6 +80,16 @@ private struct MusicImporter: ViewModifier {
                 store.reconnectingFolderID = nil
                 store.importPlaylistID = nil
             }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if let remaining = store.remainingFreeSlots {
+                    Text(L("\(countedSongs(remaining)) remaining in your free library."))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .padding(.vertical, 8)
+                        .frame(maxWidth: .infinity)
+                        .background(.bar)
+                }
+            }
         }
     }
 }

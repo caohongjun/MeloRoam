@@ -263,10 +263,11 @@ struct ArtworkView: View {
     var cornerRadius: CGFloat = Theme.artworkCornerRadius
     /// The faint outline that keeps small covers distinct; large covers draw their own edge.
     var bordered = true
-    @State private var image: UIImage?
+    @State private var loaded: (key: String, image: UIImage)?
     var body: some View {
-        // A cached cover shows in the row's first frame, so scrolling back doesn't flash the placeholder.
-        let shown = id.flatMap { store.artwork.cachedImage(id: $0, size: size) } ?? image
+        let key = "\(store.artworkRevision.uuidString):\(id ?? ""):\(size)"
+        let cached = id.flatMap { store.artwork.cachedImage(id: $0, size: size) }
+        let shown = cached ?? (loaded?.key == key ? loaded?.image : nil)
         Color.clear
             .aspectRatio(1, contentMode: .fit)
             .overlay {
@@ -288,16 +289,19 @@ struct ArtworkView: View {
                         theme.border, lineWidth: 1)
                 }
             }
-            .task(id: "\(store.artworkRevision.uuidString):\(id ?? ""):\(size)") {
+            .task(id: key) {
                 guard let id, let library = store.library else {
-                    image = nil
+                    loaded = nil
                     return
                 }
-                image = store.artwork.cachedImage(id: id, size: size)
-                if image != nil { return }
+                if let cached {
+                    loaded = (key, cached)
+                    return
+                }
+                loaded = nil
                 let result = await store.artwork.image(id: id, library: library, size: size)
-                guard !Task.isCancelled else { return }
-                image = result
+                guard !Task.isCancelled, let result else { return }
+                loaded = (key, result)
             }
             .accessibilityHidden(true)
     }
@@ -494,15 +498,20 @@ extension View {
 enum SongSummary {
     static func text(_ songs: [Song]) -> String {
         guard !songs.isEmpty else { return L("Empty") }
-        let duration = TimeLabel.localizedDuration(songs.reduce(0) { $0 + ($1.duration ?? 0) })
-        return "\(countedSongs(songs.count)) · \(duration)"
+        return text(count: songs.count, seconds: TimeLabel.totalSeconds(songs))
+    }
+
+    static func text(count: Int, seconds: Int) -> String {
+        guard let duration = TimeLabel.localizedDuration(seconds) else { return countedSongs(count) }
+        return "\(countedSongs(count)) · \(duration)"
     }
 }
 
 extension TimeLabel {
-    static func localizedDuration(_ seconds: Int) -> String {
-        guard seconds > 0 else { return L("0 min") }
-        let minutes = max(1, Int((Double(seconds) / 60).rounded()))
+    static func localizedDuration(_ seconds: Int) -> String? {
+        guard seconds > 0 else { return nil }
+        if seconds < 60 { return L("\(seconds) sec") }
+        let minutes = Int((Double(seconds) / 60).rounded())
         if minutes < 60 {
             return L("\(minutes) min")
         }
@@ -661,6 +670,7 @@ struct SongMenu: View {
     var removal: SongRemoval? = nil
     /// Off on the song's own album page.
     var showsAlbum = true
+    var allowsLibraryRemoval = true
     var body: some View {
         Menu {
             Button("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward") {
@@ -697,8 +707,10 @@ struct SongMenu: View {
             if let removal {
                 Button(removal.title, systemImage: "minus.circle", action: removal.action)
             }
-            Button("Remove from MeloRoam", systemImage: "trash", role: .destructive) {
-                store.songRemovalRequest = song
+            if allowsLibraryRemoval {
+                Button("Remove from MeloRoam", systemImage: "trash", role: .destructive) {
+                    store.songRemovalRequest = song
+                }
             }
         } label: {
             Image(systemName: "ellipsis").font(.body).foregroundStyle(theme.secondary).frame(width: 36, height: 44)
@@ -735,6 +747,28 @@ struct AddToPlaylistItems: View {
                     }
                 }
             }
+        }
+    }
+}
+
+/// Keep the allowance next to the action as the selection changes.
+struct ImportAllowanceLabel: View {
+    @Environment(\.appTheme) private var theme
+    @Environment(AppStore.self) private var store
+    let selected: Int
+
+    var body: some View {
+        if let remaining = store.remainingFreeSlots {
+            let over = selected > remaining
+            Label {
+                Text(L("\(countedSongs(remaining)) remaining in your free library."))
+            } icon: {
+                Image(systemName: over ? "exclamationmark.triangle.fill" : "info.circle")
+            }
+            .font(Theme.Typography.labelMd)
+            .foregroundStyle(over ? Theme.warning : theme.onSurfaceVariant)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.bottom, Theme.Spacing.gutterSM)
         }
     }
 }

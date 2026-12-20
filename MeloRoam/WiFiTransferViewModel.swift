@@ -75,6 +75,7 @@ final class WiFiTransferViewModel: WiFiTransferServerDelegate {
     private(set) var phase: Phase = .starting
     private(set) var pendingApproval: PendingApproval?
     private(set) var items: [WiFiTransferItem] = []
+    private(set) var importedSongIDs: [String] = []
     private(set) var quotaReachedHit = false
     private(set) var storageFullHit = false
     var copiedFeedback = false
@@ -82,7 +83,7 @@ final class WiFiTransferViewModel: WiFiTransferServerDelegate {
     @ObservationIgnored private let server = WiFiTransferServer()
     @ObservationIgnored private var sessionGate = WiFiTransferSessionGate()
     @ObservationIgnored private weak var store: AppStore?
-    @ObservationIgnored private var fingerprintsPrepared = false
+    @ObservationIgnored private var fingerprintTask: Task<Void, Never>?
     @ObservationIgnored private var isActive = false
     @ObservationIgnored private var lastServerURL: String?
     @ObservationIgnored private var connectedDeviceName: String = ""
@@ -152,10 +153,12 @@ final class WiFiTransferViewModel: WiFiTransferServerDelegate {
     func start(store: AppStore) {
         self.store = store
         isActive = true
-        fingerprintsPrepared = false
+        fingerprintTask?.cancel()
+        fingerprintTask = nil
         quotaReachedHit = false
         storageFullHit = false
         items = []
+        importedSongIDs = []
         pendingApproval = nil
         sessionGate.reset()
         phase = .starting
@@ -164,7 +167,11 @@ final class WiFiTransferViewModel: WiFiTransferServerDelegate {
     }
 
     func stop() {
+        store?.flushPendingImports()
+        batchRevision += 1
         isActive = false
+        fingerprintTask?.cancel()
+        fingerprintTask = nil
         pendingApproval = nil
         sessionGate.reset()
         server.stop()
@@ -178,6 +185,7 @@ final class WiFiTransferViewModel: WiFiTransferServerDelegate {
 
     func transferAgain() {
         items = []
+        importedSongIDs = []
         quotaReachedHit = false
         storageFullHit = false
         if !connectedDeviceName.isEmpty {
@@ -194,12 +202,13 @@ final class WiFiTransferViewModel: WiFiTransferServerDelegate {
             connectedDeviceName = approved.deviceName
             connectedClientIP = approved.clientIP
             phase = .connected(deviceName: approved.deviceName, clientIP: approved.clientIP)
-            Task { [weak self] in
-                guard let self, !self.fingerprintsPrepared else { return }
-                self.fingerprintsPrepared = true
-                await self.store?.prepareWiFiTransferFingerprints()
-            }
+            prepareFingerprints()
         }
+    }
+
+    private func prepareFingerprints() {
+        guard fingerprintTask == nil, let store else { return }
+        fingerprintTask = Task { await store.prepareImportBatch() }
     }
 
     func declinePendingConnection() {
@@ -247,6 +256,8 @@ final class WiFiTransferViewModel: WiFiTransferServerDelegate {
         guard isActive else { return }
         pendingApproval = nil
         sessionGate.reset()
+        store?.flushPendingImports()
+        batchRevision += 1
         phase = .error(failure)
     }
 
@@ -267,9 +278,20 @@ final class WiFiTransferViewModel: WiFiTransferServerDelegate {
         sessionGate.isAuthorized(token: token, clientIP: clientIP)
     }
 
+    @ObservationIgnored private var batchRevision = 0
+
     func handleBatchStart(items incoming: [WiFiTransferBatchItemInput]) {
+        batchRevision += 1
         if case .completed = phase {
-            self.items = []
+            let incomingIDs = Set(incoming.map(\.id))
+            if !items.contains(where: { incomingIDs.contains($0.id) }) {
+                items = []
+                importedSongIDs = []
+            } else {
+                for index in items.indices where incomingIDs.contains(items[index].id) {
+                    items[index].status = .waiting
+                }
+            }
             quotaReachedHit = false
             storageFullHit = false
         }
@@ -333,16 +355,16 @@ final class WiFiTransferViewModel: WiFiTransferServerDelegate {
             return WiFiTransferUploadOutcome(
                 httpStatus: 500, statusCode: "failed", message: "Library unavailable", remainingSlots: nil)
         }
-        if !fingerprintsPrepared {
-            fingerprintsPrepared = true
-            await store.prepareWiFiTransferFingerprints()
-        }
+        prepareFingerprints()
+        await fingerprintTask?.value
         do {
-            let result = try await store.importWiFiTransferredFile(at: tempFileURL)
+            let result = try await store.importDownloadedFile(at: tempFileURL, originalFilename: originalFilename)
+            if !isActive { store.flushPendingImports() }
             let remaining = FeatureAccessPolicy.remainingTrackSlots(
                 existingTrackCount: store.currentTrackCount, status: store.pro.status)
             switch result {
-            case .added:
+            case .added(let songID):
+                importedSongIDs.append(songID)
                 let ext = WiFiTransferFormat.normalizedExtension(of: originalFilename).uppercased()
                 updateItem(itemID: itemID, filename: originalFilename, size: fileSize, status: .imported(format: ext))
                 return WiFiTransferUploadOutcome(
@@ -385,8 +407,16 @@ final class WiFiTransferViewModel: WiFiTransferServerDelegate {
         }
     }
 
-    func handleBatchComplete() {
-        guard !items.isEmpty else { return }
+    func handleBatchComplete() async {
+        let revision = batchRevision
+        await store?.finishImportBatch()
+        guard isActive, revision == batchRevision, !items.isEmpty else { return }
+        if currentQuotaSnapshot().remainingSlots == 0 {
+            for index in items.indices where items[index].status == .waiting {
+                items[index].status = .quotaReached
+                quotaReachedHit = true
+            }
+        }
         phase = .completed(deviceName: connectedDeviceName)
     }
 

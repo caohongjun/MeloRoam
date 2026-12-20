@@ -129,6 +129,35 @@ if hasShareExtension {
     appBuildPhases.append(id(516))
     appDependencies.append(id(514))
 }
+let widgetFiles = ["MeloRoamWidget/MeloRoamWidget.swift", "MeloRoam/WidgetSnapshot.swift"]
+let hasWidget = widgetFiles.allSatisfy { fm.fileExists(atPath: $0) }
+if hasWidget {
+    let snapshot = sourceRefs[sources.firstIndex(of: widgetFiles[1])!]
+    objects += [
+        "\(id(620)) = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoamWidget/MeloRoamWidget.swift; sourceTree = SOURCE_ROOT; };",
+        "\(id(621)) = {isa = PBXBuildFile; fileRef = \(id(620)); };",
+        "\(id(622)) = {isa = PBXBuildFile; fileRef = \(snapshot); };",
+        "\(id(623)) = {isa = PBXBuildFile; fileRef = \(id(313)); };",
+    ]
+    objects += [
+        "\(id(600)) = {isa = PBXFileReference; explicitFileType = \"wrapper.app-extension\"; includeInIndex = 0; path = MeloRoamWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };",
+        "\(id(601)) = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = MeloRoamWidget/Info.plist; sourceTree = SOURCE_ROOT; };",
+        "\(id(605)) = {isa = PBXNativeTarget; buildConfigurationList = \(id(610)); buildPhases = (\(id(606)), \(id(607)), \(id(608))); buildRules = (); dependencies = (); name = MeloRoamWidget; packageProductDependencies = (); productName = MeloRoamWidget; productReference = \(id(600)); productType = \"com.apple.product-type.app-extension\"; };",
+        "\(id(606)) = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (\([id(621), id(622)].joined(separator: ","))); runOnlyForDeploymentPostprocessing = 0; };",
+        "\(id(607)) = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };",
+        "\(id(608)) = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (\(id(623))); runOnlyForDeploymentPostprocessing = 0; };",
+        "\(id(610)) = {isa = XCConfigurationList; buildConfigurations = (\(id(611)), \(id(612))); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };",
+        "\(id(613)) = {isa = PBXContainerItemProxy; containerPortal = \(id(1)); proxyType = 1; remoteGlobalIDString = \(id(605)); remoteInfo = MeloRoamWidget; };",
+        "\(id(614)) = {isa = PBXTargetDependency; target = \(id(605)); targetProxy = \(id(613)); };",
+        "\(id(615)) = {isa = PBXBuildFile; fileRef = \(id(600)); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };",
+        "\(id(616)) = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = \"\"; dstSubfolderSpec = 13; files = (\(id(615))); name = \"Embed Widget Extension\"; runOnlyForDeploymentPostprocessing = 0; };",
+    ]
+    extraGroupRefs += [id(620), id(601)]
+    productRefs.append(id(600))
+    projectTargets.append(id(605))
+    appBuildPhases.append(id(616))
+    appDependencies.append(id(614))
+}
 
 objects += [
     "\(id(300)) = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = MeloRoam/Assets.xcassets; sourceTree = SOURCE_ROOT; };",
@@ -167,6 +196,12 @@ for (index, name) in ["Debug", "Release"].enumerated() {
             "APPLICATION_EXTENSION_API_ONLY = YES; CODE_SIGN_ENTITLEMENTS = MeloRoamShareExtension/MeloRoamShareExtension.entitlements; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = QXMPXDNWT5; CURRENT_PROJECT_VERSION = \(buildNumber); GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = MeloRoamShareExtension/Info.plist; LOCALIZATION_PREFERS_STRING_CATALOGS = YES; MARKETING_VERSION = \(appVersion); PRODUCT_BUNDLE_IDENTIFIER = app.hojun.meloroam.ShareExtension; PRODUCT_NAME = \"$(TARGET_NAME)\"; SKIP_INSTALL = YES; TARGETED_DEVICE_FAMILY = 1; LD_RUNPATH_SEARCH_PATHS = \"$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks\";"
         objects.append(
             "\(id(511 + index)) = {isa = XCBuildConfiguration; buildSettings = {\(shareSettings)}; name = \(name); };")
+    }
+    if hasWidget {
+        let widgetSettings =
+            "APPLICATION_EXTENSION_API_ONLY = YES; CODE_SIGN_ENTITLEMENTS = MeloRoam/MeloRoam.entitlements; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = QXMPXDNWT5; CURRENT_PROJECT_VERSION = \(buildNumber); GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = MeloRoamWidget/Info.plist; LOCALIZATION_PREFERS_STRING_CATALOGS = YES; MARKETING_VERSION = \(appVersion); PRODUCT_BUNDLE_IDENTIFIER = app.hojun.meloroam.Widget; PRODUCT_NAME = \"$(TARGET_NAME)\"; SKIP_INSTALL = YES; TARGETED_DEVICE_FAMILY = 1; LD_RUNPATH_SEARCH_PATHS = \"$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks\";"
+        objects.append(
+            "\(id(611 + index)) = {isa = XCBuildConfiguration; buildSettings = {\(widgetSettings)}; name = \(name); };")
     }
 }
 try fm.createDirectory(atPath: "MeloRoam.xcodeproj", withIntermediateDirectories: true)

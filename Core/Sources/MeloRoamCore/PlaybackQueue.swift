@@ -1,8 +1,8 @@
 import Foundation
 
-public enum RepeatMode: String, CaseIterable, Sendable { case off, all, one }
+public enum RepeatMode: String, CaseIterable, Codable, Sendable { case off, all, one }
 
-public enum PlaybackSource: Equatable, Hashable, Sendable {
+public enum PlaybackSource: Codable, Equatable, Hashable, Sendable {
     case playlist(String)
     case allSongs
     case album(String)
@@ -17,16 +17,23 @@ public struct PlaybackQueue: Sendable {
     public private(set) var shuffled = false
     public var source: PlaybackSource?
     private var original: [Song] = []
+    /// Track explicit requests by occurrence, since an ID may also appear in the source.
+    /// Stepping back must not turn a regular song into a Play Next request.
+    private var playNext = IndexSet()
+    private var originalPlayNext = IndexSet()
     public var current: Song? { songs.indices.contains(index) ? songs[index] : nil }
     public init() {}
     public mutating func replace(
         _ songs: [Song], startingAt index: Int = 0, shuffle: Bool = false, source: PlaybackSource? = nil
     ) {
+        playNext = []
+        originalPlayNext = []
         self.source = songs.isEmpty ? nil : source
         original = songs
         self.songs = songs
         self.index = max(0, min(index, songs.count - 1))
         shuffled = shuffle
+        if shuffle && repeatMode == .one { repeatMode = .all }
         if shuffle, let current {
             self.songs = [current] + songs.enumerated().filter { $0.offset != self.index }.map(\.element).shuffled()
             self.index = 0
@@ -38,32 +45,43 @@ public struct PlaybackQueue: Sendable {
     public mutating func sync(with updated: [Song]) -> Bool {
         guard let playing = current else { return false }
         let updatedByID = updated.reduce(into: [String: Song]()) { $0[$1.id] = $1 }
-        guard updatedByID[playing.id] != nil else { return false }
-
-        if !shuffled {
-            let newIndex = updated.firstIndex(where: { $0.id == playing.id }) ?? 0
-            if songs == updated && original == updated && index == newIndex {
-                return false
+        guard let position = updated.firstIndex(where: { $0.id == playing.id }) else { return false }
+        let pinned = playNext.map { updatedByID[songs[$0].id] ?? songs[$0] }
+        var ordered = updated
+        // If the listener has stepped back, leave the requests after their original anchor.
+        var insertion = position + 1
+        if let first = playNext.first, first > index + 1, !shuffled {
+            let anchor = songs[first - 1].id
+            if let offset = updated[insertion...].firstIndex(where: { $0.id == anchor }) {
+                insertion = offset + 1
             }
-            original = updated
-            songs = updated
-            index = newIndex
-            return true
         }
+        ordered.insert(contentsOf: pinned, at: insertion)
+        if original == ordered { return false }
+        originalPlayNext = IndexSet(integersIn: insertion..<(insertion + pinned.count))
 
-        let prefix = songs[...index].compactMap { updatedByID[$0.id] }
-        let existingUpcoming = songs[(index + 1)...].compactMap { updatedByID[$0.id] }
-        let existingIDs = Set(prefix.map(\.id)).union(existingUpcoming.map(\.id))
-        let added = updated.filter { !existingIDs.contains($0.id) }
-        let upcoming = added.isEmpty ? existingUpcoming : (existingUpcoming + added).shuffled()
-        let newSongs = prefix + upcoming
-        let newIndex = max(0, prefix.count - 1)
-        if songs == newSongs && original == updated && index == newIndex {
-            return false
+        if shuffled {
+            var seen = Set<String>()
+            let prefix = songs[...index].reversed().compactMap { song -> Song? in
+                guard seen.insert(song.id).inserted else { return nil }
+                return updatedByID[song.id]
+            }.reversed()
+            let remaining = upcoming.indices.compactMap { offset -> Song? in
+                let song = songs[offset]
+                guard !playNext.contains(offset), seen.insert(song.id).inserted else { return nil }
+                return updatedByID[song.id]
+            }
+            let added = updated.filter { !seen.contains($0.id) }
+            let tail = added.isEmpty ? remaining : (remaining + added).shuffled()
+            songs = Array(prefix) + pinned + tail
+            index = prefix.count - 1
+            playNext = IndexSet(integersIn: prefix.count..<(prefix.count + pinned.count))
+        } else {
+            songs = ordered
+            index = position
+            playNext = originalPlayNext
         }
-        original = updated
-        songs = newSongs
-        index = newIndex
+        original = ordered
         return true
     }
     public mutating func refreshMetadata(_ updated: [Song]) {
@@ -75,27 +93,34 @@ public struct PlaybackQueue: Sendable {
         guard !songs.isEmpty else { return false }
         if automatic && repeatMode == .one { return true }
         if index + 1 < songs.count {
-            index += 1
+            select(index + 1)
             return true
         }
-        if repeatMode == .all {
+        if repeatMode != .off {
             index = 0
             return true
         }
         return false
     }
-    /// Steps back one song, wrapping to the last with repeat-all. Returns whether the song changed.
+    /// Steps back one song, wrapping to the last when repeat is enabled. Returns whether the song changed.
     @discardableResult
     public mutating func previous() -> Bool {
         if index > 0 {
             index -= 1
             return true
         }
-        guard repeatMode == .all, songs.count > 1 else { return false }
-        index = songs.count - 1
+        guard repeatMode != .off, songs.count > 1 else { return false }
+        select(songs.count - 1)
         return true
     }
-    public mutating func select(_ index: Int) { if songs.indices.contains(index) { self.index = index } }
+    public mutating func select(_ index: Int) {
+        guard songs.indices.contains(index) else { return }
+        while let next = playNext.first, next <= index {
+            playNext.remove(next)
+            if let first = originalPlayNext.first { originalPlayNext.remove(first) }
+        }
+        self.index = index
+    }
     /// The songs after the current one.
     public var upcoming: ArraySlice<Song> { songs.isEmpty ? [] : songs[(index + 1)...] }
     public mutating func append(_ song: Song, next: Bool) { append([song], next: next) }
@@ -103,39 +128,69 @@ public struct PlaybackQueue: Sendable {
     public mutating func append(_ added: [Song], next: Bool) {
         guard !added.isEmpty else { return }
         let playing = current
-        songs.insert(contentsOf: added, at: next && !songs.isEmpty ? index + 1 : songs.count)
-        // Keep the unshuffled order in step so "Play next" survives toggling shuffle.
+        func insertNext(in list: inout [Song], pending: inout IndexSet, after offset: Int) {
+            list.insert(contentsOf: added, at: offset + 1)
+            pending.shift(startingAt: offset + 1, by: added.count)
+            pending.insert(integersIn: (offset + 1)...(offset + added.count))
+        }
+        if next, let playing {
+            insertNext(in: &songs, pending: &playNext, after: index)
+            if shuffled {
+                let position = original.indices.first {
+                    !originalPlayNext.contains($0) && original[$0].id == playing.id
+                }
+                insertNext(in: &original, pending: &originalPlayNext, after: position ?? index)
+            }
+        } else {
+            songs.append(contentsOf: added)
+            if shuffled { original.append(contentsOf: added) }
+        }
         if !shuffled {
             original = songs
-        } else if next, let playing, let position = original.firstIndex(where: { $0.id == playing.id }) {
-            original.insert(contentsOf: added, at: position + 1)
-        } else {
-            original.append(contentsOf: added)
+            originalPlayNext = playNext
         }
     }
+
+    private static func removePositions(_ offsets: IndexSet, from pending: inout IndexSet) {
+        guard !pending.isEmpty else { return }
+        pending = IndexSet(
+            pending.compactMap { offset in
+                offsets.contains(offset) ? nil : offset - offsets.count(in: 0..<offset)
+            })
+    }
+
     /// Removes songs after the current one; `offsets` are positions in `songs`. Earlier songs and the
     /// current one stay, and the unshuffled order loses the same songs.
     public mutating func removeUpcoming(at offsets: IndexSet) {
         let valid = offsets.filter { $0 > index && songs.indices.contains($0) }
         guard !valid.isEmpty else { return }
-        var removed: [String: Int] = [:]
-        for offset in valid { removed[songs[offset].id, default: 0] += 1 }
-        for offset in valid.sorted(by: >) { songs.remove(at: offset) }
-        guard shuffled else {
-            original = songs
-            return
-        }
-        // Drop the same number of each song from the unshuffled order, never the one playing.
-        let playing = current?.id
-        var keptPlaying = false
-        original = original.filter { song in
-            if song.id == playing, !keptPlaying {
-                keptPlaying = true
-                return true
+        let removed = IndexSet(valid)
+        // Removing source tracks customizes the queue. A later sort must not refill it.
+        // Cancelling only explicit Play Next requests keeps the source live.
+        if !removed.isSubset(of: playNext) { source = nil }
+        if shuffled {
+            // Remove the exact requested occurrences before matching ordinary source songs.
+            var originalOffsets = IndexSet()
+            for (offset, stored) in zip(playNext, originalPlayNext) where removed.contains(offset) {
+                originalOffsets.insert(stored)
             }
-            guard let count = removed[song.id], count > 0 else { return true }
-            removed[song.id] = count - 1
-            return false
+            var counts: [String: Int] = [:]
+            for offset in removed.subtracting(playNext) { counts[songs[offset].id, default: 0] += 1 }
+            let playing = original.indices.first { !originalPlayNext.contains($0) && original[$0].id == current?.id }
+            for offset in original.indices where offset != playing && !originalPlayNext.contains(offset) {
+                let id = original[offset].id
+                guard let count = counts[id], count > 0 else { continue }
+                counts[id] = count - 1
+                originalOffsets.insert(offset)
+            }
+            Self.removePositions(originalOffsets, from: &originalPlayNext)
+            for offset in originalOffsets.reversed() { original.remove(at: offset) }
+        }
+        Self.removePositions(removed, from: &playNext)
+        for offset in removed.reversed() { songs.remove(at: offset) }
+        if !shuffled {
+            original = songs
+            originalPlayNext = playNext
         }
     }
     public mutating func clearUpcoming() {
@@ -163,6 +218,10 @@ public struct PlaybackQueue: Sendable {
         }
         // Songs before the current one that remain; this is the current song's new position.
         let before = songs[..<index].filter(survives).count
+        if !playNext.isEmpty {
+            Self.removePositions(IndexSet(songs.indices.filter { !survives(songs[$0]) }), from: &playNext)
+            Self.removePositions(IndexSet(original.indices.filter { !survives(original[$0]) }), from: &originalPlayNext)
+        }
         songs = filtered(songs)
         original = filtered(original)
         if let replacement = replacements[playing.id] {
@@ -174,7 +233,7 @@ public struct PlaybackQueue: Sendable {
             return .unchanged
         }
         if before < songs.count {
-            index = before
+            select(before)
             return .advanced
         }
         if repeatMode == .all, !songs.isEmpty {
@@ -189,11 +248,83 @@ public struct PlaybackQueue: Sendable {
         guard let current else { return }
         if shuffled {
             songs = original
-            index = songs.firstIndex(where: { $0.id == current.id }) ?? 0
+            playNext = originalPlayNext
+            index = songs.indices.first { !playNext.contains($0) && songs[$0].id == current.id } ?? 0
+            select(index)
         } else {
-            songs = [current] + songs.enumerated().filter { $0.offset != index }.map(\.element).shuffled()
+            if repeatMode == .one { repeatMode = .all }
+            let pinned = playNext.map { songs[$0] }
+            let rest = songs.indices.filter { $0 != index && !playNext.contains($0) }.map { songs[$0] }
+            songs = [current] + pinned + rest.shuffled()
+            playNext = IndexSet(integersIn: 1..<(1 + pinned.count))
             index = 0
         }
         shuffled.toggle()
+    }
+}
+
+extension PlaybackQueue {
+    /// A manual move turns the tail into an explicit order. Track occurrences by position.
+    public mutating func moveUpcoming(from: Int, to: Int) {
+        guard from != to, upcoming.indices.contains(from), upcoming.indices.contains(to) else { return }
+        let song = songs.remove(at: from)
+        songs.insert(song, at: to)
+        source = nil
+        playNext = []
+        originalPlayNext = []
+        if !shuffled { original = songs }
+    }
+
+    public var automaticNext: Song? {
+        if repeatMode == .one { return current }
+        return upcoming.first ?? (repeatMode == .all ? songs.first : nil)
+    }
+
+    public struct Snapshot: Codable, Sendable {
+        let ids: [String]
+        let original: [String]?
+        let pending: IndexSet
+        let originalPending: IndexSet
+        let index: Int
+        let mode: RepeatMode
+        let source: PlaybackSource?
+        public var currentID: String? { ids.indices.contains(index) ? ids[index] : nil }
+
+        public func resolve(in songs: [String: Song]) -> PlaybackQueue? {
+            guard let currentID, songs[currentID] != nil else { return nil }
+            func resolveList(_ list: [String], _ requests: IndexSet) -> ([Song], IndexSet) {
+                var result: [Song] = []
+                var offsets = IndexSet()
+                for (i, id) in list.enumerated() {
+                    guard let song = songs[id] else { continue }
+                    if requests.contains(i) { offsets.insert(result.count) }
+                    result.append(song)
+                }
+                return (result, offsets)
+            }
+            var queue = PlaybackQueue()
+            (queue.songs, queue.playNext) = resolveList(ids, pending)
+            queue.index = ids[..<index].reduce(0) { $0 + (songs[$1] == nil ? 0 : 1) }
+            queue.source = source
+            queue.repeatMode = mode
+            if let original {
+                (queue.original, queue.originalPlayNext) = resolveList(original, originalPending)
+                guard queue.original.count == queue.songs.count,
+                    queue.originalPlayNext.count == queue.playNext.count
+                else { return nil }
+                queue.shuffled = true
+                if queue.repeatMode == .one { queue.repeatMode = .all }
+            } else {
+                queue.original = queue.songs
+                queue.originalPlayNext = queue.playNext
+            }
+            return queue
+        }
+    }
+
+    public var snapshot: Snapshot {
+        Snapshot(
+            ids: songs.map(\.id), original: shuffled ? original.map(\.id) : nil,
+            pending: playNext, originalPending: originalPlayNext, index: index, mode: repeatMode, source: source)
     }
 }

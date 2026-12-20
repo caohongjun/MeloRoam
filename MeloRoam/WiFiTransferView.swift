@@ -184,7 +184,7 @@ struct WiFiTransferView: View {
                 quotaBanner(
                     message: L("Free limit of \(maxTracks) songs reached. Upgrade to Pro to transfer more music.")
                 )
-            } else if let remaining = viewModel.remainingFreeSlots, remaining <= 15 {
+            } else if let remaining = viewModel.remainingFreeSlots {
                 CarbonCard(padding: Theme.Spacing.gutterMD, cornerRadius: Theme.Radius.lg) {
                     HStack(spacing: Theme.Spacing.gutterSM) {
                         Image(systemName: "info.circle")
@@ -601,21 +601,21 @@ struct WiFiTransferView: View {
         switch viewModel.phase {
         case .completed:
             VStack(spacing: Theme.Spacing.gutterSM) {
-                Button {
-                    viewModel.stop()
-                    dismiss()
-                    if viewModel.importedCount > 0 {
-                        store.pageRequest = .songs
+                if viewModel.importedCount > 0 {
+                    ViewImportedSongsButton(songIDs: viewModel.importedSongIDs)
+                } else {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text("Done")
+                            .font(Theme.Typography.titleMd)
+                            .foregroundStyle(theme.inverseOnSurface)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 15)
+                            .background(Capsule().fill(theme.accent))
                     }
-                } label: {
-                    Text("View in Library")
-                        .font(Theme.Typography.titleMd)
-                        .foregroundStyle(theme.inverseOnSurface)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 15)
-                        .background(Capsule().fill(theme.accent))
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
 
                 Button {
                     viewModel.transferAgain()

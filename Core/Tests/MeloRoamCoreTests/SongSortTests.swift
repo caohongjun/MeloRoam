@@ -2,6 +2,16 @@ import XCTest
 @testable import MeloRoamCore
 
 final class SongSortTests: XCTestCase {
+    func testShortAndIncompleteCollectionDurations() {
+        let tracks = [2, 1, nil].enumerated().map { index, seconds in
+            LocalTrack(id: String(index), filename: "x.mp3", title: "x", artist: nil, album: nil, duration: seconds)
+        }
+        XCTAssertEqual(TimeLabel.duration(TimeLabel.totalSeconds(tracks.prefix(2).map(\.song))), "3 sec")
+        XCTAssertEqual(TimeLabel.duration(TimeLabel.totalSeconds(tracks.map(\.song))), "")
+        let index = LocalLibraryIndex(tracks: tracks)
+        XCTAssertEqual(LibraryCatalog(index: index, songOrder: .title, reversed: false).totalDuration, 0)
+    }
+
     func testNaturalTitleSortingInBothDirections() {
         let library = LocalLibraryIndex(tracks: [
             track("ten", title: "Song 10"), track("two", title: "Song 2"), track("one", title: "Song 1"),
@@ -71,8 +81,10 @@ final class SongSortTests: XCTestCase {
     }
 
     func testDurationsRoundToTheMinute() {
-        XCTAssertEqual(TimeLabel.duration(0), "0 min")
-        XCTAssertEqual(TimeLabel.duration(20), "1 min")
+        XCTAssertEqual(TimeLabel.duration(0), "")
+        XCTAssertEqual(TimeLabel.duration(20), "20 sec")
+        XCTAssertEqual(TimeLabel.duration(59), "59 sec")
+        XCTAssertEqual(TimeLabel.duration(60), "1 min")
         XCTAssertEqual(TimeLabel.duration(149), "2 min")
         XCTAssertEqual(TimeLabel.duration(3599), "1 hr")
         XCTAssertEqual(TimeLabel.duration(3900), "1 hr 5 min")

@@ -49,6 +49,7 @@ struct AppleMusicImportItem: Identifiable, Equatable {
 
     let track: AppleMusicTrackCandidate
     var status: Status
+    var importedSongID: String? = nil
     var exportedSizeBytes: Int64
 
     var id: UInt64 { track.id }
@@ -104,6 +105,8 @@ final class AppleMusicImportViewModel {
     private(set) var wasCancelled = false
     private(set) var unavailableNotice: String?
 
+    @ObservationIgnored private var batchID: UUID?
+    @ObservationIgnored private weak var batchStore: AppStore?
     @ObservationIgnored private var importTask: Task<Void, Never>?
 
     var importableTracks: [AppleMusicTrackCandidate] {
@@ -142,9 +145,11 @@ final class AppleMusicImportViewModel {
         return visible.allSatisfy { selectedTrackIDs.contains($0.id) }
     }
 
+    var importedSongIDs: [String] { importItems.compactMap(\.importedSongID) }
     var importedCount: Int { importItems.filter { $0.status.isImported }.count }
     var duplicateCount: Int { importItems.filter { $0.status == .duplicate }.count }
     var quotaSkippedCount: Int { importItems.filter { $0.status == .quotaReached }.count }
+    var retryableCount: Int { failedCount + quotaSkippedCount }
     var failedCount: Int { importItems.filter { $0.status.isFailed }.count }
 
     var totalBytesImported: Int64 {
@@ -306,7 +311,7 @@ final class AppleMusicImportViewModel {
 
     func startImport(store: AppStore) {
         let chosen = tracks.filter { selectedTrackIDs.contains($0.id) && $0.isImportable }
-        guard !chosen.isEmpty else { return }
+        guard mode == .browsing, !chosen.isEmpty else { return }
         importItems = chosen.map {
             AppleMusicImportItem(track: $0, status: .waiting, exportedSizeBytes: 0)
         }
@@ -317,8 +322,11 @@ final class AppleMusicImportViewModel {
     }
 
     func retryFailed(store: AppStore) {
-        let failedIndices = importItems.indices.filter { importItems[$0].status.isFailed }
-        guard !failedIndices.isEmpty else { return }
+        let failedIndices = importItems.indices.filter {
+            importItems[$0].status.isFailed || importItems[$0].status == .quotaReached
+        }
+        guard mode == .completed, !failedIndices.isEmpty else { return }
+        quotaReachedHit = false
         for idx in failedIndices {
             importItems[idx].status = .waiting
         }
@@ -328,16 +336,18 @@ final class AppleMusicImportViewModel {
     }
 
     func cancelImport() {
+        guard mode == .importing else { return }
+        batchID = nil
+        batchStore?.flushPendingImports()
+        batchStore = nil
         wasCancelled = true
         importTask?.cancel()
         importTask = nil
         UIApplication.shared.isIdleTimerDisabled = false
-        if mode == .importing {
-            for idx in importItems.indices where !importItems[idx].status.isTerminal {
-                importItems[idx].status = .failed(L("Cancelled"))
-            }
-            mode = .completed
+        for idx in importItems.indices where !importItems[idx].status.isTerminal {
+            importItems[idx].status = .failed(L("Cancelled"))
         }
+        mode = .completed
     }
 
     func returnToBrowser() {
@@ -349,39 +359,51 @@ final class AppleMusicImportViewModel {
         mode = .browsing
     }
 
+    private func isCurrent(_ batch: UUID, at index: Int, id: UInt64) -> Bool {
+        batchID == batch && importItems.indices.contains(index) && importItems[index].id == id
+    }
+
     private func runImportLoop(indices: [Int], store: AppStore) {
+        let batch = UUID()
+        batchID = batch
+        batchStore = store
         UIApplication.shared.isIdleTimerDisabled = true
 
         importTask = Task { [weak self] in
-            guard let self else { return }
+            guard let self, self.batchID == batch else { return }
             defer {
-                UIApplication.shared.isIdleTimerDisabled = false
-                self.importTask = nil
+                if self.batchID == batch {
+                    UIApplication.shared.isIdleTimerDisabled = false
+                    self.batchID = nil
+                    self.batchStore = nil
+                    self.importTask = nil
+                    self.mode = .completed
+                }
             }
 
-            await store.prepareWiFiTransferFingerprints()
+            await store.prepareImportBatch()
 
-            for idx in indices {
-                guard !Task.isCancelled else { break }
+            for (offset, idx) in indices.enumerated() {
+                guard self.batchID == batch, self.importItems.indices.contains(idx) else { return }
+                guard store.canImportNewTrack else {
+                    self.pauseForQuota(indices[offset...])
+                    break
+                }
                 let track = self.importItems[idx].track
                 self.importItems[idx].status = .exporting(progress: 0.05)
 
                 do {
                     let exported = try await Self.exportTrack(track) { [weak self] progress in
                         Task { @MainActor [weak self] in
-                            guard let self, self.importItems.indices.contains(idx) else { return }
+                            guard let self, self.isCurrent(batch, at: idx, id: track.id) else { return }
                             if case .exporting = self.importItems[idx].status {
                                 self.importItems[idx].status = .exporting(progress: progress)
                             }
                         }
                     }
 
-                    guard !Task.isCancelled else {
-                        try? FileManager.default.removeItem(at: exported.url)
-                        break
-                    }
-
                     defer { try? FileManager.default.removeItem(at: exported.url) }
+                    guard self.isCurrent(batch, at: idx, id: track.id) else { return }
 
                     self.importItems[idx].exportedSizeBytes = exported.sizeBytes
                     self.importItems[idx].status = .importing
@@ -391,27 +413,33 @@ final class AppleMusicImportViewModel {
                         originalFilename: exported.displayFilename
                     )
 
+                    guard self.isCurrent(batch, at: idx, id: track.id) else { return }
                     switch result {
-                    case .added:
+                    case .added(let songID):
+                        self.importItems[idx].importedSongID = songID
                         self.importItems[idx].status = .imported(format: exported.fileExtension.uppercased())
                     case .duplicate:
                         self.importItems[idx].status = .duplicate
                     case .quotaReached:
-                        self.quotaReachedHit = true
-                        self.importItems[idx].status = .quotaReached
+                        self.pauseForQuota(indices[offset...])
                     }
                 } catch is CancellationError {
+                    guard self.isCurrent(batch, at: idx, id: track.id) else { return }
                     self.importItems[idx].status = .failed(L("Cancelled"))
                     break
                 } catch {
+                    guard self.isCurrent(batch, at: idx, id: track.id) else { return }
                     self.importItems[idx].status = .failed(error.localizedDescription)
                 }
+                if self.quotaReachedHit { break }
             }
-
-            if self.mode == .importing {
-                self.mode = .completed
-            }
+            await store.finishImportBatch()
         }
+    }
+
+    private func pauseForQuota(_ remaining: ArraySlice<Int>) {
+        quotaReachedHit = true
+        for index in remaining { importItems[index].status = .quotaReached }
     }
 
     private struct ExportedAudioFile: Sendable {

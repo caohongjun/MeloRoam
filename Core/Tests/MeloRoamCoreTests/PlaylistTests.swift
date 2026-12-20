@@ -25,6 +25,23 @@ final class PlaylistTests: XCTestCase {
         XCTAssertEqual(playlists.playlists.map(\.id), [named.id])
     }
 
+    func testUndoPreservesHiddenSongsAndInterveningChanges() throws {
+        var lists = PlaylistCollection()
+        let id = lists.create(name: "Mix", songIDs: ["a", "missing", "b", "c"]).id
+        let removed = try XCTUnwrap(lists.removeSong("b", from: id))
+        lists.add(["new"], to: id)
+        lists.restore(removed)
+        lists.restore(removed)
+        XCTAssertEqual(lists.playlist(id)?.songIDs, ["new", "a", "missing", "b", "c"])
+        let last = try XCTUnwrap(lists.removeSong("c", from: id))
+        lists.add(["c"], to: id)
+        lists.restore(last)
+        XCTAssertEqual(lists.playlist(id)?.songIDs, ["c", "new", "a", "missing", "b"])
+        lists.delete(id)
+        lists.restore(last)
+        XCTAssertNil(lists.playlist(id))
+    }
+
     func testAddPrependsOnlyNewSongsInSelectionOrder() {
         var playlists = PlaylistCollection()
         let id = playlists.create(name: "Mix", songIDs: ["a", "b", "a"], now: start).id
@@ -160,5 +177,111 @@ final class PlaylistTests: XCTestCase {
         playlists.remove(at: IndexSet(integer: visible()[1].position), from: id)
         XCTAssertEqual(visible().map(\.song.id), ["a", "c"])
         XCTAssertEqual(playlists.playlist(id)?.songIDs.contains("gone"), true)
+    }
+}
+
+extension PlaylistTests {
+    @MainActor
+    func testInvalidPlaylistAndBackupStayLockedUntilAValidFileIsAvailable() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let file = dir.appendingPathComponent("Playlists.json")
+        let backup = file.appendingPathExtension("bak")
+        let incomplete = Data(#"{"playlists":[{"name":"Missing ID"}]}"#.utf8)
+        try incomplete.write(to: file)
+        try Data("{".utf8).write(to: backup)
+        let library = PlaylistLibrary(file: file)
+        XCTAssertThrowsError(try library.restoreBackup())
+        XCTAssertThrowsError(try library.update { $0.create(name: "New") })
+        XCTAssertEqual(try Data(contentsOf: file), incomplete)
+        try FileManager.default.removeItem(at: file)
+        try JSONEncoder().encode(PlaylistCollection(playlists: [Playlist(name: "Saved")])).write(to: backup)
+        let relaunched = PlaylistLibrary(file: file)
+        XCTAssertNotNil(relaunched.loadError)
+        try relaunched.restoreBackup()
+        XCTAssertEqual(relaunched.collection.playlists.first?.name, "Saved")
+    }
+
+    @MainActor
+    func testCorruptFileBlocksChangesUntilRetryOrRestore() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let file = dir.appendingPathComponent("Playlists.json")
+        let library = PlaylistLibrary(file: file)
+        let mix = try library.update { $0.create(name: "Mix", songIDs: ["x", "y"]) }
+        let valid = try Data(contentsOf: file)
+        let broken = Data("broken".utf8)
+        try broken.write(to: file)
+        let reopened = PlaylistLibrary(file: file)
+        XCTAssertNotNil(reopened.loadError)
+        XCTAssertThrowsError(try reopened.update { $0.create(name: "Do not save") })
+        XCTAssertEqual(try Data(contentsOf: file), broken)
+        XCTAssertThrowsError(try reopened.reload())
+        try reopened.restoreBackup()
+        XCTAssertEqual(reopened.collection.playlists, [mix])
+        XCTAssertNil(reopened.loadError)
+        let archived = try FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
+            .first { $0.pathExtension == "damaged" }
+        XCTAssertEqual(try Data(contentsOf: XCTUnwrap(archived)), broken)
+        try broken.write(to: file)
+        XCTAssertThrowsError(try reopened.reload())
+        try valid.write(to: file)
+        try reopened.reload()
+        try reopened.update { $0.rename(mix.id, to: "Recovered") }
+        XCTAssertEqual(PlaylistLibrary(file: file).collection.playlist(mix.id)?.name, "Recovered")
+    }
+}
+
+extension PlaylistTests {
+    func testLargePickerPreservesTapOrderAndOtherSearchSelections() {
+        let songs = (0..<5000).map {
+            LocalTrack(id: String($0), filename: "x.mp3", title: "Track \($0)", artist: nil, album: nil).song
+        }
+        let existing = songs.prefix(1000).map(\.id)
+        var selected = ["2001", "1000"]
+        func results(_ query: String = "") -> PlaylistPickerResults {
+            PlaylistPickerResults(songs: songs, query: query, existingIDs: existing, selection: selected)
+        }
+        let all = results()
+        XCTAssertEqual(all.selectableIDs.count, 4000)
+        XCTAssertFalse(all.allSelected)
+        all.toggleAll(in: &selected)
+        XCTAssertEqual(Array(selected.prefix(3)), ["2001", "1000", "1001"])
+        XCTAssertEqual(selected.count, 4000)
+        XCTAssertTrue(results().allSelected)
+        results(" Track 2001 ").toggleAll(in: &selected)
+        XCTAssertEqual(selected.first, "1000")
+        XCTAssertEqual(selected.count, 3999)
+        XCTAssertFalse(results("no results").allSelected)
+    }
+
+    @MainActor
+    func testReorderOnlyPersistsOnDropAndSurvivesReload() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let file = dir.appendingPathComponent("Playlists.json")
+        let library = PlaylistLibrary(file: file)
+        let ids = (0..<30).map(String.init)
+        let mix = try library.update { $0.create(name: "Mix", songIDs: ids) }
+        let before = try Data(contentsOf: file)
+        var preview = PlaylistReorderPreview(source: 2)
+        for row in 3...22 {
+            preview.target = row
+            XCTAssertEqual(preview.originalIndex(at: row), 2)
+        }
+        XCTAssertEqual(try Data(contentsOf: file), before)
+        let expected = ids.indices.map { ids[preview.originalIndex(at: $0)] }
+        let destination = try XCTUnwrap(preview.destination)
+        try library.update { $0.move(from: [preview.source], to: destination, in: mix.id) }
+        XCTAssertEqual(PlaylistLibrary(file: file).collection.playlist(mix.id)?.songIDs, expected)
+        var reverse = PlaylistReorderPreview(source: 22)
+        reverse.target = 2
+        XCTAssertEqual(ids.indices.map { expected[reverse.originalIndex(at: $0)] }, ids)
+        reverse.target = 22
+        XCTAssertNil(reverse.destination)
+        XCTAssertEqual(PlaylistLibrary(file: file).collection.playlist(mix.id)?.songIDs, expected)
     }
 }

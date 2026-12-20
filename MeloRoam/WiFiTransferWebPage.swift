@@ -13,6 +13,7 @@ enum WiFiTransferWebPage {
         let declinedTitle: String
         let declinedSubtitle: String
         let retryButton: String
+        let retryFiles: String
         let connectedLabel: String
         let dropTitle: String
         let dropSubtitle: String
@@ -48,6 +49,7 @@ enum WiFiTransferWebPage {
                 declinedTitle: "Connection declined",
                 declinedSubtitle: "The connection request was declined on your iPhone.",
                 retryButton: "Request Again",
+                retryFiles: "Retry Remaining Files",
                 connectedLabel: "Connected to iPhone",
                 dropTitle: "Drop music files here",
                 dropSubtitle: "or click to select files",
@@ -80,6 +82,7 @@ enum WiFiTransferWebPage {
                 declinedTitle: "接続が拒否されました",
                 declinedSubtitle: "iPhone で接続リクエストが拒否されました。",
                 retryButton: "もう一度リクエスト",
+                retryFiles: "残りのファイルを再試行",
                 connectedLabel: "iPhone に接続済み",
                 dropTitle: "ここに音楽ファイルをドロップ",
                 dropSubtitle: "またはクリックしてファイルを選択",
@@ -112,6 +115,7 @@ enum WiFiTransferWebPage {
                 declinedTitle: "연결이 거부됨",
                 declinedSubtitle: "iPhone에서 연결 요청이 거부되었습니다.",
                 retryButton: "다시 요청",
+                retryFiles: "남은 파일 다시 시도",
                 connectedLabel: "iPhone에 연결됨",
                 dropTitle: "여기에 음악 파일을 끌어다 놓으세요",
                 dropSubtitle: "또는 클릭하여 파일 선택",
@@ -144,6 +148,7 @@ enum WiFiTransferWebPage {
                 declinedTitle: "连接已拒绝",
                 declinedSubtitle: "iPhone 已拒绝此次连接请求。",
                 retryButton: "重新请求",
+                retryFiles: "重试未完成的文件",
                 connectedLabel: "已连接到 iPhone",
                 dropTitle: "将音乐文件拖放到这里",
                 dropSubtitle: "或点击选择文件",
@@ -176,6 +181,7 @@ enum WiFiTransferWebPage {
                 declinedTitle: "連線已拒絕",
                 declinedSubtitle: "iPhone 已拒絕此次連線請求。",
                 retryButton: "重新請求",
+                retryFiles: "重試未完成的檔案",
                 connectedLabel: "已連線至 iPhone",
                 dropTitle: "將音樂檔案拖曳至此",
                 dropSubtitle: "或點擊選擇檔案",
@@ -489,6 +495,7 @@ enum WiFiTransferWebPage {
                 </div>
                 <ul id="fileList" class="file-list"></ul>
                 <div class="queue-foot">
+                  <button id="resumeBtn" class="link-btn hidden" type="button">\(escapeHTML(strings.retryFiles))</button>
                   <button id="clearBtn" class="link-btn" type="button">\(escapeHTML(strings.clearFinished))</button>
                 </div>
               </div>
@@ -524,6 +531,7 @@ enum WiFiTransferWebPage {
               const queueMeta = document.getElementById('queueMeta');
               const overallBar = document.getElementById('overallBar');
               const fileList = document.getElementById('fileList');
+              const resumeBtn = document.getElementById('resumeBtn');
               const clearBtn = document.getElementById('clearBtn');
 
               function fmtBytes(n) {
@@ -658,6 +666,20 @@ enum WiFiTransferWebPage {
                 fileInput.value = '';
               });
 
+              function canRetry(item) {
+                return ['failed', 'storage_full', 'quota_reached'].includes(item.status);
+              }
+
+              resumeBtn.addEventListener('click', async () => {
+                if (isUploading) return;
+                const paused = queue.filter(canRetry);
+                if (!paused.length) return;
+                for (const item of paused) item.status = 'queued';
+                renderQueue();
+                await notifyBatchStart(paused.map(({id, name, size}) => ({id, name, size, supported: true})));
+                if (!isUploading) processQueue();
+              });
+
               clearBtn.addEventListener('click', () => {
                 if (isUploading) return;
                 queue.length = 0;
@@ -693,7 +715,7 @@ enum WiFiTransferWebPage {
 
               async function notifyBatchStart(items) {
                 try {
-                  await fetch('/api/batch/start', {
+                  const response = await fetch('/api/batch/start', {
                     method: 'POST',
                     headers: {
                       'Content-Type': 'application/json',
@@ -701,6 +723,8 @@ enum WiFiTransferWebPage {
                     },
                     body: JSON.stringify({ items })
                   });
+                  if (response.ok) handleSessionPayload(await response.json());
+                  updateQuotaUI();
                 } catch (_) {}
               }
 
@@ -718,6 +742,12 @@ enum WiFiTransferWebPage {
                 while (true) {
                   const next = queue.find(i => i.status === 'queued');
                   if (!next) break;
+                  if (!isPro && remainingSlots === 0) {
+                    for (const item of queue) {
+                      if (item.status === 'queued') item.status = 'quota_reached';
+                    }
+                    break;
+                  }
                   await uploadOne(next);
                   renderQueue();
                 }
@@ -842,6 +872,7 @@ enum WiFiTransferWebPage {
                 }
                 queueMeta.textContent = fmtBytes(doneBytes) + ' / ' + fmtBytes(totalBytes);
                 clearBtn.disabled = isUploading;
+                resumeBtn.classList.toggle('hidden', isUploading || !queue.some(canRetry));
 
                 fileList.innerHTML = '';
                 for (const item of queue) {

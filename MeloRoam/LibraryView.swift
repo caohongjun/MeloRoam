@@ -12,17 +12,13 @@ enum LibraryCategory: String {
     }
 }
 
-/// The Library tab: Carbon & Ember empty onboarding or Add -> Recently Added -> Your Collection -> Folders.
+/// Keep onboarding for an empty library and put listening first once music is available.
 struct LibraryHomeView: View {
     @Environment(\.appTheme) private var theme
     @Environment(AppStore.self) private var store
     @State private var showImportTip = false
     @State private var showFolderTip = false
     @State private var unlinkingFolder: LinkedFolder?
-
-    private var isScanning: Bool {
-        store.importing || store.refreshingLibrary || store.refreshingMetadata
-    }
 
     var body: some View {
         ScrollView {
@@ -49,7 +45,8 @@ struct LibraryHomeView: View {
                     emptyLibraryCard
                         .padding(.top, Theme.Spacing.gutterLG)
                 } else {
-                    addMusicCard
+                    let recent = store.recentlyPlayedSongs
+                    if !recent.isEmpty { recentlyPlayedSection(recent) }
                     if !store.recentAlbums.isEmpty {
                         recentlyAddedSection
                     }
@@ -67,6 +64,11 @@ struct LibraryHomeView: View {
         .scrollIndicators(.never)
         .toolbar(.hidden, for: .navigationBar)
         .pageBackground()
+        .alert("Formats", isPresented: $showImportTip) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF. Covers & LRC lyrics extracted automatically.")
+        }
         .confirmationDialog(
             "Unlink “\(unlinkingFolder?.name ?? "")”?",
             isPresented: Binding(get: { unlinkingFolder != nil }, set: { if !$0 { unlinkingFolder = nil } }),
@@ -78,33 +80,54 @@ struct LibraryHomeView: View {
         }
     }
 
-    @ViewBuilder
     private var header: some View {
-        if store.isLibraryLoaded && store.library != nil && store.songs.isEmpty {
-            HStack {
-                Text("Library")
-                    .font(Theme.Typography.displayLgMobile)
-                    .foregroundStyle(theme.onSurface)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-            }
-        } else {
-            HStack(spacing: Theme.Spacing.gutterMD) {
-                Text("Library")
-                    .font(Theme.Typography.displayLgMobile)
-                    .foregroundStyle(theme.onSurface)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
+        HStack(spacing: Theme.Spacing.gutterMD) {
+            Text("Library")
+                .font(Theme.Typography.displayLgMobile)
+                .foregroundStyle(theme.onSurface)
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
+            if !store.songs.isEmpty {
                 CarbonIconButton(
                     systemName: "arrow.triangle.2.circlepath",
-                    accessibilityLabel: "Refresh all folders",
-                    size: 44
+                    accessibilityLabel: "Refresh all folders", size: 44
                 ) {
                     Task { await store.refreshLibraryFromDisk() }
                 }
                 .disabled(store.libraryBusy)
+                importMenu
             }
         }
+    }
+
+    private var importMenu: some View {
+        Menu {
+            Section {
+                Button("Import Files", systemImage: "doc.on.doc") { store.requestImportFiles() }
+                Button("Link Folder", systemImage: "folder.badge.plus") { store.requestLinkFolder() }
+            }
+            Section {
+                NavigationLink(value: LibraryImportRoute.wiFi) { Label("Wi-Fi Transfer", systemImage: "wifi") }
+                NavigationLink(value: LibraryImportRoute.url) { Label("Import from URL", systemImage: "link") }
+                NavigationLink(value: LibraryImportRoute.appleMusic) { Label("Apple Music", systemImage: "music.note") }
+                NavigationLink(value: LibraryImportRoute.cloud(.googleDrive)) {
+                    Label("Google Drive", systemImage: "externaldrive")
+                }
+                NavigationLink(value: LibraryImportRoute.cloud(.dropbox)) {
+                    Label("Dropbox", systemImage: "shippingbox")
+                }
+            }
+            Button("Formats", systemImage: "info.circle") { showImportTip = true }
+        } label: {
+            Image(systemName: "plus")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(theme.inverseOnSurface)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(theme.accent))
+        }
+        .menuOrder(.fixed)
+        .accessibilityLabel("Import Music")
+        .disabled(store.libraryBusy)
     }
 
     private var emptyLibraryCard: some View {
@@ -163,9 +186,7 @@ struct LibraryHomeView: View {
                         .buttonStyle(.plain)
                         .disabled(store.libraryBusy)
 
-                        NavigationLink {
-                            WiFiTransferView()
-                        } label: {
+                        NavigationLink(value: LibraryImportRoute.wiFi) {
                             emptyLibraryActionTile(
                                 systemName: "wifi",
                                 title: "Wi-Fi Transfer",
@@ -178,13 +199,13 @@ struct LibraryHomeView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                     HStack(spacing: Theme.Spacing.gutterMD) {
-                        NavigationLink(value: CloudProvider.googleDrive) {
+                        NavigationLink(value: LibraryImportRoute.cloud(.googleDrive)) {
                             emptyLibraryCloudTile(provider: .googleDrive, title: "Google Drive")
                         }
                         .buttonStyle(.plain)
                         .disabled(store.libraryBusy)
 
-                        NavigationLink(value: CloudProvider.dropbox) {
+                        NavigationLink(value: LibraryImportRoute.cloud(.dropbox)) {
                             emptyLibraryCloudTile(provider: .dropbox, title: "Dropbox")
                         }
                         .buttonStyle(.plain)
@@ -193,21 +214,17 @@ struct LibraryHomeView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                     HStack(spacing: Theme.Spacing.gutterMD) {
-                        NavigationLink {
-                            URLImportView()
-                        } label: {
+                        NavigationLink(value: LibraryImportRoute.url) {
                             emptyLibraryActionTile(
                                 systemName: "link",
                                 title: "Import from URL",
-                                subtitle: "Paste a direct audio link"
+                                subtitle: "Paste direct audio links"
                             )
                         }
                         .buttonStyle(.plain)
                         .disabled(store.libraryBusy)
 
-                        NavigationLink {
-                            AppleMusicImportView()
-                        } label: {
+                        NavigationLink(value: LibraryImportRoute.appleMusic) {
                             VStack(spacing: Theme.Spacing.gutterSM) {
                                 AppleMusicIconBadge(size: 32, cornerRadius: Theme.Radius.sm + 2)
                                 VStack(spacing: 3) {
@@ -337,322 +354,45 @@ struct LibraryHomeView: View {
             .accessibilityHidden(true)
     }
 
-    private var addMusicCard: some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
-            HStack(alignment: .top, spacing: Theme.Spacing.gutterMD) {
-                importActionTile(
-                    title: "Import Files",
-                    action: { store.requestImportFiles() }
+    private func recentlyPlayedSection(_ songs: [Song]) -> some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
+            Text("Recently Played")
+                .font(Theme.Typography.titleLg)
+                .foregroundStyle(theme.onSurface)
+                .accessibilityAddTraits(.isHeader)
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHGrid(
+                    rows: Array(repeating: GridItem(.fixed(60), spacing: 8), count: min(2, songs.count)),
+                    spacing: Theme.Spacing.gutterMD
                 ) {
-                    Circle()
-                        .fill(theme.inverseSurface)
-                        .frame(width: 40, height: 40)
-                        .overlay {
-                            Image(systemName: "doc.on.doc")
-                                .font(.system(size: 16, weight: .semibold))
-                                .foregroundStyle(theme.inverseOnSurface)
-                        }
-                } badge: {
-                    Circle()
-                        .fill(theme.accent.opacity(0.15))
-                        .frame(width: 28, height: 28)
-                        .overlay(Circle().strokeBorder(theme.accent.opacity(0.30), lineWidth: 1))
-                        .overlay {
-                            Image(systemName: "plus")
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(theme.accent)
-                        }
-                } subtitle: {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(verbatim: "MP3 · AAC · M4A · ALAC")
-                        Text(verbatim: "FLAC · WAV · AIFF")
-                    }
-                    .font(Theme.Typography.labelSm)
-                    .foregroundStyle(theme.onSurfaceVariant)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-                }
-
-                importActionTile(
-                    title: "Link Folder",
-                    action: { store.requestLinkFolder() }
-                ) {
-                    Circle()
-                        .fill(theme.surfaceContainerHigh)
-                        .frame(width: 40, height: 40)
-                        .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 1))
-                        .overlay {
-                            Image(systemName: "folder.badge.plus")
-                                .font(.system(size: 16, weight: .semibold))
-                                .foregroundStyle(theme.accent)
-                        }
-                } badge: {
-                    Circle()
-                        .fill(theme.surfaceContainerHigh)
-                        .frame(width: 28, height: 28)
-                        .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 1))
-                        .overlay {
-                            Image(systemName: "plus")
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(theme.onSurfaceVariant)
-                        }
-                } subtitle: {
-                    Text("iCloud · On Device")
-                        .font(Theme.Typography.labelSm)
-                        .foregroundStyle(theme.onSurfaceVariant)
-                        .lineLimit(1)
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-
-            wifiTransferEntryRow
-            googleDriveEntryRow
-            urlImportEntryRow
-            appleMusicEntryRow
-            dropboxEntryRow
-
-            VStack(alignment: .leading, spacing: Theme.Spacing.gutterXS) {
-                HStack(spacing: Theme.Spacing.gutterSM) {
-                    if isScanning {
-                        HStack(spacing: Theme.Spacing.gutterSM) {
-                            ProgressView()
-                                .controlSize(.small)
-                                .tint(theme.accent)
-                            Text(store.importProgress.isEmpty ? L("Scanning…") : store.importProgress)
-                                .font(Theme.Typography.labelMd)
-                                .foregroundStyle(theme.onSurface)
+                    ForEach(songs.enumerated(), id: \.element.id) { index, song in
+                        Button {
+                            store.player.playRow(songs, at: index)
+                            store.player.expanded = true
+                        } label: {
+                            HStack(spacing: Theme.Spacing.gutterMD) {
+                                ArtworkView(id: song.coverArt, size: 160, cornerRadius: Theme.Radius.md)
+                                    .frame(width: 52, height: 52)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(song.title)
+                                        .font(Theme.Typography.titleMd)
+                                        .foregroundStyle(theme.onSurface)
+                                    Text(song.artistName)
+                                        .font(Theme.Typography.labelMd)
+                                        .foregroundStyle(theme.onSurfaceVariant)
+                                }
                                 .lineLimit(1)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            .frame(width: 252, height: 60)
+                            .contentShape(Rectangle())
                         }
-                    } else {
-                        HStack(spacing: 6) {
-                            Image(systemName: "checkmark.circle")
-                                .font(.system(size: 15, weight: .medium))
-                                .foregroundStyle(Theme.success)
-                            Text("Library Ready · \(countedSongs(store.songs.count))")
-                                .font(Theme.Typography.labelMd)
-                                .foregroundStyle(theme.onSurfaceVariant)
-                                .lineLimit(1)
-                        }
+                        .buttonStyle(.plain)
                     }
-
-                    Spacer(minLength: Theme.Spacing.gutterSM)
-
-                    Button {
-                        withAnimation(Theme.Motion.stateChange) {
-                            showImportTip.toggle()
-                        }
-                    } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: "info.circle")
-                                .font(.system(size: 14, weight: .medium))
-                            Text("Formats")
-                                .font(Theme.Typography.labelSm)
-                        }
-                        .foregroundStyle(theme.onSurfaceVariant)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Supported formats info")
-                }
-                .padding(.horizontal, Theme.Spacing.gutterXS)
-
-                if isScanning {
-                    ProgressView()
-                        .progressViewStyle(.linear)
-                        .tint(theme.accent)
-                        .padding(.horizontal, Theme.Spacing.gutterXS)
                 }
             }
-
-            if showImportTip {
-                Text("MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF. Covers & LRC lyrics extracted automatically.")
-                    .font(Theme.Typography.labelMd)
-                    .foregroundStyle(theme.onSurfaceVariant)
-                    .padding(Theme.Spacing.gutterMD)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(
-                        RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
-                            .fill(theme.surfaceContainerHigh)
-                    )
-                    .overlay {
-                        RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
-                            .strokeBorder(theme.outlineVariant, lineWidth: 1)
-                    }
-            }
+            .scrollClipDisabled()
         }
-    }
-
-    private var wifiTransferEntryRow: some View {
-        importEntryRow(
-            title: "Wi-Fi Transfer",
-            subtitle: "Add music from your computer"
-        ) {
-            WiFiTransferView()
-        } icon: {
-            accentImportRowIcon(systemName: "wifi")
-        }
-    }
-
-    private var googleDriveEntryRow: some View {
-        importEntryRow(
-            title: "Google Drive",
-            subtitle: "Connect and import",
-            value: CloudProvider.googleDrive
-        ) {
-            CloudProviderIconBadge(provider: .googleDrive)
-        }
-    }
-
-    private var urlImportEntryRow: some View {
-        importEntryRow(
-            title: "Import from URL",
-            subtitle: "Paste a direct audio link"
-        ) {
-            URLImportView()
-        } icon: {
-            accentImportRowIcon(systemName: "link")
-        }
-    }
-
-    private var appleMusicEntryRow: some View {
-        importEntryRow(
-            title: "Apple Music",
-            subtitle: "Import from your music library"
-        ) {
-            AppleMusicImportView()
-        } icon: {
-            AppleMusicIconBadge()
-        }
-    }
-
-    private var dropboxEntryRow: some View {
-        importEntryRow(
-            title: "Dropbox",
-            subtitle: "Connect and import",
-            value: CloudProvider.dropbox
-        ) {
-            CloudProviderIconBadge(provider: .dropbox)
-        }
-    }
-
-    private func accentImportRowIcon(systemName: String) -> some View {
-        RoundedRectangle(cornerRadius: Theme.Radius.md, style: .continuous)
-            .fill(theme.accentSoft)
-            .frame(width: 40, height: 40)
-            .overlay {
-                RoundedRectangle(cornerRadius: Theme.Radius.md, style: .continuous)
-                    .strokeBorder(theme.accent.opacity(0.30), lineWidth: 1)
-            }
-            .overlay {
-                Image(systemName: systemName)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(theme.accent)
-            }
-    }
-
-    private func importEntryRow<Destination: View, Icon: View>(
-        title: LocalizedStringKey,
-        subtitle: LocalizedStringKey,
-        @ViewBuilder destination: () -> Destination,
-        @ViewBuilder icon: () -> Icon
-    ) -> some View {
-        NavigationLink {
-            destination()
-        } label: {
-            importEntryRowLabel(title: title, subtitle: subtitle, icon: icon)
-        }
-        .buttonStyle(.plain)
-        .disabled(store.libraryBusy)
-    }
-
-    private func importEntryRow<Value: Hashable, Icon: View>(
-        title: LocalizedStringKey,
-        subtitle: LocalizedStringKey,
-        value: Value,
-        @ViewBuilder icon: () -> Icon
-    ) -> some View {
-        NavigationLink(value: value) {
-            importEntryRowLabel(title: title, subtitle: subtitle, icon: icon)
-        }
-        .buttonStyle(.plain)
-        .disabled(store.libraryBusy)
-    }
-
-    private func importEntryRowLabel<Icon: View>(
-        title: LocalizedStringKey,
-        subtitle: LocalizedStringKey,
-        @ViewBuilder icon: () -> Icon
-    ) -> some View {
-        HStack(spacing: Theme.Spacing.gutterMD) {
-            icon()
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(Theme.Typography.titleMd)
-                    .foregroundStyle(theme.onSurface)
-                    .lineLimit(1)
-                Text(subtitle)
-                    .font(Theme.Typography.labelSm)
-                    .foregroundStyle(theme.onSurfaceVariant)
-                    .lineLimit(1)
-            }
-
-            Spacer(minLength: Theme.Spacing.gutterSM)
-
-            Image(systemName: "chevron.right")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(theme.onSurfaceVariant)
-        }
-        .padding(.horizontal, Theme.Spacing.gutterLG)
-        .padding(.vertical, Theme.Spacing.gutterMD)
-        .background(
-            RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
-                .fill(theme.surfaceContainer)
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
-                .strokeBorder(theme.outlineVariant, lineWidth: 1)
-        }
-        .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
-    }
-
-    private func importActionTile<Icon: View, Badge: View, Subtitle: View>(
-        title: LocalizedStringKey,
-        action: @escaping () -> Void,
-        @ViewBuilder icon: () -> Icon,
-        @ViewBuilder badge: () -> Badge,
-        @ViewBuilder subtitle: () -> Subtitle
-    ) -> some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
-                HStack {
-                    icon()
-                    Spacer()
-                    badge()
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(Theme.Typography.titleMd)
-                        .foregroundStyle(theme.onSurface)
-                        .lineLimit(1)
-                    subtitle()
-                }
-                Spacer(minLength: 0)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .padding(Theme.Spacing.gutterLG)
-            .background(
-                RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
-                    .fill(theme.surfaceContainer)
-            )
-            .overlay {
-                RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
-                    .strokeBorder(theme.outlineVariant, lineWidth: 1)
-            }
-            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .disabled(store.libraryBusy)
     }
 
     private func backgroundQuotaBanner(_ message: String) -> some View {
@@ -1015,6 +755,7 @@ struct LibraryView: View {
     @EnvironmentObject private var interface: PlaybackInterfaceState
     private var player: PlayerStore { store.player }
     let category: LibraryCategory
+    @State private var managing = false
     private var albums: [Album] { store.albums }
     private var songs: [Song] { store.songs }
     private var isEmpty: Bool {
@@ -1028,8 +769,7 @@ struct LibraryView: View {
     private var headerSubtitle: String {
         switch category {
         case .songs:
-            let duration = TimeLabel.localizedDuration(store.totalSongsDuration)
-            return "\(countedSongs(songs.count)) · \(duration)"
+            return SongSummary.text(count: songs.count, seconds: store.totalSongsDuration)
         case .albums:
             return albums.count == 1
                 ? L("1 Album · Local Library")
@@ -1061,6 +801,7 @@ struct LibraryView: View {
         .scrollIndicators(.never)
         .toolbar(.hidden, for: .navigationBar)
         .pageBackground()
+        .sheet(isPresented: $managing) { ManageSongs(songs: songs) }
     }
 
     private var header: some View {
@@ -1087,6 +828,11 @@ struct LibraryView: View {
             }
 
             Spacer(minLength: 0)
+            if category == .songs && !songs.isEmpty {
+                CarbonIconButton(systemName: "checkmark.circle", accessibilityLabel: "Select Songs", size: 44) {
+                    managing = true
+                }
+            }
         }
     }
 
@@ -1097,14 +843,16 @@ struct LibraryView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: Theme.Spacing.gutterSM) {
                         ForEach([AlbumOrder.newest, .alphabeticalByName]) { order in
+                            let active = store.albumOrder == order
+                            let reversedName = active && order == .alphabeticalByName && store.albumSortReversed
                             sortChip(
-                                title: order.localizedTitle,
-                                active: store.albumOrder == order
+                                title: reversedName ? L("Z–A") : order.localizedTitle,
+                                active: active,
+                                descending: (order == .newest) != store.albumSortReversed
                             ) {
-                                withAnimation(Theme.Motion.stateChange) {
-                                    store.albumOrder = order
-                                }
+                                withAnimation(Theme.Motion.stateChange) { store.selectAlbumOrder(order) }
                             }
+                            .accessibilityValue(active ? albumDirection(order) : "")
                         }
                     }
                 }
@@ -1188,19 +936,16 @@ struct LibraryView: View {
                         HStack(spacing: Theme.Spacing.gutterSM) {
                             ForEach([SongSortOrder.recentlyAdded, .title, .artist, .album, .duration]) { order in
                                 let active = store.songOrder == order
+                                let direction =
+                                    store.songSortReversed ? order.localizedReverseLabel : order.localizedForwardLabel
                                 sortChip(
                                     title: order.localizedTitle,
-                                    active: active
+                                    active: active,
+                                    descending: (order == .recentlyAdded) != store.songSortReversed
                                 ) {
-                                    withAnimation(Theme.Motion.stateChange) {
-                                        if store.songOrder == order {
-                                            store.songSortReversed.toggle()
-                                        } else {
-                                            store.songOrder = order
-                                            store.songSortReversed = false
-                                        }
-                                    }
+                                    withAnimation(Theme.Motion.stateChange) { store.selectSongOrder(order) }
                                 }
+                                .accessibilityValue(active ? direction : "")
                             }
                         }
                     }
@@ -1209,27 +954,40 @@ struct LibraryView: View {
                 let firstSongID = songs.first?.id
                 CarbonGroupedList(lazy: true) {
                     ForEach(songs) { song in
-                        if song.id != firstSongID { Divider().overlay(theme.outlineVariant) }
-                        allSongsRow(song: song)
+                        VStack(spacing: 0) {
+                            if song.id != firstSongID { Divider().overlay(theme.outlineVariant) }
+                            allSongsRow(song: song)
+                        }
                     }
                 }
             }
         }
     }
 
-    private func sortChip(title: String, active: Bool, action: @escaping () -> Void) -> some View {
+    private func albumDirection(_ order: AlbumOrder) -> String {
+        let field: SongSortOrder = order == .newest ? .recentlyAdded : .title
+        return store.albumSortReversed ? field.localizedReverseLabel : field.localizedForwardLabel
+    }
+
+    private func sortChip(title: String, active: Bool, descending: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title)
-                .font(Theme.Typography.labelMd)
-                .foregroundStyle(active ? theme.accent : theme.onSurfaceVariant)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 6)
-                .background(Capsule().fill(active ? theme.surfaceContainerHigh : theme.surfaceContainer))
-                .overlay(
-                    Capsule().strokeBorder(active ? theme.accent : theme.outlineVariant, lineWidth: 1)
-                )
+            HStack(spacing: 4) {
+                Text(title)
+                if active {
+                    Image(systemName: descending ? "arrow.down" : "arrow.up").accessibilityHidden(true)
+                }
+            }
+            .font(Theme.Typography.labelMd)
+            .foregroundStyle(active ? theme.accent : theme.onSurfaceVariant)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 6)
+            .background(Capsule().fill(active ? theme.surfaceContainerHigh : theme.surfaceContainer))
+            .overlay(
+                Capsule().strokeBorder(active ? theme.accent : theme.outlineVariant, lineWidth: 1)
+            )
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(active ? .isSelected : [])
     }
 
     private func allSongsRow(song: Song) -> some View {

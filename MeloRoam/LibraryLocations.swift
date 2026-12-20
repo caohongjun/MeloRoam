@@ -10,6 +10,9 @@ enum LibraryLocations {
     }
     static var index: URL { data.appendingPathComponent("Library.json") }
     static var playlists: URL { data.appendingPathComponent("Playlists.json") }
+    static var queue: URL { data.appendingPathComponent("Queue.json") }
+    static var position: URL { data.appendingPathComponent("Position.json") }
+    static var counts: URL { data.appendingPathComponent("PlayCounts.json") }
     static var recentlyPlayed: URL { data.appendingPathComponent("RecentlyPlayed.json") }
     /// Covers saved from songs' tags, one file per song.
     static var artwork: URL { data.appendingPathComponent("Artwork", isDirectory: true) }
@@ -20,22 +23,23 @@ enum LibraryLocations {
         let files = FileManager.default
         try files.createDirectory(at: music, withIntermediateDirectories: true)
         try files.createDirectory(at: artwork, withIntermediateDirectories: true)
-        for destination in [index, playlists] {
-            move(music.appendingPathComponent(destination.lastPathComponent), to: destination)
+        move(music.appendingPathComponent(index.lastPathComponent), to: index)
+        let oldPlaylists = music.appendingPathComponent(playlists.lastPathComponent)
+        if files.fileExists(atPath: oldPlaylists.path), !files.fileExists(atPath: playlists.path) {
+            try files.moveItem(at: oldPlaylists, to: playlists)
         }
         removeEmptyInbox()
-        removeLegacyFavorites()
         removeLegacyOnlineArtistCache()
     }
 
-    /// Deletes the favorites file earlier versions wrote. MeloRoam no longer has favorites, so the
-    /// file only took up space; a copy beside the music would also show in the Files app.
-    static func removeLegacyFavorites() {
-        let files = FileManager.default
-        for url in [data.appendingPathComponent("Favorites.json"), music.appendingPathComponent("Favorites.json")] {
-            guard files.fileExists(atPath: url.path) else { continue }
-            try? files.removeItem(at: url)
+    /// Preserve both legacy locations. Identical files need only one export action.
+    static var legacyFavorites: [URL] {
+        let files = [data, music].map { $0.appendingPathComponent("Favorites.json") }
+            .filter { FileManager.default.fileExists(atPath: $0.path) }
+        if files.count == 2, FileManager.default.contentsEqual(atPath: files[0].path, andPath: files[1].path) {
+            return [files[0]]
         }
+        return files
     }
 
     /// Removes only the legacy online artist cache directory (`Application Support/ArtistProfiles`)

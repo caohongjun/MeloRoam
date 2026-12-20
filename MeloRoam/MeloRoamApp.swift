@@ -39,6 +39,8 @@ struct RootView: View {
     @State private var searchQuery = ""
     @State private var searchRequest = 0
     @State private var searchFieldFocused = false
+    @State private var keyboardVisible = false
+    @State private var showingImport = false
     /// Picked once, after the music and playlists have loaded.
     @State private var choseStartTab = false
     @State private var bottomControlsHeight: CGFloat = 0
@@ -74,7 +76,20 @@ struct RootView: View {
                 default: break
                 }
             }
-            .onOpenURL { url in Task { await store.importFiles([url]) } }
+            .onOpenURL { url in
+                if url.scheme == "meloroam" && url.host == "player" {
+                    Task {
+                        await store.waitUntilLoaded()
+                        if store.player.current != nil {
+                            store.player.expanded = true
+                        } else {
+                            selection = .library
+                        }
+                    }
+                } else if url.isFileURL {
+                    Task { await store.importFiles([url]) }
+                }
+            }
             .overlay(alignment: .top) {
                 if store.importShowsProgress {
                     HStack {
@@ -107,12 +122,19 @@ struct RootView: View {
                 "MeloRoam",
                 isPresented: Binding(get: { store.notice != nil }, set: { if !$0 { store.dismissNotice() } })
             ) {
-                if store.noticeShowsSongs {
-                    Button("View Songs") {
-                        store.dismissNotice()
-                        store.player.expanded = false
-                        selection = .library
-                        store.pageRequest = .songs
+                if let receipt = store.noticeImport {
+                    if !receipt.songIDs.isEmpty {
+                        Button("View This Import") {
+                            store.dismissNotice()
+                            store.player.expanded = false
+                            store.presentedImport = receipt
+                        }
+                    }
+                    if !receipt.failedFiles.isEmpty {
+                        Button(L("Retry Failed (\(receipt.failedFiles.count))")) {
+                            store.dismissNotice()
+                            Task { await store.retryFailedFiles(receipt) }
+                        }
                     }
                 }
                 if let reason = store.noticeUpgradeReason {
@@ -133,6 +155,9 @@ struct RootView: View {
                 Text(store.notice ?? "")
             }
             .networkAccessAlert($store.networkAccessPrompt)
+            .sheet(item: $store.presentedImport) { receipt in
+                ImportedSongsView(receipt: receipt)
+            }
             .sheet(
                 item: Binding(
                     get: { !interface.expanded ? store.pro.paywallContext : nil },
@@ -144,13 +169,14 @@ struct RootView: View {
                     .environment(\.locale, store.appLanguage.locale)
             }
             // Song menus in the player's sheets present their own prompts.
-            .songPrompts(isActive: !interface.expanded)
+            .songPrompts(isActive: !interface.expanded && store.presentedImport == nil)
             .environment(\.appTheme, appearance.theme.library(for: store.effectiveColorTheme))
             .tint(appearance.theme.library(for: store.effectiveColorTheme).accent)
     }
 
     private var showsMiniPlayer: Bool {
-        interface.current != nil && selection != .library && !(selection == .search && searchFieldFocused)
+        interface.current != nil && !keyboardVisible && !(selection == .search && searchFieldFocused)
+            && !(selection == .library && showingImport)
     }
 
     private var appContent: some View {
@@ -168,6 +194,12 @@ struct RootView: View {
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bottomControlsHeight = $0 }
                     .transition(.opacity)
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            keyboardVisible = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            keyboardVisible = false
         }
         .animation(Theme.Motion.stateChange, value: store.hidesBottomControls)
         .onChange(of: selection) {
@@ -188,6 +220,7 @@ struct RootView: View {
                 AlbumNavigationStack(isActive: selection == .library && !interface.expanded, isLibraryTab: true) {
                     LibraryHomeView()
                 }
+                .onPreferenceChange(ImportPageVisible.self) { showingImport = $0 }
                 .id(store.appLanguage)
             }
             tabLayer(.playlist) {

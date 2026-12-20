@@ -256,6 +256,8 @@ struct SettingsView: View {
             sectionHeader("PLAYBACK & AUDIO")
 
             CarbonGroupedList {
+                PlaybackOptions()
+                Divider()
                 NavigationLink {
                     EqualizerView()
                 } label: {
@@ -416,6 +418,16 @@ struct SettingsView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(store.libraryBusy)
+
+                ForEach(Array(store.legacyFavorites.enumerated()), id: \.element) { index, file in
+                    Divider().overlay(theme.outlineVariant)
+                    ShareLink(item: file) {
+                        settingsRow(
+                            title: "Export Legacy Favorites",
+                            trailing: store.legacyFavorites.count > 1 ? "\(index + 1)" : nil)
+                    }
+                    .buttonStyle(.plain)
+                }
 
                 if store.importing || store.refreshingLibrary {
                     Divider().overlay(theme.outlineVariant)
