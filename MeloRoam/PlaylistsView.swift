@@ -394,7 +394,7 @@ struct PlaylistsView: View {
                     PlaylistDetailView(playlistID: playlist.id)
                 } label: {
                     HStack(spacing: 4) {
-                        Text("See All")
+                        Text("Details")
                             .font(Theme.Typography.labelMd)
                         Image(systemName: "chevron.right")
                             .font(.system(size: 11, weight: .semibold))
@@ -441,7 +441,7 @@ struct PlaylistsView: View {
                     .frame(maxWidth: .infinity)
                 }
             } else {
-                PlaylistTrackList(playlist: playlist, entries: entries, previewLimit: 10)
+                PlaylistTrackList(playlist: playlist, entries: entries)
                     .id(playlist.id)
             }
         }

@@ -270,14 +270,13 @@ struct PlaylistTrackList: View {
     @Environment(AppStore.self) private var store
     let playlist: Playlist
     let entries: [PlaylistEntry]
-    var previewLimit: Int? = nil
     @State private var drag: PlaylistDrag?
 
     var body: some View {
         let preview = drag?.entryCount == entries.count ? drag?.preview : nil
         let rows = PlaylistRows(entries: entries, preview: preview)
         CarbonGroupedList(lazy: true) {
-            ForEach(rows.prefix(previewLimit ?? entries.count).enumerated(), id: \.element.song.id) { index, entry in
+            ForEach(rows.enumerated(), id: \.element.song.id) { index, entry in
                 VStack(spacing: 0) {
                     if index > 0 { Divider().overlay(theme.outlineVariant) }
                     AlbumTrackRow(
