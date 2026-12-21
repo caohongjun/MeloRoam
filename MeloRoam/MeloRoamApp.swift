@@ -47,7 +47,17 @@ struct RootView: View {
 
     var body: some View {
         @Bindable var store = store
-        appContent
+        GeometryReader { window in
+            let sidebar = UIDevice.current.userInterfaceIdiom == .pad && window.size.width >= 720
+            HStack(spacing: 0) {
+                if sidebar {
+                    librarySidebar
+                        .frame(width: min(280, window.size.width * 0.30))
+                    Divider()
+                }
+                appContent(sidebar: sidebar)
+            }
+        }
             .musicImporter()
             .task {
                 await store.launch()
@@ -178,7 +188,35 @@ struct RootView: View {
             && !(selection == .library && showingImport)
     }
 
-    private var appContent: some View {
+    private var librarySidebar: some View {
+        List {
+            Section("MeloRoam") {
+                sidebarItem(.library, "Library", "music.note.square.stack")
+                sidebarItem(.playlist, "Playlists", "music.note.list")
+                sidebarItem(.search, "Search library", "magnifyingglass")
+                sidebarItem(.settings, "Settings", "gearshape")
+            }
+        }
+        .listStyle(.sidebar)
+        .scrollContentBackground(.hidden)
+        .background(.ultraThinMaterial)
+    }
+
+    private func sidebarItem(_ tab: AppTab, _ title: LocalizedStringKey, _ icon: String) -> some View {
+        Button {
+            if tab == .search { searchRequest += 1 }
+            choseStartTab = true
+            selection = tab
+        } label: {
+            Label(title, systemImage: icon)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .listRowBackground(selection == tab ? appearance.theme.library(for: store.effectiveColorTheme).accentSoft : Color.clear)
+        .accessibilityAddTraits(selection == tab ? .isSelected : [])
+    }
+
+    private func appContent(sidebar: Bool) -> some View {
         // Keep tabContent full-height so NavigationStack never resizes mid-transition when a
         // detail page (such as Equalizer) hides bottomControls. Content scrolls underneath the
         // floating Liquid Glass chrome so it blurs through, while bottomChromeInset propagates
@@ -186,10 +224,10 @@ struct RootView: View {
         ZStack(alignment: .bottom) {
             tabContent
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .environment(\.bottomChromeInset, store.hidesBottomControls ? 0 : bottomControlsHeight)
+                .environment(\.bottomChromeInset, store.hidesBottomControls || (sidebar && !showsMiniPlayer) ? 0 : bottomControlsHeight)
 
-            if !store.hidesBottomControls {
-                bottomControls
+            if !store.hidesBottomControls && (!sidebar || showsMiniPlayer) {
+                bottomControls(sidebar: sidebar)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bottomControlsHeight = $0 }
                     .transition(.opacity)
             }
@@ -242,15 +280,17 @@ struct RootView: View {
         }
     }
 
-    private var bottomControls: some View {
+    private func bottomControls(sidebar: Bool) -> some View {
         VStack(spacing: Theme.Spacing.gutterSM) {
             if showsMiniPlayer {
                 MiniPlayer()
             }
-            FloatingTabBar(selection: $selection) {
-                choseStartTab = true
-                searchRequest += 1
-                withAnimation(Theme.Motion.stateChange) { selection = .search }
+            if !sidebar {
+                FloatingTabBar(selection: $selection) {
+                    choseStartTab = true
+                    searchRequest += 1
+                    withAnimation(Theme.Motion.stateChange) { selection = .search }
+                }
             }
         }
         .padding(.horizontal, Theme.Spacing.pageMargin)

@@ -38,7 +38,7 @@ struct PlayerQueueSheet: View {
     }
 }
 
-private struct PlayerQueueView: View {
+struct PlayerQueueView: View {
     @Environment(\.appTheme) private var theme
     @Environment(AppStore.self) private var store
     @EnvironmentObject private var interface: PlaybackInterfaceState

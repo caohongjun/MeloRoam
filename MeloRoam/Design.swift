@@ -34,6 +34,10 @@ enum Theme {
         static let xl: CGFloat = 24
     }
 
+    static let albumColumns = [
+        GridItem(.adaptive(minimum: 140, maximum: 240), spacing: Spacing.gutterMD, alignment: .top)
+    ]
+
     enum Spacing {
         static let gutterXS: CGFloat = 4
         static let gutterSM: CGFloat = 8

@@ -247,7 +247,7 @@ private final class PlayerSurfaceController: UIViewController, UIGestureRecogniz
         var ancestor = touch.view
         while let view = ancestor {
             // Seeking owns its complete touch sequence, including vertical drift.
-            if view.accessibilityIdentifier == "player.seek" { return false }
+            if view is UIScrollView || view.accessibilityIdentifier == "player.seek" { return false }
             if view === host.view { break }
             ancestor = view.superview
         }

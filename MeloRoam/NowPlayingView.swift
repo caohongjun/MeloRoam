@@ -15,6 +15,8 @@ struct NowPlayingView: View {
     let safeAreaInsets: EdgeInsets
     let motion: PlayerDismissalMotion
     let onClose: (CGFloat) -> Void
+    private enum Panel { case lyrics, queue }
+    @State private var panel = Panel.lyrics
     @State private var presentedSheet: PlayerSheet?
     @State private var artistError: String?
     @State private var previewStyle: PlayerStyleOption?
@@ -29,31 +31,15 @@ struct NowPlayingView: View {
             ZStack {
                 theme.background.ignoresSafeArea()
                 if let song = interface.current {
-                    VStack(spacing: Theme.Spacing.gutterLG) {
-                        topBar(song)
-                            .zIndex(1)
-                        artworkStage(song: song, availableWidth: min(geometry.size.width - Theme.Spacing.pageMargin * 2, 420))
-                        if previewStyle == .vinyl && !store.pro.isPro {
-                            previewBanner
-                        }
-                        trackMetaRow(song)
-                        lyricPreviewCard
-                        playerCard
-                        if let error = interface.error {
-                            VStack(spacing: 6) {
-                                Text(error)
-                                    .font(Theme.Typography.labelMd)
-                                    .foregroundStyle(Theme.warning)
-                                    .multilineTextAlignment(.center)
-                                Button("Retry playback", systemImage: "arrow.clockwise") { player.retry() }
-                                    .buttonStyle(.bordered)
-                            }
-                        }
+                    let width = geometry.size.width - safeAreaInsets.leading - safeAreaInsets.trailing
+                    let height = geometry.size.height - safeAreaInsets.top - safeAreaInsets.bottom
+                    let wide = UIDevice.current.userInterfaceIdiom == .pad && width >= 700 && height >= 480
+                    HStack(spacing: Theme.Spacing.section) {
+                        playerColumn(song, width: wide ? (width - 28) / 2 : width, height: height, wide: wide)
+                        if wide { companionPanel }
                     }
-                    .padding(.horizontal, Theme.Spacing.pageMargin)
-                    .padding(.top, safeAreaInsets.top + Theme.Spacing.gutterSM)
-                    .padding(.bottom, safeAreaInsets.bottom + Theme.Spacing.gutterLG)
-                    .frame(maxWidth: 460, maxHeight: .infinity, alignment: .top)
+                    .frame(maxWidth: wide ? 1120 : 460, maxHeight: .infinity)
+                    .padding(safeAreaInsets)
                 }
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
@@ -116,6 +102,55 @@ struct NowPlayingView: View {
             Button("OK", role: .cancel) { artistError = nil }
         } message: {
             Text(artistError ?? "")
+        }
+    }
+
+    private func playerColumn(_ song: Song, width: CGFloat, height: CGFloat, wide: Bool) -> some View {
+        let available = max(0, min(width - 2 * Theme.Spacing.pageMargin, 420))
+        let artSize = wide ? min(available, max(56, height - 410)) : available
+        return VStack(spacing: height < 650 ? 8 : Theme.Spacing.gutterLG) {
+            topBar(song).zIndex(1)
+            Spacer(minLength: 0)
+            artworkStage(song: song, availableWidth: artSize)
+            if previewStyle == .vinyl && !store.pro.isPro { previewBanner }
+            trackMetaRow(song)
+            if !wide { lyricPreviewCard }
+            playerCard(wide: wide)
+            playbackError
+            if wide { Spacer(minLength: 0) }
+        }
+        .padding(.horizontal, Theme.Spacing.pageMargin)
+        .padding(.vertical, Theme.Spacing.gutterSM)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var companionPanel: some View {
+        VStack(spacing: Theme.Spacing.gutterLG) {
+            Picker("NOW PLAYING", selection: $panel) {
+                Text("Lyrics").tag(Panel.lyrics)
+                Text("Queue").tag(Panel.queue)
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal, Theme.Spacing.pageMargin)
+            switch panel {
+            case .lyrics: LyricsView(embedded: true)
+            case .queue: PlayerQueueView(onSelect: {}).songPrompts()
+            }
+        }
+        .padding(.vertical, Theme.Spacing.gutterLG)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    @ViewBuilder private var playbackError: some View {
+        if let error = interface.error {
+            VStack(spacing: 6) {
+                Text(error)
+                    .font(Theme.Typography.labelMd)
+                    .foregroundStyle(Theme.warning)
+                    .multilineTextAlignment(.center)
+                Button("Retry playback", systemImage: "arrow.clockwise") { player.retry() }
+                    .buttonStyle(.bordered)
+            }
         }
     }
 
@@ -339,7 +374,7 @@ struct NowPlayingView: View {
         return interface.queue.repeatMode == .one ? .repeatOne : .sequential
     }
 
-    private var playerCard: some View {
+    private func playerCard(wide: Bool) -> some View {
         CarbonCard(padding: Theme.Spacing.gutterLG, cornerRadius: Theme.Radius.xl) {
             VStack(spacing: Theme.Spacing.gutterMD) {
                 ZStack {
@@ -360,7 +395,7 @@ struct NowPlayingView: View {
                         Spacer()
 
                         Button {
-                            presentedSheet = .queue
+                            if wide { panel = .queue } else { presentedSheet = .queue }
                         } label: {
                             Image(systemName: "list.bullet")
                                 .font(.system(size: 20, weight: .medium))

@@ -742,10 +742,7 @@ struct RecentlyAddedAlbumsView: View {
 
     private func carbonAlbumGrid(albums: [Album]) -> some View {
         LazyVGrid(
-            columns: [
-                GridItem(.flexible(), spacing: Theme.Spacing.gutterMD, alignment: .top),
-                GridItem(.flexible(), spacing: Theme.Spacing.gutterMD, alignment: .top),
-            ],
+            columns: Theme.albumColumns,
             spacing: Theme.Spacing.gutterMD
         ) {
             ForEach(albums) { album in
@@ -901,10 +898,7 @@ struct LibraryView: View {
                 }
 
                 LazyVGrid(
-                    columns: [
-                        GridItem(.flexible(), spacing: Theme.Spacing.gutterMD, alignment: .top),
-                        GridItem(.flexible(), spacing: Theme.Spacing.gutterMD, alignment: .top),
-                    ],
+                    columns: Theme.albumColumns,
                     spacing: Theme.Spacing.gutterMD
                 ) {
                     ForEach(albums) { album in

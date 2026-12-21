@@ -243,10 +243,7 @@ struct MusicSearchView: View {
                         .foregroundStyle(theme.onSurface)
                 }
                 LazyVGrid(
-                    columns: [
-                        GridItem(.flexible(), spacing: Theme.Spacing.gutterMD, alignment: .top),
-                        GridItem(.flexible(), spacing: Theme.Spacing.gutterMD, alignment: .top),
-                    ],
+                    columns: Theme.albumColumns,
                     spacing: Theme.Spacing.gutterMD
                 ) {
                     ForEach(results.albums) { album in

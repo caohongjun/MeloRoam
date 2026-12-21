@@ -3,6 +3,7 @@ import Combine
 import MeloRoamCore
 
 struct LyricsView: View {
+    var embedded = false
     @Environment(\.appTheme) private var theme
     @Environment(AppStore.self) private var store
     @EnvironmentObject private var interface: PlaybackInterfaceState
@@ -24,13 +25,12 @@ struct LyricsView: View {
 
     var body: some View {
         VStack(spacing: Theme.Spacing.gutterXL) {
-            header
+            if !embedded { header } else if versions.count > 1 { versionMenu }
             lyricsBody
-            transportPill
+            if !embedded { transportPill }
         }
         .padding(.horizontal, Theme.Spacing.pageMargin)
-        .padding(.top, Theme.Spacing.gutterXL)
-        .padding(.bottom, Theme.Spacing.gutterXL)
+        .padding(.vertical, embedded ? 0 : Theme.Spacing.gutterXL)
         .background(theme.background.ignoresSafeArea())
         .preferredColorScheme(.dark)
         .onReceive(player.$elapsed.removeDuplicates()) { updateActiveLine(at: $0) }
@@ -58,23 +58,7 @@ struct LyricsView: View {
                 Spacer()
             }
 
-            if versions.count > 1 {
-                Menu {
-                    Picker("Lyrics version", selection: $selection) {
-                        ForEach(versions.indices, id: \.self) { index in
-                            Text(versionLabel(index)).tag(index)
-                        }
-                    }
-                } label: {
-                    Image(systemName: "globe")
-                        .font(.system(size: 16, weight: .medium))
-                        .foregroundStyle(theme.onSurface)
-                        .frame(width: 40, height: 40)
-                        .background(Circle().fill(theme.surfaceContainer))
-                        .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 1))
-                }
-                .accessibilityLabel("Choose lyrics version")
-            }
+            if versions.count > 1 { versionMenu }
 
             CarbonIconButton(
                 systemName: "xmark",
@@ -85,6 +69,24 @@ struct LyricsView: View {
                 dismiss()
             }
         }
+    }
+
+    private var versionMenu: some View {
+        Menu {
+            Picker("Lyrics version", selection: $selection) {
+                ForEach(versions.indices, id: \.self) { index in
+                    Text(versionLabel(index)).tag(index)
+                }
+            }
+        } label: {
+            Image(systemName: "globe")
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(theme.onSurface)
+                .frame(width: 40, height: 40)
+                .background(Circle().fill(theme.surfaceContainer))
+                .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 1))
+        }
+        .accessibilityLabel("Choose lyrics version")
     }
 
     private var lyricsBody: some View {
