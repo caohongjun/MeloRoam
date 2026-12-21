@@ -42,8 +42,17 @@ struct URLImportView: View {
         .animation(Theme.Motion.stateChange, value: viewModel.phase)
         .toolbar(.hidden, for: .navigationBar)
         .pageBackground()
+        .onAppear {
+            if let paused = store.pausedURLImport {
+                store.pausedURLImport = nil
+                viewModel = paused
+            }
+        }
         .onDisappear {
             viewModel.cancel()
+            if viewModel.batch.quotaReached || (viewModel.phase == .idle && viewModel.canStart) {
+                store.pausedURLImport = viewModel
+            }
         }
     }
 
@@ -405,7 +414,7 @@ struct URLImportView: View {
                 }
             }
 
-            if result.outcome == .quotaReached {
+            if result.outcome == .quotaReached && !store.pro.isPro {
                 let maxTracks = FeatureAccessPolicy.maxFreeTracks
                 quotaBanner(
                     message: L("Free limit of \(maxTracks) songs reached. Upgrade to Pro to add more songs.")
@@ -448,7 +457,7 @@ struct URLImportView: View {
             .foregroundStyle(theme.onSurfaceVariant)
             .multilineTextAlignment(.center)
 
-            if batch.quotaReached {
+            if batch.quotaReached && !store.pro.isPro {
                 let limit = FeatureAccessPolicy.maxFreeTracks
                 quotaBanner(
                     message: L("Some songs weren’t added because the free limit of \(limit) songs was reached."))
@@ -479,7 +488,13 @@ struct URLImportView: View {
                 ImportAllowanceLabel(selected: URLImportBatch(viewModel.urlInput).links.count)
                 Button {
                     isURLFieldFocused = false
-                    viewModel.startImport(store: store)
+                    let selected = URLImportBatch(viewModel.urlInput).links.filter {
+                        if case .valid = $0.validation { return true }
+                        return false
+                    }
+                    store.requestBatchImport(count: selected.count) {
+                        viewModel.startImport(store: store)
+                    }
                 } label: {
                     Text(viewModel.isRetry ? "Try Again" : "Download & Import")
                         .font(Theme.Typography.titleMd)
@@ -549,7 +564,16 @@ struct URLImportView: View {
                     .foregroundStyle(theme.onSurfaceVariant)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Button("Upgrade") {
-                    store.pro.presentPaywall(.songLimit)
+                    if viewModel.batch.quotaReached {
+                        let count = viewModel.batch.links.count - viewModel.batch.processed
+                        store.pro.presentPaywall(.songLimit, selectedCount: count) {
+                            viewModel.resumeAfterUpgrade(store: store)
+                        }
+                    } else if viewModel.canStart {
+                        store.pro.presentPaywall(.songLimit) { viewModel.startImport(store: store) }
+                    } else {
+                        store.pro.presentPaywall(.songLimit)
+                    }
                 }
                 .font(Theme.Typography.labelMd)
                 .foregroundStyle(theme.inverseOnSurface)

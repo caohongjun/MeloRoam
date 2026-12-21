@@ -178,7 +178,7 @@ final class AppleMusicImportViewModel {
         let status = MPMediaLibrary.authorizationStatus()
         switch status {
         case .authorized:
-            await loadSongs()
+            if mode != .completed { await loadSongs() }
         case .notDetermined:
             mode = .permissionPrompt
         case .denied, .restricted:
@@ -321,9 +321,9 @@ final class AppleMusicImportViewModel {
         runImportLoop(indices: Array(importItems.indices), store: store)
     }
 
-    func retryFailed(store: AppStore) {
+    func retryFailed(store: AppStore, quotaOnly: Bool = false) {
         let failedIndices = importItems.indices.filter {
-            importItems[$0].status.isFailed || importItems[$0].status == .quotaReached
+            (!quotaOnly && importItems[$0].status.isFailed) || importItems[$0].status == .quotaReached
         }
         guard mode == .completed, !failedIndices.isEmpty else { return }
         quotaReachedHit = false

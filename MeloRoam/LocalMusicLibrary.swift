@@ -487,6 +487,8 @@ final class LocalMusicLibrary {
         }
         let result = try await addTrack(
             id: id, file: destination, filename: filename, originalFilename: displayFilename)
+        // Return the picker copy to its original temporary path for a session-only retry.
+        if case .quotaReached = result, retainOnFailure { return result }
         completed = true
         if case .added = result { committed = true }
         return result

@@ -137,15 +137,13 @@ struct RootView: View {
                         }
                     }
                 }
-                if let reason = store.noticeUpgradeReason {
-                    if store.pro.status == .unknown {
-                        Button("Retry Verification") {
-                            store.dismissNotice()
-                            store.pro.presentPaywall(reason)
-                        }
-                    } else if !store.pro.isPro {
-                        Button("Upgrade to Pro") {
-                            store.dismissNotice()
+                if let reason = store.noticeUpgradeReason, !store.pro.isPro {
+                    let batchID = store.noticeBatchID
+                    Button(store.pro.status == .unknown ? L("Retry Verification") : L("Upgrade to Pro")) {
+                        store.dismissNotice()
+                        if reason == .songLimit {
+                            store.requestQuotaUpgrade(for: batchID)
+                        } else {
                             store.pro.presentPaywall(reason)
                         }
                     }
@@ -161,11 +159,12 @@ struct RootView: View {
             .sheet(
                 item: Binding(
                     get: { !interface.expanded ? store.pro.paywallContext : nil },
-                    set: { if $0 == nil { store.pro.dismissPaywall() } })
+                    set: { if $0 == nil { store.pro.dismissPaywall() } }),
+                onDismiss: { store.pro.paywallDidDismiss() }
             ) { context in
                 ProPaywallView(context: context)
                     .environment(store)
-                    .environment(\.appTheme, appearance.theme.library(for: store.effectiveColorTheme))
+                    .environment(\.appTheme, appearance.theme.library(for: context.previewTheme ?? store.effectiveColorTheme))
                     .environment(\.locale, store.appLanguage.locale)
             }
             // Song menus in the player's sheets present their own prompts.

@@ -310,6 +310,16 @@ final class URLImportViewModel {
         }
     }
 
+    func resumeAfterUpgrade(store: AppStore) {
+        guard activeTask == nil, store.pro.isPro, batch.quotaReached else { return }
+        batch.resumeAfterQuota()
+        phase = .downloading(filename: nil, receivedBytes: 0, totalBytes: -1)
+        activeTask = Task {
+            defer { activeTask = nil }
+            await runImport(store: store)
+        }
+    }
+
     func cancel() {
         activeTask?.cancel()
     }

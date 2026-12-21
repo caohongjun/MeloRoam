@@ -176,7 +176,7 @@ struct NetworkAccessPrompt {
         var message: String {
             switch self {
             case .appStore:
-                L("MeloRoam will connect to the App Store for this action.")
+                L("Allow App Store access for prices, purchases and restores until you quit MeloRoam?")
             case .linkedFolders:
                 L("Linked folders may use the internet to download songs and stay up to date, including when you reopen MeloRoam.")
             case .externalLink:

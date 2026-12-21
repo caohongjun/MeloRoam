@@ -332,9 +332,9 @@ final class CloudImportViewModel {
         runTransferLoop(indices: Array(downloadItems.indices), store: store)
     }
 
-    func retryFailed(store: AppStore) {
+    func retryFailed(store: AppStore, quotaOnly: Bool = false) {
         let failedIndices = downloadItems.indices.filter {
-            downloadItems[$0].status.isFailed || downloadItems[$0].status == .quotaReached
+            (!quotaOnly && downloadItems[$0].status.isFailed) || downloadItems[$0].status == .quotaReached
         }
         guard mode == .completed, !failedIndices.isEmpty else { return }
         quotaReachedHit = false

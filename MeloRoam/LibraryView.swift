@@ -27,6 +27,23 @@ struct LibraryHomeView: View {
             VStack(alignment: .leading, spacing: Theme.Spacing.gutterXL) {
                 header
 
+                ForEach(store.deferredImports) { batch in
+                    CarbonCard(padding: Theme.Spacing.gutterLG) {
+                        VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
+                            Text(L("Pending import: \(countedSongs(batch.files.count))"))
+                                .font(Theme.Typography.titleMd).foregroundStyle(theme.onSurface)
+                            Text("Your selection is kept until you quit MeloRoam.")
+                                .font(Theme.Typography.labelMd).foregroundStyle(theme.onSurfaceVariant)
+                            Button(store.canImportNewTrack ? L("Continue") : L("Upgrade to Pro")) {
+                                store.resumeImport(batch)
+                            }
+                            .font(Theme.Typography.labelLg).foregroundStyle(theme.accent)
+                            .disabled(store.libraryBusy)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+
                 if let quotaWarning = store.backgroundQuotaWarning, !store.pro.isPro {
                     backgroundQuotaBanner(quotaWarning)
                 }
@@ -429,7 +446,9 @@ struct LibraryHomeView: View {
                     .foregroundStyle(theme.onSurfaceVariant)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Button("Upgrade") {
-                    store.pro.presentPaywall(.songLimit)
+                    store.pro.presentPaywall(.songLimit) {
+                        Task { await store.rescanLinkedFolders(minimumInterval: 0) }
+                    }
                 }
                 .font(Theme.Typography.labelMd)
                 .foregroundStyle(theme.inverseOnSurface)

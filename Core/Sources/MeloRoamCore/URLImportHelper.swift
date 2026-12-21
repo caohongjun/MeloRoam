@@ -59,6 +59,11 @@ public struct URLImportBatch: Sendable {
         failures.append((next, message))
     }
 
+    /// A quota stop doesn't consume the current link. Keep prior successes and failures intact.
+    public mutating func resumeAfterQuota() {
+        quotaReached = false
+    }
+
     public var remainingInput: String {
         (failures.map(\.link.text) + links.dropFirst(processed).map(\.text)).joined(separator: "\n")
     }

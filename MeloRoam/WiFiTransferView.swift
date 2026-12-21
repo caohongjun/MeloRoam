@@ -254,7 +254,7 @@ struct WiFiTransferView: View {
                 .padding(.top, 2)
             }
 
-            if viewModel.quotaReachedHit {
+            if viewModel.quotaReachedHit && !store.pro.isPro {
                 let maxTracks = FeatureAccessPolicy.maxFreeTracks
                 quotaBanner(
                     message: L("Free limit of \(maxTracks) songs reached. Upgrade to Pro to add the remaining songs.")
@@ -388,7 +388,7 @@ struct WiFiTransferView: View {
                 }
             }
 
-            if viewModel.quotaReachedHit {
+            if viewModel.quotaReachedHit && !store.pro.isPro {
                 let maxTracks = FeatureAccessPolicy.maxFreeTracks
                 quotaBanner(
                     message: L(

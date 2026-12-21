@@ -7,6 +7,10 @@ struct PaywallPresentationContext: Identifiable {
     let id = UUID()
     let reason: ProUpgradeReason
     let detailMessage: String?
+    let selectedCount: Int?
+    let previewTheme: AppColorThemeOption?
+    let restoreOnOpen: Bool
+    let onFreeImport: (@MainActor () -> Void)?
     let onUnlocked: (@MainActor () -> Void)?
 }
 
@@ -30,7 +34,14 @@ final class ProEntitlementStore {
     private(set) var isPendingPurchase = false
     private(set) var statusMessage: String?
     private(set) var statusIsError = false
-    var paywallContext: PaywallPresentationContext?
+    private(set) var paywallContext: PaywallPresentationContext?
+    // Deliberately in memory only. This grants no access to folders or external links.
+    private(set) var appStoreAccessAllowed = false
+    func allowAppStoreAccess() { appStoreAccessAllowed = true }
+
+    private(set) var restored = false
+    var busy: Bool { isLoadingProduct || isPurchasing || isRestoring }
+    @ObservationIgnored private var afterDismissal: (@MainActor () -> Void)?
 
     @ObservationIgnored private var transactionUpdatesTask: Task<Void, Never>?
 
@@ -52,13 +63,14 @@ final class ProEntitlementStore {
     }
 
     func loadPurchaseOptions() async {
-        guard !isLoadingProduct, !isPurchasing, !isRestoring else { return }
+        guard appStoreAccessAllowed, !busy else { return }
+        clearStatusMessage()
         startListening()
         isLoadingProduct = true
         defer { isLoadingProduct = false }
         await refreshEntitlements()
         if isPro {
-            completeUnlockIfNeeded()
+            restored = true
         } else if status != .unknown {
             await loadProduct()
         }
@@ -124,7 +136,7 @@ final class ProEntitlementStore {
     }
 
     func purchase() async {
-        guard !isPurchasing, !isRestoring, !isLoadingProduct, let product else { return }
+        guard appStoreAccessAllowed, !busy, !isPendingPurchase, status == .free, let product else { return }
         startListening()
         statusMessage = nil
         statusIsError = false
@@ -146,13 +158,18 @@ final class ProEntitlementStore {
                     }
                     await transaction.finish()
                     await refreshEntitlements()
-                    completeUnlockIfNeeded()
+                    if !isPro {
+                        status = .unknown
+                        statusMessage = L("Unable to verify purchase status. Please try again later.")
+                        statusIsError = true
+                    }
                 case .unverified:
+                    if !isPro { status = .unknown }
                     statusMessage = L("Your purchase could not be verified. Please try restoring purchases.")
                     statusIsError = true
                 }
             case .userCancelled:
-                break
+                statusMessage = L("Purchase cancelled. Your selection is unchanged.")
             case .pending:
                 isPendingPurchase = true
                 statusMessage = L("Purchase is pending approval. Pro will unlock automatically once approved.")
@@ -168,7 +185,7 @@ final class ProEntitlementStore {
     }
 
     func restorePurchases() async {
-        guard !isRestoring, !isPurchasing, !isLoadingProduct else { return }
+        guard appStoreAccessAllowed, !busy else { return }
         startListening()
         isRestoring = true
         statusMessage = nil
@@ -181,9 +198,9 @@ final class ProEntitlementStore {
             switch status {
             case .pro:
                 isPendingPurchase = false
+                restored = true
                 statusMessage = L("MeloRoam Pro has been restored.")
                 statusIsError = false
-                completeUnlockIfNeeded()
             case .free:
                 statusMessage = L("No previous MeloRoam Pro purchase was found for this Apple Account.")
                 statusIsError = false
@@ -203,12 +220,16 @@ final class ProEntitlementStore {
     }
 
     func presentPaywall(
-        _ reason: ProUpgradeReason, detailMessage: String? = nil, onUnlocked: (@MainActor () -> Void)? = nil
+        _ reason: ProUpgradeReason, detailMessage: String? = nil, selectedCount: Int? = nil,
+        previewTheme: AppColorThemeOption? = nil, restoreOnOpen: Bool = false,
+        allowFreeImport: Bool = false, onUnlocked: (@MainActor () -> Void)? = nil
     ) {
-        statusMessage = nil
-        statusIsError = false
+        guard paywallContext == nil, !busy else { return }
+        restored = false
+        clearStatusMessage()
         paywallContext = PaywallPresentationContext(
-            reason: reason, detailMessage: detailMessage, onUnlocked: onUnlocked)
+            reason: reason, detailMessage: detailMessage, selectedCount: selectedCount, previewTheme: previewTheme,
+            restoreOnOpen: restoreOnOpen, onFreeImport: allowFreeImport ? onUnlocked : nil, onUnlocked: onUnlocked)
     }
 
     func dismissPaywall() {
@@ -231,9 +252,6 @@ final class ProEntitlementStore {
             }
             await transaction.finish()
             await refreshEntitlements()
-            if status == .pro {
-                completeUnlockIfNeeded()
-            }
         case .unverified(let transaction, _):
             if transaction.productID == Self.productID, !isPro {
                 status = .unknown
@@ -241,12 +259,17 @@ final class ProEntitlementStore {
         }
     }
 
-    private func completeUnlockIfNeeded() {
-        guard status == .pro, let context = paywallContext else { return }
-        let continuation = context.onUnlocked
-        paywallContext = nil
-        statusMessage = nil
-        statusIsError = false
-        continuation?()
+    // A follow-up picker or alert must wait for the sheet to leave the hierarchy.
+    func finishPaywall(_ id: UUID, freeImport: Bool = false) {
+        guard let context = paywallContext, context.id == id, !busy else { return }
+        guard isPro || freeImport else { return }
+        afterDismissal = freeImport ? context.onFreeImport : context.onUnlocked
+        dismissPaywall()
+    }
+
+    func paywallDidDismiss() {
+        let action = afterDismissal
+        afterDismissal = nil
+        action?()
     }
 }

@@ -74,6 +74,25 @@ struct URLImportHelperTests {
         #expect(batch.quotaReached)
         #expect(batch.processed == 1)
         #expect(batch.remainingInput == remaining)
+        batch.resumeAfterQuota()
+        #expect(batch.next?.line == 2)
+        batch.record(.duplicate)
+        batch.record(.added)
+        #expect(batch.added == 2)
+        #expect(batch.duplicates == 1)
+        #expect(batch.next == nil)
+        #expect(batch.remainingInput.isEmpty)
+    }
+
+    @Test("Resuming a quota pause leaves unrelated failures for manual retry")
+    func quotaWithEarlierFailure() {
+        var batch = URLImportBatch("invalid\nhttps://cdn.example.com/b.mp3")
+        batch.recordFailure("Invalid URL")
+        batch.record(.quotaReached)
+        batch.resumeAfterQuota()
+        #expect(batch.next?.line == 2)
+        batch.record(.added)
+        #expect(batch.remainingInput == "invalid")
     }
 
     @Test("Validates HTTPS URLs and rejects HTTP or invalid input")

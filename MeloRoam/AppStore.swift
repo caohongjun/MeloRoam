@@ -9,8 +9,8 @@ struct ImportFileSource {
 
 /// A snapshot of this import, independent of subsequent imports and the library's sort order.
 struct ImportReceipt: Identifiable {
-    /// Picker copies live only until the user retries or dismisses the receipt.
-    final class FailedFile {
+    /// Own a picker copy while awaiting a retry or a quota decision.
+    final class HeldFile {
         private let source: ImportFileSource
         let playlistID: String?
         private var ownsCopy: Bool
@@ -33,7 +33,7 @@ struct ImportReceipt: Identifiable {
 
     let id = UUID()
     let songIDs: [String]
-    var failedFiles: [FailedFile] = []
+    var failedFiles: [HeldFile] = []
 }
 
 struct NewPlaylistRequest {
@@ -90,6 +90,7 @@ final class AppStore {
     private(set) var noticeImport: ImportReceipt?
     var presentedImport: ImportReceipt?
     var noticeUpgradeReason: ProUpgradeReason?
+    private(set) var noticeBatchID: UUID?
     var networkAccessPrompt: NetworkAccessPrompt?
     private var allowsLinkedFolderAccess = UserDefaults.standard.bool(forKey: "allowsLinkedFolderAccess") {
         didSet {
@@ -120,11 +121,12 @@ final class AppStore {
     private struct ImportSummary {
         var addedIDs: [String] = []
         var added: Int { addedIDs.count }
-        var failedFiles: [ImportReceipt.FailedFile] = []
+        var failedFiles: [ImportReceipt.HeldFile] = []
         /// New and reused library IDs in picker order.
         var resolvedIDs: [String] = []
         var duplicates = 0
         var quotaSkipped = 0
+        var deferredID: UUID?
         var missing = 0
         var moved = 0
         var downloading = 0
@@ -135,6 +137,7 @@ final class AppStore {
             failedFiles += other.failedFiles
             duplicates += other.duplicates
             quotaSkipped += other.quotaSkipped
+            if let id = other.deferredID { deferredID = id }
             missing += other.missing
             moved += other.moved
             downloading += other.downloading
@@ -153,6 +156,17 @@ final class AppStore {
     /// Set before showing the folder picker to reconnect a linked folder instead of adding one.
     var reconnectingFolderID: String?
     private var pendingImports: [ImportSelection] = []
+
+    // Session-only. Each selection retains its original destination and picker order.
+    struct DeferredImport: Identifiable {
+        let id = UUID()
+        let files: [ImportReceipt.HeldFile]
+        let playlistID: String?
+    }
+    private(set) var deferredImports: [DeferredImport] = []
+    @ObservationIgnored var pausedCloudImports: [CloudProvider: CloudImportViewModel] = [:]
+    @ObservationIgnored var pausedAppleImport: AppleMusicImportViewModel?
+    @ObservationIgnored var pausedURLImport: URLImportViewModel?
     private let playlistLibrary: PlaylistLibrary
     private(set) var playlistsLocked = false
     var hasPlaylistBackup: Bool { playlistLibrary.hasBackup }
@@ -618,6 +632,7 @@ final class AppStore {
     func dismissNotice() {
         notice = nil
         noticeUpgradeReason = nil
+        noticeBatchID = nil
     }
 
     var currentTrackCount: Int {
@@ -632,7 +647,7 @@ final class AppStore {
             playlist != nil
                 || FeatureAccessPolicy.canCommitNewTrack(existingTrackCount: currentTrackCount, status: pro.status)
         else {
-            pro.presentPaywall(.songLimit)
+            pro.presentPaywall(.songLimit) { [weak self] in self?.requestImportFiles() }
             return
         }
         importPlaylistID = playlist?.id
@@ -663,7 +678,7 @@ final class AppStore {
                 matchesExistingFolder: false,
                 status: pro.status)
         {
-            pro.presentPaywall(.folderLimit)
+            pro.presentPaywall(.folderLimit) { [weak self] in self?.requestLinkFolder() }
             return
         }
         withLinkedFolderAccess { [weak self] in
@@ -685,7 +700,7 @@ final class AppStore {
 
     func selectColorTheme(_ theme: AppColorThemeOption) {
         guard FeatureAccessPolicy.canApplyColorTheme(theme, status: pro.status) else {
-            pro.presentPaywall(.theme) { [weak self] in
+            pro.presentPaywall(.theme, previewTheme: theme) { [weak self] in
                 self?.selectedColorTheme = theme
             }
             return
@@ -807,7 +822,9 @@ final class AppStore {
             return nil
         }
         guard FeatureAccessPolicy.canCreatePlaylist(existingPlaylistCount: playlists.count, status: pro.status) else {
-            pro.presentPaywall(.playlistLimit)
+            pro.presentPaywall(.playlistLimit) { [weak self] in
+                _ = self?.createPlaylist(name: name, songs: songs)
+            }
             return nil
         }
         let created = changePlaylists { $0.create(name: name, songIDs: songs.map(\.id)) }
@@ -961,6 +978,46 @@ final class AppStore {
 
     // MARK: Imports
 
+    /// The number selected is an upper bound. Duplicate and format checks still happen on import.
+    func requestBatchImport(count: Int, start: @escaping @MainActor () -> Void) {
+        guard let remaining = remainingFreeSlots, count > remaining else { start(); return }
+        pro.presentPaywall(.songLimit, selectedCount: count, allowFreeImport: remaining > 0, onUnlocked: start)
+    }
+
+    func importPickedFiles(_ urls: [URL], playlistID: String?) async {
+        guard let remaining = remainingFreeSlots, urls.count > remaining,
+              // A full library can still add existing tracks to a playlist.
+              remaining > 0 || playlistID == nil else {
+            await importFiles(urls, playlistID: playlistID)
+            return
+        }
+        let batch = DeferredImport(files: urls.map {
+            .init(source: ImportFileSource(url: $0), playlistID: playlistID)
+        }, playlistID: playlistID)
+        deferredImports.append(batch)
+        resumeImport(batch)
+    }
+
+    func resumeImport(_ batch: DeferredImport) {
+        let id = batch.id
+        requestBatchImport(count: batch.files.count) { [weak self] in
+            guard let self, let index = deferredImports.firstIndex(where: { $0.id == id }) else { return }
+            let selection = deferredImports.remove(at: index)
+            pendingImports.append(.files(selection.files.map { $0.takeSource() }, playlistID: selection.playlistID))
+            Task { await self.processImports() }
+        }
+    }
+
+    func requestQuotaUpgrade(for id: UUID?) {
+        if let batch = deferredImports.first(where: { $0.id == id }) {
+            resumeImport(batch)
+        } else {
+            pro.presentPaywall(.songLimit) { [weak self] in
+                Task { await self?.rescanLinkedFolders(minimumInterval: 0) }
+            }
+        }
+    }
+
     func importFiles(_ urls: [URL], playlistID: String? = nil) async {
         pendingImports.append(.files(urls.map { ImportFileSource(url: $0) }, playlistID: playlistID))
         await processImports()
@@ -1038,7 +1095,9 @@ final class AppStore {
                         matchesExistingFolder: matchesExisting,
                         status: pro.status)
                 else {
-                    pro.presentPaywall(.folderLimit)
+                    pro.presentPaywall(.folderLimit) { [weak self] in
+                        Task { await self?.linkFolder(url) }
+                    }
                     continue
                 }
                 do {
@@ -1113,6 +1172,7 @@ final class AppStore {
                     L("\(countedSongs(summary.quotaSkipped)) not added (free library limit: \(FeatureAccessPolicy.maxFreeTracks) songs)."
                     ))
             }
+            noticeBatchID = summary.deferredID
             noticeUpgradeReason = .songLimit
         } else {
             noticeUpgradeReason = nil
@@ -1174,6 +1234,7 @@ final class AppStore {
             summary.failures.append(L("Couldn’t check existing songs: \(error.localizedDescription)"))
             return summary
         }
+        var skipped: [ImportReceipt.HeldFile] = []
         for (index, file) in files.enumerated() {
             let url = file.url
             importProgress = L("Importing \(index + 1) of \(files.count)…")
@@ -1189,13 +1250,20 @@ final class AppStore {
                 case .duplicate(let id):
                     summary.resolvedIDs.append(id)
                     summary.duplicates += 1
-                case .quotaReached: summary.quotaSkipped += 1
+                case .quotaReached:
+                    summary.quotaSkipped += 1
+                    if !inPlace { skipped.append(.init(source: file, playlistID: playlistID)) }
                 }
             } catch {
                 summary.failedFiles.append(.init(source: file, playlistID: playlistID))
                 let name = file.originalFilename ?? url.lastPathComponent
                 summary.failures.append("\(name): \(error.localizedDescription)")
             }
+        }
+        if !skipped.isEmpty {
+            let batch = DeferredImport(files: skipped, playlistID: playlistID)
+            deferredImports.append(batch)
+            summary.deferredID = batch.id
         }
         // Songs are added with batched saves; write the rest now.
         library.flush()
@@ -1214,6 +1282,7 @@ final class AppStore {
             summary.failures.append(L("Couldn’t check existing songs: \(error.localizedDescription)"))
             return summary
         }
+        var skipped: [ImportReceipt.HeldFile] = []
         for (index, item) in items.enumerated() {
             importProgress = L("Importing \(index + 1) of \(items.count)…")
             let stagedURL = queue.fileURL(for: item)
@@ -1228,6 +1297,10 @@ final class AppStore {
                 case .duplicate:
                     summary.duplicates += 1
                 case .quotaReached:
+                    let temporary = FileManager.default.temporaryDirectory
+                        .appendingPathComponent(UUID().uuidString).appendingPathExtension(stagedURL.pathExtension)
+                    try FileManager.default.moveItem(at: stagedURL, to: temporary)
+                    skipped.append(.init(source: .init(url: temporary, originalFilename: item.originalFilename), playlistID: nil))
                     summary.quotaSkipped += 1
                 }
             } catch {
@@ -1242,6 +1315,11 @@ final class AppStore {
                 }
             }
             queue.removeItem(id: item.id)
+        }
+        if !skipped.isEmpty {
+            let batch = DeferredImport(files: skipped, playlistID: nil)
+            deferredImports.append(batch)
+            summary.deferredID = batch.id
         }
         library.flush()
         await Task.detached(priority: .utility) { queue.cleanupOrphans() }.value

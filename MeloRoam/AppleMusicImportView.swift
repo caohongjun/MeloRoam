@@ -69,10 +69,17 @@ struct AppleMusicImportView: View {
         .toolbar(.hidden, for: .navigationBar)
         .pageBackground()
         .task {
+            if let paused = store.pausedAppleImport {
+                store.pausedAppleImport = nil
+                viewModel = paused
+            }
             await viewModel.checkAuthorizationAndLoad()
         }
         .onDisappear {
             viewModel.cancelImport()
+            if viewModel.quotaSkippedCount > 0 || (viewModel.mode == .browsing && viewModel.selectedCount > 0) {
+                store.pausedAppleImport = viewModel
+            }
         }
     }
 
@@ -468,7 +475,7 @@ struct AppleMusicImportView: View {
                     .foregroundStyle(theme.onSurfaceVariant)
             }
 
-            if viewModel.quotaReachedHit {
+            if viewModel.quotaReachedHit && !store.pro.isPro {
                 let maxTracks = FeatureAccessPolicy.maxFreeTracks
                 quotaBanner(
                     message: L("Free limit of \(maxTracks) songs reached. Upgrade to Pro to add the remaining songs.")
@@ -575,7 +582,7 @@ struct AppleMusicImportView: View {
                 }
             }
 
-            if viewModel.quotaReachedHit {
+            if viewModel.quotaReachedHit && !store.pro.isPro {
                 let maxTracks = FeatureAccessPolicy.maxFreeTracks
                 quotaBanner(
                     message: L("Some songs weren’t added because the free limit of \(maxTracks) songs was reached.")
@@ -742,7 +749,9 @@ struct AppleMusicImportView: View {
                 ImportAllowanceLabel(selected: viewModel.selectedCount)
                 if viewModel.selectedCount > 0 {
                     Button {
-                        viewModel.startImport(store: store)
+                        store.requestBatchImport(count: viewModel.selectedCount) {
+                            viewModel.startImport(store: store)
+                        }
                     } label: {
                         Text(L("Import \(countedSongs(viewModel.selectedCount))"))
                             .font(Theme.Typography.titleMd)
@@ -774,10 +783,8 @@ struct AppleMusicImportView: View {
             VStack(spacing: Theme.Spacing.gutterSM) {
                 if viewModel.retryableCount > 0 {
                     Button {
-                        if store.canImportNewTrack {
+                        store.requestBatchImport(count: viewModel.retryableCount) {
                             viewModel.retryFailed(store: store)
-                        } else {
-                            store.pro.presentPaywall(.songLimit)
                         }
                     } label: {
                         Text(
@@ -823,7 +830,17 @@ struct AppleMusicImportView: View {
                     .foregroundStyle(theme.onSurfaceVariant)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Button("Upgrade") {
-                    store.pro.presentPaywall(.songLimit)
+                    if viewModel.mode == .completed && viewModel.quotaSkippedCount > 0 {
+                        store.pro.presentPaywall(.songLimit, selectedCount: viewModel.quotaSkippedCount) {
+                            viewModel.retryFailed(store: store, quotaOnly: true)
+                        }
+                    } else if viewModel.mode == .browsing && viewModel.selectedCount > 0 {
+                        store.pro.presentPaywall(.songLimit, selectedCount: viewModel.selectedCount) {
+                            viewModel.startImport(store: store)
+                        }
+                    } else {
+                        store.pro.presentPaywall(.songLimit)
+                    }
                 }
                 .font(Theme.Typography.labelMd)
                 .foregroundStyle(theme.inverseOnSurface)

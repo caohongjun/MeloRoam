@@ -23,9 +23,9 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: Theme.Spacing.gutterXL) {
                 header
                 proCard
+                librarySection
                 playbackAudioSection
                 appearanceSection
-                librarySection
                 supportSection
             }
             .padding(.horizontal, Theme.Spacing.pageMargin)
@@ -88,141 +88,70 @@ struct SettingsView: View {
 
     // MARK: 1. Pro Unlock Card
 
-    @ViewBuilder
     private var proCard: some View {
-        if store.pro.isPro {
-            CarbonCard(
-                padding: Theme.Spacing.gutterXL,
-                cornerRadius: Theme.Radius.xl,
-                borderColor: theme.accent.opacity(0.5)
-            ) {
-                VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
-                    HStack(spacing: Theme.Spacing.gutterMD) {
-                        Image(systemName: "checkmark.seal.fill")
-                            .font(.system(size: 26))
+        VStack(spacing: Theme.Spacing.gutterSM) {
+            Button {
+                store.pro.presentPaywall(.manualUpgrade)
+            } label: {
+                HStack(spacing: Theme.Spacing.gutterSM) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
+                        ProWordmark()
+                        Text(store.pro.isPro ? L("Lifetime") : L("Unlimited library · Vinyl · Advanced EQ"))
+                            .font(Theme.Typography.labelMd)
+                            .foregroundStyle(theme.onSurfaceVariant)
+                        Label(
+                            store.pro.isPro ? L("Pro is active") : L("Explore Pro"),
+                            systemImage: store.pro.isPro ? "checkmark.seal.fill" : "chevron.right")
+                            .font(Theme.Typography.labelMd)
                             .foregroundStyle(theme.accent)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("MeloRoam Pro")
-                                .font(Theme.Typography.titleLg)
-                                .foregroundStyle(theme.onSurface)
-                            Text(L("Lifetime active · \(countedSongs(store.currentTrackCount))"))
-                                .font(Theme.Typography.labelMd)
-                                .monospacedDigit()
-                                .foregroundStyle(theme.onSurfaceVariant)
-                        }
-                        Spacer()
+                            .padding(.horizontal, 10).padding(.vertical, 6)
+                            .background(theme.accent.opacity(0.13), in: Capsule())
                     }
-                    restorePurchasesButton
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    VinylArtworkView(
+                        coverArt: store.player.current?.coverArt ?? store.songs.first?.coverArt,
+                        isPlaying: false, isExpanded: false, diameter: 118)
+                        .frame(width: 82).offset(x: 14).accessibilityHidden(true)
                 }
+                .padding(.leading, Theme.Spacing.gutterXL)
+                .padding(.vertical, Theme.Spacing.gutterSM)
+                .background(LinearGradient(
+                    colors: [theme.surfaceContainer, theme.accent.mix(with: theme.surfaceContainer, by: 0.78)],
+                    startPoint: .leading, endPoint: .bottomTrailing))
+                .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.xl))
             }
-        } else {
-            VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
-                HStack(alignment: .top, spacing: Theme.Spacing.gutterMD) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(spacing: Theme.Spacing.gutterSM) {
-                            Image(systemName: "seal.fill")
-                                .font(.system(size: 20))
-                                .foregroundStyle(theme.accent)
-                            Text("MeloRoam Pro")
-                                .font(Theme.Typography.titleLg)
-                                .foregroundStyle(theme.onSurface)
-                        }
-                        HStack(spacing: Theme.Spacing.gutterSM) {
-                            Text("Lifetime")
-                                .font(Theme.Typography.labelSm)
-                                .foregroundStyle(theme.accent)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 2)
-                                .background(Capsule().fill(theme.accentSoft))
-                                .overlay(Capsule().strokeBorder(theme.accent.opacity(0.4), lineWidth: 1))
-                            Text("Pay once, own forever")
-                                .font(Theme.Typography.labelMd)
-                                .foregroundStyle(theme.onSurfaceVariant)
-                                .lineLimit(1)
-                        }
-                    }
-                    Spacer(minLength: 0)
-                    if let price = store.pro.displayPrice {
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text(price)
-                                .font(Theme.Typography.headlineMd)
-                                .monospacedDigit()
-                                .foregroundStyle(theme.onSurface)
-                            Text("One-time")
-                                .font(Theme.Typography.labelSm)
-                                .foregroundStyle(theme.onSurfaceVariant)
-                        }
-                    }
-                }
-
-                Divider().overlay(theme.outlineVariant)
-
-                VStack(alignment: .leading, spacing: Theme.Spacing.gutterXS) {
-                    proBullet("Unlimited songs, playlists & folders")
-                    proBullet("Exclusive player styles & themes")
-                    proBullet("Advanced EQ & Audio Effects")
-                }
-
-                if store.pro.status == .unknown {
-                    Button {
-                        store.pro.presentPaywall(.manualUpgrade)
-                    } label: {
-                        Text("Retry Verification")
-                            .font(Theme.Typography.labelLg)
-                            .foregroundStyle(theme.inverseOnSurface)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
-                            .background(Capsule().fill(theme.accent))
-                    }
-                    .buttonStyle(.plain)
-                } else {
-                    Button {
-                        store.pro.presentPaywall(.manualUpgrade)
-                    } label: {
-                        HStack(spacing: Theme.Spacing.gutterSM) {
-                            Text(
-                                store.pro.displayPrice.map { L("Unlock Pro · \($0)") }
-                                    ?? L("Unlock Pro")
-                            )
-                            .font(Theme.Typography.labelLg)
-                            .monospacedDigit()
-                            Image(systemName: "arrow.right")
-                                .font(.system(size: 14, weight: .semibold))
-                        }
-                        .foregroundStyle(theme.inverseOnSurface)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
-                        .background(Capsule().fill(theme.accent))
-                    }
-                    .buttonStyle(.plain)
-                }
+            .buttonStyle(.plain)
+            .disabled(store.pro.isPro)
+            if store.pro.isPro {
                 restorePurchasesButton
-            }
-            .padding(Theme.Spacing.gutterXL)
-            .background(
-                RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [theme.accentSoft.opacity(0.65), theme.surfaceContainer, theme.surfaceContainer],
-                            startPoint: .topLeading, endPoint: .bottomTrailing)
-                    )
-            )
-            .overlay {
-                RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
-                    .strokeBorder(theme.accent.opacity(0.5), lineWidth: 1)
+            } else {
+                Button("Restore Purchases") {
+                    store.pro.presentPaywall(.manualUpgrade, restoreOnOpen: true)
+                }
+                .font(Theme.Typography.labelLg)
+                .foregroundStyle(theme.accent)
+                .frame(minHeight: 40)
             }
         }
     }
 
     private var restorePurchasesButton: some View {
         Button {
-            networkAccessPrompt = NetworkAccessPrompt(purpose: .appStore) {
-                Task {
+            let restore = {
+                Task { @MainActor in
                     await store.pro.restorePurchases()
                     if let message = store.pro.statusMessage {
                         restoreAlertMessage = message
                         store.pro.clearStatusMessage()
                     }
+                }
+            }
+            if store.pro.appStoreAccessAllowed {
+                _ = restore()
+            } else {
+                networkAccessPrompt = NetworkAccessPrompt(purpose: .appStore) {
+                    store.pro.allowAppStoreAccess()
+                    _ = restore()
                 }
             }
         } label: {
@@ -236,17 +165,6 @@ struct SettingsView: View {
         }
         .buttonStyle(.plain)
         .disabled(store.pro.isRestoring || store.pro.isPurchasing || store.pro.isLoadingProduct)
-    }
-
-    private func proBullet(_ text: LocalizedStringKey) -> some View {
-        HStack(spacing: Theme.Spacing.gutterSM) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 15))
-                .foregroundStyle(theme.accent)
-            Text(text)
-                .font(Theme.Typography.bodyMd)
-                .foregroundStyle(theme.onSurface)
-        }
     }
 
     // MARK: 1.5 Playback & Audio
@@ -357,11 +275,27 @@ struct SettingsView: View {
 
     // MARK: 3. Library
 
+    private func usage(_ title: LocalizedStringKey, _ count: Int, _ limit: Int) -> some View {
+        HStack {
+            Text(title).foregroundStyle(theme.onSurface)
+            Spacer()
+            Text(verbatim: store.pro.isPro ? "\(count)" : "\(count) / \(limit)")
+                .monospacedDigit().foregroundStyle(theme.onSurfaceVariant)
+        }
+        .font(Theme.Typography.bodyMd)
+        .padding(.horizontal, Theme.Spacing.gutterLG)
+        .padding(.vertical, Theme.Spacing.gutterMD)
+    }
+
     private var librarySection: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
             sectionHeader("LIBRARY")
 
             CarbonGroupedList {
+                usage("Songs", store.currentTrackCount, FeatureAccessPolicy.maxFreeTracks)
+                Divider().overlay(theme.outlineVariant)
+                usage("Playlists", store.playlists.count, FeatureAccessPolicy.maxFreePlaylists)
+                Divider().overlay(theme.outlineVariant)
                 NavigationLink {
                     MusicFoldersView()
                 } label: {

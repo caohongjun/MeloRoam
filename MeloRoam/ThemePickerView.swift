@@ -134,7 +134,7 @@ struct ThemePickerView: View {
 
                 if isLocked {
                     Button {
-                        store.pro.presentPaywall(.theme) {
+                        store.pro.presentPaywall(.theme, previewTheme: option) {
                             store.selectedColorTheme = option
                             previewingOption = nil
                         }

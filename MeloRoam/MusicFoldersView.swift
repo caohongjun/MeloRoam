@@ -31,7 +31,9 @@ struct MusicFoldersView: View {
                             .foregroundStyle(theme.secondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Button("Pro") {
-                            store.pro.presentPaywall(.songLimit)
+                            store.pro.presentPaywall(.songLimit) {
+                                Task { await store.rescanLinkedFolders(minimumInterval: 0) }
+                            }
                         }
                         .font(.caption.weight(.semibold))
                         .buttonStyle(.borderedProminent)
