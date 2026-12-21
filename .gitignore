@@ -1,4 +1,6 @@
 .build/
+.build-device/
+.build-sim/
 .swiftpm/
 xtool/
 .DS_Store

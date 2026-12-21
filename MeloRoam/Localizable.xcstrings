@@ -1,244 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Import from Google Drive" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import from Google Drive"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Google Driveから読み込む"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Google Drive에서 가져오기"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "从 Google Drive 导入"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "從 Google Drive 匯入"
-          }
-        }
-      }
-    },
-    "Import via Files" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import via Files"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「ファイル」から読み込む"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "파일에서 가져오기"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通过「文件」导入"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "透過「檔案」匯入"
-          }
-        }
-      }
-    },
-    "Install and sign in to the Google Drive app on your iPhone." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Install and sign in to the Google Drive app on your iPhone."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iPhoneにGoogle Driveアプリをインストールしてログインします。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iPhone에 Google Drive 앱을 설치하고 로그인하세요."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "确保 iPhone 已安装并登录 Google Drive 应用。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "確認 iPhone 已安裝並登入 Google Drive App。"
-          }
-        }
-      }
-    },
-    "Open Files Picker" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Files Picker"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「ファイル」を開く"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "파일 선택기 열기"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打开文件选择器"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "開啟檔案選擇器"
-          }
-        }
-      }
-    },
-    "Select one or more audio files to import for offline playback." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Select one or more audio files to import for offline playback."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1つ以上のオーディオファイルを選択すると、オフライン再生用に読み込まれます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "오프라인 재생을 위해 하나 이상의 오디오 파일을 선택해 가져오세요."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择一首或多首音频文件，即可导入曲库离线播放。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "選擇一首或多首音訊檔案，即可匯入資料庫離線播放。"
-          }
-        }
-      }
-    },
-    "Tap the button below, then tap Browse in the top-left corner and choose Google Drive (if hidden, tap ··· → Edit to enable it)." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap the button below, then tap Browse in the top-left corner and choose Google Drive (if hidden, tap ··· → Edit to enable it)."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "下のボタンをタップし、左上の「ブラウズ」から「Google Drive」を選択します（表示されない場合は「…」→「編集」で有効化してください）。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아래 버튼을 누른 뒤 왼쪽 상단의 탐색에서 Google Drive를 선택하세요(보이지 않으면 ··· → 편집에서 활성화)."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "点击下方按钮，在弹窗左上角点「浏览」并选择「Google Drive」（若未显示，点右上角 ··· → 编辑 开启）。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "點擊下方按鈕，在彈窗左上角點「瀏覽」並選擇「Google Drive」（若未顯示，點右上角 ··· → 編輯 開啟）。"
-          }
-        }
-      }
-    },
-    "Use the iOS Files picker—no sign-in required." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Use the iOS Files picker—no sign-in required."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOSの「ファイル」から直接選択できます（ログイン不要）。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "별도 로그인 없이 iOS 파일 선택기에서 바로 가져올 수 있습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用 iOS 系统「文件」选择器，无需在应用内登录。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用 iOS 系統「檔案」選擇器，無需在 App 內登入。"
-          }
-        }
-      }
-    },
     "·" : {
       "shouldTranslate" : false
     },
@@ -5989,6 +5751,7 @@
       }
     },
     "Connect and import" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -10651,6 +10414,40 @@
         }
       }
     },
+    "Import from Google Drive" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import from Google Drive"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Driveから読み込む"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Drive에서 가져오기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 Google Drive 导入"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從 Google Drive 匯入"
+          }
+        }
+      }
+    },
     "Import from URL" : {
       "localizations" : {
         "en" : {
@@ -11135,6 +10932,41 @@
         }
       }
     },
+    "Import via Files" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import via Files"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ファイル」から読み込む"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일에서 가져오기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过「文件」导入"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "透過「檔案」匯入"
+          }
+        }
+      }
+    },
     "Importing %lld of %lld…" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -11338,6 +11170,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "依序播放"
+          }
+        }
+      }
+    },
+    "Install and sign in to the Google Drive app on your iPhone." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install and sign in to the Google Drive app on your iPhone."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhoneにGoogle Driveアプリをインストールしてログインします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone에 Google Drive 앱을 설치하고 로그인하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确保 iPhone 已安装并登录 Google Drive 应用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認 iPhone 已安裝並登入 Google Drive App。"
           }
         }
       }
@@ -15309,6 +15176,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開啟藝人頁面"
+          }
+        }
+      }
+    },
+    "Open Files Picker" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Files Picker"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ファイル」を開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일 선택기 열기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开文件选择器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟檔案選擇器"
           }
         }
       }
@@ -20714,6 +20615,41 @@
         }
       }
     },
+    "Select one or more audio files to import for offline playback." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select one or more audio files to import for offline playback."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1つ以上のオーディオファイルを選択すると、オフライン再生用に読み込まれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오프라인 재생을 위해 하나 이상의 오디오 파일을 선택해 가져오세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择一首或多首音频文件，即可导入曲库离线播放。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇一首或多首音訊檔案，即可匯入資料庫離線播放。"
+          }
+        }
+      }
+    },
     "Select or drop music files in your computer’s browser." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -22137,6 +22073,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "標籤編輯說明"
+          }
+        }
+      }
+    },
+    "Tap the button below, then tap Browse in the top-left corner and choose Google Drive (if hidden, tap ··· → Edit to enable it)." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the button below, then tap Browse in the top-left corner and choose Google Drive (if hidden, tap ··· → Edit to enable it)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下のボタンをタップし、左上の「ブラウズ」から「Google Drive」を選択します（表示されない場合は「…」→「編集」で有効化してください）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아래 버튼을 누른 뒤 왼쪽 상단의 탐색에서 Google Drive를 선택하세요(보이지 않으면 ··· → 편집에서 활성화)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点击下方按钮，在弹窗左上角点「浏览」并选择「Google Drive」（若未显示，点右上角 ··· → 编辑 开启）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點擊下方按鈕，在彈窗左上角點「瀏覽」並選擇「Google Drive」（若未顯示，點右上角 ··· → 編輯 開啟）。"
           }
         }
       }
@@ -24885,6 +24856,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "升級至 Pro 即可新增超過 %lld 首歌曲。"
+          }
+        }
+      }
+    },
+    "Use the iOS Files picker—no sign-in required." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the iOS Files picker—no sign-in required."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOSの「ファイル」から直接選択できます（ログイン不要）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "별도 로그인 없이 iOS 파일 선택기에서 바로 가져올 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 iOS 系统「文件」选择器，无需在应用内登录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 iOS 系統「檔案」選擇器，無需在 App 內登入。"
           }
         }
       }
