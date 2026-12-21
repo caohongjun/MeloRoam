@@ -26784,7 +26784,38 @@
       }
     },
     "You can also share audio files from other apps to MeloRoam." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can also share audio files from other apps to MeloRoam."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかのアプリから MeloRoam にオーディオファイルを共有することもできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 앱에서 MeloRoam으로 오디오 파일을 공유할 수도 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您也可以从其他 App 将音频文件分享到 MeloRoam。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您也可以從其他 App 將音訊檔案分享到 MeloRoam。"
+          }
+        }
+      }
     },
     "Your Collection" : {
       "localizations" : {
