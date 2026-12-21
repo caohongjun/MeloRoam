@@ -18,6 +18,8 @@ struct LibraryHomeView: View {
     @Environment(AppStore.self) private var store
     @State private var showImportTip = false
     @State private var showFolderTip = false
+    @State private var showGoogleDriveGuide = false
+    @State private var shouldOpenGoogleDriveFiles = false
     @State private var unlinkingFolder: LinkedFolder?
 
     var body: some View {
@@ -78,6 +80,18 @@ struct LibraryHomeView: View {
         } message: { _ in
             Text("Its songs are removed from MeloRoam and from your playlists. The files stay in the folder.")
         }
+        .sheet(isPresented: $showGoogleDriveGuide, onDismiss: {
+            guard shouldOpenGoogleDriveFiles else { return }
+            shouldOpenGoogleDriveFiles = false
+            store.requestImportFiles()
+        }) {
+            GoogleDriveImportGuideSheet {
+                shouldOpenGoogleDriveFiles = true
+                showGoogleDriveGuide = false
+            }
+            .presentationDetents([.medium])
+            .presentationDragIndicator(.visible)
+        }
     }
 
     private var header: some View {
@@ -110,8 +124,8 @@ struct LibraryHomeView: View {
                 NavigationLink(value: LibraryImportRoute.wiFi) { Label("Wi-Fi Transfer", systemImage: "wifi") }
                 NavigationLink(value: LibraryImportRoute.url) { Label("Import from URL", systemImage: "link") }
                 NavigationLink(value: LibraryImportRoute.appleMusic) { Label("Apple Music", systemImage: "music.note") }
-                NavigationLink(value: LibraryImportRoute.cloud(.googleDrive)) {
-                    Label("Google Drive", systemImage: "externaldrive")
+                Button("Google Drive", systemImage: "externaldrive") {
+                    showGoogleDriveGuide = true
                 }
                 NavigationLink(value: LibraryImportRoute.cloud(.dropbox)) {
                     Label("Dropbox", systemImage: "shippingbox")
@@ -199,8 +213,14 @@ struct LibraryHomeView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                     HStack(spacing: Theme.Spacing.gutterMD) {
-                        NavigationLink(value: LibraryImportRoute.cloud(.googleDrive)) {
-                            emptyLibraryCloudTile(provider: .googleDrive, title: "Google Drive")
+                        Button {
+                            showGoogleDriveGuide = true
+                        } label: {
+                            emptyLibraryCloudTile(
+                                provider: .googleDrive,
+                                title: "Google Drive",
+                                subtitle: "Import via Files"
+                            )
                         }
                         .buttonStyle(.plain)
                         .disabled(store.libraryBusy)
@@ -317,7 +337,11 @@ struct LibraryHomeView: View {
         .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
     }
 
-    private func emptyLibraryCloudTile(provider: CloudProvider, title: String) -> some View {
+    private func emptyLibraryCloudTile(
+        provider: CloudProvider,
+        title: String,
+        subtitle: LocalizedStringKey = "Connect and import"
+    ) -> some View {
         VStack(spacing: Theme.Spacing.gutterSM) {
             CloudProviderIconBadge(provider: provider, size: 32, cornerRadius: Theme.Radius.sm + 2)
             VStack(spacing: 3) {
@@ -325,7 +349,7 @@ struct LibraryHomeView: View {
                     .font(Theme.Typography.labelLg)
                     .foregroundStyle(theme.onSurface)
                     .multilineTextAlignment(.center)
-                Text("Connect and import")
+                Text(subtitle)
                     .font(Theme.Typography.labelSm)
                     .foregroundStyle(theme.onSurfaceVariant)
                     .multilineTextAlignment(.center)
@@ -1064,5 +1088,80 @@ struct ArtistRow: View {
             Text(artist.name).font(.headline).foregroundStyle(.primary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }.padding(.vertical, 4).contentShape(Rectangle())
+    }
+}
+
+private struct GoogleDriveImportGuideSheet: View {
+    @Environment(\.appTheme) private var theme
+    let onOpenPicker: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Theme.Spacing.gutterLG) {
+                HStack(spacing: Theme.Spacing.gutterMD) {
+                    CloudProviderIconBadge(provider: .googleDrive, size: 44, cornerRadius: 12)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Import from Google Drive")
+                            .font(Theme.Typography.titleLg)
+                            .foregroundStyle(theme.onSurface)
+                        Text("Use the iOS Files picker—no sign-in required.")
+                            .font(Theme.Typography.labelSm)
+                            .foregroundStyle(theme.onSurfaceVariant)
+                    }
+                }
+
+                CarbonCard(padding: Theme.Spacing.gutterMD, cornerRadius: Theme.Radius.lg) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
+                        stepRow(
+                            number: "1",
+                            text: "Install and sign in to the Google Drive app on your iPhone."
+                        )
+                        stepRow(
+                            number: "2",
+                            text: "Tap the button below, then tap Browse in the top-left corner and choose Google Drive (if hidden, tap ··· → Edit to enable it)."
+                        )
+                        stepRow(
+                            number: "3",
+                            text: "Select one or more audio files to import for offline playback."
+                        )
+                    }
+                }
+
+                Button {
+                    onOpenPicker()
+                } label: {
+                    HStack(spacing: Theme.Spacing.gutterSM) {
+                        Image(systemName: "doc.on.doc")
+                            .font(.system(size: 15, weight: .semibold))
+                        Text("Open Files Picker")
+                    }
+                    .font(Theme.Typography.labelLg)
+                    .foregroundStyle(theme.inverseOnSurface)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .background(Capsule().fill(theme.accent))
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, Theme.Spacing.pageMargin)
+            .padding(.top, Theme.Spacing.gutterXL)
+            .padding(.bottom, Theme.Spacing.gutterXL)
+        }
+        .scrollIndicators(.never)
+        .pageBackground()
+    }
+
+    private func stepRow(number: String, text: LocalizedStringKey) -> some View {
+        HStack(alignment: .top, spacing: Theme.Spacing.gutterSM) {
+            Text(verbatim: number)
+                .font(Theme.Typography.labelSm)
+                .foregroundStyle(theme.accent)
+                .frame(width: 22, height: 22)
+                .background(Circle().fill(theme.accent.opacity(0.14)))
+            Text(text)
+                .font(Theme.Typography.bodyMd)
+                .foregroundStyle(theme.onSurface)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
