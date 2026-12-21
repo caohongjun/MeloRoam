@@ -1,0 +1,27 @@
+import XCTest
+@testable import MeloRoamCore
+
+final class PlaybackLayoutTests: XCTestCase {
+    func testOuterDisplaySplitViewAndShortWindowsRemainSingleColumn() {
+        XCTAssertNil(PlaybackColumns(width: 404, height: 820, regular: false))
+        XCTAssertNil(PlaybackColumns(width: 510, height: 810, regular: true))
+        XCTAssertNil(PlaybackColumns(width: 740, height: 400, regular: true))
+        XCTAssertNil(PlaybackColumns(width: 720, height: 680, regular: false))
+    }
+
+    func testInnerDisplayAndLargeWindow() throws {
+        let inner = try XCTUnwrap(PlaybackColumns(width: 640, height: 700, regular: true))
+        XCTAssertEqual(inner.leading + inner.gap + inner.trailing, 640)
+        XCTAssertEqual(inner.leading, inner.trailing)
+        let pad = try XCTUnwrap(PlaybackColumns(width: 1380, height: 980, regular: true))
+        XCTAssertEqual(pad.leading + pad.gap + pad.trailing, 1120)
+    }
+
+    func testBookPoseKeepsTheWholeAsymmetricDivisionFree() throws {
+        let fold = CGRect(x: 320, y: 0, width: 36, height: 720)
+        let columns = try XCTUnwrap(PlaybackColumns(width: 700, height: 720, regular: true, division: fold))
+        XCTAssertEqual(columns.leading, 320)
+        XCTAssertEqual(columns.gap, 36)
+        XCTAssertEqual(columns.trailing, 344)
+    }
+}

@@ -29,7 +29,22 @@ struct MeloRoamApp: App {
     }
 }
 
+extension GeometryProxy {
+    /// Reserved regions are local to the view. A split window may not intersect the fold at all.
+    var activeDivision: CGRect? {
+        if #available(iOS 27.1, *), let region = reservedRegions(kind: .division).first(where: { $0.isActive }) {
+            let rect = region.frame
+            let margins = region.margins
+            return CGRect(x: rect.minX - margins.leading, y: rect.minY - margins.top,
+                          width: rect.width + margins.leading + margins.trailing,
+                          height: rect.height + margins.top + margins.bottom)
+        }
+        return nil
+    }
+}
+
 struct RootView: View {
+    @Environment(\.horizontalSizeClass) private var horizontalSize
     @Environment(AppStore.self) private var store
     @EnvironmentObject private var interface: PlaybackInterfaceState
     @EnvironmentObject private var appearance: ArtworkAppearance
@@ -48,14 +63,17 @@ struct RootView: View {
     var body: some View {
         @Bindable var store = store
         GeometryReader { window in
-            let sidebar = UIDevice.current.userInterfaceIdiom == .pad && window.size.width >= 720
+            let columns = PlaybackColumns(width: window.size.width, height: window.size.height,
+                                          regular: horizontalSize == .regular, division: window.activeDivision)
+            let book = window.activeDivision.map { $0.height > $0.width } == true
+            // Keep every tab's NavigationStack mounted while the sidebar appears or disappears.
             HStack(spacing: 0) {
-                if sidebar {
+                if let columns {
                     librarySidebar
-                        .frame(width: min(280, window.size.width * 0.30))
-                    Divider()
+                        .frame(width: book ? columns.leading : min(280, window.size.width * 0.30))
+                    if book { Color.clear.frame(width: columns.gap) } else { Divider() }
                 }
-                appContent(sidebar: sidebar)
+                appContent(sidebar: columns != nil)
             }
         }
             .musicImporter()
@@ -212,7 +230,9 @@ struct RootView: View {
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
         }
-        .listRowBackground(selection == tab ? appearance.theme.library(for: store.effectiveColorTheme).accentSoft : Color.clear)
+        .listRowSeparator(.hidden)
+        .listRowBackground(RoundedRectangle(cornerRadius: Theme.Radius.md)
+            .fill(selection == tab ? appearance.theme.library(for: store.effectiveColorTheme).accentSoft : Color.clear))
         .accessibilityAddTraits(selection == tab ? .isSelected : [])
     }
 

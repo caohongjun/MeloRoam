@@ -7,6 +7,7 @@ private enum PlayerSheet: Equatable, Identifiable {
 }
 
 struct NowPlayingView: View {
+    @Environment(\.horizontalSizeClass) private var horizontalSize
     @Environment(\.appTheme) private var theme
     @Environment(AppStore.self) private var store
     @EnvironmentObject private var interface: PlaybackInterfaceState
@@ -16,6 +17,7 @@ struct NowPlayingView: View {
     let motion: PlayerDismissalMotion
     let onClose: (CGFloat) -> Void
     private enum Panel { case lyrics, queue }
+    @State private var readingPosition = LyricReadingPosition()
     @State private var panel = Panel.lyrics
     @State private var presentedSheet: PlayerSheet?
     @State private var artistError: String?
@@ -33,12 +35,17 @@ struct NowPlayingView: View {
                 if let song = interface.current {
                     let width = geometry.size.width - safeAreaInsets.leading - safeAreaInsets.trailing
                     let height = geometry.size.height - safeAreaInsets.top - safeAreaInsets.bottom
-                    let wide = UIDevice.current.userInterfaceIdiom == .pad && width >= 700 && height >= 480
-                    HStack(spacing: Theme.Spacing.section) {
-                        playerColumn(song, width: wide ? (width - 28) / 2 : width, height: height, wide: wide)
-                        if wide { companionPanel }
+                    let columns = PlaybackColumns(
+                        width: width, height: height, regular: horizontalSize == .regular,
+                        division: geometry.activeDivision?.offsetBy(dx: -safeAreaInsets.leading, dy: -safeAreaInsets.top))
+                    HStack(spacing: columns?.gap ?? 0) {
+                        playerColumn(song, width: columns?.leading ?? width, height: height, wide: columns != nil)
+                            .frame(width: columns?.leading ?? min(460, max(0, width)))
+                        if let columns {
+                            companionPanel.frame(width: columns.trailing)
+                        }
                     }
-                    .frame(maxWidth: wide ? 1120 : 460, maxHeight: .infinity)
+                    .frame(maxHeight: .infinity)
                     .padding(safeAreaInsets)
                 }
             }
@@ -74,7 +81,7 @@ struct NowPlayingView: View {
             Group {
                 switch sheet {
                 case .lyrics:
-                    LyricsView()
+                    LyricsView(readingPosition: readingPosition)
                 case .queue:
                     PlayerQueueSheet()
                 case .stylePicker:
@@ -115,11 +122,11 @@ struct NowPlayingView: View {
             if previewStyle == .vinyl && !store.pro.isPro { previewBanner }
             trackMetaRow(song)
             if !wide { lyricPreviewCard }
-            playerCard(wide: wide)
+            playerCard(wide: wide, compact: width < 366)
             playbackError
             if wide { Spacer(minLength: 0) }
         }
-        .padding(.horizontal, Theme.Spacing.pageMargin)
+        .padding(.horizontal, width < 320 ? 8 : Theme.Spacing.pageMargin)
         .padding(.vertical, Theme.Spacing.gutterSM)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -133,7 +140,7 @@ struct NowPlayingView: View {
             .pickerStyle(.segmented)
             .padding(.horizontal, Theme.Spacing.pageMargin)
             switch panel {
-            case .lyrics: LyricsView(embedded: true)
+            case .lyrics: LyricsView(readingPosition: readingPosition, embedded: true)
             case .queue: PlayerQueueView(onSelect: {}).songPrompts()
             }
         }
@@ -374,8 +381,8 @@ struct NowPlayingView: View {
         return interface.queue.repeatMode == .one ? .repeatOne : .sequential
     }
 
-    private func playerCard(wide: Bool) -> some View {
-        CarbonCard(padding: Theme.Spacing.gutterLG, cornerRadius: Theme.Radius.xl) {
+    private func playerCard(wide: Bool, compact: Bool) -> some View {
+        CarbonCard(padding: compact ? 6 : Theme.Spacing.gutterLG, cornerRadius: Theme.Radius.xl) {
             VStack(spacing: Theme.Spacing.gutterMD) {
                 ZStack {
                     HStack {
@@ -406,14 +413,14 @@ struct NowPlayingView: View {
                         .accessibilityLabel("Open playback queue")
                     }
 
-                    HStack(spacing: Theme.Spacing.gutterLG) {
+                    HStack(spacing: compact ? 2 : Theme.Spacing.gutterLG) {
                         Button {
                             player.previous()
                         } label: {
                             Image(systemName: "backward.end.fill")
                                 .font(.system(size: 24))
                                 .foregroundStyle(theme.accent)
-                                .frame(width: 52, height: 52)
+                                .frame(width: compact ? 44 : 52, height: 52)
                                 .contentShape(.circle)
                         }
                         .accessibilityLabel("Previous track")
@@ -425,7 +432,7 @@ struct NowPlayingView: View {
                             ZStack {
                                 Circle()
                                     .fill(theme.inverseSurface)
-                                    .frame(width: 64, height: 64)
+                                    .frame(width: compact ? 52 : 64, height: compact ? 52 : 64)
                                 // Use the active color theme's accent so the glyph stays crisp on the white circle.
                                 if interface.buffering {
                                     ProgressView().tint(playAccent)
@@ -451,7 +458,7 @@ struct NowPlayingView: View {
                             Image(systemName: "forward.end.fill")
                                 .font(.system(size: 24))
                                 .foregroundStyle(theme.accent)
-                                .frame(width: 52, height: 52)
+                                .frame(width: compact ? 44 : 52, height: 52)
                                 .contentShape(.circle)
                         }
                         .accessibilityLabel("Next track")

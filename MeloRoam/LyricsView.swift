@@ -2,7 +2,15 @@ import SwiftUI
 import Combine
 import MeloRoamCore
 
+/// Owned by the player so resizing between a panel and a sheet keeps a manually browsed verse.
+@MainActor final class LyricReadingPosition {
+    var requestID: String?
+    var line: Int?
+}
+
 struct LyricsView: View {
+    let readingPosition: LyricReadingPosition
+    @State private var visibleLine: Int?
     var embedded = false
     @Environment(\.appTheme) private var theme
     @Environment(AppStore.self) private var store
@@ -102,6 +110,21 @@ struct LyricsView: View {
                     .bottom, lyrics?.synced == true ? geometry.size.height * (1 - lyricAnchor.y) : 0,
                     for: .scrollContent
                 )
+                .scrollPosition(id: $visibleLine, anchor: lyricAnchor)
+                .onChange(of: visibleLine) { _, line in
+                    guard !following, !loading, let line else { return }
+                    readingPosition.requestID = requestID
+                    readingPosition.line = line
+                }
+                .onChange(of: following) { _, follows in
+                    if follows { readingPosition.line = nil }
+                }
+                .onChange(of: loading) { _, loading in
+                    guard !loading, readingPosition.requestID == requestID,
+                          let line = readingPosition.line, lyrics?.line.indices.contains(line) == true else { return }
+                    following = false
+                    proxy.scrollTo(line, anchor: lyricAnchor)
+                }
                 .onScrollPhaseChange { _, phase in
                     if phase == .tracking || phase == .interacting { following = false }
                 }
@@ -190,6 +213,7 @@ struct LyricsView: View {
                     .id(index)
                 }
             }
+            .scrollTargetLayout()
             .animation(lyricAnimation, value: activeLine)
             .padding(.bottom, 32)
         } else {
