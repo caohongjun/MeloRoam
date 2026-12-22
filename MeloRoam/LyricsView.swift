@@ -2,14 +2,59 @@ import SwiftUI
 import Combine
 import MeloRoamCore
 
-/// Owned by the player so resizing between a panel and a sheet keeps a manually browsed verse.
-@MainActor final class LyricReadingPosition {
-    var requestID: String?
-    var line: Int?
+/// One selection and playback clock for the preview, companion panel and full-screen lyrics.
+@MainActor @Observable final class PlayerLyrics {
+    private(set) var versions: [StructuredLyrics] = []
+    private(set) var selection = 0
+    private(set) var activeLine: Int?
+    private(set) var loading = true
+    private(set) var message: String?
+    private(set) var revision = UUID()
+    private var preferenceKey: String?
+    var browsedLine: Int?
+    var current: StructuredLyrics? { versions.indices.contains(selection) ? versions[selection] : nil }
+
+    func load(from store: AppStore) async {
+        let request = UUID()
+        revision = request
+        versions = []
+        activeLine = nil
+        browsedLine = nil
+        message = nil
+        loading = true
+        defer { if revision == request { loading = false } }
+        guard let library = store.library, let song = store.player.current else { return }
+        do {
+            let loaded = try await library.lyrics(for: song)
+            guard !Task.isCancelled, revision == request, store.player.current?.id == song.id else { return }
+            let key = "lyrics.version." + song.id
+            preferenceKey = key
+            versions = loaded.map { $0.groupedForDisplay() }
+            let saved = UserDefaults.standard.object(forKey: key) as? Int
+            selection = StructuredLyrics.preferredIndex(in: versions, saved: saved) ?? 0
+            update(at: store.player.elapsed)
+        } catch {
+            if !Task.isCancelled, revision == request { message = error.localizedDescription }
+        }
+    }
+
+    func choose(_ index: Int, at time: Double) {
+        guard versions.indices.contains(index), let preferenceKey else { return }
+        selection = index
+        browsedLine = nil
+        UserDefaults.standard.set(index, forKey: preferenceKey)
+        update(at: time)
+    }
+
+    func update(at time: Double) {
+        let next = current?.activeLineIndex(at: time)
+        if activeLine != next { activeLine = next }
+    }
 }
 
 struct LyricsView: View {
-    let readingPosition: LyricReadingPosition
+    let model: PlayerLyrics
+    @AppStorage("lyrics.pointSize") private var pointSize = 24
     @State private var visibleLine: Int?
     var embedded = false
     @Environment(\.appTheme) private var theme
@@ -18,22 +63,15 @@ struct LyricsView: View {
     private var player: PlayerStore { store.player }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
-    @State private var versions: [StructuredLyrics] = []
-    @State private var selection = 0
-    @State private var loading = true
-    @State private var message: String?
     @State private var following = true
-    @State private var revision = UUID()
-    @State private var activeLine: Int?
-
+    private var activeLine: Int? { model.activeLine }
+    private var lyrics: StructuredLyrics? { model.current }
     private let lyricAnchor = UnitPoint(x: 0.5, y: 0.40)
-    private var lyrics: StructuredLyrics? { versions.indices.contains(selection) ? versions[selection] : nil }
-    private var requestID: String { "\(store.sessionID):\(interface.current?.id ?? "")" }
     private var lyricAnimation: Animation? { reduceMotion ? nil : .smooth(duration: 0.45, extraBounce: 0) }
 
     var body: some View {
         VStack(spacing: Theme.Spacing.gutterXL) {
-            if !embedded { header } else if versions.count > 1 { versionMenu }
+            if !embedded { header } else { options }
             lyricsBody
             if !embedded { transportPill }
         }
@@ -41,9 +79,7 @@ struct LyricsView: View {
         .padding(.vertical, embedded ? 0 : Theme.Spacing.gutterXL)
         .background(theme.background.ignoresSafeArea())
         .preferredColorScheme(.dark)
-        .onReceive(player.$elapsed.removeDuplicates()) { updateActiveLine(at: $0) }
-        .onChange(of: versions) { _, _ in updateActiveLine(at: player.elapsed) }
-        .task(id: requestID) { await load() }
+        .id(model.revision)
     }
 
     private var header: some View {
@@ -66,7 +102,7 @@ struct LyricsView: View {
                 Spacer()
             }
 
-            if versions.count > 1 { versionMenu }
+            options
 
             CarbonIconButton(
                 systemName: "xmark",
@@ -79,10 +115,29 @@ struct LyricsView: View {
         }
     }
 
+    private var options: some View {
+        HStack(spacing: 8) {
+            if model.versions.count > 1 { versionMenu }
+            Menu {
+                Picker("Lyrics size", selection: $pointSize) {
+                    ForEach([18, 21, 24, 28, 32, 36], id: \.self) { size in
+                        Text(verbatim: String(size)).tag(size)
+                    }
+                }
+            } label: {
+                Image(systemName: "textformat.size")
+                    .frame(width: 44, height: 44)
+                    .foregroundStyle(theme.onSurface)
+                    .background(theme.surfaceContainer, in: Circle())
+            }
+            .accessibilityLabel("Lyrics size")
+        }
+    }
+
     private var versionMenu: some View {
         Menu {
-            Picker("Lyrics version", selection: $selection) {
-                ForEach(versions.indices, id: \.self) { index in
+            Picker("Lyrics version", selection: Binding(get: { model.selection }, set: { model.choose($0, at: player.elapsed) })) {
+                ForEach(model.versions.indices, id: \.self) { index in
                     Text(versionLabel(index)).tag(index)
                 }
             }
@@ -112,26 +167,26 @@ struct LyricsView: View {
                 )
                 .scrollPosition(id: $visibleLine, anchor: lyricAnchor)
                 .onChange(of: visibleLine) { _, line in
-                    guard !following, !loading, let line else { return }
-                    readingPosition.requestID = requestID
-                    readingPosition.line = line
+                    guard !following, !model.loading, let line else { return }
+                    model.browsedLine = line
                 }
                 .onChange(of: following) { _, follows in
-                    if follows { readingPosition.line = nil }
+                    if follows { model.browsedLine = nil }
                 }
-                .onChange(of: loading) { _, loading in
-                    guard !loading, readingPosition.requestID == requestID,
-                          let line = readingPosition.line, lyrics?.line.indices.contains(line) == true else { return }
-                    following = false
-                    proxy.scrollTo(line, anchor: lyricAnchor)
+                .onChange(of: model.loading, initial: true) { _, loading in
+                    guard !loading else { return }
+                    following = model.browsedLine == nil
+                    if let line = model.browsedLine ?? activeLine {
+                        proxy.scrollTo(line, anchor: lyricAnchor)
+                    } else { proxy.scrollTo(0, anchor: .top) }
                 }
+                .onChange(of: pointSize) { followActiveLine(using: proxy) }
                 .onScrollPhaseChange { _, phase in
-                    if phase == .tracking || phase == .interacting { following = false }
+                    if phase == .interacting { following = false }
                 }
                 .onChange(of: activeLine) { _, _ in followActiveLine(using: proxy) }
                 .onChange(of: geometry.size) { _, _ in followActiveLine(using: proxy) }
-                .onChange(of: selection) { _, _ in
-                    updateActiveLine(at: player.elapsed)
+                .onChange(of: model.selection) { _, _ in
                     following = true
                     if activeLine == nil { proxy.scrollTo(0, anchor: .top) } else { followActiveLine(using: proxy) }
                 }
@@ -158,13 +213,13 @@ struct LyricsView: View {
 
     @ViewBuilder
     private func scrollContent(proxy: ScrollViewProxy) -> some View {
-        if loading {
+        if model.loading {
             ProgressView()
                 .tint(theme.accent)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 40)
                 .accessibilityLabel("Loading lyrics")
-        } else if let message {
+        } else if let message = model.message {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Couldn't load lyrics")
                     .font(Theme.Typography.titleLg)
@@ -172,7 +227,7 @@ struct LyricsView: View {
                 Text(message)
                     .font(Theme.Typography.bodyMd)
                     .foregroundStyle(theme.onSurfaceVariant)
-                Button("Try again", systemImage: "arrow.clockwise") { Task { await load() } }
+                Button("Try again", systemImage: "arrow.clockwise") { Task { await model.load(from: store) } }
                     .buttonStyle(.bordered)
             }
         } else if let lyrics {
@@ -186,16 +241,7 @@ struct LyricsView: View {
                             let seekTime = lyrics.seekTime(for: index)
                             let isActive = activeLine == index
                             let isNext = activeLine.map { index == $0 + 1 } ?? false
-                            let lineView = Text(line.value)
-                                .font(isActive ? Theme.Typography.headlineLg : Theme.Typography.headlineMd)
-                                .foregroundStyle(
-                                    isActive
-                                        ? theme.accent
-                                        : (isNext || !lyrics.synced ? theme.onSurface : theme.onSurfaceVariant)
-                                )
-                                .multilineTextAlignment(.leading)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .fixedSize(horizontal: false, vertical: true)
+                            let lineView = verse(line.value, active: isActive, prominent: isNext || !lyrics.synced)
                             if let seekTime {
                                 Button {
                                     seek(to: seekTime, line: index, proxy: proxy)
@@ -221,6 +267,27 @@ struct LyricsView: View {
                 "No lyrics available", systemImage: "quote.bubble",
                 description: Text("This file has no embedded lyrics."))
         }
+    }
+
+    private func verse(_ text: String, active: Bool, prominent: Bool) -> some View {
+        let parts = text.split(separator: "\n", maxSplits: 1)
+        let size = CGFloat(pointSize)
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: parts.first.map(String.init) ?? text)
+                .font(.system(size: size, weight: .semibold))
+                .foregroundStyle(active ? theme.accent : (prominent ? theme.onSurface : theme.onSurfaceVariant))
+            if parts.count == 2 {
+                Text(verbatim: String(parts[1]))
+                    .font(.system(size: size * 0.74, weight: .medium))
+                    .foregroundStyle(active ? theme.onSurface : theme.onSurfaceVariant)
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .opacity(active || prominent ? 1 : 0.78)
+        .scaleEffect(active || reduceMotion ? 1 : 0.96, anchor: .leading)
+        .contentShape(Rectangle())
     }
 
     private var transportPill: some View {
@@ -280,11 +347,6 @@ struct LyricsView: View {
         .overlay(Capsule().strokeBorder(theme.outlineVariant, lineWidth: 1))
     }
 
-    private func updateActiveLine(at seconds: Double) {
-        let index = lyrics?.activeLineIndex(at: seconds)
-        if activeLine != index { activeLine = index }
-    }
-
     private func seek(to time: Double, line index: Int, proxy: ScrollViewProxy) {
         let alreadyActive = activeLine == index
         following = true
@@ -302,35 +364,8 @@ struct LyricsView: View {
     }
 
     private func versionLabel(_ index: Int) -> String {
-        let kind = versions[index].synced ? L("Synced") : L("Text")
+        let kind = model.versions[index].synced ? L("Synced") : L("Text")
         return L("Lyrics · \(kind) · \(index + 1)")
-    }
-
-    private func load() async {
-        let request = UUID()
-        revision = request
-        activeLine = nil
-        versions = []
-        selection = 0
-        message = nil
-        loading = true
-        following = true
-        guard let library = store.library, let song = player.current else {
-            loading = false
-            return
-        }
-        let session = store.sessionID
-        do {
-            let values = try await library.lyrics(for: song)
-            guard revision == request, store.sessionID == session, player.current?.id == song.id, !Task.isCancelled
-            else { return }
-            versions = values
-        } catch {
-            guard revision == request, store.sessionID == session, player.current?.id == song.id, !Task.isCancelled
-            else { return }
-            message = error.localizedDescription
-        }
-        if revision == request { loading = false }
     }
 }
 

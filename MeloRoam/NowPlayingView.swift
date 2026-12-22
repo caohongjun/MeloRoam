@@ -17,12 +17,11 @@ struct NowPlayingView: View {
     let motion: PlayerDismissalMotion
     let onClose: (CGFloat) -> Void
     private enum Panel { case lyrics, queue }
-    @State private var readingPosition = LyricReadingPosition()
+    @State private var lyrics = PlayerLyrics()
     @State private var panel = Panel.lyrics
     @State private var presentedSheet: PlayerSheet?
     @State private var artistError: String?
     @State private var previewStyle: PlayerStyleOption?
-    @State private var previewLyrics: StructuredLyrics?
 
     private var activeStyle: PlayerStyleOption {
         previewStyle ?? store.effectivePlayerStyle
@@ -63,12 +62,9 @@ struct NowPlayingView: View {
             if isPro { previewStyle = nil }
         }
         .task(id: "\(store.sessionID):\(interface.current?.id ?? "")") {
-            previewLyrics = nil
-            guard let library = store.library, let song = interface.current else { return }
-            let loaded = try? await library.lyrics(for: song)
-            guard !Task.isCancelled, interface.current?.id == song.id else { return }
-            previewLyrics = loaded?.first(where: { $0.synced }) ?? loaded?.first
+            await lyrics.load(from: store)
         }
+        .onReceive(player.$elapsed) { lyrics.update(at: $0) }
         .onDisappear {
             previewStyle = nil
             motion.stop()
@@ -81,7 +77,7 @@ struct NowPlayingView: View {
             Group {
                 switch sheet {
                 case .lyrics:
-                    LyricsView(readingPosition: readingPosition)
+                    LyricsView(model: lyrics)
                 case .queue:
                     PlayerQueueSheet()
                 case .stylePicker:
@@ -140,7 +136,7 @@ struct NowPlayingView: View {
             .pickerStyle(.segmented)
             .padding(.horizontal, Theme.Spacing.pageMargin)
             switch panel {
-            case .lyrics: LyricsView(readingPosition: readingPosition, embedded: true)
+            case .lyrics: LyricsView(model: lyrics, embedded: true)
             case .queue: PlayerQueueView(onSelect: {}).songPrompts()
             }
         }
@@ -356,23 +352,7 @@ struct NowPlayingView: View {
     }
 
     private func currentLyricLines() -> (primary: String, secondary: String?) {
-        guard let lyrics = previewLyrics, !lyrics.line.isEmpty else {
-            return (L("Lyrics"), L("Tap to view embedded lyrics"))
-        }
-        let nonEmpty = lyrics.line.enumerated().filter { !$0.element.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-        guard !nonEmpty.isEmpty else {
-            return (L("Lyrics"), L("Tap to view embedded lyrics"))
-        }
-        if let active = lyrics.activeLineIndex(at: player.elapsed),
-            let pos = nonEmpty.firstIndex(where: { $0.offset >= active })
-        {
-            let first = nonEmpty[pos].element.value
-            let second = pos + 1 < nonEmpty.count ? nonEmpty[pos + 1].element.value : nil
-            return (first, second)
-        }
-        let first = nonEmpty[0].element.value
-        let second = nonEmpty.count > 1 ? nonEmpty[1].element.value : nil
-        return (first, second)
+        lyrics.current?.preview(at: lyrics.activeLine) ?? (L("Lyrics"), L("Tap to view embedded lyrics"))
     }
 
     /// Mirrors the player's mode so this button matches the one on album and playlist pages.

@@ -34,3 +34,44 @@ public struct StructuredLyrics: Codable, Hashable, Sendable {
         return max(0, (start - (offset ?? 0)) / 1000)
     }
 }
+
+extension StructuredLyrics {
+    /// Keep the original lines intact for editing. Equal-time LRC lines form one seek target.
+    public func groupedForDisplay() -> StructuredLyrics {
+        guard synced else { return self }
+        var rows: [LyricLine] = []
+        var fragments: [String] = []
+        var start: Double?
+        func flush() {
+            if !fragments.isEmpty { rows.append(LyricLine(start: start, value: fragments.joined(separator: "\n"))) }
+            fragments.removeAll(keepingCapacity: true)
+        }
+        for item in line {
+            if item.start != start || item.start == nil { flush() }
+            start = item.start
+            let text = item.value.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !text.isEmpty, fragments.last != text { fragments.append(text) }
+        }
+        flush()
+        return StructuredLyrics(synced: true, offset: offset, line: rows)
+    }
+
+    public static func preferredIndex(in versions: [StructuredLyrics], saved: Int?) -> Int? {
+        if let saved, versions.indices.contains(saved) { return saved }
+        return versions.firstIndex(where: \.synced) ?? versions.indices.first
+    }
+
+    public func preview(at index: Int?) -> (primary: String, secondary: String?)? {
+        let start = index.flatMap { line.indices.contains($0) ? $0 : nil } ?? 0
+        var result: [String] = []
+        for item in line.dropFirst(start) {
+            for part in item.value.split(separator: "\n") {
+                let text = part.trimmingCharacters(in: .whitespaces)
+                guard !text.isEmpty else { continue }
+                result.append(text)
+                if result.count == 2 { return (result[0], result[1]) }
+            }
+        }
+        return result.first.map { ($0, nil) }
+    }
+}
