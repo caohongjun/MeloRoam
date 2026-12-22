@@ -26,10 +26,10 @@ public enum ShareImportConstants {
 
 /// Supported audio formats for Share Extension import.
 public enum ShareImportFormat {
-    /// Canonical 7 formats displayed in documentation and UI.
+    /// Canonical formats displayed in documentation and UI.
     public static let canonicalExtensions: [String] = [
         "mp3", "aac", "m4a", "alac", "flac", "wav", "aiff",
-    ]
+    ] + OggOpus.extensions
 
     /// Accepted file extensions (includes `.aif` alias for AIFF).
     public static let supportedExtensionsSet: Set<String> = Set(canonicalExtensions + ["aif"])
@@ -59,6 +59,10 @@ public enum ShareImportFormat {
             return "aac"
         case "public.mpeg-4-audio":
             return "m4a"
+        case "org.xiph.opus", "org.xiph.ogg-opus", "public.opus-audio":
+            return "opus"
+        case "org.xiph.ogg", "org.xiph.ogg-audio":
+            return "ogg"
         case "org.xiph.flac":
             return "flac"
         case "com.microsoft.waveform-audio":
@@ -173,6 +177,10 @@ public struct ShareImportQueue: Sendable {
             throw ShareImportQueueError.emptyFile(originalFilename)
         }
 
+        if OggOpus.extensions.contains(ShareImportFormat.normalizedExtension(of: originalFilename)),
+           try !OggOpus.hasOpusHeader(sourceURL) {
+            throw ShareImportQueueError.unsupportedFormat(originalFilename)
+        }
         try ensureDirectory()
 
         let available = availableCapacityBytes ?? Self.volumeAvailableCapacity(at: directory)

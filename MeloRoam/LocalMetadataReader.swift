@@ -31,9 +31,13 @@ enum LocalMetadataReader {
         let asset = providedAsset ?? AVURLAsset(url: url)
         let metadataItems = await loadAllMetadata(from: asset)
 
+        let opus = OggOpus.extensions.contains(url.pathExtension.lowercased())
+            ? try? await Task.detached(priority: .utility) { try OggOpus.read(from: url) }.value : nil
         var artworkData: Data?
         if includeArtwork {
-            if url.pathExtension.lowercased() == "flac",
+            if let image = opus?.artwork, UIImage(data: image) != nil {
+                artworkData = image
+            } else if url.pathExtension.lowercased() == "flac",
                 let data = try? await Task.detached(priority: .utility, operation: { try FLACArtwork.image(in: url) })
                     .value,
                 UIImage(data: data) != nil
@@ -58,8 +62,12 @@ enum LocalMetadataReader {
             return (TrackMetadata(), artworkData)
         }
 
-        var result =
-            try await Task.detached(priority: .utility) { try FLACMetadata.read(from: url) }.value ?? TrackMetadata()
+        var result: TrackMetadata
+        if let opus {
+            result = opus.metadata
+        } else {
+            result = try await Task.detached(priority: .utility) { try FLACMetadata.read(from: url) }.value ?? TrackMetadata()
+        }
         result.fileSize = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init)
         if result.duration == nil, let seconds = try? await asset.load(.duration).seconds, seconds.isFinite {
             result.duration = seconds

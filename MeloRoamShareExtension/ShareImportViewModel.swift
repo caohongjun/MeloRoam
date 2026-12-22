@@ -195,7 +195,7 @@ final class ShareImportViewModel {
         guard let typeIdentifier = Self.preferredTypeIdentifier(for: provider) else {
             return .failed(
                 filename: provider.suggestedName,
-                reason: SL("Unsupported format. Supported: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF."))
+                reason: SL("Unsupported format. Supported: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Opus."))
         }
 
         let suggestedName = provider.suggestedName
@@ -266,8 +266,8 @@ final class ShareImportViewModel {
         if provider.hasItemConformingToTypeIdentifier(UTType.audio.identifier) {
             return UTType.audio.identifier
         }
-        if let flac = identifiers.first(where: { $0.lowercased() == "org.xiph.flac" }) {
-            return flac
+        if let known = identifiers.first(where: { ShareImportFormat.inferredExtension(fromUTTypeIdentifier: $0) != nil }) {
+            return known
         }
         if provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
             return UTType.fileURL.identifier
@@ -319,7 +319,7 @@ final class ShareImportViewModel {
         case .containerUnavailable:
             return SL("MeloRoam’s shared storage couldn’t be opened.")
         case .unsupportedFormat:
-            return SL("Unsupported format. Supported: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF.")
+            return SL("Unsupported format. Supported: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Opus.")
         case .insufficientStorage:
             return SL("Not enough storage space on this iPhone.")
         case .emptyFile:

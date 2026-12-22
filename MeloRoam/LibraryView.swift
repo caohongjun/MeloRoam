@@ -86,7 +86,7 @@ struct LibraryHomeView: View {
         .alert("Formats", isPresented: $showImportTip) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF. Covers & LRC lyrics extracted automatically.")
+            Text("MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Opus. Covers & LRC lyrics extracted automatically.")
         }
         .confirmationDialog(
             "Unlink “\(unlinkingFolder?.name ?? "")”?",
@@ -308,7 +308,7 @@ struct LibraryHomeView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
-                Text("MP3 · AAC · M4A · ALAC · FLAC · WAV · AIFF")
+                Text("MP3 · AAC · M4A · ALAC · FLAC · WAV · AIFF · Ogg Opus")
                     .font(Theme.Typography.monoMd)
                     .foregroundStyle(theme.onSurfaceVariant)
                     .multilineTextAlignment(.center)

@@ -14418,39 +14418,39 @@
         }
       }
     },
-    "MP3 · AAC · M4A · ALAC · FLAC · WAV · AIFF" : {
+    "MP3 · AAC · M4A · ALAC · FLAC · WAV · AIFF · Ogg Opus" : {
       "shouldTranslate" : false
     },
-    "MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF. Covers & LRC lyrics extracted automatically." : {
+    "MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Opus. Covers & LRC lyrics extracted automatically." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF. Covers & LRC lyrics extracted automatically."
+            "value" : "MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Opus. Covers & LRC lyrics extracted automatically."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MP3・AAC・M4A・ALAC・FLAC・WAV・AIFF に対応。カバー画像や LRC 歌詞も自動読み込み。"
+            "value" : "MP3・AAC・M4A・ALAC・FLAC・WAV・AIFF・Ogg Opus に対応。カバー画像や LRC 歌詞も自動読み込み。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF 지원. 앨범 아트와 LRC 가사를 자동으로 불러옵니다."
+            "value" : "MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Opus 지원. 앨범 아트와 LRC 가사를 자동으로 불러옵니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支持 MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF，并自动读取封面与 LRC 歌词。"
+            "value" : "支持 MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF、Ogg Opus，并自动读取封面与 LRC 歌词。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支援 MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF，並自動讀取封面與 LRC 歌詞。"
+            "value" : "支援 MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF、Ogg Opus，並自動讀取封面與 LRC 歌詞。"
           }
         }
       }
@@ -15570,37 +15570,37 @@
         }
       }
     },
-    "None of the shared files could be saved. Supported formats: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF." : {
+    "None of the shared files could be saved. Supported formats: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Opus." : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "None of the shared files could be saved. Supported formats: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF."
+            "value" : "None of the shared files could be saved. Supported formats: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Opus."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "共有されたファイルを保存できませんでした。対応形式: MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF。"
+            "value" : "共有されたファイルを保存できませんでした。対応形式: MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF、Ogg Opus。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "공유된 파일을 저장할 수 없습니다. 지원 형식: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF."
+            "value" : "공유된 파일을 저장할 수 없습니다. 지원 형식: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Opus."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法保存任何分享的文件。支持格式：MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF。"
+            "value" : "无法保存任何分享的文件。支持格式：MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF、Ogg Opus。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法儲存任何分享的檔案。支援格式：MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF。"
+            "value" : "無法儲存任何分享的檔案。支援格式：MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF、Ogg Opus。"
           }
         }
       }
@@ -25769,37 +25769,37 @@
         }
       }
     },
-    "Unsupported format. Supported: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF." : {
+    "Unsupported format. Supported: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Opus." : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unsupported format. Supported: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF."
+            "value" : "Unsupported format. Supported: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Opus."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "非対応の形式です。対応形式: MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF。"
+            "value" : "非対応の形式です。対応形式: MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF、Ogg Opus。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지원하지 않는 형식입니다. 지원 형식: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF."
+            "value" : "지원하지 않는 형식입니다. 지원 형식: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Opus."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不支持的格式。支持：MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF。"
+            "value" : "不支持的格式。支持：MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF、Ogg Opus。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不支援的格式。支援：MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF。"
+            "value" : "不支援的格式。支援：MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF、Ogg Opus。"
           }
         }
       }

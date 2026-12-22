@@ -219,8 +219,8 @@ enum WiFiTransferWebPage {
             + WiFiTransferFormat.supportedExtensions.map { "\"\($0)\"" }.joined(separator: ",")
             + "]"
         let acceptAttr = WiFiTransferFormat.supportedExtensions.map { ".\($0)" }.joined(separator: ",")
-        let formatBadgesHTML = WiFiTransferFormat.supportedExtensions
-            .map { "<span class=\"fmt\">\($0.uppercased())</span>" }
+        let formatBadgesHTML = WiFiTransferFormat.displayList.components(separatedBy: " · ")
+            .map { "<span class=\"fmt\">\($0)</span>" }
             .joined()
 
         let html = """

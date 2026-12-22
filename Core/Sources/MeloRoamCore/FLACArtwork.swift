@@ -13,7 +13,7 @@ public enum FLACArtwork {
         return fallback
     }
 
-    private static func picture(_ block: Data) -> (data: Data, front: Bool)? {
+    static func picture(_ block: Data) -> (data: Data, front: Bool)? {
         var offset = 0
         func integer() -> Int? {
             guard offset <= block.count - 4 else { return nil }

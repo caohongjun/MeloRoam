@@ -3,12 +3,12 @@ import XCTest
 
 final class WiFiTransferProtocolTests: XCTestCase {
     func testSupportedFormatsMatchSpecification() {
-        let supported = ["a.mp3", "b.AAC", "c.m4a", "d.alac", "e.FLAC", "f.wav", "g.aiff"]
+        let supported = ["a.opus", "a.OGG", "a.mp3", "b.AAC", "c.m4a", "d.alac", "e.FLAC", "f.wav", "g.aiff"]
         for file in supported {
             XCTAssertTrue(WiFiTransferFormat.isSupported(filename: file), "\(file) should be supported")
         }
 
-        let unsupported = ["a.ogg", "b.wma", "c.mp4", "d.txt", "noext", ".mp3", "track.exe"]
+        let unsupported = ["a.ape", "b.wma", "c.mp4", "d.txt", "noext", ".mp3", "track.exe"]
         for file in unsupported {
             XCTAssertFalse(WiFiTransferFormat.isSupported(filename: file), "\(file) should not be supported")
         }

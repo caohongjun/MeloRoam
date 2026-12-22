@@ -4,11 +4,11 @@ import Foundation
 public enum WiFiTransferFormat {
     public static let supportedExtensions: [String] = [
         "mp3", "aac", "m4a", "alac", "flac", "wav", "aiff",
-    ]
+    ] + OggOpus.extensions
 
     public static let supportedExtensionsSet: Set<String> = Set(supportedExtensions)
 
-    public static let displayList: String = "MP3 · AAC · M4A · ALAC · FLAC · WAV · AIFF"
+    public static let displayList: String = "MP3 · AAC · M4A · ALAC · FLAC · WAV · AIFF · Ogg Opus"
 
     public static func normalizedExtension(of filename: String) -> String {
         let ext = (filename as NSString).pathExtension.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()

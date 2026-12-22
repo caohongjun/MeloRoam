@@ -29,12 +29,12 @@ final class ShareImportQueueTests: XCTestCase {
     }
 
     func testSupportedFormatsAndUTTypeInference() {
-        let supported = ["a.mp3", "b.AAC", "c.m4a", "d.alac", "e.FLAC", "f.wav", "g.aiff", "h.aif"]
+        let supported = ["a.opus", "a.OGG", "a.mp3", "b.AAC", "c.m4a", "d.alac", "e.FLAC", "f.wav", "g.aiff", "h.aif"]
         for file in supported {
             XCTAssertTrue(ShareImportFormat.isSupported(filename: file), "\(file) should be supported")
         }
 
-        let unsupported = ["a.ogg", "b.mp4", "c.pdf", "d.jpg", "noext", "archive.zip"]
+        let unsupported = ["a.ape", "b.mp4", "c.pdf", "d.jpg", "noext", "archive.zip"]
         for file in unsupported {
             XCTAssertFalse(ShareImportFormat.isSupported(filename: file), "\(file) should not be supported")
         }

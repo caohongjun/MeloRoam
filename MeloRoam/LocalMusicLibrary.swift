@@ -514,6 +514,10 @@ final class LocalMusicLibrary {
         try Task.checkCancellation()
         if let existing = try await verifiedMatch(for: fingerprint) { return .duplicate(of: existing.id) }
         try Task.checkCancellation()
+        if OggOpus.extensions.contains(file.pathExtension.lowercased()) {
+            let opus = try await Task.detached(priority: .utility) { try OggOpus.hasOpusHeader(file) }.value
+            guard opus else { throw LocalLibraryError.unsupported(originalFilename) }
+        }
         let asset = AVURLAsset(url: file)
         let audioTracks = try await asset.loadTracks(withMediaType: .audio)
         guard try await asset.load(.isPlayable), !audioTracks.isEmpty else {

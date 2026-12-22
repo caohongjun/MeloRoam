@@ -20,7 +20,7 @@ public enum FLACMetadata {
         }
         return isFLAC ? result : nil
     }
-    private static func comments(in data: Data) -> [String: [String]]? {
+    static func comments(in data: Data) -> [String: [String]]? {
         var offset = 0
         func integer() -> Int? {
             guard offset <= data.count - 4 else { return nil }

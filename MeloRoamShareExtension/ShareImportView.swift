@@ -420,7 +420,7 @@ struct ShareImportView: View {
                         Text(
                             message
                                 ?? SL(
-                                    "None of the shared files could be saved. Supported formats: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF."
+                                    "None of the shared files could be saved. Supported formats: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Opus."
                                 )
                         )
                         .font(.system(size: 15, weight: .regular))
