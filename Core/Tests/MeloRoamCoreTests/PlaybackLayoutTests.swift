@@ -24,4 +24,15 @@ final class PlaybackLayoutTests: XCTestCase {
         XCTAssertEqual(columns.gap, 36)
         XCTAssertEqual(columns.trailing, 344)
     }
+
+    func testTabletopUsesBothSafeRegionsWithoutAssumingEqualHalves() throws {
+        let fold = CGRect(x: 0, y: 350, width: 680, height: 56)
+        let layout = try XCTUnwrap(TabletopLayout(height: 840, division: fold))
+        XCTAssertEqual(layout.upper, 350)
+        XCTAssertEqual(layout.gap, 56)
+        XCTAssertEqual(layout.lower, 434)
+        XCTAssertNil(TabletopLayout(height: 840, division: nil))
+        XCTAssertNil(TabletopLayout(height: 840, division: CGRect(x: 316, y: 0, width: 48, height: 840)))
+        XCTAssertNil(TabletopLayout(height: 320, division: fold))
+    }
 }

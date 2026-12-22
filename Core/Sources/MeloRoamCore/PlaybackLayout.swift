@@ -23,3 +23,18 @@ public struct PlaybackColumns: Equatable, Sendable {
         }
     }
 }
+
+/// Coordinates are relative to the safe content rectangle, including division margins.
+public struct TabletopLayout: Equatable, Sendable {
+    public let upper: CGFloat
+    public let gap: CGFloat
+    public let lower: CGFloat
+
+    public init?(height: CGFloat, division: CGRect?) {
+        guard let fold = division, fold.width > fold.height, fold.minY > 0,
+              fold.maxY < height else { return nil }
+        upper = fold.minY
+        gap = fold.height
+        lower = height - fold.maxY
+    }
+}

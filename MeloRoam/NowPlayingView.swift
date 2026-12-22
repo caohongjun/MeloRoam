@@ -34,17 +34,24 @@ struct NowPlayingView: View {
                 if let song = interface.current {
                     let width = geometry.size.width - safeAreaInsets.leading - safeAreaInsets.trailing
                     let height = geometry.size.height - safeAreaInsets.top - safeAreaInsets.bottom
-                    let columns = PlaybackColumns(
-                        width: width, height: height, regular: horizontalSize == .regular,
-                        division: geometry.activeDivision?.offsetBy(dx: -safeAreaInsets.leading, dy: -safeAreaInsets.top))
-                    HStack(spacing: columns?.gap ?? 0) {
-                        playerColumn(song, width: columns?.leading ?? width, height: height, wide: columns != nil)
-                            .frame(width: columns?.leading ?? min(460, max(0, width)))
-                        if let columns {
-                            companionPanel.frame(width: columns.trailing)
+                    let division = geometry.activeDivision?.offsetBy(
+                        dx: -safeAreaInsets.leading, dy: -safeAreaInsets.top)
+                    Group {
+                        if let layout = TabletopLayout(height: height, division: division) {
+                            tabletop(song, width: width, layout: layout)
+                        } else {
+                            let columns = PlaybackColumns(
+                                width: width, height: height, regular: horizontalSize == .regular, division: division)
+                            HStack(spacing: columns?.gap ?? 0) {
+                                playerColumn(song, width: columns?.leading ?? width, height: height, wide: columns != nil)
+                                    .frame(width: columns?.leading ?? min(460, max(0, width)))
+                                if let columns {
+                                    companionPanel.frame(width: columns.trailing)
+                                }
+                            }
+                            .frame(maxHeight: .infinity)
                         }
                     }
-                    .frame(maxHeight: .infinity)
                     .padding(safeAreaInsets)
                 }
             }
@@ -105,6 +112,58 @@ struct NowPlayingView: View {
             Button("OK", role: .cancel) { artistError = nil }
         } message: {
             Text(artistError ?? "")
+        }
+    }
+
+    private func tabletop(_ song: Song, width: CGFloat, layout: TabletopLayout) -> some View {
+        let sideBySide = width >= 550
+        let column = sideBySide ? (width - 12) / 2 : width
+        let art = max(0, min(column - 32, layout.upper - (sideBySide ? 80 : 154), 320))
+        return VStack(spacing: layout.gap) {
+            HStack(spacing: 12) {
+                VStack(spacing: 8) {
+                    topBar(song)
+                    if art > 0 {
+                        artworkStage(song: song, availableWidth: art)
+                            .frame(width: art, height: art)
+                    }
+                    if !sideBySide { lyricPreviewCard }
+                }
+                .padding(.horizontal, 12)
+                .frame(width: column)
+                if sideBySide {
+                    LyricsView(model: lyrics, embedded: true)
+                        .padding(.vertical, 12)
+                        .frame(width: column)
+                }
+            }
+            .frame(height: layout.upper)
+            .clipped()
+
+            HStack(spacing: 12) {
+                ScrollView {
+                    VStack(spacing: 12) {
+                        playerCard(wide: false, compact: column < 366)
+                        trackMetaRow(song)
+                        if previewStyle == .vinyl && !store.pro.isPro { previewBanner }
+                        playbackError
+                    }
+                    .padding(12)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(width: column)
+                if sideBySide {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Queue").font(Theme.Typography.titleLg)
+                            .foregroundStyle(theme.onSurface)
+                            .padding([.top, .leading], 16)
+                        PlayerQueueView(onSelect: {}).songPrompts()
+                    }
+                    .frame(width: column)
+                }
+            }
+            .frame(height: layout.lower)
+            .clipped()
         }
     }
 
