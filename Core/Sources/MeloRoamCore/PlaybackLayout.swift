@@ -38,3 +38,20 @@ public struct TabletopLayout: Equatable, Sendable {
         lower = height - fold.maxY
     }
 }
+
+extension PlaybackColumns {
+    private init(leading: CGFloat, gap: CGFloat, trailing: CGFloat) {
+        self.leading = leading
+        self.gap = gap
+        self.trailing = trailing
+    }
+
+    public static func landscape(width: CGFloat, height: CGFloat, compactHeight: Bool) -> PlaybackColumns? {
+        guard width >= 480, width > height, compactHeight || height < 480 else { return nil }
+        // Keep room for all five transport targets even in a narrow safe area.
+        let content = min(980, width)
+        let gap: CGFloat = content < 600 ? 8 : 20
+        let controls = max(260, (content - gap) * 0.54)
+        return PlaybackColumns(leading: content - controls - gap, gap: gap, trailing: controls)
+    }
+}

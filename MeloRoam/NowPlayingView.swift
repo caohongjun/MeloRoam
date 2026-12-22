@@ -7,6 +7,7 @@ private enum PlayerSheet: Equatable, Identifiable {
 }
 
 struct NowPlayingView: View {
+    @Environment(\.verticalSizeClass) private var verticalSize
     @Environment(\.horizontalSizeClass) private var horizontalSize
     @Environment(\.appTheme) private var theme
     @Environment(AppStore.self) private var store
@@ -39,6 +40,10 @@ struct NowPlayingView: View {
                     Group {
                         if let layout = TabletopLayout(height: height, division: division) {
                             tabletop(song, width: width, layout: layout)
+                        } else if division == nil, let columns = PlaybackColumns.landscape(
+                            width: width, height: height, compactHeight: verticalSize == .compact
+                        ) {
+                            landscape(song, height: height, columns: columns)
                         } else {
                             let columns = PlaybackColumns(
                                 width: width, height: height, regular: horizontalSize == .regular, division: division)
@@ -115,6 +120,43 @@ struct NowPlayingView: View {
         }
     }
 
+    private func landscape(_ song: Song, height: CGFloat, columns: PlaybackColumns) -> some View {
+        let preview = previewStyle == .vinyl && !store.pro.isPro
+        let art = max(0, min(columns.leading - 16, height - (preview ? 114 : 72), 380))
+        let showLyrics = height >= 324 && interface.error == nil
+        return HStack(spacing: columns.gap) {
+            VStack(spacing: 8) {
+                topBar(song)
+                if art >= 80 {
+                    artworkStage(song: song, availableWidth: art)
+                        .frame(width: art, height: art)
+                }
+                if preview { previewBanner }
+            }
+            .padding(.horizontal, 8)
+            .frame(width: columns.leading)
+            .frame(maxHeight: .infinity, alignment: .top)
+
+            VStack(spacing: 10) {
+                HStack(spacing: 4) {
+                    trackMetaRow(song, showBadge: height >= 360)
+                    if !showLyrics {
+                        CarbonIconButton(systemName: "quote.bubble", accessibilityLabel: "Show lyrics",
+                                         size: 44, foreground: theme.accent) { presentedSheet = .lyrics }
+                    }
+                }
+                if showLyrics { lyricPreviewCard }
+                playerCard(wide: false, compact: columns.trailing < 380 || height < 372)
+                if interface.error != nil {
+                    ScrollView { playbackError }.scrollBounceBehavior(.basedOnSize)
+                }
+            }
+            .padding(8)
+            .frame(width: columns.trailing)
+        }
+        .padding(.vertical, 4)
+    }
+
     private func tabletop(_ song: Song, width: CGFloat, layout: TabletopLayout) -> some View {
         let sideBySide = width >= 550
         let column = sideBySide ? (width - 12) / 2 : width
@@ -169,7 +211,8 @@ struct NowPlayingView: View {
 
     private func playerColumn(_ song: Song, width: CGFloat, height: CGFloat, wide: Bool) -> some View {
         let available = max(0, min(width - 2 * Theme.Spacing.pageMargin, 420))
-        let artSize = wide ? min(available, max(56, height - 410)) : available
+        let reserved: CGFloat = (wide ? 390 : 458) + (previewStyle == .vinyl && !store.pro.isPro ? 44 : 0)
+        let artSize = min(available, max(80, height - reserved))
         return VStack(spacing: height < 650 ? 8 : Theme.Spacing.gutterLG) {
             topBar(song).zIndex(1)
             Spacer(minLength: 0)
@@ -325,8 +368,8 @@ struct NowPlayingView: View {
         .buttonStyle(.plain)
     }
 
-    private func trackMetaRow(_ song: Song) -> some View {
-        let badge = audioSpecBadge(for: song)
+    private func trackMetaRow(_ song: Song, showBadge: Bool = true) -> some View {
+        let badge = showBadge ? audioSpecBadge(for: song) : nil
         return HStack(alignment: .top, spacing: Theme.Spacing.gutterMD) {
             VStack(alignment: .leading, spacing: 4) {
                 if let badge {

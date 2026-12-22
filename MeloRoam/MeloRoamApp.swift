@@ -73,7 +73,7 @@ struct RootView: View {
                         .frame(width: book ? columns.leading : min(280, window.size.width * 0.30))
                     if book { Color.clear.frame(width: columns.gap) } else { Divider() }
                 }
-                appContent(sidebar: columns != nil)
+                appContent(sidebar: columns != nil, horizontalBar: window.size.width >= 620 && window.size.height < 480)
             }
         }
             .musicImporter()
@@ -236,7 +236,7 @@ struct RootView: View {
         .accessibilityAddTraits(selection == tab ? .isSelected : [])
     }
 
-    private func appContent(sidebar: Bool) -> some View {
+    private func appContent(sidebar: Bool, horizontalBar: Bool) -> some View {
         // Keep tabContent full-height so NavigationStack never resizes mid-transition when a
         // detail page (such as Equalizer) hides bottomControls. Content scrolls underneath the
         // floating Liquid Glass chrome so it blurs through, while bottomChromeInset propagates
@@ -247,7 +247,7 @@ struct RootView: View {
                 .environment(\.bottomChromeInset, store.hidesBottomControls || (sidebar && !showsMiniPlayer) ? 0 : bottomControlsHeight)
 
             if !store.hidesBottomControls && (!sidebar || showsMiniPlayer) {
-                bottomControls(sidebar: sidebar)
+                bottomControls(sidebar: sidebar, horizontal: horizontalBar)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bottomControlsHeight = $0 }
                     .transition(.opacity)
             }
@@ -300,8 +300,11 @@ struct RootView: View {
         }
     }
 
-    private func bottomControls(sidebar: Bool) -> some View {
-        VStack(spacing: Theme.Spacing.gutterSM) {
+    private func bottomControls(sidebar: Bool, horizontal: Bool) -> some View {
+        let layout = horizontal
+            ? AnyLayout(HStackLayout(spacing: Theme.Spacing.gutterMD))
+            : AnyLayout(VStackLayout(spacing: Theme.Spacing.gutterSM))
+        return layout {
             if showsMiniPlayer {
                 MiniPlayer()
             }

@@ -35,4 +35,15 @@ final class PlaybackLayoutTests: XCTestCase {
         XCTAssertNil(TabletopLayout(height: 840, division: CGRect(x: 316, y: 0, width: 48, height: 840)))
         XCTAssertNil(TabletopLayout(height: 320, division: fold))
     }
+
+    func testLandscapeReservesTransportWidthAndLeavesTallLayoutsAlone() throws {
+        for width: CGFloat in [480, 568, 740, 932] {
+            let layout = try XCTUnwrap(PlaybackColumns.landscape(width: width, height: 320, compactHeight: true))
+            XCTAssertGreaterThanOrEqual(layout.trailing, 260)
+            XCTAssertGreaterThanOrEqual(layout.leading, 200)
+            XCTAssertEqual(layout.leading + layout.gap + layout.trailing, width, accuracy: 0.01)
+        }
+        XCTAssertNil(PlaybackColumns.landscape(width: 390, height: 800, compactHeight: false))
+        XCTAssertNil(PlaybackColumns.landscape(width: 960, height: 670, compactHeight: false))
+    }
 }
