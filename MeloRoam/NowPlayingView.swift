@@ -210,21 +210,26 @@ struct NowPlayingView: View {
     }
 
     private func playerColumn(_ song: Song, width: CGFloat, height: CGFloat, wide: Bool) -> some View {
-        let available = max(0, min(width - 2 * Theme.Spacing.pageMargin, 420))
-        let reserved: CGFloat = (wide ? 390 : 458) + (previewStyle == .vinyl && !store.pro.isPro ? 44 : 0)
-        let artSize = min(available, max(80, height - reserved))
+        let margin: CGFloat = width < 320 ? 8 : Theme.Spacing.pageMargin
         return VStack(spacing: height < 650 ? 8 : Theme.Spacing.gutterLG) {
             topBar(song).zIndex(1)
-            Spacer(minLength: 0)
-            artworkStage(song: song, availableWidth: artSize)
+            // Let the actual control and text heights determine the remaining artwork space.
+            GeometryReader { stage in
+                let size = min(420, stage.size.width, stage.size.height)
+                if size >= 80 {
+                    artworkStage(song: song, availableWidth: size)
+                        .frame(width: size, height: size)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
+            .frame(maxHeight: wide ? 480 : 420)
             if previewStyle == .vinyl && !store.pro.isPro { previewBanner }
             trackMetaRow(song)
             if !wide { lyricPreviewCard }
             playerCard(wide: wide, compact: width < 366)
             playbackError
-            if wide { Spacer(minLength: 0) }
         }
-        .padding(.horizontal, width < 320 ? 8 : Theme.Spacing.pageMargin)
+        .padding(.horizontal, margin)
         .padding(.vertical, Theme.Spacing.gutterSM)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
