@@ -23,11 +23,15 @@
 			<key>UTTypeIdentifier</key>
 			<string>org.xiph.opus</string>
 			<key>UTTypeConformsTo</key>
-			<array><string>public.audio</string></array>
+			<array>
+				<string>public.audio</string>
+			</array>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>
-				<array><string>opus</string></array>
+				<array>
+					<string>opus</string>
+				</array>
 				<key>public.mime-type</key>
 				<string>audio/opus</string>
 			</dict>
@@ -36,11 +40,16 @@
 			<key>UTTypeIdentifier</key>
 			<string>org.xiph.ogg-audio</string>
 			<key>UTTypeConformsTo</key>
-			<array><string>public.audio</string></array>
+			<array>
+				<string>public.audio</string>
+			</array>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>
-				<array><string>ogg</string><string>oga</string></array>
+				<array>
+					<string>ogg</string>
+					<string>oga</string>
+				</array>
 				<key>public.mime-type</key>
 				<string>audio/ogg</string>
 			</dict>
@@ -74,7 +83,7 @@
 	<key>CFBundleShortVersionString</key>
 	<string>1.3.0</string>
 	<key>CFBundleVersion</key>
-	<string>6</string>
+	<string>7</string>
 	<key>UIDeviceFamily</key>
 	<array>
 		<integer>1</integer>
