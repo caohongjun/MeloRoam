@@ -39,6 +39,11 @@ Device validation:
 8. Open an audio file through Files → Share → MeloRoam and confirm it imports.
 9. Start with an empty library and import two different HTTPS audio links, one per line. Tap **View in Library** and verify that **Songs** shows both tracks. Tap Back once and verify that the Library home appears. Repeat with a new single URL in the populated library.
 10. Repeat the Songs and Back checks after Google Drive, Dropbox, Apple Music, and Wi-Fi imports. For partial successes, verify that retry remains available alongside the option to view added songs. For Files, shared files, and manually linked folders, use **View Songs** in the success alert. Confirm that background rescans stay silent.
+11. Link a folder with `Song.flac` and `Song.lrc` in the same subfolder. Verify the player shows the LRC, then edit the LRC externally and rescan. Check that removing the LRC brings back the embedded lyrics and that a different folder's LRC is ignored.
+12. In the lyrics menu, import an LRC with an offset, adjust timing and tap a line. Check the seek target, highlight and preview agree after relaunch. Switch tracks while the picker is open and verify the result never applies to another song. Import a plain TXT, then use **Restore embedded lyrics** and verify the original files are unchanged. For linked songs, re-enable **Match LRC in folder**.
+13. Import Ogg Vorbis (`.ogg` and `.oga`) from Files, a linked folder, Wi-Fi and the share extension. Verify the codec, title, cover, lyrics, duration, seeking and equalizer. Switch tracks during preparation, then check Ogg Opus still plays. Confirm the original files are unchanged.
+
+Vorbis uses the vendored [stb_vorbis decoder](https://github.com/nothings/stb/blob/21866938dc8288aec83f31bb02e655a0d3847cd7/stb_vorbis.c). The player prepares a temporary 16-bit PCM file for AVPlayer. Stereo at 44.1 kHz requires about 10 MiB per minute. Gapless playback can prepare one adjacent Vorbis track. The test bundle includes a generated 440 Hz tone.
 
 Core tests cover FLAC comments, legacy library upgrades, LRC timestamps/offsets, grouping, disc/track ordering, persistence, search, deletion, queue behavior, playback timing, now-playing publication, player dismissal, entitlement policy, and recently played history. UI, file provider, metadata extraction, and audio output checks require a device.
 

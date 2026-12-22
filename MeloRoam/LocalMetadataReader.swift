@@ -23,15 +23,41 @@ enum LocalMetadataReader {
     /// non-Sendable `AVMetadataItem` values off the main actor.
     static func readWithArtwork(
         _ url: URL,
-        asset providedAsset: AVURLAsset? = nil,
-        audioTracks: [AVAssetTrack]? = nil,
+        validatingImport filename: String? = nil,
         includeMetadata: Bool = true,
         includeArtwork: Bool = true
     ) async throws -> (metadata: TrackMetadata, artwork: Data?) {
-        let asset = providedAsset ?? AVURLAsset(url: url)
+        let ext = url.pathExtension.lowercased()
+        if OggAudio.extensions.contains(ext) {
+            let codec = try await Task.detached(priority: .utility) {
+                try OggAudio.codec(of: url, forExtension: ext)
+            }.value
+            guard let codec else {
+                throw LocalLibraryError.unsupported(filename ?? url.lastPathComponent)
+            }
+            if codec == .vorbis {
+                // Some iOS releases recognize Ogg Opus but cannot open Vorbis via AVFoundation.
+                let result: (metadata: TrackMetadata, artwork: Data?)
+                do {
+                    result = try await Task.detached(priority: .utility) { try VorbisPlayback.inspect(url) }.value
+                } catch CocoaError.fileReadCorruptFile {
+                    throw LocalLibraryError.unsupported(filename ?? url.lastPathComponent)
+                }
+                let artwork = includeArtwork ? result.artwork.flatMap { UIImage(data: $0) == nil ? nil : $0 } : nil
+                return (includeMetadata ? result.metadata : TrackMetadata(), artwork)
+            }
+        }
+        let asset = AVURLAsset(url: url)
+        var audioTracks: [AVAssetTrack]?
+        if let filename {
+            let tracks = try await asset.loadTracks(withMediaType: .audio)
+            guard try await asset.load(.isPlayable), !tracks.isEmpty else {
+                throw LocalLibraryError.unsupported(filename)
+            }
+            audioTracks = tracks
+        }
         let metadataItems = await loadAllMetadata(from: asset)
-
-        let opus = OggOpus.extensions.contains(url.pathExtension.lowercased())
+        let opus = OggAudio.extensions.contains(ext)
             ? try? await Task.detached(priority: .utility) { try OggOpus.read(from: url) }.value : nil
         var artworkData: Data?
         if includeArtwork {

@@ -1,5 +1,6 @@
 import SwiftUI
 import Combine
+import UniformTypeIdentifiers
 import MeloRoamCore
 
 /// One selection and playback clock for the preview, companion panel and full-screen lyrics.
@@ -10,14 +11,25 @@ import MeloRoamCore
     private(set) var loading = true
     private(set) var message: String?
     private(set) var revision = UUID()
+    private(set) var preferences = LyricsPreferences()
+    private(set) var source = SongLyrics.Source.embedded
+    private(set) var linked = false
+    private(set) var importing = false
+    private var songID: String?
     private var preferenceKey: String?
     var browsedLine: Int?
-    var current: StructuredLyrics? { versions.indices.contains(selection) ? versions[selection] : nil }
+    var current: StructuredLyrics? {
+        guard versions.indices.contains(selection) else { return nil }
+        return versions[selection].adjusted(by: preferences.adjustmentMS)
+    }
 
     func load(from store: AppStore) async {
         let request = UUID()
         revision = request
         versions = []
+        songID = nil
+        preferenceKey = nil
+        importing = false
         activeLine = nil
         browsedLine = nil
         message = nil
@@ -29,13 +41,38 @@ import MeloRoamCore
             guard !Task.isCancelled, revision == request, store.player.current?.id == song.id else { return }
             let key = "lyrics.version." + song.id
             preferenceKey = key
-            versions = loaded.map { $0.groupedForDisplay() }
+            songID = song.id
+            linked = library.track(song.id)?.folderID != nil
+            preferences = library.index.lyricsByTrack[song.id] ?? LyricsPreferences()
+            source = loaded.source
+            versions = loaded.versions
             let saved = UserDefaults.standard.object(forKey: key) as? Int
             selection = StructuredLyrics.preferredIndex(in: versions, saved: saved) ?? 0
             update(at: store.player.elapsed)
         } catch {
             if !Task.isCancelled, revision == request { message = error.localizedDescription }
         }
+    }
+
+    func changeSource(_ value: LyricsPreferences, in store: AppStore, request: UUID) async {
+        guard request == revision, let songID, store.player.current?.id == songID else { return }
+        store.library?.setLyrics(value, for: songID)
+        await load(from: store)
+    }
+
+    func importFile(_ url: URL, in store: AppStore, request: UUID) async throws {
+        guard revision == request, !importing else { return }
+        importing = true
+        defer { if revision == request { importing = false } }
+        let text = try await LocalMusicLibrary.readLyricsFile(url)
+        await changeSource(LyricsPreferences(importedText: text), in: store, request: request)
+    }
+
+    func adjust(_ milliseconds: Int, in store: AppStore) {
+        guard let songID, store.player.current?.id == songID, current?.synced == true else { return }
+        preferences.adjustmentMS = min(60_000, max(-60_000, milliseconds))
+        store.library?.setLyrics(preferences, for: songID, adjusting: true)
+        update(at: store.player.elapsed)
     }
 
     func choose(_ index: Int, at time: Double) {
@@ -56,6 +93,11 @@ struct LyricsView: View {
     let model: PlayerLyrics
     @AppStorage("lyrics.pointSize") private var pointSize = 24
     @State private var visibleLine: Int?
+    @State private var showingPicker = false
+    @State private var pickerRequest = UUID()
+    @State private var restoreRequest: UUID?
+    @State private var importError: String?
+    @State private var adjusting = false
     var embedded = false
     @Environment(\.appTheme) private var theme
     @Environment(AppStore.self) private var store
@@ -72,6 +114,7 @@ struct LyricsView: View {
     var body: some View {
         VStack(spacing: Theme.Spacing.gutterXL) {
             if !embedded { header } else { options }
+            if adjusting && lyrics?.synced == true { timingControls }
             lyricsBody
             if !embedded { transportPill }
         }
@@ -80,6 +123,54 @@ struct LyricsView: View {
         .background(theme.background.ignoresSafeArea())
         .preferredColorScheme(.dark)
         .id(model.revision)
+        .onChange(of: model.revision) { _, _ in
+            adjusting = false
+            restoreRequest = nil
+            importError = nil
+        }
+        .fileImporter(
+            isPresented: $showingPicker,
+            allowedContentTypes: [.plainText, UTType(filenameExtension: "lrc") ?? .data]
+        ) { result in
+            let request = pickerRequest
+            Task {
+                do {
+                    try await model.importFile(result.get(), in: store, request: request)
+                } catch {
+                    guard model.revision == request else { return }
+                    switch error {
+                    case LyricsFile.ReadError.tooLarge:
+                        importError = L("Choose a lyrics file up to 512 KB and 5,000 lines.")
+                    case LyricsFile.ReadError.unsupported:
+                        importError = L("Choose an LRC or TXT file.")
+                    default:
+                        importError = L("Choose a nonempty LRC or TXT file saved as UTF-8 or UTF-16.")
+                    }
+                }
+            }
+        }
+        .alert(
+            "Couldn’t import lyrics",
+            isPresented: Binding(
+                get: { importError != nil }, set: { if !$0 { importError = nil } })
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(importError ?? "")
+        }
+        .alert(
+            "Restore embedded lyrics?",
+            isPresented: Binding(
+                get: { restoreRequest != nil }, set: { if !$0 { restoreRequest = nil } }), presenting: restoreRequest
+        ) { request in
+            Button("Restore", role: .destructive) {
+                let value = LyricsPreferences(embeddedOnly: model.linked)
+                Task { await model.changeSource(value, in: store, request: request) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("This clears imported lyrics and timing changes for this song. Original files stay unchanged.")
+        }
     }
 
     private var header: some View {
@@ -117,7 +208,7 @@ struct LyricsView: View {
 
     private var options: some View {
         HStack(spacing: 8) {
-            if model.versions.count > 1 { versionMenu }
+            lyricsMenu
             Menu {
                 Picker("Lyrics size", selection: $pointSize) {
                     ForEach([18, 21, 24, 28, 32, 36], id: \.self) { size in
@@ -134,22 +225,88 @@ struct LyricsView: View {
         }
     }
 
-    private var versionMenu: some View {
+    private func pickFile() {
+        pickerRequest = model.revision
+        showingPicker = true
+    }
+
+    private var sourceLabel: String {
+        switch model.source {
+        case .imported: L("Imported lyrics")
+        case .matched: L("Matched LRC")
+        case .embedded: lyrics == nil ? L("Lyrics") : L("Embedded lyrics")
+        }
+    }
+
+    private var lyricsMenu: some View {
         Menu {
-            Picker("Lyrics version", selection: Binding(get: { model.selection }, set: { model.choose($0, at: player.elapsed) })) {
-                ForEach(model.versions.indices, id: \.self) { index in
-                    Text(versionLabel(index)).tag(index)
+            Section(sourceLabel) {
+                if model.versions.count > 1 {
+                    Picker(
+                        "Lyrics version",
+                        selection: Binding(
+                            get: { model.selection }, set: { model.choose($0, at: player.elapsed) })
+                    ) {
+                        // SwiftUI can finish rendering a dismissed menu after a source change.
+                        ForEach(model.versions.enumerated(), id: \.offset) { index, version in
+                            Text(versionLabel(version, index: index)).tag(index)
+                        }
+                    }
+                }
+                Button("Import LRC or TXT…", systemImage: "square.and.arrow.down", action: pickFile)
+                if lyrics?.synced == true {
+                    Button("Adjust timing", systemImage: "timer") { adjusting.toggle() }
+                }
+            }
+            if model.source != .embedded || model.preferences.adjustmentMS != 0 {
+                Button("Restore embedded lyrics", systemImage: "arrow.counterclockwise") {
+                    restoreRequest = model.revision
+                }
+            }
+            if model.linked && model.preferences.embeddedOnly {
+                Button("Match LRC in folder", systemImage: "folder") {
+                    let request = model.revision
+                    Task { await model.changeSource(LyricsPreferences(), in: store, request: request) }
                 }
             }
         } label: {
-            Image(systemName: "globe")
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(theme.onSurface)
-                .frame(width: 40, height: 40)
-                .background(Circle().fill(theme.surfaceContainer))
-                .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 1))
+            Group {
+                if model.importing { ProgressView() } else { Image(systemName: "ellipsis") }
+            }
+            .foregroundStyle(theme.onSurface)
+            .frame(width: 44, height: 44)
+            .background(theme.surfaceContainer, in: Circle())
         }
-        .accessibilityLabel("Choose lyrics version")
+        .disabled(model.loading || model.importing || model.message != nil)
+        .accessibilityLabel("Manage lyrics")
+    }
+
+    private var timingControls: some View {
+        let ms = model.preferences.adjustmentMS
+        return VStack(spacing: 4) {
+            HStack {
+                Button("Earlier", systemImage: "backward.end") { model.adjust(ms + 100, in: store) }
+                    .disabled(ms >= 60_000)
+                Spacer()
+                Text(verbatim: String(format: "%+.1f s", Double(ms) / 1000))
+                    .monospacedDigit().foregroundStyle(theme.onSurface)
+                Spacer()
+                Button("Later", systemImage: "forward.end") { model.adjust(ms - 100, in: store) }
+                    .disabled(ms <= -60_000)
+            }
+            .buttonRepeatBehavior(.enabled)
+            .labelStyle(.titleOnly)
+            HStack {
+                Button("Reset") { model.adjust(0, in: store) }.disabled(ms == 0)
+                Spacer()
+                Button("Done") { adjusting = false }
+            }
+            .font(.subheadline)
+        }
+        .buttonStyle(.borderless)
+        .tint(theme.accent)
+        .padding(12)
+        .background(theme.surfaceContainer, in: RoundedRectangle(cornerRadius: Theme.Radius.md))
     }
 
     private var lyricsBody: some View {
@@ -178,7 +335,9 @@ struct LyricsView: View {
                     following = model.browsedLine == nil
                     if let line = model.browsedLine ?? activeLine {
                         proxy.scrollTo(line, anchor: lyricAnchor)
-                    } else { proxy.scrollTo(0, anchor: .top) }
+                    } else {
+                        proxy.scrollTo(0, anchor: .top)
+                    }
                 }
                 .onChange(of: pointSize) { followActiveLine(using: proxy) }
                 .onScrollPhaseChange { _, phase in
@@ -263,9 +422,13 @@ struct LyricsView: View {
             .animation(lyricAnimation, value: activeLine)
             .padding(.bottom, 32)
         } else {
-            ContentUnavailableView(
-                "No lyrics available", systemImage: "quote.bubble",
-                description: Text("This file has no embedded lyrics."))
+            ContentUnavailableView {
+                Label("No lyrics available", systemImage: "quote.bubble")
+            } actions: {
+                Button("Import LRC or TXT…", systemImage: "square.and.arrow.down", action: pickFile)
+                    .buttonStyle(.bordered)
+                    .disabled(model.importing)
+            }
         }
     }
 
@@ -363,8 +526,8 @@ struct LyricsView: View {
         withAnimation(lyricAnimation) { proxy.scrollTo(index, anchor: lyricAnchor) }
     }
 
-    private func versionLabel(_ index: Int) -> String {
-        let kind = model.versions[index].synced ? L("Synced") : L("Text")
+    private func versionLabel(_ version: StructuredLyrics, index: Int) -> String {
+        let kind = version.synced ? L("Synced") : L("Text")
         return L("Lyrics · \(kind) · \(index + 1)")
     }
 }

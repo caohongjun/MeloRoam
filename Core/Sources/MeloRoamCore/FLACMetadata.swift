@@ -20,7 +20,7 @@ public enum FLACMetadata {
         }
         return isFLAC ? result : nil
     }
-    static func comments(in data: Data) -> [String: [String]]? {
+    static func comments(in data: Data, requiresFramingBit: Bool = false) -> [String: [String]]? {
         var offset = 0
         func integer() -> Int? {
             guard offset <= data.count - 4 else { return nil }
@@ -42,6 +42,7 @@ public enum FLACMetadata {
             guard !key.isEmpty else { continue }
             tags[key, default: []].append(String(text[text.index(after: equals)...]))
         }
+        if requiresFramingBit && (offset >= data.count || data[offset] & 1 == 0) { return nil }
         return tags
     }
 }

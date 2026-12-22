@@ -161,7 +161,7 @@ struct TrackInfoView: View {
     private func audioSpecsSection(_ track: LocalTrack) -> some View {
         let meta = track.metadata
         let formatDuration = [
-            track.song.suffix?.uppercased(),
+            meta?.oggCodec?.displayName ?? track.song.suffix?.uppercased(),
             meta?.duration.map(TimeLabel.clock) ?? track.song.duration.map { TimeLabel.clock(Double($0)) },
         ].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
 

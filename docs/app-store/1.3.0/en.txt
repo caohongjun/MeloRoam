@@ -1,0 +1,7 @@
+MeloRoam now has a native iPad layout. Browse your library from the sidebar and, when there’s room, keep lyrics or your queue open alongside the player.
+
+• Bilingual lyrics appear on separate lines, with the current line highlighted more clearly. Adjust the text size and choose a lyrics version for each song. MeloRoam remembers your choice.
+• In a linked folder, save a matching LRC file next to a song and MeloRoam will pair them automatically. For example, use Song.lrc for Song.mp3. You can also import LRC or TXT files, fine-tune lyric timing for each song, or switch back to embedded lyrics. Your audio files stay untouched.
+• Import and play Ogg Vorbis and Ogg Opus files.
+• Enjoy a new landscape layout on iPhone. On supported foldable devices, fold the screen halfway to see artwork and lyrics above the playback controls.
+• If you reach the free song limit during an import, unlock Pro to pick up where you left off without selecting your files again.

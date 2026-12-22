@@ -1,4 +1,3 @@
-import AVFoundation
 import CryptoKit
 import UIKit
 import MeloRoamCore
@@ -116,6 +115,7 @@ final class LocalMusicLibrary {
     /// Call `LibraryLocations.moveSavedData()` first.
     nonisolated static func read() throws -> Stored {
         LibraryLocations.moveSavedArtwork()
+        VorbisPlayback.removeAbandonedFiles()
         let manifest = LibraryLocations.index
         guard FileManager.default.fileExists(atPath: manifest.path) else {
             return Stored(index: LocalLibraryIndex(), compacted: false)
@@ -514,15 +514,6 @@ final class LocalMusicLibrary {
         try Task.checkCancellation()
         if let existing = try await verifiedMatch(for: fingerprint) { return .duplicate(of: existing.id) }
         try Task.checkCancellation()
-        if OggOpus.extensions.contains(file.pathExtension.lowercased()) {
-            let opus = try await Task.detached(priority: .utility) { try OggOpus.hasOpusHeader(file) }.value
-            guard opus else { throw LocalLibraryError.unsupported(originalFilename) }
-        }
-        let asset = AVURLAsset(url: file)
-        let audioTracks = try await asset.loadTracks(withMediaType: .audio)
-        guard try await asset.load(.isPlayable), !audioTracks.isEmpty else {
-            throw LocalLibraryError.unsupported(originalFilename)
-        }
         func rejection() -> MusicImportResult? {
             if let existing = track(matching: fingerprint), url(for: existing) != nil {
                 return .duplicate(of: existing.id)
@@ -535,7 +526,7 @@ final class LocalMusicLibrary {
         }
         if let result = rejection() { return result }
         let (metadata, artworkData) = try await LocalMetadataReader.readWithArtwork(
-            file, asset: asset, audioTracks: audioTracks, includeMetadata: true, includeArtwork: true)
+            file, validatingImport: originalFilename)
         try Task.checkCancellation()
         // Another importer can commit while metadata is loading. Keep this final check,
         // atomic artwork write and index update together on the main actor without yielding.
@@ -963,16 +954,56 @@ final class LocalMusicLibrary {
         if let key { artworkKeys[id] = key }
         return key
     }
-    func lyrics(for song: Song) async throws -> [StructuredLyrics] {
-        guard let track = track(song.id) else { return [] }
-        var texts: [String] = []
-        for key in ["SYNCEDLYRICS", "LYRICS", "UNSYNCEDLYRICS", "UNSYNCHRONIZEDLYRICS"] {
-            for text in track.metadata?.values(key) ?? [] where !texts.contains(text) { texts.append(text) }
+
+    // MARK: Local lyrics
+
+    func lyrics(for song: Song) async throws -> SongLyrics {
+        guard let track = track(song.id) else { throw LocalLibraryError.missing }
+        let preferences = index.lyricsByTrack[song.id] ?? LyricsPreferences()
+        var matchedText: String?
+        if preferences.matchesFiles, track.folderID != nil, allowsLinkedFolderAccess {
+            await openLinkedFolders()
+            if let audio = url(for: track),
+                let file = await Task.detached(
+                    priority: .userInitiated,
+                    operation: {
+                        LyricsFile.match(beside: audio)
+                    }
+                ).value
+            {
+                // Unavailable, empty or damaged matches must not hide embedded lyrics.
+                matchedText = try? await Self.coordinatedRead(file) { try LyricsFile.read($0) }
+            }
         }
-        if texts.isEmpty, let text = track.lyrics, !text.isEmpty { texts = [text] }
-        return texts.map { EmbeddedLyrics.parse($0) }.filter(\.hasContent)
+        try Task.checkCancellation()
+        return await Task.detached(priority: .userInitiated) { [matchedText] in
+            SongLyrics(track: track, preferences: preferences, matchedText: matchedText)
+        }.value
     }
 
+    nonisolated static func readLyricsFile(_ file: URL) async throws -> String {
+        let access = file.startAccessingSecurityScopedResource()
+        defer { if access { file.stopAccessingSecurityScopedResource() } }
+        return try await coordinatedRead(file) { try LyricsFile.read($0) }
+    }
+
+    private var pendingLyricsWrite: Task<Void, Never>?
+
+    func setLyrics(_ preferences: LyricsPreferences, for id: String, adjusting: Bool = false) {
+        guard track(id) != nil else { return }
+        var updated = index
+        updated.setLyrics(preferences, for: id)
+        pendingLyricsWrite?.cancel()
+        save(updated, adjusting ? .later : .now)
+        if adjusting {
+            // Long presses preview every step but need only one library write.
+            pendingLyricsWrite = Task { [weak self] in
+                try? await Task.sleep(for: .milliseconds(400))
+                guard !Task.isCancelled else { return }
+                self?.flush()
+            }
+        }
+    }
 }
 
 enum LocalLibraryError: LocalizedError {

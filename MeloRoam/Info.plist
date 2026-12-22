@@ -40,7 +40,7 @@
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>
-				<array><string>ogg</string></array>
+				<array><string>ogg</string><string>oga</string></array>
 				<key>public.mime-type</key>
 				<string>audio/ogg</string>
 			</dict>

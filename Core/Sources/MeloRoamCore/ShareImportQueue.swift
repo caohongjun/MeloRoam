@@ -29,7 +29,7 @@ public enum ShareImportFormat {
     /// Canonical formats displayed in documentation and UI.
     public static let canonicalExtensions: [String] = [
         "mp3", "aac", "m4a", "alac", "flac", "wav", "aiff",
-    ] + OggOpus.extensions
+    ] + OggAudio.extensions
 
     /// Accepted file extensions (includes `.aif` alias for AIFF).
     public static let supportedExtensionsSet: Set<String> = Set(canonicalExtensions + ["aif"])
@@ -61,7 +61,7 @@ public enum ShareImportFormat {
             return "m4a"
         case "org.xiph.opus", "org.xiph.ogg-opus", "public.opus-audio":
             return "opus"
-        case "org.xiph.ogg", "org.xiph.ogg-audio":
+        case "org.xiph.ogg", "org.xiph.ogg-audio", "org.xiph.vorbis", "org.xiph.ogg-vorbis":
             return "ogg"
         case "org.xiph.flac":
             return "flac"
@@ -177,8 +177,8 @@ public struct ShareImportQueue: Sendable {
             throw ShareImportQueueError.emptyFile(originalFilename)
         }
 
-        if OggOpus.extensions.contains(ShareImportFormat.normalizedExtension(of: originalFilename)),
-           try !OggOpus.hasOpusHeader(sourceURL) {
+        let ext = ShareImportFormat.normalizedExtension(of: originalFilename)
+        if OggAudio.extensions.contains(ext), try OggAudio.codec(of: sourceURL, forExtension: ext) == nil {
             throw ShareImportQueueError.unsupportedFormat(originalFilename)
         }
         try ensureDirectory()
@@ -189,7 +189,6 @@ public struct ShareImportQueue: Sendable {
         }
 
         let id = UUID().uuidString
-        let ext = ShareImportFormat.normalizedExtension(of: originalFilename)
         let finalFilename = "\(id).\(ext)"
         let partialURL = directory.appendingPathComponent("\(id).\(ShareImportConstants.partialFileExtension)")
         let finalURL = directory.appendingPathComponent(finalFilename)

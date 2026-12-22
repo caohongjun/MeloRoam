@@ -155,19 +155,27 @@ public struct LocalLibraryIndex: Codable, Sendable {
     public private(set) var tracksVersion = UUID()
     public private(set) var folders: [LinkedFolder]
     public private(set) var retired: [RetiredTrack]
+    /// Kept separate from file metadata so rescans, moves and tag edits preserve local lyrics.
+    public private(set) var lyricsByTrack: [String: LyricsPreferences] = [:]
     public init(tracks: [LocalTrack] = [], folders: [LinkedFolder] = [], retired: [RetiredTrack] = []) {
         self.tracks = tracks
         self.folders = folders
         self.retired = retired
     }
 
-    private enum CodingKeys: String, CodingKey { case tracks, folders, retired }
+    private enum CodingKeys: String, CodingKey { case tracks, folders, retired, lyricsByTrack }
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         tracks = try container.decode([LocalTrack].self, forKey: .tracks)
         // Libraries saved before linked folders existed have no "folders" key.
         folders = try container.decodeIfPresent([LinkedFolder].self, forKey: .folders) ?? []
         retired = try container.decodeIfPresent([RetiredTrack].self, forKey: .retired) ?? []
+        lyricsByTrack = try container.decodeIfPresent([String: LyricsPreferences].self, forKey: .lyricsByTrack) ?? [:]
+    }
+
+    public mutating func setLyrics(_ preferences: LyricsPreferences, for id: String) {
+        guard tracks.contains(where: { $0.id == id }) else { return }
+        lyricsByTrack[id] = preferences == LyricsPreferences() ? nil : preferences
     }
 
     /// Drops tag and lyrics copies that older versions saved; returns whether anything changed.
@@ -190,6 +198,7 @@ public struct LocalLibraryIndex: Codable, Sendable {
     /// Unlinks a folder and drops its songs from the index; returns the dropped songs.
     public mutating func removeFolder(_ id: String) -> [LocalTrack] {
         let removed = tracks(inFolder: id)
+        for track in removed { lyricsByTrack.removeValue(forKey: track.id) }
         tracks.removeAll { $0.folderID == id }
         folders.removeAll { $0.id == id }
         let remembered = removed.compactMap { track in
@@ -222,6 +231,7 @@ public struct LocalLibraryIndex: Codable, Sendable {
     public mutating func remove(_ id: String) {
         guard tracks.contains(where: { $0.id == id }) else { return }
         tracks.removeAll { $0.id == id }
+        lyricsByTrack.removeValue(forKey: id)
         retrySkipped()
     }
     /// A skipped copy may now be the only one left, so the next scans check them again.

@@ -122,6 +122,7 @@ struct GaplessSequence {
         let id: String
         let url: URL
         let range: CMTimeRange
+        let vorbisPlayback: VorbisPlayback?
     }
     let asset: AVComposition
     let clips: [Clip]
@@ -140,6 +141,7 @@ struct GaplessSequence {
         for song in [first] + upcoming.prefix(63) {
             guard !Task.isCancelled else { return nil }
             let source: URL
+            var decoded: VorbisPlayback?
             if clips.isEmpty {
                 source = url
             } else {
@@ -151,7 +153,14 @@ struct GaplessSequence {
                             || values.ubiquitousItemDownloadingStatus == .current
                     else { break }
                 }
-                source = file
+                if track.metadata?.oggCodec == .vorbis {
+                    // Never render an entire album to disk while starting the first track.
+                    guard clips.count == 1, let next = try? await VorbisPlayback.prepare(file) else { break }
+                    decoded = next
+                    source = next.url
+                } else {
+                    source = file
+                }
             }
             do {
                 let audio = AVURLAsset(url: source, options: [AVURLAssetPreferPreciseDurationAndTimingKey: true])
@@ -159,7 +168,9 @@ struct GaplessSequence {
                 let range = try await track.load(.timeRange)
                 guard range.duration.isNumeric, range.duration.seconds > 0 else { break }
                 try lane.insertTimeRange(range, of: track, at: start)
-                clips.append(Clip(id: song.id, url: source, range: CMTimeRange(start: start, duration: range.duration)))
+                clips.append(
+                    Clip(id: song.id, url: source, range: CMTimeRange(start: start, duration: range.duration),
+                         vorbisPlayback: decoded))
                 start = CMTimeAdd(start, range.duration)
             } catch { break }
         }

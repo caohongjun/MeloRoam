@@ -86,6 +86,7 @@ final class PlayerStore: ObservableObject {
     private(set) var queueGeneration = UUID()
     private var widgetTask: Task<Void, Never>?
     private var sequenceTask: Task<Void, Never>?
+    private var vorbisPlayback: VorbisPlayback?
     private var sequence: GaplessSequence?
     private var clipStart: Double { sequence?.current.range.start.seconds ?? 0 }
     private var activeItem: AVPlayerItem?
@@ -643,6 +644,7 @@ final class PlayerStore: ObservableObject {
     private func cancelItemWork() {
         volumeTask?.cancel()
         mixTask?.cancel()
+        vorbisPlayback = nil
         sequenceTask?.cancel()
         sequenceTask = nil
         itemStatusObservation = nil
@@ -702,18 +704,31 @@ final class PlayerStore: ObservableObject {
             if autoplay { try activateAudio() }
             let url = try library.fileURL(song.id)
             guard FileManager.default.fileExists(atPath: url.path) else { throw LocalLibraryError.missing }
-            if transition == .gapless, queue.repeatMode != .one, !queue.upcoming.isEmpty {
-                let upcoming = queue.upcoming
-                sequenceTask = Task { [weak self] in
-                    let result = await GaplessSequence.prepare(
-                        first: song, url: url, upcoming: upcoming, library: library)
+            let vorbis = library.track(song.id)?.metadata?.oggCodec == .vorbis
+            let gapless = transition == .gapless && queue.repeatMode != .one && !queue.upcoming.isEmpty
+            guard vorbis || gapless else {
+                install(makeItem(url))
+                return
+            }
+            let upcoming = queue.upcoming
+            sequenceTask = Task { [weak self] in
+                do {
+                    let decoded = vorbis ? try await VorbisPlayback.prepare(url) : nil
+                    try Task.checkCancellation()
+                    let source = decoded?.url ?? url
+                    let result = gapless
+                        ? await GaplessSequence.prepare(first: song, url: source, upcoming: upcoming, library: library)
+                        : nil
                     guard let self, !Task.isCancelled, self.playbackID == playbackID else { return }
                     sequenceTask = nil
+                    vorbisPlayback = decoded
                     sequence = result
-                    install(result.map { AVPlayerItem(asset: $0.asset) } ?? makeItem(url))
+                    install(result.map { AVPlayerItem(asset: $0.asset) } ?? makeItem(source))
+                } catch {
+                    guard let self, !Task.isCancelled, self.playbackID == playbackID else { return }
+                    sequenceTask = nil
+                    fail(error.localizedDescription)
                 }
-            } else {
-                install(makeItem(url))
             }
         } catch LocalLibraryError.linkedFolderAccessRequired {
             fail(LocalLibraryError.linkedFolderAccessRequired.localizedDescription)
@@ -753,6 +768,7 @@ final class PlayerStore: ObservableObject {
                 if item.status == .failed {
                     if let clip = self.sequence?.current {
                         self.pendingStart = self.elapsed > 0 ? self.elapsed : self.pendingStart
+                        if let decoded = clip.vorbisPlayback { self.vorbisPlayback = decoded }
                         self.sequence = nil
                         self.install(self.makeItem(clip.url))
                     } else {

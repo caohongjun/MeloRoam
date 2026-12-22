@@ -28,7 +28,9 @@ public enum EmbeddedLyrics {
                 remainder = remainder[remainder.index(after: end)...]
             }
             if !starts.isEmpty {
-                for start in starts { lines.append(LyricLine(start: start, value: String(remainder))) }
+                // A repeated verse can carry many timestamps. Share its text across all of them.
+                let value = String(remainder)
+                for start in starts { lines.append(LyricLine(start: start, value: value)) }
             } else if !header {
                 plain.append(LyricLine(value: row))
             }

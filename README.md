@@ -14,7 +14,7 @@ A beautiful, minimal player for your own music collection. Import your audio fil
 
 - Browse and sort albums, artists, songs, playlists, and recently played tracks.
 - Read embedded tags, cover art, and synced or plain embedded lyrics.
-- Play MP3, AAC/M4A, ALAC, FLAC, WAV, and AIFF files supported by iOS.
+- Play MP3, AAC/M4A, ALAC, FLAC, WAV, AIFF, Ogg Opus, and Ogg Vorbis files.
 - Customize playback with Classic and Vinyl (Pro) player styles and curated themes.
 - Unlock MeloRoam Pro once for unlimited songs, playlists, linked folders, themes, and duplicate management.
 

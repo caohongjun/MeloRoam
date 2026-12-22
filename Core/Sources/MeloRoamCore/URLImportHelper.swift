@@ -155,7 +155,7 @@ public enum URLImportHelper {
             return "wav"
         case "audio/aiff", "audio/x-aiff":
             return "aiff"
-        case "audio/ogg", "application/ogg":
+        case "audio/ogg", "application/ogg", "audio/vorbis", "audio/x-vorbis", "audio/x-ogg":
             return "ogg"
         case "audio/opus":
             return "opus"

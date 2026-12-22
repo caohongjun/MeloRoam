@@ -46,6 +46,7 @@ struct NewPlaylistRequest {
 final class AppStore {
     private(set) var library: LocalMusicLibrary?
     private(set) var sessionID = UUID()
+    private(set) var lyricsRevision = 0
     /// Bumped only when cached artwork files are invalidated (tag/cover rereads), so adding a track
     /// doesn't re-run `.task` on every visible `ArtworkView`.
     private(set) var artworkRevision = UUID()
@@ -1447,6 +1448,12 @@ final class AppStore {
         var summary = ImportSummary()
         do {
             let result = try await library.syncFolder(id) { self.importProgress = $0 }
+            // A sibling LRC can change without a change to the music catalog.
+            if let song = player.current, library.track(song.id)?.folderID == id,
+                library.index.lyricsByTrack[song.id]?.matchesFiles != false
+            {
+                lyricsRevision += 1
+            }
             let removed = Set(result.removed.map(\.id))
             player.removeFromQueue(removed)
             syncPlaylists { $0.removeSongs(removed) }

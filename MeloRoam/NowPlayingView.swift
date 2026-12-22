@@ -73,7 +73,7 @@ struct NowPlayingView: View {
         .onChange(of: store.pro.isPro) { _, isPro in
             if isPro { previewStyle = nil }
         }
-        .task(id: "\(store.sessionID):\(interface.current?.id ?? "")") {
+        .task(id: "\(store.sessionID):\(interface.current?.id ?? ""):\(store.lyricsRevision)") {
             await lyrics.load(from: store)
         }
         .onReceive(player.$elapsed) { lyrics.update(at: $0) }
@@ -408,10 +408,13 @@ struct NowPlayingView: View {
 
     private func audioSpecBadge(for song: Song) -> String? {
         var parts: [String] = []
-        if let suffix = song.suffix?.trimmingCharacters(in: .whitespacesAndNewlines), !suffix.isEmpty {
+        let meta = store.track(song.id)?.metadata
+        if let codec = meta?.oggCodec {
+            parts.append(codec.displayName)
+        } else if let suffix = song.suffix?.trimmingCharacters(in: .whitespacesAndNewlines), !suffix.isEmpty {
             parts.append(suffix.uppercased())
         }
-        if let meta = store.track(song.id)?.metadata {
+        if let meta {
             var rateParts: [String] = []
             if let sr = meta.sampleRate, sr > 0 {
                 let khz = Double(sr) / 1000.0
@@ -453,13 +456,14 @@ struct NowPlayingView: View {
                         .foregroundStyle(theme.accent)
                 }
             }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Open full synced lyrics")
     }
 
     private func currentLyricLines() -> (primary: String, secondary: String?) {
-        lyrics.current?.preview(at: lyrics.activeLine) ?? (L("Lyrics"), L("Tap to view embedded lyrics"))
+        lyrics.current?.preview(at: lyrics.activeLine) ?? (L("Lyrics"), L("View or import lyrics"))
     }
 
     /// Mirrors the player's mode so this button matches the one on album and playlist pages.

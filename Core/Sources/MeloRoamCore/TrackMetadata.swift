@@ -3,6 +3,7 @@ import Foundation
 /// Retains every textual tag, including repeated values and fields not used by the library UI.
 public struct TrackMetadata: Codable, Sendable {
     public var tags: [String: [String]] = [:]
+    public var oggCodec: OggAudio.Codec?
     public var sampleRate: Int?
     public var channels: Int?
     public var bitsPerSample: Int?

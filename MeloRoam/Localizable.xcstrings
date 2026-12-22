@@ -13753,6 +13753,584 @@
         }
       }
     },
+    "View or import lyrics" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View or import lyrics"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看或导入歌词"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢視或匯入歌詞"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞を表示または読み込む"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사 보기 또는 가져오기"
+          }
+        }
+      }
+    },
+    "Choose a lyrics file up to 512 KB and 5,000 lines." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a lyrics file up to 512 KB and 5,000 lines."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择不超过 512 KB 且不超过 5,000 行的歌词文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請選擇不超過 512 KB 且不超過 5,000 行的歌詞檔案。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "512 KB、5,000 行以内の歌詞ファイルを選択してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "512KB 이하, 5,000줄 이내의 가사 파일을 선택하세요."
+          }
+        }
+      }
+    },
+    "Choose an LRC or TXT file." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an LRC or TXT file."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择 LRC 或 TXT 文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請選擇 LRC 或 TXT 檔案。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LRC または TXT ファイルを選択してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LRC 또는 TXT 파일을 선택하세요."
+          }
+        }
+      }
+    },
+    "Choose a nonempty LRC or TXT file saved as UTF-8 or UTF-16." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a nonempty LRC or TXT file saved as UTF-8 or UTF-16."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择包含歌词的 UTF-8 或 UTF-16 编码的 LRC 或 TXT 文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請選擇包含歌詞的 UTF-8 或 UTF-16 編碼的 LRC 或 TXT 檔案。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞が入った UTF-8 または UTF-16 の LRC・TXT ファイルを選択してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사가 포함된 UTF-8 또는 UTF-16 인코딩의 LRC 또는 TXT 파일을 선택하세요."
+          }
+        }
+      }
+    },
+    "Couldn’t import lyrics" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t import lyrics"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法导入歌词"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法匯入歌詞"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞を読み込めませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사를 가져올 수 없습니다"
+          }
+        }
+      }
+    },
+    "Restore embedded lyrics?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore embedded lyrics?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复内嵌歌词？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回復內嵌歌詞？"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "埋め込み歌詞に戻しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내장 가사로 복원할까요?"
+          }
+        }
+      }
+    },
+    "This clears imported lyrics and timing changes for this song. Original files stay unchanged." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This clears imported lyrics and timing changes for this song. Original files stay unchanged."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将清除此歌曲导入的歌词和时间调整，原文件不会改变。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將清除此歌曲匯入的歌詞與時間調整，原始檔案不會變更。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この曲に読み込んだ歌詞とタイミング調整を消去します。元のファイルは変更されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 곡에 가져온 가사와 시간 조정이 삭제됩니다. 원본 파일은 변경되지 않습니다."
+          }
+        }
+      }
+    },
+    "Imported lyrics" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imported lyrics"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手动导入的歌词"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手動匯入的歌詞"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込んだ歌詞"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가져온 가사"
+          }
+        }
+      }
+    },
+    "Matched LRC" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matched LRC"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动匹配的 LRC"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動配對的 LRC"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動検出した LRC"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자동으로 찾은 LRC"
+          }
+        }
+      }
+    },
+    "Embedded lyrics" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Embedded lyrics"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内嵌歌词"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "內嵌歌詞"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "埋め込み歌詞"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내장 가사"
+          }
+        }
+      }
+    },
+    "Import LRC or TXT…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import LRC or TXT…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入 LRC 或 TXT…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匯入 LRC 或 TXT…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LRC または TXT を読み込む…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LRC 또는 TXT 가져오기…"
+          }
+        }
+      }
+    },
+    "Adjust timing" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjust timing"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "校准歌词时间"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "校準歌詞時間"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞のタイミングを調整"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사 시간 조정"
+          }
+        }
+      }
+    },
+    "Restore embedded lyrics" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore embedded lyrics"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复内嵌歌词"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回復內嵌歌詞"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "埋め込み歌詞に戻す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내장 가사 복원"
+          }
+        }
+      }
+    },
+    "Match LRC in folder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Match LRC in folder"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动匹配同名 LRC"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動配對同名 LRC"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同名の LRC を自動検出"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "같은 이름의 LRC 자동 찾기"
+          }
+        }
+      }
+    },
+    "Manage lyrics" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage lyrics"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理歌词"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理歌詞"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歌詞を管理"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가사 관리"
+          }
+        }
+      }
+    },
+    "Earlier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Earlier"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提前"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提前"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "早める"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞으로"
+          }
+        }
+      }
+    },
+    "Later" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "延后"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "延後"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "遅らせる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "뒤로"
+          }
+        }
+      }
+    },
     "Lyrics size" : {
       "localizations" : {
         "en" : {
@@ -14418,39 +14996,39 @@
         }
       }
     },
-    "MP3 · AAC · M4A · ALAC · FLAC · WAV · AIFF · Ogg Opus" : {
+    "MP3 · AAC · M4A · ALAC · FLAC · WAV · AIFF · Ogg Vorbis / Opus" : {
       "shouldTranslate" : false
     },
-    "MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Opus. Covers & LRC lyrics extracted automatically." : {
+    "MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Vorbis / Opus. Covers & LRC lyrics extracted automatically." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Opus. Covers & LRC lyrics extracted automatically."
+            "value" : "MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Vorbis / Opus. Covers & LRC lyrics extracted automatically."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MP3・AAC・M4A・ALAC・FLAC・WAV・AIFF・Ogg Opus に対応。カバー画像や LRC 歌詞も自動読み込み。"
+            "value" : "MP3・AAC・M4A・ALAC・FLAC・WAV・AIFF・Ogg Vorbis / Opus に対応。カバー画像や LRC 歌詞も自動読み込み。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Opus 지원. 앨범 아트와 LRC 가사를 자동으로 불러옵니다."
+            "value" : "MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Vorbis / Opus 지원. 앨범 아트와 LRC 가사를 자동으로 불러옵니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支持 MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF、Ogg Opus，并自动读取封面与 LRC 歌词。"
+            "value" : "支持 MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF、Ogg Vorbis / Opus，并自动读取封面与 LRC 歌词。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支援 MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF、Ogg Opus，並自動讀取封面與 LRC 歌詞。"
+            "value" : "支援 MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF、Ogg Vorbis / Opus，並自動讀取封面與 LRC 歌詞。"
           }
         }
       }
@@ -15570,37 +16148,37 @@
         }
       }
     },
-    "None of the shared files could be saved. Supported formats: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Opus." : {
+    "None of the shared files could be saved. Supported formats: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Vorbis / Opus." : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "None of the shared files could be saved. Supported formats: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Opus."
+            "value" : "None of the shared files could be saved. Supported formats: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Vorbis / Opus."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "共有されたファイルを保存できませんでした。対応形式: MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF、Ogg Opus。"
+            "value" : "共有されたファイルを保存できませんでした。対応形式: MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF、Ogg Vorbis / Opus。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "공유된 파일을 저장할 수 없습니다. 지원 형식: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Opus."
+            "value" : "공유된 파일을 저장할 수 없습니다. 지원 형식: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Vorbis / Opus."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法保存任何分享的文件。支持格式：MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF、Ogg Opus。"
+            "value" : "无法保存任何分享的文件。支持格式：MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF、Ogg Vorbis / Opus。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法儲存任何分享的檔案。支援格式：MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF、Ogg Opus。"
+            "value" : "無法儲存任何分享的檔案。支援格式：MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF、Ogg Vorbis / Opus。"
           }
         }
       }
@@ -25769,37 +26347,37 @@
         }
       }
     },
-    "Unsupported format. Supported: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Opus." : {
+    "Unsupported format. Supported: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Vorbis / Opus." : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unsupported format. Supported: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Opus."
+            "value" : "Unsupported format. Supported: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Vorbis / Opus."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "非対応の形式です。対応形式: MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF、Ogg Opus。"
+            "value" : "非対応の形式です。対応形式: MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF、Ogg Vorbis / Opus。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지원하지 않는 형식입니다. 지원 형식: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Opus."
+            "value" : "지원하지 않는 형식입니다. 지원 형식: MP3, AAC, M4A, ALAC, FLAC, WAV, AIFF, Ogg Vorbis / Opus."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不支持的格式。支持：MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF、Ogg Opus。"
+            "value" : "不支持的格式。支持：MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF、Ogg Vorbis / Opus。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不支援的格式。支援：MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF、Ogg Opus。"
+            "value" : "不支援的格式。支援：MP3、AAC、M4A、ALAC、FLAC、WAV、AIFF、Ogg Vorbis / Opus。"
           }
         }
       }
