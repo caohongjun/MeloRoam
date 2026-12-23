@@ -783,6 +783,7 @@ struct LibraryEmptyState: View {
     let title: LocalizedStringKey
     let symbol: String
     let message: LocalizedStringKey
+    var importsFolder = false
     var body: some View {
         if store.library == nil {
             ContentUnavailableView(
@@ -794,7 +795,11 @@ struct LibraryEmptyState: View {
             } description: {
                 Text(message)
             } actions: {
-                ImportMusicButton()
+                if importsFolder {
+                    ImportFolderButton()
+                } else {
+                    ImportMusicButton()
+                }
             }
         }
     }
@@ -813,6 +818,26 @@ struct ImportMusicButton: View {
                 }
             } else {
                 Label("Import music", systemImage: "plus")
+            }
+        }
+        .buttonStyle(.glass).controlSize(.large)
+        .disabled(store.libraryBusy)
+    }
+}
+
+struct ImportFolderButton: View {
+    @Environment(AppStore.self) private var store
+    var body: some View {
+        Button {
+            store.requestImportFolder()
+        } label: {
+            if store.importing {
+                HStack(spacing: 8) {
+                    ProgressView()
+                    Text("Importing…")
+                }
+            } else {
+                Label("Import Folder", systemImage: "folder.badge.plus")
             }
         }
         .buttonStyle(.glass).controlSize(.large)

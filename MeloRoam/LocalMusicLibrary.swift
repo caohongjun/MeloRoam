@@ -122,7 +122,8 @@ final class LocalMusicLibrary {
         }
         var index = try JSONDecoder().decode(LocalLibraryIndex.self, from: Data(contentsOf: manifest))
         let compacted = index.compact()
-        return Stored(index: index, compacted: compacted)
+        let migrated = index.migrateLinkedFolderAssociations()
+        return Stored(index: index, compacted: compacted || migrated)
     }
     init(_ stored: Stored) {
         root = LibraryLocations.music
@@ -222,9 +223,13 @@ final class LocalMusicLibrary {
             // A folder unlinked while its bookmark resolved stays closed.
             for result in results where index.folder(result.folder.id) != nil {
                 folderURLs[result.folder.id] = result.url
-                if let renewed = result.renewed { updated.updateFolder(renewed) }
+                if let renewed = result.renewed {
+                    updated.updateFolder(renewed)
+                    updated.renameFolderRoot(
+                        sourceID: LibraryFolder.linkedSourceID(renewed.id), name: renewed.name)
+                }
             }
-            if updated.folders != index.folders { save(updated) }
+            if updated.folders != index.folders || updated.libraryFolders != index.libraryFolders { save(updated) }
             foldersOpened = true
         }
         opening = task
@@ -290,6 +295,9 @@ final class LocalMusicLibrary {
             folder.bookmark = bookmark
             folder.name = url.lastPathComponent
             var updated = index
+            if existing != nil {
+                updated.renameFolderRoot(sourceID: LibraryFolder.linkedSourceID(folder.id), name: folder.name)
+            }
             updated.addFolder(folder)
             save(updated)
             if let previous = folderURLs[folder.id], previous != url { previous.stopAccessingSecurityScopedResource() }
@@ -351,6 +359,10 @@ final class LocalMusicLibrary {
                     missing.removeAll { $0.id == source.id }
                     var updated = index
                     updated.replace(source.moved(to: path))
+                    updated.moveTrackAssociation(
+                        trackID: source.id, sourceID: LibraryFolder.linkedSourceID(id),
+                        to: FolderPlacement(
+                            sourceID: LibraryFolder.linkedSourceID(id), rootName: folder.name, relativePath: path))
                     save(updated, .batched)
                     result.moved += 1
                     continue
@@ -386,7 +398,11 @@ final class LocalMusicLibrary {
                     filename: candidate.path,
                     originalFilename: candidate.file.lastPathComponent,
                     fingerprint: candidate.fingerprint,
-                    folderID: id
+                    folderID: id,
+                    placement: FolderPlacement(
+                        sourceID: LibraryFolder.linkedSourceID(id), rootName: folder.name,
+                        relativePath: candidate.path),
+                    associateExisting: false
                 )
                 switch added {
                 case .added(let songID):
@@ -427,7 +443,8 @@ final class LocalMusicLibrary {
     /// Copies a file into MeloRoam's folder. App-owned temporary copies (from the Files picker or
     /// another app's "Open in") are moved. The picker can retain a failed copy for retry.
     func importFile(
-        _ source: URL, originalFilename overrideFilename: String? = nil, retainOnFailure: Bool = false
+        _ source: URL, originalFilename overrideFilename: String? = nil, retainOnFailure: Bool = false,
+        placement: FolderPlacement? = nil
     ) async throws -> MusicImportResult {
         let access = source.startAccessingSecurityScopedResource()
         defer { if access { source.stopAccessingSecurityScopedResource() } }
@@ -486,7 +503,7 @@ final class LocalMusicLibrary {
             }
         }
         let result = try await addTrack(
-            id: id, file: destination, filename: filename, originalFilename: displayFilename)
+            id: id, file: destination, filename: filename, originalFilename: displayFilename, placement: placement)
         // Return the picker copy to its original temporary path for a session-only retry.
         if case .quotaReached = result, retainOnFailure { return result }
         completed = true
@@ -506,16 +523,20 @@ final class LocalMusicLibrary {
 
     private func addTrack(
         id: String, file: URL, filename: String, originalFilename: String, fingerprint known: FileFingerprint? = nil,
-        folderID: String? = nil
+        folderID: String? = nil, placement: FolderPlacement? = nil, associateExisting: Bool = true
     ) async throws -> MusicImportResult {
         let artworkName = id + ".artwork"
         let fingerprint: FileFingerprint
         if let known { fingerprint = known } else { fingerprint = try await Self.fingerprint(file) }
         try Task.checkCancellation()
-        if let existing = try await verifiedMatch(for: fingerprint) { return .duplicate(of: existing.id) }
+        if let existing = try await verifiedMatch(for: fingerprint) {
+            associateExistingTrack(existing.id, placement, associateExisting)
+            return .duplicate(of: existing.id)
+        }
         try Task.checkCancellation()
         func rejection() -> MusicImportResult? {
             if let existing = track(matching: fingerprint), url(for: existing) != nil {
+                associateExistingTrack(existing.id, placement, associateExisting)
                 return .duplicate(of: existing.id)
             }
             guard
@@ -546,8 +567,18 @@ final class LocalMusicLibrary {
         )
         var updated = index
         updated.append(entry)
+        if let placement { updated.place(trackID: id, in: placement) }
         save(updated, .batched)
         return .added(id)
+    }
+
+    /// Associates an already imported song with a directory when importing a folder over existing music.
+    private func associateExistingTrack(
+        _ trackID: String, _ placement: FolderPlacement?, _ enabled: Bool
+    ) {
+        guard enabled, let placement else { return }
+        var updated = index
+        if updated.place(trackID: trackID, in: placement) { save(updated, .batched) }
     }
 
     /// A stale index entry must not claim a different file after an in-place replacement.

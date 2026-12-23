@@ -7,6 +7,29 @@ struct ImportFileSource {
     var originalFilename: String?
 }
 
+/// A directory in the Folders browser. `unsorted` is virtual and not persisted.
+enum FolderDestination: Hashable, Sendable {
+    case folder(String)
+    case unsorted
+
+    var sourceID: String {
+        switch self {
+        case .folder(let id): id
+        case .unsorted: LibraryFolder.unsortedID
+        }
+    }
+}
+
+private struct FolderImportItem: Sendable {
+    let url: URL
+    let relativePath: String
+}
+
+private struct FolderScanOutcome: Sendable {
+    let items: [FolderImportItem]
+    let warnings: [String]
+}
+
 /// A snapshot of this import, independent of subsequent imports and the library's sort order.
 struct ImportReceipt: Identifiable {
     /// Own a picker copy while awaiting a retry or a quota decision.
@@ -147,12 +170,18 @@ final class AppStore {
             failures += other.failures
         }
     }
+    private struct FolderImportResult {
+        let summary: ImportSummary
+        let emptyMessage: String
+    }
     private enum ImportSelection {
         case files([ImportFileSource], playlistID: String?)
         /// Links a folder, or reconnects the linked folder with the given ID.
         case link(URL, replacing: String?)
         /// Rescans a linked folder. Quiet rescans (at launch) only report through the library.
         case sync(String, quiet: Bool)
+        /// Copies a picked folder's supported audio files into the library and indexes its tree.
+        case folder(URL)
         /// Imports audio files staged by the Share Extension inside the shared App Group container.
         case sharedQueue
     }
@@ -681,6 +710,16 @@ final class AppStore {
         importMode = .files
     }
 
+    func requestImportFolder() {
+        guard !libraryBusy else { return }
+        guard FeatureAccessPolicy.canCommitNewTrack(existingTrackCount: currentTrackCount, status: pro.status) else {
+            pro.presentPaywall(.songLimit) { [weak self] in self?.requestImportFolder() }
+            return
+        }
+        importPlaylistID = nil
+        importMode = .folder
+    }
+
     func requestNewPlaylist(songs: [Song] = [], onCreated: (@MainActor (Playlist) -> Void)? = nil) {
         guard !playlistsLocked else {
             notice = L("Playlist changes are paused. Open Playlists to retry or recover your data.")
@@ -1019,6 +1058,8 @@ final class AppStore {
             updatedSongs = album(id)?.songs
         case .artist(let id):
             updatedSongs = artist(id).map { songs(by: $0) }
+        case .folder(let id):
+            updatedSongs = folderPlaybackSongs(sourceID: id)
         }
         guard let updatedSongs else {
             player.clearSource()
@@ -1079,6 +1120,11 @@ final class AppStore {
 
     func importFiles(_ urls: [URL], playlistID: String? = nil) async {
         pendingImports.append(.files(urls.map { ImportFileSource(url: $0) }, playlistID: playlistID))
+        await processImports()
+    }
+
+    func importFolder(_ url: URL) async {
+        pendingImports.append(.folder(url))
         await processImports()
     }
 
@@ -1175,6 +1221,12 @@ final class AppStore {
                     batch.addedIDs = []
                 }
                 summary.merge(batch)
+            case .folder(let url):
+                let access = url.startAccessingSecurityScopedResource()
+                let result = await importFolderBatch(url, into: library)
+                if access { url.stopAccessingSecurityScopedResource() }
+                emptyMessage = result.emptyMessage
+                summary.merge(result.summary)
             case .sharedQueue:
                 guard let queue = ShareImportQueue.appGroupQueue() else { continue }
                 let items = await Task.detached(priority: .userInitiated) { queue.pendingItems() }.value
@@ -1328,6 +1380,71 @@ final class AppStore {
         library.flush()
         LibraryLocations.removeEmptyInbox()
         return summary
+    }
+
+    /// Imports a picked directory recursively, reusing the normal file import for deduplication,
+    /// metadata and quota handling, then records each resolved song in the logical folder tree.
+    private func importFolderBatch(_ directory: URL, into library: LocalMusicLibrary) async -> FolderImportResult {
+        var summary = ImportSummary()
+        let folderName = directory.lastPathComponent
+        let noFilesMessage = L("No supported audio files were found in “\(folderName)”.")
+        importProgress = L("Scanning \(folderName)…")
+        let sourceID = FolderPlacement.importedSourceID(for: directory)
+        let outcome: FolderScanOutcome
+        do {
+            outcome = try await Task.detached(priority: .userInitiated) {
+                let scan = try MusicFolderScan.scan(directory)
+                var seen = Set<String>()
+                var items: [FolderImportItem] = []
+                for url in scan.files + scan.placeholders {
+                    guard let relative = MusicFolderScan.relativePath(of: url, in: directory), !relative.isEmpty,
+                        seen.insert(relative).inserted
+                    else { continue }
+                    items.append(FolderImportItem(url: url, relativePath: relative))
+                }
+                return FolderScanOutcome(items: items, warnings: scan.warnings)
+            }.value
+        } catch {
+            summary.failures.append("\(folderName): \(error.localizedDescription)")
+            return FolderImportResult(summary: summary, emptyMessage: noFilesMessage)
+        }
+        summary.failures += outcome.warnings
+        guard !outcome.items.isEmpty else {
+            return FolderImportResult(summary: summary, emptyMessage: noFilesMessage)
+        }
+        importProgress = L("Checking existing songs…")
+        do { summary.failures += try await library.ensureMissingFingerprints() } catch {
+            summary.failures.append(L("Couldn’t check existing songs: \(error.localizedDescription)"))
+            return FolderImportResult(summary: summary, emptyMessage: noFilesMessage)
+        }
+        for (index, item) in outcome.items.enumerated() {
+            importProgress = L("Importing \(index + 1) of \(outcome.items.count)…")
+            let placement = FolderPlacement(
+                sourceID: sourceID, rootName: folderName, relativePath: item.relativePath)
+            do {
+                let result = try await library.importFile(
+                    item.url, originalFilename: item.url.lastPathComponent, retainOnFailure: false,
+                    placement: placement)
+                switch result {
+                case .added(let id):
+                    summary.addedIDs.append(id)
+                    summary.resolvedIDs.append(id)
+                case .duplicate(let id):
+                    summary.resolvedIDs.append(id)
+                    summary.duplicates += 1
+                case .quotaReached:
+                    // The rest of a large folder can't be added either; counting them avoids copying
+                    // files into the app only to reject them. Re-importing after unlocking Pro resumes.
+                    summary.quotaSkipped += outcome.items.count - index
+                    library.flush()
+                    return FolderImportResult(summary: summary, emptyMessage: noFilesMessage)
+                }
+            } catch {
+                summary.failures.append("\(item.relativePath): \(error.localizedDescription)")
+            }
+        }
+        library.flush()
+        return FolderImportResult(summary: summary, emptyMessage: noFilesMessage)
     }
 
     /// Imports audio files staged by the Share Extension, preserving original filenames and removing
@@ -1531,6 +1648,105 @@ final class AppStore {
             summary.failures = [error.localizedDescription]
         }
         return summary
+    }
+
+    // MARK: Folder browser
+
+    /// Top-level imported folders, sorted by name. Unsorted is added by the view when needed.
+    var folderRoots: [LibraryFolder] {
+        _ = libraryRevision
+        return library?.index.rootLibraryFolders ?? []
+    }
+
+    var hasUnsortedSongs: Bool {
+        _ = libraryRevision
+        return library?.index.hasUnsortedTracks ?? false
+    }
+
+    var folderRootItemCount: Int {
+        _ = libraryRevision
+        return (library?.index.rootLibraryFolders.count ?? 0) + (library?.index.hasUnsortedTracks == true ? 1 : 0)
+    }
+
+    func folder(_ id: String) -> LibraryFolder? {
+        _ = libraryRevision
+        return library?.index.libraryFolder(id)
+    }
+
+    func childFolders(of destination: FolderDestination) -> [LibraryFolder] {
+        guard case .folder(let id) = destination else { return [] }
+        _ = libraryRevision
+        return library?.index.childLibraryFolders(of: id) ?? []
+    }
+
+    /// Direct songs of the directory, sorted by title.
+    func directSongs(in destination: FolderDestination) -> [Song] {
+        _ = libraryRevision
+        switch destination {
+        case .unsorted:
+            return library?.index.unsortedTracks.map(\.song) ?? []
+        case .folder(let id):
+            return library?.index.directTracks(in: id).map(\.song) ?? []
+        }
+    }
+
+    /// Every unique song in the directory and its subdirectories, in Play All order.
+    func folderSubtreeSongs(_ destination: FolderDestination) -> [Song] {
+        _ = libraryRevision
+        switch destination {
+        case .unsorted:
+            return library?.index.unsortedTracks.map(\.song) ?? []
+        case .folder(let id):
+            return library?.index.orderedTracks(inSubtree: id).map(\.song) ?? []
+        }
+    }
+
+    func folderSongCount(_ destination: FolderDestination) -> Int {
+        _ = libraryRevision
+        switch destination {
+        case .unsorted:
+            return library?.index.unsortedTracks.count ?? 0
+        case .folder(let id):
+            return library?.index.uniqueTrackCount(inSubtree: id) ?? 0
+        }
+    }
+
+    func folderName(_ destination: FolderDestination) -> String {
+        switch destination {
+        case .unsorted:
+            return L("Unsorted")
+        case .folder(let id):
+            return folder(id)?.name ?? L("Folder")
+        }
+    }
+
+    private func folderPlaybackSongs(sourceID: String) -> [Song]? {
+        _ = libraryRevision
+        guard let library else { return nil }
+        if sourceID == LibraryFolder.unsortedID {
+            return library.index.unsortedTracks.map(\.song)
+        }
+        guard library.index.libraryFolder(sourceID) != nil else { return nil }
+        return library.index.orderedTracks(inSubtree: sourceID).map(\.song)
+    }
+
+    func playAll(in destination: FolderDestination) {
+        let songs = folderSubtreeSongs(destination)
+        guard !songs.isEmpty else { return }
+        player.play(songs, at: 0, shuffle: false, source: .folder(destination.sourceID))
+    }
+
+    func shuffleFolder(_ destination: FolderDestination) {
+        let songs = folderSubtreeSongs(destination)
+        guard !songs.isEmpty else { return }
+        player.shuffle(songs, source: .folder(destination.sourceID))
+    }
+
+    func playSong(_ song: Song, in destination: FolderDestination) {
+        let songs = directSongs(in: destination)
+        guard let index = songs.firstIndex(where: { $0.id == song.id }) else { return }
+        player.playRow(songs, at: index, source: .folder(destination.sourceID))
+        player.expanded = true
     }
 
     // MARK: Duplicates

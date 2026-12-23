@@ -157,13 +157,24 @@ public struct LocalLibraryIndex: Codable, Sendable {
     public private(set) var retired: [RetiredTrack]
     /// Kept separate from file metadata so rescans, moves and tag edits preserve local lyrics.
     public private(set) var lyricsByTrack: [String: LyricsPreferences] = [:]
-    public init(tracks: [LocalTrack] = [], folders: [LinkedFolder] = [], retired: [RetiredTrack] = []) {
+    /// Logical directories browsed on the Folders page, independent of where audio files are stored.
+    public internal(set) var libraryFolders: [LibraryFolder] = []
+    /// Direct song placements in `libraryFolders`; a song can appear in more than one directory.
+    public internal(set) var folderMemberships: [FolderMembership] = []
+    public init(
+        tracks: [LocalTrack] = [], folders: [LinkedFolder] = [], retired: [RetiredTrack] = [],
+        libraryFolders: [LibraryFolder] = [], folderMemberships: [FolderMembership] = []
+    ) {
         self.tracks = tracks
         self.folders = folders
         self.retired = retired
+        self.libraryFolders = libraryFolders
+        self.folderMemberships = folderMemberships
     }
 
-    private enum CodingKeys: String, CodingKey { case tracks, folders, retired, lyricsByTrack }
+    private enum CodingKeys: String, CodingKey {
+        case tracks, folders, retired, lyricsByTrack, libraryFolders, folderMemberships
+    }
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         tracks = try container.decode([LocalTrack].self, forKey: .tracks)
@@ -171,6 +182,8 @@ public struct LocalLibraryIndex: Codable, Sendable {
         folders = try container.decodeIfPresent([LinkedFolder].self, forKey: .folders) ?? []
         retired = try container.decodeIfPresent([RetiredTrack].self, forKey: .retired) ?? []
         lyricsByTrack = try container.decodeIfPresent([String: LyricsPreferences].self, forKey: .lyricsByTrack) ?? [:]
+        libraryFolders = try container.decodeIfPresent([LibraryFolder].self, forKey: .libraryFolders) ?? []
+        folderMemberships = try container.decodeIfPresent([FolderMembership].self, forKey: .folderMemberships) ?? []
     }
 
     public mutating func setLyrics(_ preferences: LyricsPreferences, for id: String) {
@@ -201,6 +214,8 @@ public struct LocalLibraryIndex: Codable, Sendable {
         for track in removed { lyricsByTrack.removeValue(forKey: track.id) }
         tracks.removeAll { $0.folderID == id }
         folders.removeAll { $0.id == id }
+        for track in removed { removeFolderMemberships(forTrack: track.id) }
+        removeFolderTree(sourceID: LibraryFolder.linkedSourceID(id))
         let remembered = removed.compactMap { track in
             track.fingerprint.map { RetiredTrack(id: track.id, fingerprint: $0) }
         }
@@ -232,6 +247,7 @@ public struct LocalLibraryIndex: Codable, Sendable {
         guard tracks.contains(where: { $0.id == id }) else { return }
         tracks.removeAll { $0.id == id }
         lyricsByTrack.removeValue(forKey: id)
+        removeFolderMemberships(forTrack: id)
         retrySkipped()
     }
     /// A skipped copy may now be the only one left, so the next scans check them again.

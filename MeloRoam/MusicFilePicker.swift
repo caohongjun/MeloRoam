@@ -3,8 +3,9 @@ import UniformTypeIdentifiers
 import UIKit
 
 enum MusicImportMode: String, Identifiable {
-    /// `files` copies songs into MeloRoam; `link` opens a folder in place, so its songs play from where they are.
-    case files, link
+    /// `files` copies songs into MeloRoam; `link` opens a folder in place, so its songs play from where they are;
+    /// `folder` copies a folder's songs into MeloRoam and indexes its directory tree.
+    case files, link, folder
     var id: Self { self }
 }
 
@@ -19,7 +20,7 @@ struct MusicFilePicker: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
         let picker: UIDocumentPickerViewController
         switch mode {
-        case .link:
+        case .link, .folder:
             // Opened in place (not as a copy) for lasting, recursive access to the folder.
             picker = UIDocumentPickerViewController(forOpeningContentTypes: [.folder])
         case .files:
@@ -73,6 +74,7 @@ private struct MusicImporter: ViewModifier {
                     switch mode {
                     case .files: await store.importPickedFiles(urls, playlistID: playlistID)
                     case .link: if let url = urls.first { await store.linkFolder(url) }
+                    case .folder: if let url = urls.first { await store.importFolder(url) }
                     }
                 }
             } onCancel: {

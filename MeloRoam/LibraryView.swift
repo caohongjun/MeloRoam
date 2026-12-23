@@ -138,6 +138,7 @@ struct LibraryHomeView: View {
         Menu {
             Section {
                 Button("Import Files", systemImage: "doc.on.doc") { store.requestImportFiles() }
+                Button("Import Folder", systemImage: "folder") { store.requestImportFolder() }
                 Button("Link Folder", systemImage: "folder.badge.plus") { store.requestLinkFolder() }
             }
             Section {
@@ -202,6 +203,26 @@ struct LibraryHomeView: View {
                         .padding(.vertical, 14)
                         .padding(.horizontal, Theme.Spacing.gutterXL)
                         .background(Capsule().fill(theme.accent))
+                        .contentShape(.capsule)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(store.libraryBusy)
+
+                    Button {
+                        store.requestImportFolder()
+                    } label: {
+                        HStack(spacing: Theme.Spacing.gutterSM) {
+                            Image(systemName: "folder.badge.plus")
+                                .font(.system(size: 15, weight: .semibold))
+                            Text("Import Folder")
+                        }
+                        .font(Theme.Typography.labelLg)
+                        .foregroundStyle(theme.onSurface)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 13)
+                        .padding(.horizontal, Theme.Spacing.gutterXL)
+                        .background(Capsule().fill(theme.surfaceContainerHigh))
+                        .overlay(Capsule().strokeBorder(theme.outlineVariant, lineWidth: 1))
                         .contentShape(.capsule)
                     }
                     .buttonStyle(.plain)
@@ -551,36 +572,49 @@ struct LibraryHomeView: View {
                 collectionRow(.albums, symbol: "opticaldisc", count: store.albums.count)
                 Divider().overlay(theme.outlineVariant)
                 collectionRow(.artists, symbol: "person.2", count: store.artists.count)
+                Divider().overlay(theme.outlineVariant)
+                foldersCollectionRow
             }
         }
     }
 
     private func collectionRow(_ category: LibraryCategory, symbol: String, count: Int) -> some View {
         NavigationLink(value: category) {
-            HStack(spacing: Theme.Spacing.gutterMD) {
-                Image(systemName: symbol)
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(theme.accent)
-                    .frame(width: 24)
-                Text(category.title)
-                    .font(Theme.Typography.titleMd)
-                    .foregroundStyle(theme.onSurface)
-                Spacer()
-                HStack(spacing: Theme.Spacing.gutterSM) {
-                    Text("\(count)")
-                        .font(Theme.Typography.monoMd)
-                        .foregroundStyle(theme.onSurfaceVariant)
-                        .monospacedDigit()
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(theme.onSurfaceVariant)
-                }
-            }
-            .padding(.horizontal, Theme.Spacing.gutterLG)
-            .padding(.vertical, Theme.Spacing.gutterMD)
-            .contentShape(Rectangle())
+            collectionRowLabel(title: category.title, symbol: symbol, count: count)
         }
         .buttonStyle(.plain)
+    }
+
+    private var foldersCollectionRow: some View {
+        NavigationLink(value: LibraryFoldersRoute()) {
+            collectionRowLabel(title: L("Folders"), symbol: "folder", count: store.folderRootItemCount)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func collectionRowLabel(title: String, symbol: String, count: Int) -> some View {
+        HStack(spacing: Theme.Spacing.gutterMD) {
+            Image(systemName: symbol)
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(theme.accent)
+                .frame(width: 24)
+            Text(title)
+                .font(Theme.Typography.titleMd)
+                .foregroundStyle(theme.onSurface)
+            Spacer()
+            HStack(spacing: Theme.Spacing.gutterSM) {
+                Text("\(count)")
+                    .font(Theme.Typography.monoMd)
+                    .foregroundStyle(theme.onSurfaceVariant)
+                    .monospacedDigit()
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(theme.onSurfaceVariant)
+            }
+        }
+        .padding(.horizontal, Theme.Spacing.gutterLG)
+        .padding(.vertical, Theme.Spacing.gutterMD)
+        .contentShape(Rectangle())
     }
 
     private var foldersSection: some View {

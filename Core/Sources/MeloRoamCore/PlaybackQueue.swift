@@ -7,6 +7,7 @@ public enum PlaybackSource: Codable, Equatable, Hashable, Sendable {
     case allSongs
     case album(String)
     case artist(String)
+    case folder(String)
 }
 
 public struct PlaybackQueue: Sendable {
