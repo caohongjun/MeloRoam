@@ -90,41 +90,17 @@ struct SettingsView: View {
 
     private var proCard: some View {
         VStack(spacing: Theme.Spacing.gutterSM) {
-            Button {
-                store.pro.presentPaywall(.manualUpgrade)
-            } label: {
-                HStack(spacing: Theme.Spacing.gutterSM) {
-                    VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
-                        ProWordmark()
-                        Text(store.pro.isPro ? L("Lifetime") : L("Unlimited library · Player styles · Advanced EQ"))
-                            .font(Theme.Typography.labelMd)
-                            .foregroundStyle(theme.onSurfaceVariant)
-                        Label(
-                            store.pro.isPro ? L("Pro is active") : L("Explore Pro"),
-                            systemImage: store.pro.isPro ? "checkmark.seal.fill" : "chevron.right")
-                            .font(Theme.Typography.labelMd)
-                            .foregroundStyle(theme.accent)
-                            .padding(.horizontal, 10).padding(.vertical, 6)
-                            .background(theme.accent.opacity(0.13), in: Capsule())
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    VinylArtworkView(
-                        coverArt: store.player.current?.coverArt ?? store.songs.first?.coverArt,
-                        isPlaying: false, isExpanded: false, diameter: 118)
-                        .frame(width: 82).offset(x: 14).accessibilityHidden(true)
-                }
-                .padding(.leading, Theme.Spacing.gutterXL)
-                .padding(.vertical, Theme.Spacing.gutterSM)
-                .background(LinearGradient(
-                    colors: [theme.surfaceContainer, theme.accent.mix(with: theme.surfaceContainer, by: 0.78)],
-                    startPoint: .leading, endPoint: .bottomTrailing))
-                .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.xl))
-            }
-            .buttonStyle(.plain)
-            .disabled(store.pro.isPro)
             if store.pro.isPro {
+                proCardContent
+                    .accessibilityElement(children: .combine)
                 restorePurchasesButton
             } else {
+                Button {
+                    store.pro.presentPaywall(.manualUpgrade)
+                } label: {
+                    proCardContent
+                }
+                .buttonStyle(.plain)
                 Button("Restore Purchases") {
                     store.pro.presentPaywall(.manualUpgrade, restoreOnOpen: true)
                 }
@@ -133,6 +109,42 @@ struct SettingsView: View {
                 .frame(minHeight: 40)
             }
         }
+    }
+
+    private var proCardContent: some View {
+        let isPro = store.pro.isPro
+        let shape = RoundedRectangle(cornerRadius: Theme.Radius.xl)
+        return HStack(spacing: Theme.Spacing.gutterSM) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
+                ProWordmark()
+                Text(isPro ? L("Lifetime") : L("Unlimited library · Player styles · Advanced EQ"))
+                    .font(Theme.Typography.labelMd)
+                    .foregroundStyle(theme.onSurfaceVariant)
+                Label(
+                    isPro ? L("Pro is active") : L("Explore Pro"),
+                    systemImage: isPro ? "checkmark.seal.fill" : "chevron.right"
+                )
+                .font(Theme.Typography.labelMd.weight(.semibold))
+                .foregroundStyle(theme.accent.mix(with: theme.onSurface, by: 0.22))
+                .padding(.horizontal, 10).padding(.vertical, 6)
+                .background(theme.accent.opacity(0.12), in: Capsule())
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            VinylArtworkView(
+                coverArt: store.player.current?.coverArt ?? store.songs.first?.coverArt,
+                isPlaying: false, isExpanded: false, diameter: 118
+            )
+            .frame(width: 82).offset(x: 14)
+        }
+        .padding(.leading, Theme.Spacing.gutterXL)
+        .padding(.vertical, Theme.Spacing.gutterSM)
+        .background(
+            LinearGradient(
+                colors: [theme.surfaceContainer, theme.accent.mix(with: theme.surfaceContainer, by: 0.74)],
+                startPoint: UnitPoint(x: 0.32, y: 0.5), endPoint: .trailing)
+        )
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(theme.outlineVariant.opacity(0.65), lineWidth: 1))
     }
 
     private var restorePurchasesButton: some View {
