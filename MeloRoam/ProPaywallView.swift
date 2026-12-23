@@ -15,6 +15,63 @@ struct ProWordmark: View {
     }
 }
 
+/// Unified crown entry for the top-right of first-level pages.
+struct ProEntryBadge: View {
+    @Environment(\.appTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var sweeping = false
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "crown.fill")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(
+                    LinearGradient(
+                        colors: [theme.accent, theme.accent.mix(with: .white, by: 0.35)],
+                        startPoint: .top, endPoint: .bottom))
+                .overlay {
+                    if !reduceMotion {
+                        Rectangle()
+                            .fill(
+                                LinearGradient(
+                                    stops: [
+                                        .init(color: .clear, location: 0),
+                                        .init(color: .white.opacity(0.9), location: 0.5),
+                                        .init(color: .clear, location: 1),
+                                    ],
+                                    startPoint: .leading, endPoint: .trailing))
+                            .frame(width: 12)
+                            .rotationEffect(.degrees(20))
+                            .offset(x: sweeping ? 22 : -22)
+                            .mask {
+                                Image(systemName: "crown.fill")
+                                    .font(.system(size: 16, weight: .semibold))
+                            }
+                    }
+                }
+                .frame(width: 44, height: 44)
+                .background(Capsule().fill(theme.accent.opacity(0.10)))
+                .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Explore Pro")
+        .task {
+            guard !reduceMotion else { return }
+            while !Task.isCancelled {
+                var reset = Transaction()
+                reset.disablesAnimations = true
+                withTransaction(reset) { sweeping = false }
+                withAnimation(.linear(duration: 0.8)) { sweeping = true }
+                try? await Task.sleep(for: .seconds(0.8))
+                guard !Task.isCancelled else { break }
+                withTransaction(reset) { sweeping = false }
+                try? await Task.sleep(for: .seconds(4.2))
+            }
+        }
+    }
+}
+
 private struct ProArtwork: View {
     @Environment(\.appTheme) private var theme
     let coverArt: String?
@@ -332,13 +389,8 @@ struct ProPaywallView: View {
             } else {
                 if pro.status == .unknown {
                     primary(L("Retry Verification")) { perform(.price) }
-                } else if let price = pro.displayPrice {
-                    primary(L("One-time purchase · \(price)")) { perform(.buy) }
                 } else {
-                    if pro.productLoadFailed {
-                        Text("Unable to load App Store price.").foregroundStyle(Theme.error)
-                    }
-                    primary(pro.productLoadFailed ? L("Retry") : L("View App Store Price")) { perform(.price) }
+                    primary(L("One-time purchase · \(ProEntitlementStore.fixedDisplayPrice)")) { perform(.buy) }
                 }
                 if compact && context.onFreeImport != nil && freeCount > 0 {
                     Button(L("Import up to \(countedSongs(freeCount)) for free")) {

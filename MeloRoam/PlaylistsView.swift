@@ -131,6 +131,9 @@ struct PlaylistsView: View {
                 .foregroundStyle(theme.onSurface)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
+            if !store.pro.isPro {
+                ProEntryBadge { store.pro.presentPaywall(.manualUpgrade) }
+            }
             if store.library != nil { PlaylistsMenu() }
         }
     }

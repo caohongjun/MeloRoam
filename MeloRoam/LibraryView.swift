@@ -118,6 +118,9 @@ struct LibraryHomeView: View {
                 .foregroundStyle(theme.onSurface)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
+            if !store.pro.isPro {
+                ProEntryBadge { store.pro.presentPaywall(.manualUpgrade) }
+            }
             if !store.songs.isEmpty {
                 CarbonIconButton(
                     systemName: "arrow.triangle.2.circlepath",
