@@ -1,19 +1,23 @@
 import Foundation
 
-/// Decides whether a natural track completion is eligible to trigger the system App Store review prompt.
+/// Decides when a qualifying user action may trigger the system App Store review prompt.
 public struct ReviewPromptPolicy: Sendable {
     public static let defaultMinimumInterval: TimeInterval = 30 * 24 * 60 * 60
     public static let defaultNearEndSeekThreshold: Double = 5
+    public static let defaultPendingLifetime: TimeInterval = 24 * 60 * 60
 
     public let minimumInterval: TimeInterval
     public let nearEndSeekThreshold: Double
+    public let pendingLifetime: TimeInterval
 
     public init(
         minimumInterval: TimeInterval = Self.defaultMinimumInterval,
-        nearEndSeekThreshold: Double = Self.defaultNearEndSeekThreshold
+        nearEndSeekThreshold: Double = Self.defaultNearEndSeekThreshold,
+        pendingLifetime: TimeInterval = Self.defaultPendingLifetime
     ) {
         self.minimumInterval = minimumInterval
         self.nearEndSeekThreshold = nearEndSeekThreshold
+        self.pendingLifetime = pendingLifetime
     }
 
     /// Returns `true` when the app is in the foreground, no modal is presented, and either no
@@ -25,8 +29,27 @@ public struct ReviewPromptPolicy: Sendable {
         hasPresentedModal: Bool
     ) -> Bool {
         guard isForeground, !hasPresentedModal else { return false }
+        return isCooldownClear(lastRequestedAt: lastRequestedAt, now: now)
+    }
+
+    /// Returns `true` when no previous request exists or the shared cooldown has elapsed.
+    public func isCooldownClear(lastRequestedAt: Date?, now: Date = Date()) -> Bool {
         guard let lastRequestedAt else { return true }
         return now.timeIntervalSince(lastRequestedAt) >= minimumInterval
+    }
+
+    /// Returns `true` when a deferred trigger waited too long for a suitable foreground gap.
+    public func isPendingExpired(triggeredAt: Date, now: Date = Date()) -> Bool {
+        now.timeIntervalSince(triggeredAt) >= pendingLifetime
+    }
+
+    /// The natural-completion fallback may be used once per marketing version.
+    public func shouldUseNaturalCompletionFallback(
+        lastTriggeredVersion: String?,
+        currentVersion: String
+    ) -> Bool {
+        guard !currentVersion.isEmpty else { return false }
+        return lastTriggeredVersion != currentVersion
     }
 
     /// Returns `true` when a seek target lands close enough to the end of the track that the

@@ -111,13 +111,20 @@ final class AppStore {
     }
 
     var notice: String? {
-        didSet { noticeImport = nil }
+        didSet {
+            noticeImport = nil
+            reviewPromptBlockingStateDidChange()
+        }
     }
     private(set) var noticeImport: ImportReceipt?
-    var presentedImport: ImportReceipt?
+    var presentedImport: ImportReceipt? {
+        didSet { reviewPromptBlockingStateDidChange() }
+    }
     var noticeUpgradeReason: ProUpgradeReason?
     private(set) var noticeBatchID: UUID?
-    var networkAccessPrompt: NetworkAccessPrompt?
+    var networkAccessPrompt: NetworkAccessPrompt? {
+        didSet { reviewPromptBlockingStateDidChange() }
+    }
     private var allowsLinkedFolderAccess = UserDefaults.standard.bool(forKey: "allowsLinkedFolderAccess") {
         didSet {
             UserDefaults.standard.set(allowsLinkedFolderAccess, forKey: "allowsLinkedFolderAccess")
@@ -127,7 +134,9 @@ final class AppStore {
     /// The playlist an import was started from, so the new songs land there without asking.
     var importPlaylistID: String?
     var backgroundQuotaWarning: String?
-    var importMode: MusicImportMode?
+    var importMode: MusicImportMode? {
+        didSet { reviewPromptBlockingStateDidChange() }
+    }
     private(set) var importing = false
     private(set) var refreshingMetadata = false
     private(set) var refreshingLibrary = false
@@ -204,7 +213,9 @@ final class AppStore {
     var hasPlaylistBackup: Bool { playlistLibrary.hasBackup }
     let legacyFavorites = LibraryLocations.legacyFavorites
     private(set) var playlists: [Playlist] = []
-    var newPlaylistRequest: NewPlaylistRequest?
+    var newPlaylistRequest: NewPlaylistRequest? {
+        didSet { reviewPromptBlockingStateDidChange() }
+    }
     private(set) var playCounts =
         (try? Data(contentsOf: LibraryLocations.counts))
         .flatMap { try? JSONDecoder().decode(PlayCounts.self, from: $0) } ?? PlayCounts()
@@ -217,7 +228,13 @@ final class AppStore {
     /// A page the player asked to open. The current tab pushes it once the player has closed.
     var pageRequest: LibraryPage?
     /// A song waiting for the user to confirm "Remove from MeloRoam".
-    var songRemovalRequest: Song?
+    var songRemovalRequest: Song? {
+        didSet { reviewPromptBlockingStateDidChange() }
+    }
+    /// True while one of the pushed import flow pages (URL, Wi-Fi, Apple Music, cloud) is open.
+    private(set) var importPageVisible = false {
+        didSet { reviewPromptBlockingStateDidChange() }
+    }
     /// Bumped whenever `refreshLibrary` reads the index, for views that read it directly.
     private(set) var libraryRevision = 0
     /// The library grouped and sorted for its pages, with songs and albums by ID so pages and
@@ -231,6 +248,7 @@ final class AppStore {
     let appearance = ArtworkAppearance()
     let pro = ProEntitlementStore()
     private let reviewPrompt = ReviewPromptCoordinator()
+    @ObservationIgnored private var reviewPromptEvaluationTask: Task<Void, Never>?
     /// Set by full-bleed detail pages (such as Equalizer) that hide the bottom navigation bar.
     var hidesBottomControls = false
 
@@ -257,7 +275,10 @@ final class AppStore {
             || newPlaylistRequest != nil
             || songRemovalRequest != nil
             || importMode != nil
+            || presentedImport != nil
     }
+
+    private var isReviewPromptBlocked: Bool { hasActiveModal || importPageVisible }
 
     var selectedPlayerStyle =
         PlayerStyleOption(rawValue: UserDefaults.standard.string(forKey: "playerStyle") ?? "") ?? .classic
@@ -321,7 +342,8 @@ final class AppStore {
         }
         self.player.onTrackCompletedNaturally = { [weak self] _ in
             guard let self else { return }
-            self.reviewPrompt.handleNaturalTrackCompletion(hasAppModal: self.hasActiveModal)
+            self.reviewPrompt.noteNaturalTrackCompletion()
+            self.scheduleReviewPromptEvaluation()
         }
         self.player.onLinkedFolderAccessRequired = { [weak self] retry in
             self?.withLinkedFolderAccess(retry)
@@ -339,6 +361,53 @@ final class AppStore {
         guard let shared = UserDefaults(suiteName: ShareImportConstants.appGroupID) else { return }
         shared.set(selectedColorTheme.rawValue, forKey: ShareImportConstants.SharedDefaultsKey.colorTheme)
         shared.set(appLanguage.rawValue, forKey: ShareImportConstants.SharedDefaultsKey.appLanguage)
+    }
+
+    // MARK: Review Prompt
+
+    /// Records a qualifying user action and waits for the next clean foreground gap if a modal,
+    /// import flow page or background transition currently blocks presentation.
+    private func noteReviewPromptTrigger(_ source: ReviewPromptCoordinator.TriggerSource) {
+        reviewPrompt.noteTrigger(source)
+        scheduleReviewPromptEvaluation()
+    }
+
+    private func reviewPromptBlockingStateDidChange() {
+        scheduleReviewPromptEvaluation()
+    }
+
+    func setImportPageVisible(_ visible: Bool) {
+        guard importPageVisible != visible else { return }
+        importPageVisible = visible
+    }
+
+    func reviewPromptAppBecameActive() {
+        scheduleReviewPromptEvaluation()
+    }
+
+    func reviewPromptAppEnteredBackground() {
+        reviewPromptEvaluationTask?.cancel()
+        reviewPromptEvaluationTask = nil
+        reviewPrompt.discardPending()
+    }
+
+    /// Called when a sheet, alert or other blocking presentation has been dismissed.
+    func reviewPromptInteractionEnded() {
+        scheduleReviewPromptEvaluation()
+    }
+
+    private func scheduleReviewPromptEvaluation(after delay: Duration = .milliseconds(300)) {
+        guard reviewPrompt.hasPendingTrigger else { return }
+        reviewPromptEvaluationTask?.cancel()
+        reviewPromptEvaluationTask = Task { [weak self] in
+            try? await Task.sleep(for: delay)
+            guard !Task.isCancelled, let self else { return }
+            if self.reviewPrompt.evaluate(hasAppModal: self.isReviewPromptBlocked, now: Date()) {
+                self.reviewPromptEvaluationTask = nil
+                // Presentation controllers can linger during a dismissal animation; check again.
+                self.scheduleReviewPromptEvaluation(after: .milliseconds(500))
+            }
+        }
     }
 
     // MARK: Library
@@ -442,6 +511,7 @@ final class AppStore {
     }
     @ObservationIgnored private var catalogBuildTask: Task<Void, Never>?
     private var pendingImportCount = 0
+    @ObservationIgnored private var downloadedImportAddedCount = 0
 
     func refreshLibrary(refreshPlayerMetadata: Bool = false, artworkChanged: Bool = false) {
         guard let library else { return }
@@ -928,6 +998,7 @@ final class AppStore {
         let created = changePlaylists { $0.create(name: name, songIDs: songs.map(\.id)) }
         if let created, !created.songIDs.isEmpty {
             showPlaylistFeedback(L("Added to “\(created.name)”: \(created.songIDs.count)."))
+            noteReviewPromptTrigger(.playlistAdd)
         }
         return created
     }
@@ -1001,6 +1072,7 @@ final class AppStore {
         }
         if changePlaylists({ $0.add(newIDs, to: current.id) }) != nil {
             showPlaylistFeedback(L("Added to “\(current.name)”: \(newIDs.count)."))
+            noteReviewPromptTrigger(.playlistAdd)
         }
     }
 
@@ -1154,6 +1226,7 @@ final class AppStore {
         var summary = ImportSummary()
         var requested = false
         var backgroundChanged = false
+        var playlistSongsAdded = false
         var playlistNotes: [String] = []
         var emptyMessage = L("No songs were selected.")
         while !pendingImports.isEmpty {
@@ -1179,6 +1252,7 @@ final class AppStore {
                     if !newIDs.isEmpty {
                         let saved: Void? = changePlaylists { $0.add(newIDs, to: playlistID) }
                         if saved != nil {
+                            playlistSongsAdded = true
                             playlistNotes.append(L("Added to “\(playlist.name)”: \(newIDs.count)."))
                         } else if let notice {
                             playlistNotes.append(notice)
@@ -1251,6 +1325,11 @@ final class AppStore {
         libraryDidChange()
         guard requested else { return }
         showImportSummary(summary, emptyMessage: emptyMessage, playlistNotes: playlistNotes)
+        if summary.added > 0 {
+            noteReviewPromptTrigger(.importBatch)
+        } else if playlistSongsAdded {
+            noteReviewPromptTrigger(.playlistAdd)
+        }
     }
     private func showImportSummary(
         _ summary: ImportSummary, emptyMessage: String, playlistNotes: [String] = []
@@ -1528,6 +1607,7 @@ final class AppStore {
         try Task.checkCancellation()
         let result = try await library.importFile(url, originalFilename: originalFilename)
         if case .added = result {
+            downloadedImportAddedCount += 1
             pendingImportCount += 1
             if canImportNewTrack { backgroundQuotaWarning = nil }
             if pendingImportCount >= 32 { flushPendingImports() }
@@ -1545,6 +1625,9 @@ final class AppStore {
     func finishImportBatch() async {
         flushPendingImports()
         while let task = catalogBuildTask { await task.value }
+        guard downloadedImportAddedCount > 0 else { return }
+        downloadedImportAddedCount = 0
+        noteReviewPromptTrigger(.importBatch)
     }
 
     // MARK: Linked folders

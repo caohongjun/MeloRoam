@@ -95,12 +95,15 @@ struct RootView: View {
                 switch phase {
                 // Pick up shared files staged by the Share Extension and files added to linked folders.
                 case .active:
+                    store.reviewPromptAppBecameActive()
                     Task {
                         await store.importPendingSharedFiles()
                         await store.rescanLinkedFolders()
                     }
                 // A long import may be suspended with the app; keep what it has added so far.
-                case .background: store.saveLibrary()
+                case .background:
+                    store.reviewPromptAppEnteredBackground()
+                    store.saveLibrary()
                 default: break
                 }
             }
@@ -181,14 +184,17 @@ struct RootView: View {
                 Text(store.notice ?? "")
             }
             .networkAccessAlert($store.networkAccessPrompt)
-            .sheet(item: $store.presentedImport) { receipt in
+            .sheet(item: $store.presentedImport, onDismiss: { store.reviewPromptInteractionEnded() }) { receipt in
                 ImportedSongsView(receipt: receipt)
             }
             .sheet(
                 item: Binding(
                     get: { !interface.expanded ? store.pro.paywallContext : nil },
                     set: { if $0 == nil { store.pro.dismissPaywall() } }),
-                onDismiss: { store.pro.paywallDidDismiss() }
+                onDismiss: {
+                    store.pro.paywallDidDismiss()
+                    store.reviewPromptInteractionEnded()
+                }
             ) { context in
                 ProPaywallView(context: context)
                     .environment(store)
@@ -277,7 +283,10 @@ struct RootView: View {
                 AlbumNavigationStack(isActive: selection == .library && !interface.expanded, isLibraryTab: true) {
                     LibraryHomeView()
                 }
-                .onPreferenceChange(ImportPageVisible.self) { showingImport = $0 }
+                .onPreferenceChange(ImportPageVisible.self) { visible in
+                    showingImport = visible
+                    store.setImportPageVisible(visible)
+                }
                 .id(store.appLanguage)
             }
             tabLayer(.playlist) {

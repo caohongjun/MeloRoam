@@ -97,4 +97,36 @@ final class ReviewPromptPolicyTests: XCTestCase {
         XCTAssertFalse(policy.isSeekNearEnd(target: 10, duration: 0))
         XCTAssertFalse(policy.isSeekNearEnd(target: .nan, duration: 180))
     }
+
+    func testCooldownClearWithoutPreviousRequest() {
+        XCTAssertTrue(policy.isCooldownClear(lastRequestedAt: nil))
+    }
+
+    func testCooldownClearAfterThirtyDays() {
+        let last = Date(timeIntervalSince1970: 1_700_000_000)
+        let almostThirtyDays = last.addingTimeInterval(30 * 24 * 60 * 60 - 1)
+        let thirtyDays = last.addingTimeInterval(30 * 24 * 60 * 60)
+        XCTAssertFalse(policy.isCooldownClear(lastRequestedAt: last, now: almostThirtyDays))
+        XCTAssertTrue(policy.isCooldownClear(lastRequestedAt: last, now: thirtyDays))
+    }
+
+    func testPendingExpiryAfterTwentyFourHours() {
+        let triggeredAt = Date(timeIntervalSince1970: 1_700_000_000)
+        let almostExpired = triggeredAt.addingTimeInterval(24 * 60 * 60 - 1)
+        let expired = triggeredAt.addingTimeInterval(24 * 60 * 60)
+        XCTAssertFalse(policy.isPendingExpired(triggeredAt: triggeredAt, now: almostExpired))
+        XCTAssertTrue(policy.isPendingExpired(triggeredAt: triggeredAt, now: expired))
+        XCTAssertFalse(policy.isPendingExpired(triggeredAt: triggeredAt, now: triggeredAt.addingTimeInterval(-60)))
+    }
+
+    func testNaturalCompletionFallbackOncePerMarketingVersion() {
+        XCTAssertTrue(
+            policy.shouldUseNaturalCompletionFallback(lastTriggeredVersion: nil, currentVersion: "2.0.0"))
+        XCTAssertFalse(
+            policy.shouldUseNaturalCompletionFallback(lastTriggeredVersion: "2.0.0", currentVersion: "2.0.0"))
+        XCTAssertTrue(
+            policy.shouldUseNaturalCompletionFallback(lastTriggeredVersion: "2.0.0", currentVersion: "2.0.1"))
+        XCTAssertFalse(
+            policy.shouldUseNaturalCompletionFallback(lastTriggeredVersion: "2.0.0", currentVersion: ""))
+    }
 }

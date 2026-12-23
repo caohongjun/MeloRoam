@@ -74,11 +74,16 @@
 - 性能与体验优化 窗口切换时保留播放进度、队列和歌词位置
 
 
-## V1.4.0（开发中）
+## V2.0.0（开发中）
 - 新增磁带播放器样式（Cassette） 支持播放动画及多设备适配，免费预览，Pro 解锁。
-- 新增两款 Pro 主题色 玫瑰木（Oxblood umber & rose pink）与黄金时刻（Espresso charcoal & champagne gold），覆盖主 App 与分享扩展。
-- 支持按文件夹层级浏览和播放 支持按文件夹层级浏览音乐、多级目录、整目录播放、随机播放及批量加入歌单
-- 性能优化与Bug修复 持续优化音乐库、歌词、播放性能及多设备适配稳定性。
+- 新增两款 Pro 主题色 玫瑰木（Oxblood umber & rose pink）与黄金时刻（Espresso charcoal & champagne gold），覆盖主 App 与分享扩展。 done
+- 支持按文件夹层级浏览和播放 支持按文件夹层级浏览音乐、多级目录、整目录播放、随机播放及批量加入歌单 done
+- 性能优化与Bug修复 持续优化音乐库、歌词、播放性能及多设备适配稳定性。 WB-done
 - CarPlay支持 支持音乐库、歌单及文件夹浏览、车载播放控制，与手机端共享播放状态。
-- Library 和 PlayList增加Pro入口 在Library、Playlists一级导航页面增加统一 Pro Icon，复用现有付费页面。 
+- Library 和 PlayList增加Pro入口 在Library、Playlists一级导航页面增加统一 Pro Icon，复用现有付费页面。  done
 - ASO优化，更多体现 免费，无广告，无订阅，支持全面
+- 引导评价时机和规则调整  done
+    - 成功导入至少1首歌曲至音乐库。
+    - 创建歌单并成功添加至少1首歌曲。
+    - 自然播放完第一首歌曲，作为兜底条件。
+    - 间隔时间为30天   
