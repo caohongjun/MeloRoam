@@ -61,6 +61,9 @@ struct AppTheme {
     // Native switch thumbs stay light, so their tracks need a darker accent.
     var switchTint: Color { accent.mix(with: .black, by: 0.45) }
 
+    // The play button uses the inverse surface in both appearance modes.
+    var transportAccent: Color { accent.mix(with: background, by: 0.24) }
+
     /// The library pages' theme according to the selected color theme.
     func library(for option: AppColorThemeOption) -> AppTheme {
         switch option {
@@ -216,7 +219,7 @@ struct AppTheme {
         }
     }
 
-    /// Player colors follow the selected theme. The player view forces dark mode, so its dark tokens show.
+    /// The player resolves adaptive colors against its current presentation style.
     func player(for option: AppColorThemeOption) -> AppTheme {
         library(for: option)
     }
@@ -306,7 +309,7 @@ enum AppearanceMode: String, CaseIterable, Identifiable {
 
     /// Applied to the app's window directly: `preferredColorScheme(nil)` doesn't reliably return to
     /// the system setting after a fixed scheme, and sheets follow their window. The player's window
-    /// sits a level above and stays dark.
+    /// inherits this override when it is presented.
     @MainActor func apply() {
         for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
             for window in scene.windows where window.windowLevel == .normal {

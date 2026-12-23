@@ -121,7 +121,6 @@ struct LyricsView: View {
         .padding(.horizontal, Theme.Spacing.pageMargin)
         .padding(.vertical, embedded ? 0 : Theme.Spacing.gutterXL)
         .background(theme.background.ignoresSafeArea())
-        .preferredColorScheme(.dark)
         .id(model.revision)
         .onChange(of: model.revision) { _, _ in
             adjusting = false
@@ -473,7 +472,7 @@ struct LyricsView: View {
                 Button {
                     player.toggle()
                 } label: {
-                    let playAccent = store.appearance.theme.library(for: store.effectiveColorTheme).accent
+                    let playAccent = theme.transportAccent
                     ZStack {
                         Circle()
                             .fill(theme.inverseSurface)

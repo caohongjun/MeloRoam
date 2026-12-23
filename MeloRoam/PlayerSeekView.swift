@@ -2,8 +2,8 @@ import SwiftUI
 import MeloRoamCore
 
 struct PlayerSeekView: View {
+    @Binding var previewTime: Double?
     @Environment(\.appTheme) private var theme
-    @Environment(AppStore.self) private var store
     @EnvironmentObject private var player: PlayerStore
     @State private var scrub: Double = 0
     @State private var scrubbing = false
@@ -28,8 +28,8 @@ struct PlayerSeekView: View {
                 enabled: total > 0,
                 isScrubbing: isScrubbing,
                 bars: Self.barHeights,
-                activeColor: store.appearance.theme.library(for: store.effectiveColorTheme).accent,
-                inactiveColor: theme.surfaceContainerHighest,
+                activeColor: theme.accent,
+                inactiveColor: theme.onSurface.opacity(0.19),
                 onScrubChanged: { fraction in
                     guard player.playbackID == playbackID, total > 0 else { return }
                     if !scrubbing {
@@ -37,12 +37,14 @@ struct PlayerSeekView: View {
                         scrubbing = true
                     }
                     scrub = fraction * total
+                    previewTime = scrub
                 },
                 onScrubEnded: { fraction in
                     guard player.playbackID == playbackID, total > 0 else { return }
                     let target = fraction * total
                     scrub = target
                     scrubbing = false
+                    previewTime = nil
                     scrubPlaybackID = nil
                     player.seek(target)
                 }
@@ -69,10 +71,12 @@ struct PlayerSeekView: View {
             .foregroundStyle(theme.onSurfaceVariant)
         }
         .onChange(of: player.playbackID) { _, _ in
+            previewTime = nil
             scrubbing = false
             scrub = 0
             scrubPlaybackID = nil
         }
+        .onDisappear { previewTime = nil }
     }
 }
 

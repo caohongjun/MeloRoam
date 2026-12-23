@@ -41,7 +41,7 @@ struct SettingsView: View {
                 .environment(store)
                 .environment(\.appTheme, theme)
                 .environment(\.locale, store.appLanguage.locale)
-                .presentationDetents([.medium])
+                .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showingLanguagePicker) {
@@ -96,7 +96,7 @@ struct SettingsView: View {
                 HStack(spacing: Theme.Spacing.gutterSM) {
                     VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
                         ProWordmark()
-                        Text(store.pro.isPro ? L("Lifetime") : L("Unlimited library · Vinyl · Advanced EQ"))
+                        Text(store.pro.isPro ? L("Lifetime") : L("Unlimited library · Player styles · Advanced EQ"))
                             .font(Theme.Typography.labelMd)
                             .foregroundStyle(theme.onSurfaceVariant)
                         Label(

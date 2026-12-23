@@ -149,7 +149,7 @@ struct PlayerQueueView: View {
                             }
                             .padding(.horizontal, 8)
                             .background(
-                                isCurrent ? theme.accentSoft : Color.clear, in: RoundedRectangle(cornerRadius: 12)
+                                isCurrent ? theme.accent.opacity(0.13) : Color.clear, in: RoundedRectangle(cornerRadius: 12)
                             )
                             .accessibilityAddTraits(isCurrent ? .isSelected : [])
                             Divider().overlay(theme.border)

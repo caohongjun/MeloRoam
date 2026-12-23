@@ -191,6 +191,7 @@ struct ProPaywallView: View {
             guard !opened else { return }
             opened = true
             sampleTheme = context.previewTheme ?? store.effectiveColorTheme
+            if context.reason == .playerStyle { preview = .playerStyle }
             if context.restoreOnOpen { perform(.restore) }
         }
     }
@@ -228,7 +229,7 @@ struct ProPaywallView: View {
                 .multilineTextAlignment(.center)
             VStack(spacing: 0) {
                 benefit(.songLimit, "infinity", "Unlimited library", "Unlimited songs, playlists & folders")
-                benefit(.playerStyle, "opticaldisc", "Vinyl & color themes", "Preview the vinyl player and exclusive colors.")
+                benefit(.playerStyle, "opticaldisc", "Player styles & themes", "Preview Vinyl, Cassette and exclusive colors.")
                 benefit(.audioEffects, "waveform", "Advanced EQ & Audio Effects", "Presets, bass boost, reverb and preamp")
                 benefit(.duplicateReview, "square.on.square", "Advanced duplicate management", "Compare copies and choose which to keep.")
             }
@@ -265,9 +266,16 @@ struct ProPaywallView: View {
         if reason == .playerStyle {
             let colors = store.appearance.theme.library(for: sampleTheme)
             VStack(spacing: Theme.Spacing.gutterXS) {
-                VinylArtworkView(coverArt: cover, isPlaying: true, isExpanded: true, diameter: 116)
+                HStack(spacing: 16) {
+                    VinylArtworkView(coverArt: cover, isPlaying: true, isExpanded: true, diameter: 96)
+                    CassetteArtworkView(coverArt: cover, caption: store.player.current?.album ?? "MeloRoam",
+                                        isPlaying: true)
+                        .frame(maxWidth: 160)
+                        .environment(\.appTheme, colors)
+                }
+                .padding(.horizontal, 12)
                 Text(sampleTheme.displayName).font(Theme.Typography.titleMd).foregroundStyle(colors.accent)
-                HStack {
+                HStack(spacing: 2) {
                     ForEach(AppColorThemeOption.allCases) { option in
                         Button { sampleTheme = option } label: {
                             Circle().fill(store.appearance.theme.library(for: option).accent)
@@ -307,7 +315,7 @@ struct ProPaywallView: View {
             comparisonRow("Playlists", String(FeatureAccessPolicy.maxFreePlaylists), L("Unlimited"))
             comparisonRow("Music Folders", String(FeatureAccessPolicy.maxFreeLinkedFolders), L("Unlimited"))
             comparisonRow("Offline playback", "✓", "✓")
-            comparisonRow("Player Style", PlayerStyleOption.classic.displayName, L("Classic & Vinyl"))
+            comparisonRow("Player Style", PlayerStyleOption.classic.displayName, L("Classic, Vinyl & Cassette"))
             comparisonRow("Color Theme", AppColorThemeOption.systemDefault.displayName, L("All themes"))
             comparisonRow("Equalizer", L("Basic"), L("Advanced"))
             comparisonRow("Duplicates", L("Detection"), L("Management"))
@@ -493,11 +501,11 @@ struct ProPaywallView: View {
             return L("Your free library is full (100 songs).")
         case .playlistLimit: return L("Free libraries can include up to 3 custom playlists.")
         case .folderLimit: return L("Free libraries can link 1 music folder.")
-        case .playerStyle: return L("Vinyl player style is included in MeloRoam Pro.")
+        case .playerStyle: return L("MeloRoam Pro includes the Vinyl and Cassette player styles.")
         case .theme: return L("Exclusive color themes are included in MeloRoam Pro.")
         case .duplicateReview: return L("Compare copies and choose which to keep.")
         case .audioEffects: return L("Advanced equalizer, presets, reverb, preamp & bass boost are included in MeloRoam Pro.")
-        case .manualUpgrade: return L("Unlimited library · Vinyl · Advanced EQ")
+        case .manualUpgrade: return L("Unlimited library · Player styles · Advanced EQ")
         }
     }
 

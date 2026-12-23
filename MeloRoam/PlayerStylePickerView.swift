@@ -8,7 +8,7 @@ struct PlayerStylePickerView: View {
 
     /// Optional cover artwork for live style thumbnails (from Now Playing or current song).
     var coverArt: String?
-    /// Optional binding used when opened from Now Playing so Free users can preview Vinyl temporarily.
+    /// A preview belongs to this presentation of Now Playing, never to user defaults.
     var previewStyle: Binding<PlayerStyleOption?>? = nil
 
     @State private var focusedStyle: PlayerStyleOption = .classic
@@ -26,7 +26,7 @@ struct PlayerStylePickerView: View {
                         .foregroundStyle(theme.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
 
-                    HStack(spacing: 14) {
+                    HStack(spacing: 8) {
                         ForEach(PlayerStyleOption.allCases) { option in
                             styleCard(option)
                         }
@@ -34,7 +34,8 @@ struct PlayerStylePickerView: View {
 
                     actionFooter
                 }
-                .padding(20)
+                .frame(maxWidth: 500)
+                .padding(16)
             }
             .scrollIndicators(.never)
             .navigationTitle("Player Style")
@@ -62,38 +63,40 @@ struct PlayerStylePickerView: View {
                 previewStyle?.wrappedValue = nil
                 store.selectPlayerStyle(option)
             } else if let previewStyle {
-                // Allow Free users to preview Vinyl live on the player without persisting it.
                 previewStyle.wrappedValue = option
+                dismiss()
             }
         } label: {
-            VStack(spacing: Theme.Spacing.gutterMD) {
-                styleThumbnail(option)
+            VStack(spacing: Theme.Spacing.gutterSM) {
+                Color.clear
                     .aspectRatio(1, contentMode: .fit)
-                    .frame(maxWidth: .infinity)
+                    .overlay { styleThumbnail(option) }
 
                 VStack(spacing: 4) {
-                    HStack(spacing: 6) {
-                        Text(option.displayName)
-                            .font(Theme.Typography.titleMd)
-                            .foregroundStyle(theme.onSurface)
+                    Text(option.displayName)
+                        .font(Theme.Typography.titleMd)
+                        .foregroundStyle(theme.onSurface)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                    HStack(spacing: 3) {
                         if isLocked {
                             Text("PRO")
-                                .font(.caption2.weight(.bold))
-                                .padding(.horizontal, 6)
+                                .font(.system(size: 10, weight: .bold))
+                                .padding(.horizontal, 4)
                                 .padding(.vertical, 2)
                                 .background(theme.accent.opacity(0.22), in: Capsule())
                                 .foregroundStyle(theme.accent)
                         }
+                        Text(statusText(option: option, isApplied: isApplied, isLocked: isLocked))
+                            .font(Theme.Typography.labelMd)
+                            .foregroundStyle(isApplied ? theme.accent : theme.onSurfaceVariant)
                     }
-                    Text(statusText(option: option, isApplied: isApplied, isLocked: isLocked))
-                        .font(Theme.Typography.labelMd)
-                        .foregroundStyle(isApplied ? theme.accent : theme.onSurfaceVariant)
+                    .lineLimit(1).minimumScaleFactor(0.75)
                 }
             }
-            .padding(Theme.Spacing.gutterMD)
+            .padding(.horizontal, 6).padding(.vertical, 12)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(
-                isFocused ? theme.surfaceContainerHigh : theme.surfaceContainerLow,
+                isFocused ? theme.surfaceContainerHigh : theme.surfaceContainer,
                 in: RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
             )
             .overlay {
@@ -113,9 +116,13 @@ struct PlayerStylePickerView: View {
         case .vinyl:
             GeometryReader { proxy in
                 let side = min(proxy.size.width, proxy.size.height)
-                VinylArtworkView(coverArt: coverArt, isPlaying: false, isExpanded: false, diameter: side)
+                VinylArtworkView(coverArt: coverArt, isPlaying: false, isExpanded: false, diameter: max(side, 80))
+                    .scaleEffect(min(1, side / 80))
                     .frame(width: proxy.size.width, height: proxy.size.height)
             }
+        case .cassette:
+            CassetteArtworkView(coverArt: coverArt, caption: store.player.current?.album ?? "MeloRoam",
+                                isPlaying: focusedStyle == .cassette)
         }
     }
 
@@ -125,10 +132,7 @@ struct PlayerStylePickerView: View {
             VStack(spacing: 10) {
                 Button {
                     dismiss()
-                    store.pro.presentPaywall(.playerStyle) {
-                        store.selectedPlayerStyle = focusedStyle
-                        previewStyle?.wrappedValue = nil
-                    }
+                    store.selectPlayerStyle(focusedStyle)
                 } label: {
                     Text("Apply \(focusedStyle.displayName) · Unlock Pro")
                         .font(Theme.Typography.labelLg)
@@ -171,8 +175,7 @@ struct PlayerStylePickerView: View {
     private func statusText(option: PlayerStyleOption, isApplied: Bool, isLocked: Bool) -> String {
         if isApplied { return L("Active") }
         if isLocked {
-            return previewStyle?.wrappedValue == option
-                ? L("Previewing") : L("Tap to preview")
+            return focusedStyle == option ? L("Previewing") : L("Preview")
         }
         return L("Free")
     }
@@ -183,6 +186,7 @@ extension PlayerStyleOption {
         switch self {
         case .classic: L("Classic")
         case .vinyl: L("Vinyl")
+        case .cassette: L("Cassette")
         }
     }
 }

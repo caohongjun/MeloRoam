@@ -76,7 +76,7 @@ final class PlayerPresenterController: UIViewController {
             let overlay = UIWindow(windowScene: scene)
             overlay.frame = window.frame
             overlay.windowLevel = UIWindow.Level(rawValue: window.windowLevel.rawValue + 1)
-            overlay.overrideUserInterfaceStyle = .dark
+            overlay.overrideUserInterfaceStyle = window.overrideUserInterfaceStyle
             overlay.backgroundColor = .clear
             overlay.isOpaque = false
             overlay.rootViewController = controller
@@ -127,7 +127,7 @@ private final class PlayerSurfaceController: UIViewController, UIGestureRecogniz
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+    override var childForStatusBarStyle: UIViewController? { host }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -309,7 +309,7 @@ struct HostedPlayerView: View {
             }
             .environment(store).environmentObject(store.player).environmentObject(appearance)
             .environmentObject(store.player.interface)
-            .environment(\.appTheme, playerTheme).environment(\.colorScheme, .dark)
+            .environment(\.appTheme, playerTheme)
             .environment(\.locale, store.appLanguage.locale)
             // The player and its sheets show no scroll bars, like the rest of the app.
             .scrollIndicators(.never)

@@ -171,36 +171,70 @@
         }
       }
     },
-    "Classic & Vinyl" : {
+    "Cassette" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Classic & Vinyl"
+            "value" : "Cassette"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "经典与黑胶"
+            "value" : "磁带"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "經典與黑膠"
+            "value" : "卡帶"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "クラシックとレコード"
+            "value" : "カセット"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "클래식과 바이닐"
+            "value" : "카세트"
+          }
+        }
+      }
+    },
+    "Classic, Vinyl & Cassette" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Classic, Vinyl & Cassette"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "经典、黑胶与磁带"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "經典、黑膠與卡帶"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クラシック・レコード・カセット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "클래식, 바이닐, 카세트"
           }
         }
       }
@@ -885,36 +919,36 @@
         }
       }
     },
-    "Preview the vinyl player and exclusive colors." : {
+    "Preview Vinyl, Cassette and exclusive colors." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preview the vinyl player and exclusive colors."
+            "value" : "Preview Vinyl, Cassette and exclusive colors."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "预览黑胶唱片与专属配色"
+            "value" : "预览黑胶、磁带和专属配色"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "預覽黑膠唱片與專屬配色"
+            "value" : "預覽黑膠、卡帶和專屬配色"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レコードと限定カラーをプレビュー"
+            "value" : "レコード、カセット、限定カラーをプレビュー"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "바이닐과 전용 색상 미리보기"
+            "value" : "바이닐, 카세트 및 전용 색상 미리보기"
           }
         }
       }
@@ -1055,70 +1089,70 @@
         }
       }
     },
-    "Unlimited library · Vinyl · Advanced EQ" : {
+    "Unlimited library · Player styles · Advanced EQ" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unlimited library · Vinyl · Advanced EQ"
+            "value" : "Unlimited library · Player styles · Advanced EQ"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无限音乐库 · 黑胶 · 高级音效"
+            "value" : "无限音乐库 · 播放器样式 · 高级音效"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無限音樂資料庫 · 黑膠 · 進階音效"
+            "value" : "無限音樂庫 · 播放器樣式 · 進階音效"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無制限のライブラリ・レコード・高度な EQ"
+            "value" : "無制限のライブラリ・プレーヤースタイル・高度なEQ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "무제한 보관함 · 바이닐 · 고급 EQ"
+            "value" : "무제한 보관함 · 플레이어 스타일 · 고급 EQ"
           }
         }
       }
     },
-    "Vinyl & color themes" : {
+    "Player styles & themes" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vinyl & color themes"
+            "value" : "Player styles & themes"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "黑胶播放器与专属主题"
+            "value" : "播放器样式与主题"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "黑膠播放器與專屬主題"
+            "value" : "播放器樣式與主題"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "レコードプレーヤーとテーマ"
+            "value" : "プレーヤースタイルとテーマ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "바이닐 플레이어와 테마"
+            "value" : "플레이어 스타일 및 테마"
           }
         }
       }
@@ -18773,6 +18807,40 @@
         }
       }
     },
+    "Previewing Cassette · Unlock Pro" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previewing Cassette · Unlock Pro"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "磁带预览中 · 解锁 Pro"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卡帶預覽中 · 解鎖 Pro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カセットをプレビュー中 · Pro を解除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카세트 미리보기 · Pro 잠금 해제"
+          }
+        }
+      }
+    },
     "Previewing Vinyl · Unlock Pro" : {
       "localizations" : {
         "en" : {
@@ -27062,37 +27130,36 @@
         }
       }
     },
-    "Vinyl player style is included in MeloRoam Pro." : {
-      "extractionState" : "stale",
+    "MeloRoam Pro includes the Vinyl and Cassette player styles." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vinyl player style is included in MeloRoam Pro."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "レコードスタイルのプレーヤーは MeloRoam Pro に含まれています。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "바이닐 플레이어 스타일은 MeloRoam Pro에 포함되어 있습니다."
+            "value" : "MeloRoam Pro includes the Vinyl and Cassette player styles."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "黑胶播放器样式包含在 MeloRoam Pro 中。"
+            "value" : "解锁 MeloRoam Pro 即可使用黑胶和磁带播放器样式。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "黑膠播放器樣式包含在 MeloRoam Pro 中。"
+            "value" : "解鎖 MeloRoam Pro 即可使用黑膠和卡帶播放器樣式。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MeloRoam Pro ではレコードとカセットのプレーヤースタイルを利用できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MeloRoam Pro에서 바이닐과 카세트 플레이어 스타일을 사용할 수 있습니다."
           }
         }
       }

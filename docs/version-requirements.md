@@ -75,7 +75,7 @@
 
 
 ## V2.0.0（开发中）
-- 新增磁带播放器样式（Cassette） 支持播放动画及多设备适配，免费预览，Pro 解锁。
+- 新增磁带播放器样式（Cassette） 支持播放动画及多设备适配，免费预览，Pro 解锁。适配深浅色及六套主题。 done
 - 新增两款 Pro 主题色 玫瑰木（Oxblood umber & rose pink）与黄金时刻（Espresso charcoal & champagne gold），覆盖主 App 与分享扩展。 done
 - 支持按文件夹层级浏览和播放 支持按文件夹层级浏览音乐、多级目录、整目录播放、随机播放及批量加入歌单 done
 - 性能优化与Bug修复 持续优化音乐库、歌词、播放性能及多设备适配稳定性。 WB-done

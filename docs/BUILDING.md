@@ -55,6 +55,8 @@ To compare FLAC extraction against an independent metadata oracle, run the core 
 
 ## Playback and playlists
 
+Check Cassette with and without cover art, including a long album title. In Now Playing, select Cassette in Player Style, pause, seek in both directions, resume, skip tracks, and toggle Reduce Motion. Verify that closing the free preview restores Classic and that applying Cassette after unlocking Pro survives a relaunch. Repeat in light and dark appearances, across color themes, phone landscape, iPad split view, and Duo tabletop mode.
+
 For a signed iPhone build, use the same signing team for the app, share extension and `MeloRoamWidget`. The widget bundle ID is `app.hojun.meloroam.Widget`. All three targets use the `group.app.hojun.meloroam` App Group. The app writes the current title, artist and a thumbnail to this group. The widget opens `meloroam://player` and requests a timeline refresh on track changes. Check both widget sizes with an empty queue, then with two different covers. WidgetKit controls refresh timing.
 
 1. Seek into a song, pause and relaunch. Verify that the queue, repeat or shuffle mode and position return silently. Resume and check the player and lock screen. Repeat with a missing file.

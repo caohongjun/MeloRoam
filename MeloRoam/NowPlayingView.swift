@@ -23,6 +23,10 @@ struct NowPlayingView: View {
     @State private var presentedSheet: PlayerSheet?
     @State private var artistError: String?
     @State private var previewStyle: PlayerStyleOption?
+    @State private var cassetteSeek: Double?
+
+    private var isPreviewing: Bool { previewStyle != nil && !store.pro.isPro }
+    private var artworkRatio: CGFloat { activeStyle == .cassette ? CassetteArtworkView.ratio : 1 }
 
     private var activeStyle: PlayerStyleOption {
         previewStyle ?? store.effectivePlayerStyle
@@ -66,6 +70,8 @@ struct NowPlayingView: View {
             .onChange(of: geometry.size.height) { _, height in motion.resize(height: height) }
         }
         .contentShape(Rectangle())
+        .preferredColorScheme(activeStyle == .cassette ? nil : .dark)
+        .onChange(of: activeStyle) { _, _ in cassetteSeek = nil }
         .onChange(of: reduceMotion) { _, _ in motion.interrupt() }
         .onChange(of: presentedSheet) { _, sheet in
             if sheet != nil { motion.interrupt() }
@@ -107,7 +113,7 @@ struct NowPlayingView: View {
             .environmentObject(interface)
             .environment(\.appTheme, theme)
             .environment(\.locale, store.appLanguage.locale)
-            .presentationDetents(sheet == .stylePicker ? [.medium] : [.large])
+            .presentationDetents(sheet == .stylePicker ? [.medium, .large] : [.large])
             .presentationDragIndicator(.visible)
         }
         .alert(
@@ -121,17 +127,16 @@ struct NowPlayingView: View {
     }
 
     private func landscape(_ song: Song, height: CGFloat, columns: PlaybackColumns) -> some View {
-        let preview = previewStyle == .vinyl && !store.pro.isPro
-        let art = max(0, min(columns.leading - 16, height - (preview ? 114 : 72), 380))
+        let art = max(0, min(columns.leading - 16, (height - (isPreviewing ? 114 : 72)) * artworkRatio, 380))
         let showLyrics = height >= 324 && interface.error == nil
         return HStack(spacing: columns.gap) {
             VStack(spacing: 8) {
                 topBar(song)
                 if art >= 80 {
                     artworkStage(song: song, availableWidth: art)
-                        .frame(width: art, height: art)
+                        .frame(width: art, height: art / artworkRatio)
                 }
-                if preview { previewBanner }
+                if isPreviewing { previewBanner }
             }
             .padding(.horizontal, 8)
             .frame(width: columns.leading)
@@ -160,14 +165,15 @@ struct NowPlayingView: View {
     private func tabletop(_ song: Song, width: CGFloat, layout: TabletopLayout) -> some View {
         let sideBySide = width >= 550
         let column = sideBySide ? (width - 12) / 2 : width
-        let art = max(0, min(column - 32, layout.upper - (sideBySide ? 80 : 154), 320))
+        let art = max(0, min(column - 32, (layout.upper - (sideBySide ? 80 : 154)) * artworkRatio,
+                             activeStyle == .cassette ? 420 : 320))
         return VStack(spacing: layout.gap) {
             HStack(spacing: 12) {
                 VStack(spacing: 8) {
                     topBar(song)
                     if art > 0 {
                         artworkStage(song: song, availableWidth: art)
-                            .frame(width: art, height: art)
+                            .frame(width: art, height: art / artworkRatio)
                     }
                     if !sideBySide { lyricPreviewCard }
                 }
@@ -187,7 +193,7 @@ struct NowPlayingView: View {
                     VStack(spacing: 12) {
                         playerCard(wide: false, compact: column < 366)
                         trackMetaRow(song)
-                        if previewStyle == .vinyl && !store.pro.isPro { previewBanner }
+                        if isPreviewing { previewBanner }
                         playbackError
                     }
                     .padding(12)
@@ -215,15 +221,15 @@ struct NowPlayingView: View {
             topBar(song).zIndex(1)
             // Let the actual control and text heights determine the remaining artwork space.
             GeometryReader { stage in
-                let size = min(420, stage.size.width, stage.size.height)
+                let size = min(420, stage.size.width, stage.size.height * artworkRatio)
                 if size >= 80 {
                     artworkStage(song: song, availableWidth: size)
-                        .frame(width: size, height: size)
+                        .frame(width: size, height: size / artworkRatio)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
             .frame(maxHeight: wide ? 480 : 420)
-            if previewStyle == .vinyl && !store.pro.isPro { previewBanner }
+            if isPreviewing { previewBanner }
             trackMetaRow(song)
             if !wide { lyricPreviewCard }
             playerCard(wide: wide, compact: width < 366)
@@ -303,7 +309,10 @@ struct NowPlayingView: View {
                 Button("Track Info & Tags", systemImage: "info.circle") {
                     presentedSheet = .trackInfo
                 }
-                Button("Player Style (\(activeStyle.displayName))", systemImage: "opticaldisc") {
+                Button(
+                    "Player Style (\(activeStyle.displayName))",
+                    systemImage: activeStyle == .cassette ? "cassette" : "opticaldisc"
+                ) {
                     presentedSheet = .stylePicker
                 }
                 if let album = store.album(song.albumId) ?? Album(song: song) {
@@ -350,25 +359,34 @@ struct NowPlayingView: View {
             )
             .frame(maxWidth: availableWidth)
             .aspectRatio(1, contentMode: .fit)
+        case .cassette:
+            CassetteArtworkView(
+                coverArt: song.coverArt, caption: song.album ?? song.title,
+                player: player, scrubbingTo: cassetteSeek,
+                isPlaying: interface.isPlaying && !interface.buffering && interface.expanded
+            )
+            .frame(width: availableWidth)
         }
     }
 
     private var previewBanner: some View {
         Button {
-            store.pro.presentPaywall(.playerStyle) {
-                store.selectedPlayerStyle = .vinyl
-                previewStyle = nil
-            }
+            guard let previewStyle else { return }
+            store.selectPlayerStyle(previewStyle)
         } label: {
             HStack(spacing: 6) {
-                Image(systemName: "sparkles")
-                Text("Previewing Vinyl · Unlock Pro")
+                Image(systemName: "lock.fill")
+                Text(activeStyle == .cassette
+                    ? L("Previewing Cassette · Unlock Pro") : L("Previewing Vinyl · Unlock Pro"))
+                    .lineLimit(1).minimumScaleFactor(0.75)
             }
             .font(Theme.Typography.labelMd)
-            .foregroundStyle(theme.inverseOnSurface)
+            .foregroundStyle(theme.accent)
             .padding(.horizontal, Theme.Spacing.gutterMD)
             .padding(.vertical, 6)
-            .background(Capsule().fill(theme.accent))
+            .background(Capsule().fill(theme.accent.opacity(0.13)))
+            .frame(minHeight: 40)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
@@ -385,7 +403,7 @@ struct NowPlayingView: View {
                         .padding(.vertical, 3)
                         .background(
                             RoundedRectangle(cornerRadius: Theme.Radius.sm, style: .continuous)
-                                .fill(theme.accentSoft)
+                                .fill(theme.accent.opacity(0.13))
                         )
                 }
                 Text(song.title)
@@ -519,12 +537,11 @@ struct NowPlayingView: View {
                         Button {
                             player.toggle()
                         } label: {
-                            let playAccent = store.appearance.theme.library(for: store.effectiveColorTheme).accent
+                            let playAccent = theme.transportAccent
                             ZStack {
                                 Circle()
                                     .fill(theme.inverseSurface)
                                     .frame(width: compact ? 52 : 64, height: compact ? 52 : 64)
-                                // Use the active color theme's accent so the glyph stays crisp on the white circle.
                                 if interface.buffering {
                                     ProgressView().tint(playAccent)
                                 } else if interface.isPlaying {
@@ -557,7 +574,7 @@ struct NowPlayingView: View {
                 }
                 .buttonStyle(.plain)
 
-                PlayerSeekView()
+                PlayerSeekView(previewTime: activeStyle == .cassette ? $cassetteSeek : .constant(nil))
             }
         }
     }

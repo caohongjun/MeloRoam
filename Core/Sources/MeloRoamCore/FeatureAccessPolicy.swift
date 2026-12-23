@@ -3,6 +3,7 @@ import Foundation
 public enum PlayerStyleOption: String, CaseIterable, Identifiable, Codable, Sendable {
     case classic
     case vinyl
+    case cassette
 
     public var id: String { rawValue }
     public var requiresPro: Bool { self != .classic }
