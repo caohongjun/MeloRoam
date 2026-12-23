@@ -155,6 +155,60 @@ struct ShareTheme {
                 success: success,
                 warning: warning,
                 error: error)
+        case .rosewood:
+            return ShareTheme(
+                background: adaptive(
+                    dark: UIColor(red: 0x17 / 255.0, green: 0x0F / 255.0, blue: 0x12 / 255.0, alpha: 1),
+                    light: UIColor(red: 0.984, green: 0.949, blue: 0.957, alpha: 1)),
+                surface: adaptive(
+                    dark: UIColor(red: 0x22 / 255.0, green: 0x17 / 255.0, blue: 0x1C / 255.0, alpha: 1),
+                    light: .white),
+                elevated: adaptive(
+                    dark: UIColor(red: 0x2E / 255.0, green: 0x1F / 255.0, blue: 0x26 / 255.0, alpha: 1),
+                    light: UIColor(red: 0.953, green: 0.882, blue: 0.902, alpha: 1)),
+                accent: adaptive(
+                    dark: UIColor(red: 0xF2 / 255.0, green: 0x70 / 255.0, blue: 0x8A / 255.0, alpha: 1),
+                    light: UIColor(red: 0.745, green: 0.180, blue: 0.322, alpha: 1)),
+                accentForeground: adaptive(
+                    dark: UIColor(red: 0x17 / 255.0, green: 0x0F / 255.0, blue: 0x12 / 255.0, alpha: 1),
+                    light: .white),
+                onSurface: onSurface,
+                secondary: adaptive(
+                    dark: UIColor(red: 0xB9 / 255.0, green: 0x9B / 255.0, blue: 0xA6 / 255.0, alpha: 1),
+                    light: UIColor(red: 0.431, green: 0.310, blue: 0.353, alpha: 1)),
+                border: adaptive(
+                    dark: UIColor(red: 0x3A / 255.0, green: 0x26 / 255.0, blue: 0x30 / 255.0, alpha: 1),
+                    light: UIColor(red: 0.906, green: 0.804, blue: 0.839, alpha: 1)),
+                success: success,
+                warning: warning,
+                error: error)
+        case .goldenHour:
+            return ShareTheme(
+                background: adaptive(
+                    dark: UIColor(red: 0x14 / 255.0, green: 0x11 / 255.0, blue: 0x0D / 255.0, alpha: 1),
+                    light: UIColor(red: 0.984, green: 0.969, blue: 0.933, alpha: 1)),
+                surface: adaptive(
+                    dark: UIColor(red: 0x1F / 255.0, green: 0x1A / 255.0, blue: 0x13 / 255.0, alpha: 1),
+                    light: .white),
+                elevated: adaptive(
+                    dark: UIColor(red: 0x2B / 255.0, green: 0x24 / 255.0, blue: 0x19 / 255.0, alpha: 1),
+                    light: UIColor(red: 0.949, green: 0.914, blue: 0.843, alpha: 1)),
+                accent: adaptive(
+                    dark: UIColor(red: 0xF0 / 255.0, green: 0xBE / 255.0, blue: 0x62 / 255.0, alpha: 1),
+                    light: UIColor(red: 0.604, green: 0.416, blue: 0.071, alpha: 1)),
+                accentForeground: adaptive(
+                    dark: UIColor(red: 0x14 / 255.0, green: 0x11 / 255.0, blue: 0x0D / 255.0, alpha: 1),
+                    light: .white),
+                onSurface: onSurface,
+                secondary: adaptive(
+                    dark: UIColor(red: 0xB3 / 255.0, green: 0xA4 / 255.0, blue: 0x8B / 255.0, alpha: 1),
+                    light: UIColor(red: 0.431, green: 0.384, blue: 0.314, alpha: 1)),
+                border: adaptive(
+                    dark: UIColor(red: 0x3A / 255.0, green: 0x31 / 255.0, blue: 0x22 / 255.0, alpha: 1),
+                    light: UIColor(red: 0.894, green: 0.847, blue: 0.753, alpha: 1)),
+                success: success,
+                warning: warning,
+                error: error)
         }
     }
 }

@@ -217,6 +217,7 @@ struct MusicSearchView: View {
 
     @ViewBuilder
     private var resultContent: some View {
+        let playlistNames = playlistNamesBySong
         if (filter == .all || filter == .songs) && !results.songs.isEmpty {
             VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
                 if filter == .all {
@@ -228,7 +229,8 @@ struct MusicSearchView: View {
                     ForEach(results.songs.enumerated(), id: \.element.id) { index, song in
                         VStack(spacing: 0) {
                             if index > 0 { Divider().overlay(theme.outlineVariant) }
-                            searchTrackRow(song: song, index: index)
+                            searchTrackRow(
+                                song: song, index: index, playlistNames: playlistNames[song.id] ?? [])
                         }
                     }
                 }
@@ -311,7 +313,18 @@ struct MusicSearchView: View {
         }
     }
 
-    private func searchTrackRow(song: Song, index: Int) -> some View {
+    /// User playlists containing each song, newest playlist first, matching the Playlists tab order.
+    private var playlistNamesBySong: [String: [String]] {
+        var names: [String: [String]] = [:]
+        for playlist in store.playlists.reversed() {
+            for songID in playlist.songIDs {
+                names[songID, default: []].append(playlist.name)
+            }
+        }
+        return names
+    }
+
+    private func searchTrackRow(song: Song, index: Int, playlistNames: [String]) -> some View {
         let isPlaying = interface.current?.id == song.id
         var metaParts = [song.artistName]
         if let suffix = song.suffix, !suffix.isEmpty { metaParts.append(suffix.uppercased()) }
@@ -335,6 +348,17 @@ struct MusicSearchView: View {
                             .monospacedDigit()
                             .foregroundStyle(isPlaying ? theme.accent : theme.onSurfaceVariant)
                             .lineLimit(1)
+                        if !playlistNames.isEmpty {
+                            HStack(spacing: 4) {
+                                Image(systemName: "music.note.list")
+                                    .font(.system(size: 10, weight: .medium))
+                                Text(playlistTagText(playlistNames))
+                                    .lineLimit(1)
+                            }
+                            .foregroundStyle(theme.onSurfaceVariant.opacity(0.78))
+                            .padding(.top, 2)
+                            .accessibilityElement(children: .combine)
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -347,5 +371,11 @@ struct MusicSearchView: View {
         .padding(.horizontal, Theme.Spacing.gutterLG)
         .padding(.vertical, Theme.Spacing.gutterMD)
         .background(isPlaying ? theme.surfaceContainerHigh : Color.clear)
+    }
+
+    private func playlistTagText(_ names: [String]) -> String {
+        let shown = names.prefix(2).joined(separator: " · ")
+        let remaining = names.count - 2
+        return remaining > 0 ? "\(shown) +\(remaining)" : shown
     }
 }

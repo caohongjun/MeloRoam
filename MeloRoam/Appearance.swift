@@ -163,6 +163,56 @@ struct AppTheme {
                 playerPrimary: Self.color(hue: 0.42, saturation: 0.42, brightness: 0.34),
                 playerSecondary: Self.color(hue: 0.44, saturation: 0.46, brightness: 0.16),
                 usesSolidPageBackground: true)
+
+        case .rosewood:
+            // Rosewood — Oxblood umber & rose pink
+            AppTheme(
+                background: Self.adaptive(
+                    dark: UIColor(red: 0x17 / 255.0, green: 0x0F / 255.0, blue: 0x12 / 255.0, alpha: 1),  // #170F12
+                    light: UIColor(red: 0.984, green: 0.949, blue: 0.957, alpha: 1)),  // #FBF2F4
+                surface: Self.adaptive(
+                    dark: UIColor(red: 0x22 / 255.0, green: 0x17 / 255.0, blue: 0x1C / 255.0, alpha: 1),  // #22171C
+                    light: .white),
+                elevated: Self.adaptive(
+                    dark: UIColor(red: 0x2E / 255.0, green: 0x1F / 255.0, blue: 0x26 / 255.0, alpha: 1),  // #2E1F26
+                    light: UIColor(red: 0.953, green: 0.882, blue: 0.902, alpha: 1)),  // #F3E1E6
+                accent: Self.adaptive(
+                    dark: UIColor(red: 0xF2 / 255.0, green: 0x70 / 255.0, blue: 0x8A / 255.0, alpha: 1),  // #F2708A
+                    light: UIColor(red: 0.745, green: 0.180, blue: 0.322, alpha: 1)),  // #BE2E52
+                secondary: Self.adaptive(
+                    dark: UIColor(red: 0xB9 / 255.0, green: 0x9B / 255.0, blue: 0xA6 / 255.0, alpha: 1),  // #B99BA6
+                    light: UIColor(red: 0.431, green: 0.310, blue: 0.353, alpha: 1)),  // #6E4F5A
+                border: Self.adaptive(
+                    dark: UIColor(red: 0x3A / 255.0, green: 0x26 / 255.0, blue: 0x30 / 255.0, alpha: 1),  // #3A2630
+                    light: UIColor(red: 0.906, green: 0.804, blue: 0.839, alpha: 1)),  // #E7CDD6
+                playerPrimary: Self.color(hue: 0.96, saturation: 0.60, brightness: 0.34),
+                playerSecondary: Self.color(hue: 0.96, saturation: 0.55, brightness: 0.16),
+                usesSolidPageBackground: true)
+
+        case .goldenHour:
+            // Golden Hour — Espresso charcoal & champagne gold
+            AppTheme(
+                background: Self.adaptive(
+                    dark: UIColor(red: 0x14 / 255.0, green: 0x11 / 255.0, blue: 0x0D / 255.0, alpha: 1),  // #14110D
+                    light: UIColor(red: 0.984, green: 0.969, blue: 0.933, alpha: 1)),  // #FBF7EE
+                surface: Self.adaptive(
+                    dark: UIColor(red: 0x1F / 255.0, green: 0x1A / 255.0, blue: 0x13 / 255.0, alpha: 1),  // #1F1A13
+                    light: .white),
+                elevated: Self.adaptive(
+                    dark: UIColor(red: 0x2B / 255.0, green: 0x24 / 255.0, blue: 0x19 / 255.0, alpha: 1),  // #2B2419
+                    light: UIColor(red: 0.949, green: 0.914, blue: 0.843, alpha: 1)),  // #F2E9D7
+                accent: Self.adaptive(
+                    dark: UIColor(red: 0xF0 / 255.0, green: 0xBE / 255.0, blue: 0x62 / 255.0, alpha: 1),  // #F0BE62
+                    light: UIColor(red: 0.604, green: 0.416, blue: 0.071, alpha: 1)),  // #9A6A12
+                secondary: Self.adaptive(
+                    dark: UIColor(red: 0xB3 / 255.0, green: 0xA4 / 255.0, blue: 0x8B / 255.0, alpha: 1),  // #B3A48B
+                    light: UIColor(red: 0.431, green: 0.384, blue: 0.314, alpha: 1)),  // #6E6250
+                border: Self.adaptive(
+                    dark: UIColor(red: 0x3A / 255.0, green: 0x31 / 255.0, blue: 0x22 / 255.0, alpha: 1),  // #3A3122
+                    light: UIColor(red: 0.894, green: 0.847, blue: 0.753, alpha: 1)),  // #E4D8C0
+                playerPrimary: Self.color(hue: 0.105, saturation: 0.72, brightness: 0.32),
+                playerSecondary: Self.color(hue: 0.10, saturation: 0.50, brightness: 0.15),
+                usesSolidPageBackground: true)
         }
     }
 

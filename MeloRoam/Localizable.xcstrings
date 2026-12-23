@@ -1369,9 +1369,7 @@
         }
       }
     },
-    "#%@" : {
-
-    },
+    "#%@" : {},
     "%@" : {
       "shouldTranslate" : false
     },
@@ -1798,12 +1796,8 @@
         }
       }
     },
-    "%@-bit" : {
-
-    },
-    "%@%%" : {
-
-    },
+    "%@-bit" : {},
+    "%@%%" : {},
     "%lld / %lld songs" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2609,15 +2603,9 @@
         }
       }
     },
-    "+12 dB" : {
-
-    },
-    "−12 dB" : {
-
-    },
-    "0 dB" : {
-
-    },
+    "+12 dB" : {},
+    "−12 dB" : {},
+    "0 dB" : {},
     "0 min" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -14400,9 +14388,7 @@
         }
       }
     },
-    "MeloRoam" : {
-
-    },
+    "MeloRoam" : {},
     "MeloRoam can’t open “%@”. Reconnect it in Settings → Music Folders." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -18823,9 +18809,7 @@
         }
       }
     },
-    "Pro" : {
-
-    },
+    "Pro" : {},
     "PRO" : {
       "shouldTranslate" : false
     },
@@ -21163,9 +21147,7 @@
         }
       }
     },
-    "Restore Default Cover" : {
-
-    },
+    "Restore Default Cover" : {},
     "Restore File Tags" : {
       "localizations" : {
         "en" : {
@@ -22134,41 +22116,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜尋音樂庫"
-          }
-        }
-      }
-    },
-    "Search playlist" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search playlist"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プレイリスト内を検索"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "플레이리스트에서 검색"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "搜索歌单内歌曲"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "搜尋播放清單內的歌曲"
           }
         }
       }
@@ -27842,6 +27789,146 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "名稱倒序"
+          }
+        }
+      }
+    },
+    "Rosewood" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosewood"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ローズウッド"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로즈우드"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "玫瑰木"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "玫瑰木"
+          }
+        }
+      }
+    },
+    "Golden Hour" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Golden Hour"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゴールデンアワー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "골든 아워"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "黄金时刻"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "黃金時刻"
+          }
+        }
+      }
+    },
+    "Oxblood umber & rose pink" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oxblood umber & rose pink"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オックスブラッド＆ローズピンク"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "옥스블러드와 로즈 핑크"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "牛血红棕与玫粉"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "牛血紅棕與玫粉"
+          }
+        }
+      }
+    },
+    "Espresso charcoal & champagne gold" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espresso charcoal & champagne gold"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エスプレッソチャコール＆シャンパンゴールド"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에스프레소 차콜과 샴페인 골드"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "浓缩咖啡炭黑与香槟金"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "濃縮咖啡炭黑與香檳金"
           }
         }
       }

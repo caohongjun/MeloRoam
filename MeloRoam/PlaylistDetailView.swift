@@ -13,7 +13,6 @@ struct PlaylistDetailView: View {
     @State private var renaming: Playlist?
     @State private var confirmingDelete = false
     @State private var addingSongs = false
-    @State private var query = ""
     @State private var managing = false
     @State private var exporting = false
     @State private var document: M3UDocument?
@@ -34,8 +33,6 @@ struct PlaylistDetailView: View {
 
     private func content(_ playlist: Playlist, entries: [PlaylistEntry]) -> some View {
         let songs = entries.map(\.song)
-        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        let matches = term.isEmpty ? entries : entries.filter { $0.matches(term) }
         return ScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.gutterXL) {
                 header(playlist, songs: songs)
@@ -43,35 +40,7 @@ struct PlaylistDetailView: View {
                 if entries.isEmpty {
                     emptyPlaylist(playlist)
                 } else {
-                    HStack {
-                        Image(systemName: "magnifyingglass").foregroundStyle(theme.secondary)
-                        TextField("Search playlist", text: $query).autocorrectionDisabled()
-                        if !query.isEmpty {
-                            Button("Clear", systemImage: "xmark.circle.fill") { query = "" }.labelStyle(.iconOnly)
-                        }
-                    }
-                    .padding(12)
-                    .background(theme.surfaceContainer, in: RoundedRectangle(cornerRadius: 12))
-                    if term.isEmpty {
-                        trackList(playlist, entries: entries)
-                    } else if matches.isEmpty {
-                        ContentUnavailableView.search(text: term)
-                    } else {
-                        CarbonGroupedList(lazy: true) {
-                            ForEach(matches, id: \.song.id) { entry in
-                                SongRow(
-                                    song: entry.song,
-                                    removal: SongRemoval(title: L("Remove from \(playlist.name)")) {
-                                        store.removeFromPlaylist(playlist, songID: entry.song.id)
-                                    }
-                                ) {
-                                    guard let index = entries.firstIndex(of: entry) else { return }
-                                    store.player.playRow(songs, at: index, source: .playlist(playlist.id))
-                                    store.player.expanded = true
-                                }
-                            }
-                        }
-                    }
+                    trackList(playlist, entries: entries)
                 }
             }
             .padding(.horizontal, Theme.Spacing.pageMargin)
@@ -82,8 +51,7 @@ struct PlaylistDetailView: View {
         .scrollIndicators(.never)
         .toolbar(.hidden, for: .navigationBar)
         .pageBackground()
-        .scrollDismissesKeyboard(.interactively)
-        .sheet(isPresented: $managing) { ManageSongs(songs: matches.map(\.song), playlist: playlist) }
+        .sheet(isPresented: $managing) { ManageSongs(songs: songs, playlist: playlist) }
         .fileExporter(
             isPresented: $exporting, document: document, contentType: M3UDocument.readableContentTypes[0],
             defaultFilename: playlist.name + ".m3u"

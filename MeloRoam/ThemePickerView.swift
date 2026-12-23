@@ -56,11 +56,6 @@ struct ThemePickerView: View {
     private func previewSection(for option: AppColorThemeOption) -> some View {
         let previewTheme = store.appearance.theme.library(for: option)
         let isLocked = option.requiresPro && !store.pro.isPro
-        let isApplied = store.effectiveColorTheme == option
-        let statusText: String =
-            isApplied
-            ? L("\(option.displayName) · Active")
-            : L("\(option.displayName) · Preview")
 
         return VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
             HStack(alignment: .firstTextBaseline) {
@@ -68,99 +63,115 @@ struct ThemePickerView: View {
                     .font(Theme.Typography.titleLg)
                     .foregroundStyle(theme.onSurface)
                 Spacer()
-                Text(statusText)
+                Text(option.displayName)
                     .font(Theme.Typography.monoMd)
                     .foregroundStyle(previewTheme.accent)
                     .lineLimit(1)
             }
 
-            VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
-                HStack(spacing: Theme.Spacing.gutterMD) {
-                    ArtworkView(
-                        id: store.player.current?.coverArt ?? store.songs.first?.coverArt,
-                        size: 128,
-                        cornerRadius: Theme.Radius.md
-                    )
-                    .frame(width: 48, height: 48)
-
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("Midnight Echoes")
-                            .font(Theme.Typography.titleMd)
-                            .foregroundStyle(previewTheme.onSurface)
-                            .lineLimit(1)
-                        Text("Haruki Sato · Lossless")
-                            .font(Theme.Typography.labelMd)
-                            .foregroundStyle(previewTheme.secondary)
-                            .lineLimit(1)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                    Circle()
-                        .fill(previewTheme.accent)
-                        .frame(width: 42, height: 42)
-                        .overlay {
-                            Image(systemName: "play.fill")
-                                .font(.system(size: 16, weight: .semibold))
-                                .foregroundStyle(previewTheme.background)
-                                .offset(x: 1)
-                        }
-                        .accessibilityHidden(true)
+            if isLocked {
+                Button {
+                    presentThemePaywall(option)
+                } label: {
+                    previewCard(for: option, previewTheme: previewTheme, isLocked: true)
                 }
-
-                VStack(spacing: 6) {
-                    GeometryReader { proxy in
-                        ZStack(alignment: .leading) {
-                            Capsule()
-                                .fill(previewTheme.elevated)
-                            Capsule()
-                                .fill(previewTheme.accent)
-                                .frame(width: proxy.size.width * 0.56)
-                        }
-                    }
-                    .frame(height: 4)
-
-                    HStack {
-                        Text("01:24")
-                            .font(Theme.Typography.monoMd)
-                            .monospacedDigit()
-                            .foregroundStyle(previewTheme.accent)
-                        Spacer()
-                        Text("03:54")
-                            .font(Theme.Typography.monoMd)
-                            .monospacedDigit()
-                            .foregroundStyle(previewTheme.secondary)
-                    }
-                }
-
-                if isLocked {
-                    Button {
-                        store.pro.presentPaywall(.theme, previewTheme: option) {
-                            store.selectedColorTheme = option
-                            previewingOption = nil
-                        }
-                    } label: {
-                        Text("Apply \(option.displayName) · Unlock Pro")
-                            .font(Theme.Typography.labelLg)
-                            .foregroundStyle(previewTheme.background)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
-                            .background(Capsule().fill(previewTheme.accent))
-                            .contentShape(.capsule)
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.top, 2)
-                }
-            }
-            .padding(Theme.Spacing.gutterLG)
-            .background(
-                RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
-                    .fill(previewTheme.surface)
-            )
-            .overlay {
-                RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
-                    .strokeBorder(previewTheme.border, lineWidth: 1)
+                .buttonStyle(.plain)
+                .accessibilityLabel("Apply \(option.displayName) · Unlock Pro")
+            } else {
+                previewCard(for: option, previewTheme: previewTheme, isLocked: false)
             }
         }
+    }
+
+    private func presentThemePaywall(_ option: AppColorThemeOption) {
+        store.pro.presentPaywall(.theme, previewTheme: option) {
+            store.selectedColorTheme = option
+            previewingOption = nil
+        }
+    }
+
+    private func previewCard(
+        for option: AppColorThemeOption, previewTheme: AppTheme, isLocked: Bool
+    ) -> some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
+            HStack(spacing: Theme.Spacing.gutterMD) {
+                ArtworkView(
+                    id: store.player.current?.coverArt ?? store.songs.first?.coverArt,
+                    size: 128,
+                    cornerRadius: Theme.Radius.md
+                )
+                .frame(width: 48, height: 48)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Midnight Echoes")
+                        .font(Theme.Typography.titleMd)
+                        .foregroundStyle(previewTheme.onSurface)
+                        .lineLimit(1)
+                    Text("Haruki Sato · Lossless")
+                        .font(Theme.Typography.labelMd)
+                        .foregroundStyle(previewTheme.secondary)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Circle()
+                    .fill(previewTheme.accent)
+                    .frame(width: 42, height: 42)
+                    .overlay {
+                        Image(systemName: "play.fill")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(previewTheme.background)
+                            .offset(x: 1)
+                    }
+                    .accessibilityHidden(true)
+            }
+
+            VStack(spacing: 6) {
+                GeometryReader { proxy in
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(previewTheme.elevated)
+                        Capsule()
+                            .fill(previewTheme.accent)
+                            .frame(width: proxy.size.width * 0.56)
+                    }
+                }
+                .frame(height: 4)
+
+                HStack {
+                    Text("01:24")
+                        .font(Theme.Typography.monoMd)
+                        .monospacedDigit()
+                        .foregroundStyle(previewTheme.accent)
+                    Spacer()
+                    Text("03:54")
+                        .font(Theme.Typography.monoMd)
+                        .monospacedDigit()
+                        .foregroundStyle(previewTheme.secondary)
+                }
+            }
+
+            if isLocked {
+                Text("Apply \(option.displayName) · Unlock Pro")
+                    .font(Theme.Typography.labelLg)
+                    .foregroundStyle(previewTheme.background)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(Capsule().fill(previewTheme.accent))
+                    .padding(.top, 2)
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(Theme.Spacing.gutterLG)
+        .background(
+            RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
+                .fill(previewTheme.surface)
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
+                .strokeBorder(previewTheme.border, lineWidth: 1)
+        }
+        .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous))
     }
 
     private var paletteSection: some View {
@@ -189,7 +200,6 @@ struct ThemePickerView: View {
         let isApplied = store.effectiveColorTheme == option
         let isSelectedForPreview = previewOption == option
         let isLocked = option.requiresPro && !store.pro.isPro
-        let isHighlighted = isApplied || isSelectedForPreview
 
         return Button {
             withAnimation(Theme.Motion.stateChange) {
@@ -203,28 +213,10 @@ struct ThemePickerView: View {
                 swatchPair(for: previewTheme)
 
                 VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 6) {
-                        Text(option.displayName)
-                            .font(Theme.Typography.titleMd)
-                            .foregroundStyle(theme.onSurface)
-                            .lineLimit(1)
-
-                        if option == .systemDefault {
-                            Text("Default")
-                                .font(Theme.Typography.labelSm)
-                                .foregroundStyle(previewTheme.accent)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 2)
-                                .background(Capsule().fill(previewTheme.accent.opacity(0.16)))
-                        } else if isLocked {
-                            Text("PRO")
-                                .font(Theme.Typography.labelSm)
-                                .foregroundStyle(previewTheme.accent)
-                                .padding(.horizontal, 7)
-                                .padding(.vertical, 2)
-                                .background(Capsule().fill(previewTheme.accent.opacity(0.16)))
-                        }
-                    }
+                    Text(option.displayName)
+                        .font(Theme.Typography.titleMd)
+                        .foregroundStyle(theme.onSurface)
+                        .lineLimit(1)
 
                     Text(option.subtitle)
                         .font(Theme.Typography.labelMd)
@@ -233,14 +225,22 @@ struct ThemePickerView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                if isHighlighted {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 22))
-                        .foregroundStyle(previewTheme.accent)
-                } else {
-                    Image(systemName: "circle")
-                        .font(.system(size: 22, weight: .light))
-                        .foregroundStyle(theme.onSurfaceVariant.opacity(0.6))
+                HStack(spacing: 8) {
+                    if option == .systemDefault {
+                        badge("Default", color: previewTheme.accent, horizontalPadding: 8)
+                    } else if isLocked {
+                        badge("PRO", color: previewTheme.accent, horizontalPadding: 7)
+                    }
+
+                    if isSelectedForPreview {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(size: 22))
+                            .foregroundStyle(previewTheme.accent)
+                    } else {
+                        Image(systemName: "circle")
+                            .font(.system(size: 22, weight: .light))
+                            .foregroundStyle(theme.onSurfaceVariant.opacity(0.6))
+                    }
                 }
             }
             .padding(.horizontal, Theme.Spacing.gutterLG)
@@ -252,14 +252,23 @@ struct ThemePickerView: View {
             .overlay {
                 RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous)
                     .strokeBorder(
-                        isHighlighted ? previewTheme.accent : theme.outlineVariant,
-                        lineWidth: isHighlighted ? 1.5 : 1
+                        isSelectedForPreview ? previewTheme.accent : theme.outlineVariant,
+                        lineWidth: isSelectedForPreview ? 1.5 : 1
                     )
             }
             .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isApplied ? .isSelected : [])
+    }
+
+    private func badge(_ text: String, color: Color, horizontalPadding: CGFloat) -> some View {
+        Text(text)
+            .font(Theme.Typography.labelSm)
+            .foregroundStyle(color)
+            .padding(.horizontal, horizontalPadding)
+            .padding(.vertical, 2)
+            .background(Capsule().fill(color.opacity(0.16)))
     }
 
     private func swatchPair(for target: AppTheme) -> some View {
@@ -283,6 +292,8 @@ extension AppColorThemeOption {
         case .midnight: L("Midnight Studio")
         case .velvetVinyl: L("Velvet Vinyl")
         case .sageMatcha: L("Sage Matcha")
+        case .rosewood: L("Rosewood")
+        case .goldenHour: L("Golden Hour")
         }
     }
 
@@ -292,6 +303,8 @@ extension AppColorThemeOption {
         case .midnight: L("Deep navy slate & studio blue")
         case .velvetVinyl: L("Obsidian plum & soft violet")
         case .sageMatcha: L("Moss charcoal & muted sage green")
+        case .rosewood: L("Oxblood umber & rose pink")
+        case .goldenHour: L("Espresso charcoal & champagne gold")
         }
     }
 }

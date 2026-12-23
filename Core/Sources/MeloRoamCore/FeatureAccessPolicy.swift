@@ -13,6 +13,8 @@ public enum AppColorThemeOption: String, CaseIterable, Identifiable, Codable, Se
     case midnight = "midnight"
     case velvetVinyl = "velvetVinyl"
     case sageMatcha = "sageMatcha"
+    case rosewood = "rosewood"
+    case goldenHour = "goldenHour"
 
     public var id: String { rawValue }
     public var requiresPro: Bool { self != .systemDefault }
