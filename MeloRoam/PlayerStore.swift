@@ -56,6 +56,7 @@ final class PlayerStore: ObservableObject {
             interface.queue = queue
             PlaybackStorage.saveQueue(queue)
             updateSequenceLimit()
+            remoteCommands?.syncPlaybackModes(shuffled: queue.shuffled, repeatMode: queue.repeatMode)
         }
     }
     @Published private(set) var isPlaying = false {
@@ -442,6 +443,23 @@ final class PlayerStore: ObservableObject {
         updateNowPlaying(force: true)
     }
     func toggleShuffle() { queue.toggleShuffle() }
+
+    /// Sets shuffle directly for system controls such as CarPlay, keeping the existing mode rules.
+    func setShuffleEnabled(_ enabled: Bool) {
+        guard queue.current != nil, queue.shuffled != enabled else { return }
+        queue.toggleShuffle()
+        updateNowPlaying(force: true)
+    }
+
+    /// Sets the queue's repeat mode directly for system controls such as CarPlay.
+    func setRepeatMode(_ mode: RepeatMode) {
+        guard queue.current != nil else { return }
+        // The app keeps shuffle and repeat-one mutually exclusive, as the phone's play button does.
+        if mode == .one && queue.shuffled { queue.toggleShuffle() }
+        guard queue.repeatMode != mode else { return }
+        queue.repeatMode = mode
+        updateNowPlaying(force: true)
+    }
 
     /// The mode the round play-mode button shows: shuffle, in order, or repeat one.
     var playMode: PlayMode {

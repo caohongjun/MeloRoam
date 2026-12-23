@@ -3,7 +3,7 @@ import MeloRoamCore
 
 @main
 struct MeloRoamApp: App {
-    @State private var store = AppStore()
+    @State private var store = AppStore.shared
     @AppStorage("appearance") private var appearance = AppearanceMode.dark
     var body: some Scene {
         WindowGroup {

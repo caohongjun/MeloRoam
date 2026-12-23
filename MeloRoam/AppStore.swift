@@ -67,6 +67,9 @@ struct NewPlaylistRequest {
 @MainActor
 @Observable
 final class AppStore {
+    /// Shared by the phone UI and the CarPlay scene, so both always use one library and one player.
+    static let shared = AppStore()
+
     private(set) var library: LocalMusicLibrary?
     /// Bumped only when the visible catalog's songs change, so search refreshes for real content
     /// changes instead of every library reload.
@@ -448,13 +451,24 @@ final class AppStore {
     /// Waits until the library has been read; library work started before then waits here.
     func waitUntilLoaded() async { await loading?.value }
     /// Opens linked folders, then catches up with changes made while MeloRoam was closed.
+    /// The phone UI and a CarPlay-only launch may both ask to launch at once, so it runs once.
     func launch() async {
-        await waitUntilLoaded()
-        await importPendingSharedFiles()
-        await library?.openLinkedFolders()
-        await refreshImportedMetadata()
-        await rescanLinkedFolders()
+        if let launchTask {
+            await launchTask.value
+            return
+        }
+        let task = Task { [weak self] in
+            guard let self else { return }
+            await self.waitUntilLoaded()
+            await self.importPendingSharedFiles()
+            await self.library?.openLinkedFolders()
+            await self.refreshImportedMetadata()
+            await self.rescanLinkedFolders()
+        }
+        launchTask = task
+        await task.value
     }
+    @ObservationIgnored private var launchTask: Task<Void, Never>?
 
     func refreshImportedMetadata(force: Bool = false) async {
         await waitUntilLoaded()

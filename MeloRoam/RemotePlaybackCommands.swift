@@ -1,4 +1,5 @@
 import MediaPlayer
+import MeloRoamCore
 
 /// Owns lock-screen command registrations for the lifetime of the player.
 @MainActor
@@ -19,6 +20,45 @@ final class RemotePlaybackCommands {
             return .success
         }
         targets.append((center.changePlaybackPositionCommand, target))
+        registerPlaybackModes(center, player: player)
+        syncPlaybackModes(shuffled: player.queue.shuffled, repeatMode: player.queue.repeatMode)
+    }
+
+    /// CarPlay and system media controls read the current shuffle and repeat states from these commands.
+    private func registerPlaybackModes(_ center: MPRemoteCommandCenter, player: PlayerStore) {
+        center.changeShuffleModeCommand.isEnabled = true
+        let shuffleTarget = center.changeShuffleModeCommand.addTarget { [weak player] event in
+            guard let event = event as? MPChangeShuffleModeCommandEvent else { return .commandFailed }
+            let enabled = event.shuffleType != .off
+            Task { @MainActor in player?.setShuffleEnabled(enabled) }
+            return .success
+        }
+        targets.append((center.changeShuffleModeCommand, shuffleTarget))
+
+        center.changeRepeatModeCommand.isEnabled = true
+        let repeatTarget = center.changeRepeatModeCommand.addTarget { [weak player] event in
+            guard let event = event as? MPChangeRepeatModeCommandEvent else { return .commandFailed }
+            let mode: RepeatMode =
+                switch event.repeatType {
+                case .off: .off
+                case .one: .one
+                default: .all
+                }
+            Task { @MainActor in player?.setRepeatMode(mode) }
+            return .success
+        }
+        targets.append((center.changeRepeatModeCommand, repeatTarget))
+    }
+
+    func syncPlaybackModes(shuffled: Bool, repeatMode: RepeatMode) {
+        let center = MPRemoteCommandCenter.shared()
+        center.changeShuffleModeCommand.currentShuffleType = shuffled ? .items : .off
+        center.changeRepeatModeCommand.currentRepeatType =
+            switch repeatMode {
+            case .off: .off
+            case .all: .all
+            case .one: .one
+            }
     }
 
     private func bind(_ command: MPRemoteCommand, player: PlayerStore, action: @escaping (PlayerStore) -> Void) {
