@@ -108,4 +108,48 @@ final class ShareImportQueueTests: XCTestCase {
         queue.cleanupOrphans(orphanAgeSeconds: 0)
         XCTAssertFalse(FileManager.default.fileExists(atPath: orphan.path))
     }
+
+    func testCleanupOrphansKeepsRecentPartialFiles() throws {
+        try queue.ensureDirectory()
+        let recent = queueDir.appendingPathComponent("in-progress.\(ShareImportConstants.partialFileExtension)")
+        try Data("partial".utf8).write(to: recent)
+
+        queue.cleanupOrphans(orphanAgeSeconds: 300)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: recent.path))
+    }
+
+    func testCorruptManifestIsBackedUpAndRecoversStagedItems() throws {
+        let first = try makeSourceFile(
+            name: "First.mp3", contents: Data(repeating: 0x11, count: 4096))
+        let staged = try queue.stageFile(from: first)
+        guard case .staged(let firstItem) = staged else {
+            return XCTFail("Expected first file to stage")
+        }
+
+        let corrupt = Data("{ this is not a manifest".utf8)
+        try corrupt.write(to: queue.manifestURL)
+
+        let recovered = queue.pendingItems()
+        XCTAssertEqual(recovered.count, 1)
+        XCTAssertEqual(recovered.first?.stagedFilename, firstItem.stagedFilename)
+        XCTAssertEqual(recovered.first?.fileSize, 4096)
+
+        let backups = try FileManager.default
+            .contentsOfDirectory(at: queueDir, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix(ShareImportConstants.manifestBackupPrefix) }
+        XCTAssertEqual(backups.count, 1)
+        XCTAssertEqual(try Data(contentsOf: backups[0]), corrupt)
+
+        let second = try makeSourceFile(
+            name: "Second.flac", contents: Data(repeating: 0x22, count: 2048))
+        let secondOutcome = try queue.stageFile(from: second)
+        guard case .staged(let secondItem) = secondOutcome else {
+            return XCTFail("Expected staging to work after recovery")
+        }
+        XCTAssertEqual(Set(queue.pendingItems().map(\.stagedFilename)), [firstItem.stagedFilename, secondItem.stagedFilename])
+
+        queue.cleanupOrphans(orphanAgeSeconds: 0)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: backups[0].path))
+        XCTAssertEqual(queue.pendingItems().count, 2)
+    }
 }

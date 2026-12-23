@@ -34,37 +34,12 @@ final class AudioLevelMeter: @unchecked Sendable {
 
     /// Lets the bars fall back to rest, for example after the audio is replaced.
     func reset() {
-        state.withLock { $0.levels = [Float](repeating: 0, count: Self.bands) }
-    }
-
-    /// An audio mix that feeds `track`'s audio to the meter without changing what's heard.
-    func audioMix(for track: AVAssetTrack) -> AVAudioMix? {
-        var callbacks = MTAudioProcessingTapCallbacks(
-            version: kMTAudioProcessingTapCallbacksVersion_0,
-            clientInfo: UnsafeMutableRawPointer(Unmanaged.passRetained(self).toOpaque()),
-            init: { _, clientInfo, storage in storage.pointee = clientInfo },
-            finalize: { tap in
-                Unmanaged<AudioLevelMeter>.fromOpaque(MTAudioProcessingTapGetStorage(tap)).release()
-            },
-            prepare: nil, unprepare: nil,
-            process: { tap, frames, _, buffers, framesOut, flagsOut in
-                guard MTAudioProcessingTapGetSourceAudio(tap, frames, buffers, flagsOut, nil, framesOut) == noErr
-                else { return }
-                let meter = Unmanaged<AudioLevelMeter>.fromOpaque(MTAudioProcessingTapGetStorage(tap))
-                    .takeUnretainedValue()
-                meter.consume(UnsafeMutableAudioBufferListPointer(buffers), frames: Int(framesOut.pointee))
-            })
-        var tap: MTAudioProcessingTap?
-        guard
-            MTAudioProcessingTapCreate(
-                kCFAllocatorDefault, &callbacks, kMTAudioProcessingTapCreationFlag_PostEffects, &tap)
-                == noErr, let tap
-        else { return nil }
-        let parameters = AVMutableAudioMixInputParameters(track: track)
-        parameters.audioTapProcessor = tap
-        let mix = AVMutableAudioMix()
-        mix.inputParameters = [parameters]
-        return mix
+        state.withLock { state in
+            state.levels = [Float](repeating: 0, count: Self.bands)
+            state.peaks = [Float](repeating: 1e-6, count: Self.bands)
+            state.filled = 0
+            state.samples = [Float](repeating: 0, count: Self.size)
+        }
     }
 
     /// Mixes the channels to mono and analyses each full block of samples. The player hands the

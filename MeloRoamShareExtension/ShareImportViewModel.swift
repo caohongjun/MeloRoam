@@ -25,6 +25,39 @@ enum ShareReceivePhase: Equatable {
     case failed(String?)
 }
 
+/// Shared between the main actor and `NSItemProvider` callbacks so a cancelled share stops staging.
+/// Registering a staged item and cancelling take the same lock, closing the race where a file is
+/// staged just as the user cancels.
+private final class ShareStageCancellation: @unchecked Sendable {
+    private let lock = NSLock()
+    private var cancelled = false
+    private var stagedIDs: [String] = []
+
+    var isCancelled: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return cancelled
+    }
+
+    /// Returns true when the share was already cancelled, so the caller should remove the file.
+    func registerStaged(_ id: String) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        if cancelled { return true }
+        stagedIDs.append(id)
+        return false
+    }
+
+    func cancel() -> [String] {
+        lock.lock()
+        defer { lock.unlock() }
+        cancelled = true
+        let ids = stagedIDs
+        stagedIDs.removeAll()
+        return ids
+    }
+}
+
 @MainActor
 @Observable
 final class ShareImportViewModel {
@@ -37,6 +70,8 @@ final class ShareImportViewModel {
     @ObservationIgnored private var receiveTask: Task<Void, Never>?
     @ObservationIgnored private var progressRevealTask: Task<Void, Never>?
     @ObservationIgnored private var activeProgressObservation: NSKeyValueObservation?
+    @ObservationIgnored private let cancellation = ShareStageCancellation()
+    @ObservationIgnored private var activeQueue: ShareImportQueue?
 
     var totalCount: Int { rows.count }
 
@@ -85,6 +120,7 @@ final class ShareImportViewModel {
             return
         }
 
+        activeQueue = queue
         rows = providers.enumerated().map { index, provider in
             let placeholder = Self.initialDisplayName(for: provider, index: index)
             return ShareReceiveRow(id: UUID(), filename: placeholder, fileSize: nil, status: .waiting)
@@ -109,11 +145,11 @@ final class ShareImportViewModel {
 
     func cancel() {
         progressRevealTask?.cancel()
+        let ids = cancellation.cancel()
         receiveTask?.cancel()
-        if let queue = ShareImportQueue.appGroupQueue() {
-            Task.detached(priority: .utility) {
-                queue.cleanupOrphans(orphanAgeSeconds: 0)
-            }
+        guard let queue = activeQueue else { return }
+        for id in ids {
+            queue.removeItem(id: id)
         }
     }
 
@@ -128,7 +164,12 @@ final class ShareImportViewModel {
             updateRow(rowID) { $0.status = .receiving(0.1) }
 
             let outcome = await stageProvider(provider, rowID: rowID, queue: queue)
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, !cancellation.isCancelled else {
+                if case .staged(let item) = outcome {
+                    queue.removeItem(id: item.id)
+                }
+                return
+            }
 
             switch outcome {
             case .staged(let item):
@@ -148,6 +189,8 @@ final class ShareImportViewModel {
                     if let filename, !filename.isEmpty { $0.filename = filename }
                     $0.status = .failed(reason)
                 }
+            case .cancelled:
+                return
             }
             completedCount = index + 1
         }
@@ -187,6 +230,7 @@ final class ShareImportViewModel {
         case staged(ShareImportItem)
         case duplicate(filename: String, size: Int64?)
         case failed(filename: String?, reason: String)
+        case cancelled
     }
 
     private func stageProvider(
@@ -199,12 +243,17 @@ final class ShareImportViewModel {
         }
 
         let suggestedName = provider.suggestedName
+        let cancellation = self.cancellation
         defer {
             activeProgressObservation?.invalidate()
             activeProgressObservation = nil
         }
         return await withCheckedContinuation { continuation in
             let progress = provider.loadFileRepresentation(forTypeIdentifier: typeIdentifier) { url, error in
+                if cancellation.isCancelled {
+                    continuation.resume(returning: .cancelled)
+                    return
+                }
                 if let error {
                     continuation.resume(
                         returning: .failed(filename: suggestedName, reason: error.localizedDescription))
@@ -221,17 +270,29 @@ final class ShareImportViewModel {
                     url: url,
                     typeIdentifier: typeIdentifier
                 )
+                if cancellation.isCancelled {
+                    continuation.resume(returning: .cancelled)
+                    return
+                }
 
                 do {
                     let result = try queue.stageFile(from: url, originalFilename: resolvedName)
                     switch result {
                     case .staged(let item):
-                        continuation.resume(returning: .staged(item))
+                        if cancellation.registerStaged(item.id) {
+                            queue.removeItem(id: item.id)
+                            continuation.resume(returning: .cancelled)
+                        } else {
+                            continuation.resume(returning: .staged(item))
+                        }
                     case .duplicateInQueue(let existing):
                         let size =
                             (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?
                             .int64Value
-                        continuation.resume(returning: .duplicate(filename: existing, size: size))
+                        let outcome: ProviderStageResult =
+                            cancellation.isCancelled
+                            ? .cancelled : .duplicate(filename: existing, size: size)
+                        continuation.resume(returning: outcome)
                     }
                 } catch let queueError as ShareImportQueueError {
                     continuation.resume(
@@ -326,6 +387,8 @@ final class ShareImportViewModel {
             return SL("This file is empty and can’t be imported.")
         case .readFailed:
             return SL("This file couldn’t be read.")
+        case .manifestCorrupted:
+            return SL("MeloRoam’s shared storage couldn’t be opened.")
         }
     }
 }

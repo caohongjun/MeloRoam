@@ -24316,6 +24316,41 @@
         }
       }
     },
+    "The saved playback queue couldn’t be restored." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The saved playback queue couldn’t be restored."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存された再生キューを復元できませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장된 재생 대기열을 복원할 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法恢复已保存的播放队列。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法還原已儲存的播放佇列。"
+          }
+        }
+      }
+    },
     "The shared file couldn’t be read." : {
       "extractionState" : "stale",
       "localizations" : {

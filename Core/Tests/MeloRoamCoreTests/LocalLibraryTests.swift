@@ -74,6 +74,16 @@ final class LocalLibraryTests: XCTestCase {
         let groups = LocalLibraryIndex(tracks: tracks).similarGroups
         XCTAssertEqual(groups.map { Set($0.map(\.id)) }, [["imported", "linked"]])
     }
+    func testSimilarGroupsDoNotChainBeyondTwoSecondSpread() {
+        func track(_ id: String, _ duration: Int) -> LocalTrack {
+            LocalTrack(
+                id: id, filename: id, title: "Song", artist: "Band", album: nil, duration: duration,
+                fingerprint: FileFingerprint(sha256: id, size: 1, modified: Date(timeIntervalSince1970: 0)))
+        }
+        let tracks = [track("a", 60), track("b", 62), track("c", 64)]
+        let groups = LocalLibraryIndex(tracks: tracks).similarGroups
+        XCTAssertEqual(groups.map { Set($0.map(\.id)) }, [["a", "b"]])
+    }
     func testLegacyManifestWithoutFingerprintDecodes() throws {
         let track = LocalTrack(filename: "a.flac", title: "Song", artist: nil, album: nil)
         let data = try JSONEncoder().encode(LocalLibraryIndex(tracks: [track]))

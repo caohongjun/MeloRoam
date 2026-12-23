@@ -293,7 +293,7 @@ public struct LocalLibraryIndex: Codable, Sendable {
         for candidates in byName.values where candidates.count > 1 {
             var cluster: [LocalTrack] = []
             for track in candidates.sorted(by: { $0.song.duration! < $1.song.duration! }) {
-                if let last = cluster.last, track.song.duration! - last.song.duration! > 2 {
+                if let first = cluster.first, track.song.duration! - first.song.duration! > 2 {
                     groups.append(cluster)
                     cluster = []
                 }

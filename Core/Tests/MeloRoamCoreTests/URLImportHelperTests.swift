@@ -131,6 +131,15 @@ struct URLImportHelperTests {
                 "attachment; filename=\"fallback.mp3\"; filename*=UTF-8''%E6%98%9F%E6%9C%88%E7%A5%9E%E8%AF%9D.flac"
             ) == "星月神话.flac"
         )
+        #expect(
+            URLImportHelper.parseContentDispositionFilename(#"attachment; filename="a;b.mp3""#)
+                == "a;b.mp3"
+        )
+        #expect(
+            URLImportHelper.parseContentDispositionFilename(
+                #"attachment; filename="a;b.mp3"; filename*=UTF-8''%E6%98%9F.flac"#
+            ) == "星.flac"
+        )
     }
 
     @Test("Resolves filename and extension from Content-Disposition, URL, or Content-Type")

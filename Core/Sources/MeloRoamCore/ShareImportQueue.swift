@@ -5,6 +5,7 @@ public enum ShareImportConstants {
     public static let appGroupID = "group.app.hojun.meloroam"
     public static let queueDirectoryName = "PendingShareImports"
     public static let manifestFilename = "manifest.json"
+    public static let manifestBackupPrefix = "manifest.corrupt-"
     public static let partialFileExtension = "part"
 
     /// Minimum headroom preserved on disk when staging incoming shared files (32 MB).
@@ -112,6 +113,7 @@ public enum ShareImportQueueError: Error, Equatable, Sendable {
     case insufficientStorage
     case emptyFile(String)
     case readFailed(String)
+    case manifestCorrupted
 }
 
 private struct ShareImportManifest: Codable {
@@ -293,22 +295,13 @@ public struct ShareImportQueue: Sendable {
         for url in entries {
             let name = url.lastPathComponent
             if name == ShareImportConstants.manifestFilename { continue }
+            if name.hasPrefix(ShareImportConstants.manifestBackupPrefix) { continue }
             if referenced.contains(name) { continue }
-            let isPartial = url.pathExtension.lowercased() == ShareImportConstants.partialFileExtension
-            if isPartial {
-                let modified =
-                    (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate)
-                    ?? .distantPast
-                if now.timeIntervalSince(modified) >= orphanAgeSeconds {
-                    try? fm.removeItem(at: url)
-                }
-            } else {
-                let modified =
-                    (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate)
-                    ?? .distantPast
-                if now.timeIntervalSince(modified) >= orphanAgeSeconds {
-                    try? fm.removeItem(at: url)
-                }
+            let modified =
+                (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate)
+                ?? .distantPast
+            if now.timeIntervalSince(modified) >= orphanAgeSeconds {
+                try? fm.removeItem(at: url)
             }
         }
     }
@@ -319,16 +312,35 @@ public struct ShareImportQueue: Sendable {
         let coordinator = NSFileCoordinator()
         coordinator.coordinate(writingItemAt: manifestURL, options: .forMerging, error: &coordinationError) { url in
             do {
-                var manifest: ShareImportManifest
-                if let data = try? Data(contentsOf: url),
-                    let decoded = try? JSONDecoder().decode(ShareImportManifest.self, from: data)
-                {
-                    manifest = decoded
-                } else {
-                    manifest = ShareImportManifest()
+                let fm = FileManager.default
+                var manifest = ShareImportManifest()
+                var needsWrite = false
+                if fm.fileExists(atPath: url.path) {
+                    let data: Data
+                    do {
+                        data = try Data(contentsOf: url)
+                    } catch {
+                        throw ShareImportQueueError.manifestCorrupted
+                    }
+                    if let decoded = try? JSONDecoder().decode(ShareImportManifest.self, from: data) {
+                        manifest = decoded
+                    } else {
+                        // Preserve the unreadable manifest, then recover items from the staged files
+                        // instead of silently overwriting the queue with an empty list.
+                        let backupName =
+                            "\(ShareImportConstants.manifestBackupPrefix)\(UUID().uuidString).json"
+                        let backupURL = directory.appendingPathComponent(backupName)
+                        do {
+                            try fm.copyItem(at: url, to: backupURL)
+                        } catch {
+                            throw ShareImportQueueError.manifestCorrupted
+                        }
+                        manifest = recoveredManifest(excluding: backupName, fileManager: fm)
+                        needsWrite = true
+                    }
                 }
                 let changed = try mutate(&manifest)
-                if changed {
+                if changed || needsWrite {
                     let encoded = try JSONEncoder().encode(manifest)
                     try encoded.write(to: url, options: .atomic)
                 }
@@ -338,6 +350,43 @@ public struct ShareImportQueue: Sendable {
         }
         if let coordinationError { throw coordinationError }
         if let bodyError { throw bodyError }
+    }
+
+    /// Rebuilds queue entries from staged files when the manifest can no longer be decoded.
+    private func recoveredManifest(excluding backupName: String, fileManager fm: FileManager) -> ShareImportManifest {
+        let keys: Set<URLResourceKey> = [.isRegularFileKey, .fileSizeKey, .contentModificationDateKey]
+        let urls = (try? fm.contentsOfDirectory(at: directory, includingPropertiesForKeys: Array(keys))) ?? []
+        var items: [ShareImportItem] = []
+        for url in urls {
+            let name = url.lastPathComponent
+            guard name != ShareImportConstants.manifestFilename,
+                name != backupName,
+                !name.hasPrefix(ShareImportConstants.manifestBackupPrefix),
+                ShareImportFormat.isSupported(filename: name),
+                let values = try? url.resourceValues(forKeys: keys),
+                values.isRegularFile == true,
+                let size = values.fileSize, size > 0
+            else { continue }
+            #if canImport(CryptoKit)
+                let digest = (try? FileFingerprint.read(url))?.sha256
+            #else
+                let digest: String? = nil
+            #endif
+            items.append(
+                ShareImportItem(
+                    id: UUID().uuidString,
+                    stagedFilename: name,
+                    originalFilename: name,
+                    fileSize: Int64(size),
+                    sha256: digest,
+                    createdAt: values.contentModificationDate ?? Date()
+                )
+            )
+        }
+        items.sort { $0.stagedFilename < $1.stagedFilename }
+        var manifest = ShareImportManifest()
+        manifest.items = items
+        return manifest
     }
 
     private static func volumeAvailableCapacity(at url: URL) -> Int64? {

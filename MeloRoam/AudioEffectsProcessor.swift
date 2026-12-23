@@ -31,9 +31,10 @@ final class AudioEffectsProcessor: @unchecked Sendable {
     /// and feeds the resulting buffers into `meter` for the visualizer.
     func audioMix(for track: AVAssetTrack, meter: AudioLevelMeter, fadeDuration: Double = 0) -> AVAudioMix? {
         let client = TapClient(processor: self, meter: meter)
+        let retainedClient = Unmanaged.passRetained(client)
         var callbacks = MTAudioProcessingTapCallbacks(
             version: kMTAudioProcessingTapCallbacksVersion_0,
-            clientInfo: UnsafeMutableRawPointer(Unmanaged.passRetained(client).toOpaque()),
+            clientInfo: UnsafeMutableRawPointer(retainedClient.toOpaque()),
             init: { _, clientInfo, storage in
                 storage.pointee = clientInfo
             },
@@ -62,11 +63,13 @@ final class AudioEffectsProcessor: @unchecked Sendable {
         )
 
         var tap: MTAudioProcessingTap?
-        guard
-            MTAudioProcessingTapCreate(
-                kCFAllocatorDefault, &callbacks, kMTAudioProcessingTapCreationFlag_PostEffects, &tap
-            ) == noErr, let tap
-        else { return nil }
+        let status = MTAudioProcessingTapCreate(
+            kCFAllocatorDefault, &callbacks, kMTAudioProcessingTapCreationFlag_PostEffects, &tap)
+        guard status == noErr, let tap else {
+            // A failed create never invokes finalize, so drop the retain taken for the tap.
+            retainedClient.release()
+            return nil
+        }
 
         let parameters = AVMutableAudioMixInputParameters(track: track)
         parameters.audioTapProcessor = tap

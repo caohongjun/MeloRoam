@@ -950,22 +950,31 @@ final class PlayerStore: ObservableObject {
 }
 
 extension PlayerStore {
-    func restore(in songs: [String: Song]) -> Bool {
-        guard let saved = PlaybackStorage.read(PlaybackQueue.Snapshot.self, from: LibraryLocations.queue) else {
+    enum RestoreOutcome {
+        case noSavedQueue, restored, unavailable, corrupted
+    }
+    func restore(in songs: [String: Song]) -> RestoreOutcome {
+        switch PlaybackStorage.readResult(PlaybackQueue.Snapshot.self, from: LibraryLocations.queue) {
+        case .missing:
             PlaybackWidget.clear()
-            return true
-        }
-        guard let restored = saved.resolve(in: songs) else {
+            return .noSavedQueue
+        case .corrupted:
             PlaybackStorage.saveQueue(PlaybackQueue())
             PlaybackWidget.clear()
-            return false
+            return .corrupted
+        case .value(let saved):
+            guard let restored = saved.resolve(in: songs) else {
+                PlaybackStorage.saveQueue(PlaybackQueue())
+                PlaybackWidget.clear()
+                return .unavailable
+            }
+            let last = PlaybackStorage.read(PlaybackStorage.Position.self, from: LibraryLocations.position)
+            let position = last?.songID == restored.current?.id ? last : nil
+            restoring = true
+            queue = restored
+            loadCurrent(autoplay: false, at: position?.seconds ?? 0, continuing: position?.session)
+            return error == nil ? .restored : .unavailable
         }
-        let last = PlaybackStorage.read(PlaybackStorage.Position.self, from: LibraryLocations.position)
-        let position = last?.songID == restored.current?.id ? last : nil
-        restoring = true
-        queue = restored
-        loadCurrent(autoplay: false, at: position?.seconds ?? 0, continuing: position?.session)
-        return error == nil
     }
 
     func saveProgress() {

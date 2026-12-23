@@ -170,7 +170,7 @@ public enum URLImportHelper {
     /// (`filename*=UTF-8''...`) and standard (`filename="..."` / `filename=...`) forms.
     public static func parseContentDispositionFilename(_ header: String?) -> String? {
         guard let header, !header.isEmpty else { return nil }
-        let parts = header.split(separator: ";").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        let parts = contentDispositionParameters(header)
 
         // Prefer RFC 5987 extended parameter `filename*=`
         for part in parts {
@@ -203,6 +203,33 @@ public enum URLImportHelper {
             }
         }
         return nil
+    }
+
+    /// Splits Content-Disposition parameters on semicolons outside quoted strings.
+    private static func contentDispositionParameters(_ header: String) -> [String] {
+        var parts: [String] = []
+        var current = ""
+        var quoted = false
+        var escaped = false
+        for character in header {
+            if escaped {
+                current.append(character)
+                escaped = false
+            } else if character == "\\" && quoted {
+                current.append(character)
+                escaped = true
+            } else if character == "\"" {
+                quoted.toggle()
+                current.append(character)
+            } else if character == ";" && !quoted {
+                parts.append(current.trimmingCharacters(in: .whitespacesAndNewlines))
+                current = ""
+            } else {
+                current.append(character)
+            }
+        }
+        parts.append(current.trimmingCharacters(in: .whitespacesAndNewlines))
+        return parts
     }
 
     /// Resolves a safe display filename and file extension for a downloaded audio URL.

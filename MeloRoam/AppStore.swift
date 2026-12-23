@@ -206,10 +206,18 @@ final class AppStore {
     private static let audioEffectsKey = "audioEffectsConfiguration"
     var audioEffects: AudioEffectsConfiguration {
         didSet {
-            persistAudioEffects()
+            if coalescesAudioEffectPersistence {
+                scheduleAudioEffectsPersistence()
+            } else {
+                cancelScheduledAudioEffectsPersistence()
+                persistAudioEffects()
+            }
             syncAudioEffectsToPlayer()
         }
     }
+    @ObservationIgnored private var coalescesAudioEffectPersistence = false
+    @ObservationIgnored private var audioEffectsPersistenceTask: Task<Void, Never>?
+    @ObservationIgnored private var audioEffectsPersistencePending = false
 
     private var hasActiveModal: Bool {
         notice != nil
@@ -324,8 +332,13 @@ final class AppStore {
             player.configure(library: library)
             libraryRevision += 1
             apply(catalog)
-            if !player.restore(in: catalog.songsByID) && notice == nil {
-                notice = L("The last track is no longer available.")
+            let restored = player.restore(in: catalog.songsByID)
+            if notice == nil {
+                switch restored {
+                case .unavailable: notice = L("The last track is no longer available.")
+                case .corrupted: notice = L("The saved playback queue couldn’t be restored.")
+                case .noSavedQueue, .restored: break
+                }
             }
             // The order may have changed while the library was read.
             if songOrder != order || songSortReversed != reversed { refreshSongOrder() }
@@ -465,20 +478,26 @@ final class AppStore {
     func saveLibrary() {
         player.saveProgress()
         flushRecentlyPlayed()
+        flushAudioEffectsPersistence()
         guard let library else { return }
         library.flush()
+        backgroundSaveGeneration &+= 1
+        let generation = backgroundSaveGeneration
         if savingInBackground == .invalid {
             // The handler runs on the main thread when the time runs out.
             savingInBackground = UIApplication.shared.beginBackgroundTask(withName: "Save library") {
                 MainActor.assumeIsolated { self.endBackgroundSave() }
             }
         }
-        Task {
+        Task { [weak self, library] in
             await library.waitForWrites()
-            endBackgroundSave()
+            guard let self, self.backgroundSaveGeneration == generation else { return }
+            self.endBackgroundSave()
         }
     }
     @ObservationIgnored private var savingInBackground = UIBackgroundTaskIdentifier.invalid
+    /// Incremented by each save callback so an older waiter cannot end a newer save's background task.
+    @ObservationIgnored private var backgroundSaveGeneration = 0
     private func endBackgroundSave() {
         guard savingInBackground != .invalid else { return }
         UIApplication.shared.endBackgroundTask(savingInBackground)
@@ -717,6 +736,38 @@ final class AppStore {
         }
     }
 
+    private func scheduleAudioEffectsPersistence() {
+        audioEffectsPersistencePending = true
+        audioEffectsPersistenceTask?.cancel()
+        audioEffectsPersistenceTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled, let self, self.audioEffectsPersistencePending else { return }
+            self.audioEffectsPersistenceTask = nil
+            self.audioEffectsPersistencePending = false
+            self.persistAudioEffects()
+        }
+    }
+
+    private func cancelScheduledAudioEffectsPersistence() {
+        audioEffectsPersistenceTask?.cancel()
+        audioEffectsPersistenceTask = nil
+        audioEffectsPersistencePending = false
+    }
+
+    private func flushAudioEffectsPersistence() {
+        audioEffectsPersistenceTask?.cancel()
+        audioEffectsPersistenceTask = nil
+        guard audioEffectsPersistencePending else { return }
+        audioEffectsPersistencePending = false
+        persistAudioEffects()
+    }
+
+    private func mutateAudioEffectsForSlider(_ mutation: (inout AudioEffectsConfiguration) -> Void) {
+        coalescesAudioEffectPersistence = true
+        defer { coalescesAudioEffectPersistence = false }
+        mutation(&audioEffects)
+    }
+
     func syncAudioEffectsToPlayer() {
         player.audioEffects.update(audioEffects.effectiveRenderState(for: pro.status))
     }
@@ -740,7 +791,7 @@ final class AppStore {
             pro.presentPaywall(.audioEffects)
             return
         }
-        audioEffects.setBandGain(at: index, to: value)
+        mutateAudioEffectsForSlider { $0.setBandGain(at: index, to: value) }
     }
 
     func setPreampDB(_ value: Float) {
@@ -748,7 +799,7 @@ final class AppStore {
             pro.presentPaywall(.audioEffects)
             return
         }
-        audioEffects.setPreamp(value)
+        mutateAudioEffectsForSlider { $0.setPreamp(value) }
     }
 
     func setBassBoostDB(_ value: Float) {
@@ -756,7 +807,7 @@ final class AppStore {
             pro.presentPaywall(.audioEffects)
             return
         }
-        audioEffects.setBassBoost(value)
+        mutateAudioEffectsForSlider { $0.setBassBoost(value) }
     }
 
     func selectReverbPreset(_ preset: ReverbPreset) {
@@ -1291,6 +1342,7 @@ final class AppStore {
                 queue.removeItem(id: item.id)
                 continue
             }
+            var removeFromQueue = true
             do {
                 switch try await library.importFile(stagedURL, originalFilename: item.originalFilename) {
                 case .added(let id):
@@ -1313,9 +1365,12 @@ final class AppStore {
                 if (try? FileManager.default.moveItem(at: stagedURL, to: retryURL)) != nil {
                     let source = ImportFileSource(url: retryURL, originalFilename: item.originalFilename)
                     summary.failedFiles.append(.init(source: source, playlistID: nil))
+                } else {
+                    // Both moves failed; keep the item queued so the staged source is not deleted.
+                    removeFromQueue = false
                 }
             }
-            queue.removeItem(id: item.id)
+            if removeFromQueue { queue.removeItem(id: item.id) }
         }
         if !skipped.isEmpty {
             let batch = DeferredImport(files: skipped, playlistID: nil)
