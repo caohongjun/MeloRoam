@@ -45,7 +45,9 @@ struct NewPlaylistRequest {
 @Observable
 final class AppStore {
     private(set) var library: LocalMusicLibrary?
-    private(set) var sessionID = UUID()
+    /// Bumped only when the visible catalog's songs change, so search refreshes for real content
+    /// changes instead of every library reload.
+    private(set) var searchRevision = 0
     private(set) var lyricsRevision = 0
     /// Bumped only when cached artwork files are invalidated (tag/cover rereads), so adding a track
     /// doesn't re-run `.task` on every visible `ArtworkView`.
@@ -363,7 +365,11 @@ final class AppStore {
         defer { refreshingMetadata = false; Task { await processImports() } }
         do {
             guard let result = try await library?.refreshImportedMetadata(force: force) else { return }
-            if result.changed { libraryDidChange(refreshPlayerMetadata: true) }
+            if result.changed {
+                // Rereading tags can replace embedded lyrics for the song now playing.
+                lyricsRevision += 1
+                libraryDidChange(refreshPlayerMetadata: true)
+            }
             // The launch-time check stays silent; a requested refresh reports files it couldn't read.
             if force, !result.failures.isEmpty {
                 notice =
@@ -464,9 +470,10 @@ final class AppStore {
     }
 
     private func apply(_ catalog: LibraryCatalog) {
+        let songsChanged = songs != catalog.songs
         self.catalog = catalog
-        sessionID = UUID()
         songs = catalog.songs
+        if songsChanged { searchRevision += 1 }
         totalSongsDuration = catalog.totalDuration
         artists = catalog.artists
         recentAlbums = Array(catalog.newestAlbums.prefix(40))

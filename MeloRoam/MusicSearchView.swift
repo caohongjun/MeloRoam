@@ -108,7 +108,7 @@ struct MusicSearchView: View {
             if !active { searchFocused = false }
         }
         .onChange(of: searchFocused) { _, focused in onFocusChange(focused) }
-        .task(id: "\(store.sessionID):\(term)") {
+        .task(id: "\(store.searchRevision):\(term)") {
             guard !term.isEmpty else {
                 results = SearchResults()
                 searching = false

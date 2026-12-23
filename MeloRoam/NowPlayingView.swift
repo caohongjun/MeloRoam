@@ -73,7 +73,7 @@ struct NowPlayingView: View {
         .onChange(of: store.pro.isPro) { _, isPro in
             if isPro { previewStyle = nil }
         }
-        .task(id: "\(store.sessionID):\(interface.current?.id ?? ""):\(store.lyricsRevision)") {
+        .task(id: "\(store.isLibraryLoaded):\(interface.current?.id ?? ""):\(store.lyricsRevision)") {
             await lyrics.load(from: store)
         }
         .onReceive(player.$elapsed) { lyrics.update(at: $0) }
