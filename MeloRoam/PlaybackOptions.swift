@@ -33,17 +33,6 @@ enum PlaybackStorage {
         guard let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(type, from: data)
     }
-    enum ReadResult<Value> {
-        case missing
-        case corrupted
-        case value(Value)
-    }
-    static func readResult<T: Decodable>(_ type: T.Type, from url: URL) -> ReadResult<T> {
-        guard FileManager.default.fileExists(atPath: url.path) else { return .missing }
-        guard let data = try? Data(contentsOf: url), let value = try? JSONDecoder().decode(type, from: data)
-        else { return .corrupted }
-        return .value(value)
-    }
 }
 
 enum SleepSetting: Equatable {

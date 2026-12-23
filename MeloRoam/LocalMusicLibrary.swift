@@ -444,17 +444,29 @@ final class LocalMusicLibrary {
     /// another app's "Open in") are moved. The picker can retain a failed copy for retry.
     func importFile(
         _ source: URL, originalFilename overrideFilename: String? = nil, retainOnFailure: Bool = false,
-        placement: FolderPlacement? = nil
+        placement: FolderPlacement? = nil, scannedSize: Int? = nil
     ) async throws -> MusicImportResult {
         let access = source.startAccessingSecurityScopedResource()
         defer { if access { source.stopAccessingSecurityScopedResource() } }
         let resolvedSource = MusicFolderScan.placeholderTarget(source) ?? source
         // A file opened from MeloRoam's own folder in Files is already in place.
-        if let filename = MusicFolderScan.relativePath(of: resolvedSource, in: root) {
-            if let existing = index.tracks.first(where: { $0.folderID == nil && $0.filename == filename }) {
+        if MusicFolderScan.relativePath(of: resolvedSource, in: root) != nil {
+            return try await addExistingFile(resolvedSource, placement: placement)
+        }
+        if let placement, !canCommitNewTrack {
+            // Once full, compare potential duplicates in place instead of copying the entire
+            // remainder of the folder. The commit path below still checks the live allowance.
+            if let scannedSize, scannedSize > 0,
+                !index.tracks.contains(where: { $0.fingerprint?.size == Int64(scannedSize) })
+            {
+                return .quotaReached
+            }
+            let fingerprint = try await Self.fingerprint(resolvedSource)
+            if let existing = try await verifiedMatch(for: fingerprint) {
+                associateExistingTrack(existing.id, placement)
                 return .duplicate(of: existing.id)
             }
-            return try await addExistingFile(resolvedSource)
+            guard canCommitNewTrack else { return .quotaReached }
         }
         let temporary = Self.isAppOwnedTemporary(resolvedSource)
         var completed = false
@@ -513,12 +525,21 @@ final class LocalMusicLibrary {
 
     /// Indexes an audio file the user placed in MeloRoam's folder, where it is, without copying it.
     /// Discovery can report duplicates, but never deletes the user's files.
-    func addExistingFile(_ url: URL) async throws -> MusicImportResult {
-        guard let filename = MusicFolderScan.relativePath(of: url, in: root),
-            !index.tracks.contains(where: { $0.folderID == nil && $0.filename == filename })
-        else { throw LocalLibraryError.unsupported(url.lastPathComponent) }
+    func addExistingFile(_ url: URL, placement: FolderPlacement? = nil) async throws -> MusicImportResult {
+        guard let filename = MusicFolderScan.relativePath(of: url, in: root) else {
+            throw LocalLibraryError.unsupported(url.lastPathComponent)
+        }
+        if let existing = index.tracks.first(where: { $0.folderID == nil && $0.filename == filename }) {
+            associateExistingTrack(existing.id, placement)
+            return .duplicate(of: existing.id)
+        }
         return try await addTrack(
-            id: UUID().uuidString, file: url, filename: filename, originalFilename: url.lastPathComponent)
+            id: UUID().uuidString, file: url, filename: filename, originalFilename: url.lastPathComponent,
+            placement: placement)
+    }
+
+    private var canCommitNewTrack: Bool {
+        FeatureAccessPolicy.canCommitNewTrack(existingTrackCount: index.tracks.count, status: currentEntitlementStatus)
     }
 
     private func addTrack(
@@ -539,10 +560,7 @@ final class LocalMusicLibrary {
                 associateExistingTrack(existing.id, placement, associateExisting)
                 return .duplicate(of: existing.id)
             }
-            guard
-                FeatureAccessPolicy.canCommitNewTrack(
-                    existingTrackCount: index.tracks.count, status: currentEntitlementStatus)
-            else { return .quotaReached }
+            guard canCommitNewTrack else { return .quotaReached }
             return nil
         }
         if let result = rejection() { return result }
@@ -574,7 +592,7 @@ final class LocalMusicLibrary {
 
     /// Associates an already imported song with a directory when importing a folder over existing music.
     private func associateExistingTrack(
-        _ trackID: String, _ placement: FolderPlacement?, _ enabled: Bool
+        _ trackID: String, _ placement: FolderPlacement?, _ enabled: Bool = true
     ) {
         guard enabled, let placement else { return }
         var updated = index

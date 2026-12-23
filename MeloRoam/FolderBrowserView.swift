@@ -101,18 +101,16 @@ struct FolderDetailView: View {
 
     private var children: [LibraryFolder] { store.childFolders(of: destination) }
     private var directSongs: [Song] { store.directSongs(in: destination) }
-    private var allSongs: [Song] { store.folderSubtreeSongs(destination) }
     private var count: Int { store.folderSongCount(destination) }
 
     var body: some View {
         let children = self.children
         let songs = self.directSongs
-        let allSongs = self.allSongs
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.gutterXL) {
                 header
 
-                FolderPlayControls(destination: destination, songs: allSongs)
+                FolderPlayControls(destination: destination, isEmpty: count == 0)
 
                 if children.isEmpty && songs.isEmpty {
                     ContentUnavailableView {
@@ -226,11 +224,14 @@ private struct FolderActionsMenu: View {
     let destination: FolderDestination
 
     var body: some View {
-        let songs = store.folderSubtreeSongs(destination)
         Menu {
             Button("Play All", systemImage: "play.fill") { store.playAll(in: destination) }
             Button("Shuffle", systemImage: "shuffle") { store.shuffleFolder(destination) }
-            AddToPlaylistMenu(songs: songs)
+            Menu {
+                AddToPlaylistItems { store.folderSubtreeSongs(destination) }
+            } label: {
+                Label("Add to Playlist", systemImage: "music.note.list")
+            }
         } label: {
             Image(systemName: "ellipsis")
                 .font(.body)
@@ -238,7 +239,7 @@ private struct FolderActionsMenu: View {
                 .frame(width: 36, height: 44)
                 .contentShape(Rectangle())
         }
-        .disabled(songs.isEmpty)
+        .disabled(store.folderSongCount(destination) == 0)
         .accessibilityLabel("Folder actions")
     }
 }
@@ -248,7 +249,7 @@ private struct FolderPlayControls: View {
     @Environment(\.appTheme) private var theme
     @Environment(AppStore.self) private var store
     let destination: FolderDestination
-    let songs: [Song]
+    let isEmpty: Bool
 
     var body: some View {
         HStack(spacing: Theme.Spacing.gutterMD) {
@@ -291,7 +292,7 @@ private struct FolderPlayControls: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Shuffle")
         }
-        .disabled(songs.isEmpty)
-        .opacity(songs.isEmpty ? 0.5 : 1)
+        .disabled(isEmpty)
+        .opacity(isEmpty ? 0.5 : 1)
     }
 }

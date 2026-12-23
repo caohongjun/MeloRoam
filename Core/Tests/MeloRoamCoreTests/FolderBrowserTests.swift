@@ -57,6 +57,46 @@ final class FolderBrowserTests: XCTestCase {
         XCTAssertEqual(index.uniqueTrackCount(inSubtree: album.id), 3)
     }
 
+    func testFolderCatalogMatchesRecursiveOrderAndCountsOnlyExistingUniqueSongs() throws {
+        var index = LocalLibraryIndex(tracks: [track("b", "B"), track("a", "A"), track("z", "Z"), track("u", "U")])
+        for (id, path) in [("b", "b.flac"), ("a", "Left/a.flac"), ("a", "Right/a.flac"),
+                           ("z", "Left/Sub/z.flac"), ("missing", "Right/gone.flac")] {
+            index.place(trackID: id, in: placement("source", "Music", path))
+        }
+        index.folderMemberships.append(index.folderMemberships[0])
+        let folders = LibraryCatalog(index: index, songOrder: .artist, reversed: true).folders
+        XCTAssertEqual(folders.roots, index.rootLibraryFolders)
+        for folder in index.libraryFolders {
+            XCTAssertEqual(folders.children(of: folder.id), index.childLibraryFolders(of: folder.id))
+            XCTAssertEqual(folders.count(in: folder.id), index.uniqueTrackCount(inSubtree: folder.id))
+            XCTAssertEqual(folders.directSongs(in: folder.id), index.directTracks(in: folder.id).map(\.song))
+            XCTAssertEqual(folders.subtreeSongs(in: folder.id), index.orderedTracks(inSubtree: folder.id).map(\.song))
+        }
+        XCTAssertEqual(folders.directSongs(in: LibraryFolder.unsortedID).map(\.id), ["u"])
+        XCTAssertNil(folders.playbackSongs(for: .directFolder("missing")))
+    }
+
+    func testFolderQueueRetainsScopeAfterRestoreAndRefresh() throws {
+        var index = LocalLibraryIndex(tracks: [track("a", "A"), track("b", "B"), track("c", "C")])
+        index.place(trackID: "a", in: placement("source", "Music", "a.flac"))
+        index.place(trackID: "b", in: placement("source", "Music", "Sub/b.flac"))
+        let root = try XCTUnwrap(index.rootLibraryFolders.first?.id)
+        let initial = LibraryCatalog(index: index, songOrder: .title, reversed: false)
+        index.place(trackID: "c", in: placement("source", "Music", "c.flac"))
+        let updated = LibraryCatalog(index: index, songOrder: .title, reversed: false)
+        for source in [PlaybackSource.directFolder(root), .folder(root)] {
+            var queue = PlaybackQueue()
+            queue.replace(try XCTUnwrap(initial.folders.playbackSongs(for: source)), source: source)
+            let data = try JSONEncoder().encode(queue.snapshot)
+            let saved = try JSONDecoder().decode(PlaybackQueue.Snapshot.self, from: data)
+            var restored = try XCTUnwrap(saved.resolve(in: updated.songsByID))
+            let restoredSource = try XCTUnwrap(restored.source)
+            XCTAssertEqual(restoredSource, source)
+            restored.sync(with: try XCTUnwrap(updated.folders.playbackSongs(for: restoredSource)))
+            XCTAssertEqual(restored.songs.map(\.id), source == .directFolder(root) ? ["a", "c"] : ["b", "a", "c"])
+        }
+    }
+
     func testRemovingSongsCleansMembershipsAndPrunesEmptyFolders() {
         var index = LocalLibraryIndex(tracks: [track("d", "D"), track("k", "K")])
         let source = "import:/Music"

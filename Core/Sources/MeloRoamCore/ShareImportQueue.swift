@@ -286,23 +286,25 @@ public struct ShareImportQueue: Sendable {
     public func cleanupOrphans(orphanAgeSeconds: TimeInterval = 300) {
         let fm = FileManager.default
         guard fm.fileExists(atPath: directory.path) else { return }
-        let referenced = Set(pendingItems().map(\.stagedFilename))
-        let now = Date()
-        guard
-            let entries = try? fm.contentsOfDirectory(
-                at: directory, includingPropertiesForKeys: [.contentModificationDateKey])
-        else { return }
-        for url in entries {
-            let name = url.lastPathComponent
-            if name == ShareImportConstants.manifestFilename { continue }
-            if name.hasPrefix(ShareImportConstants.manifestBackupPrefix) { continue }
-            if referenced.contains(name) { continue }
-            let modified =
-                (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate)
-                ?? .distantPast
-            if now.timeIntervalSince(modified) >= orphanAgeSeconds {
+        // Keep publication of new files and cleanup under the same coordination lock.
+        // A failed manifest read must never be interpreted as an empty queue.
+        try? coordinateManifest { manifest in
+            let referenced = Set(manifest.items.map(\.stagedFilename))
+            let now = Date()
+            let entries = try fm.contentsOfDirectory(
+                at: directory, includingPropertiesForKeys: [.contentModificationDateKey, .isRegularFileKey])
+            for url in entries {
+                let name = url.lastPathComponent
+                guard name != ShareImportConstants.manifestFilename,
+                    !name.hasPrefix(ShareImportConstants.manifestBackupPrefix),
+                    !referenced.contains(name),
+                    let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .isRegularFileKey]),
+                    values.isRegularFile == true, let modified = values.contentModificationDate,
+                    now.timeIntervalSince(modified) >= orphanAgeSeconds
+                else { continue }
                 try? fm.removeItem(at: url)
             }
+            return false
         }
     }
 
@@ -315,13 +317,15 @@ public struct ShareImportQueue: Sendable {
                 let fm = FileManager.default
                 var manifest = ShareImportManifest()
                 var needsWrite = false
-                if fm.fileExists(atPath: url.path) {
-                    let data: Data
-                    do {
-                        data = try Data(contentsOf: url)
-                    } catch {
-                        throw ShareImportQueueError.manifestCorrupted
-                    }
+                let data: Data?
+                do {
+                    data = try Data(contentsOf: url)
+                } catch CocoaError.fileReadNoSuchFile, CocoaError.fileNoSuchFile {
+                    data = nil
+                } catch {
+                    throw ShareImportQueueError.manifestCorrupted
+                }
+                if let data {
                     if let decoded = try? JSONDecoder().decode(ShareImportManifest.self, from: data) {
                         manifest = decoded
                     } else {
@@ -335,9 +339,13 @@ public struct ShareImportQueue: Sendable {
                         } catch {
                             throw ShareImportQueueError.manifestCorrupted
                         }
-                        manifest = recoveredManifest(excluding: backupName, fileManager: fm)
+                        manifest = try recoveredManifest(fileManager: fm)
                         needsWrite = true
                     }
+                } else {
+                    // A crash can leave completed files without a manifest.
+                    manifest = try recoveredManifest(fileManager: fm)
+                    needsWrite = !manifest.items.isEmpty
                 }
                 let changed = try mutate(&manifest)
                 if changed || needsWrite {
@@ -353,18 +361,18 @@ public struct ShareImportQueue: Sendable {
     }
 
     /// Rebuilds queue entries from staged files when the manifest can no longer be decoded.
-    private func recoveredManifest(excluding backupName: String, fileManager fm: FileManager) -> ShareImportManifest {
+    private func recoveredManifest(fileManager fm: FileManager) throws -> ShareImportManifest {
         let keys: Set<URLResourceKey> = [.isRegularFileKey, .fileSizeKey, .contentModificationDateKey]
-        let urls = (try? fm.contentsOfDirectory(at: directory, includingPropertiesForKeys: Array(keys))) ?? []
+        let urls = try fm.contentsOfDirectory(at: directory, includingPropertiesForKeys: Array(keys))
         var items: [ShareImportItem] = []
         for url in urls {
             let name = url.lastPathComponent
             guard name != ShareImportConstants.manifestFilename,
-                name != backupName,
                 !name.hasPrefix(ShareImportConstants.manifestBackupPrefix),
-                ShareImportFormat.isSupported(filename: name),
-                let values = try? url.resourceValues(forKeys: keys),
-                values.isRegularFile == true,
+                ShareImportFormat.isSupported(filename: name)
+            else { continue }
+            let values = try url.resourceValues(forKeys: keys)
+            guard values.isRegularFile == true,
                 let size = values.fileSize, size > 0
             else { continue }
             #if canImport(CryptoKit)

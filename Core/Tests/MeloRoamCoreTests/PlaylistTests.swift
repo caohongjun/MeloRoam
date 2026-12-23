@@ -5,6 +5,30 @@ final class PlaylistTests: XCTestCase {
     private let start = Date(timeIntervalSince1970: 100)
     private let later = Date(timeIntervalSince1970: 200)
 
+    func testFirstSongEligibilitySurvivesReloadAndEmptying() throws {
+        var collection = PlaylistCollection()
+        let playlist = collection.create(name: "New")
+        XCTAssertTrue(playlist.awaitingFirstSong)
+        collection.add([], to: playlist.id)
+        XCTAssertEqual(collection.playlist(playlist.id)?.awaitingFirstSong, true)
+        collection.add(["1"], to: playlist.id)
+        collection.removeSongs(["1"])
+        let saved = try JSONEncoder().encode(collection)
+        let restored = try JSONDecoder().decode(PlaylistCollection.self, from: saved)
+        XCTAssertEqual(restored.playlist(playlist.id)?.awaitingFirstSong, false)
+        XCTAssertFalse(collection.create(name: "Full", songIDs: ["2"]).awaitingFirstSong)
+    }
+
+    func testSearchTagsReflectPlaylistOrderRenamesAndRemoval() {
+        var collection = PlaylistCollection()
+        let older = collection.create(name: "Old", songIDs: ["1", "2"])
+        let newer = collection.create(name: "New", songIDs: ["1"])
+        XCTAssertEqual(collection.namesBySong["1"], ["New", "Old"])
+        collection.rename(older.id, to: "Updated")
+        collection.delete(newer.id)
+        XCTAssertEqual(collection.namesBySong, ["1": ["Updated"], "2": ["Updated"]])
+    }
+
     func testCreateTrimsNamesAndFallsBackToDefault() {
         var playlists = PlaylistCollection()
         let named = playlists.create(name: "  Road trip \n", songIDs: ["a"], now: start)

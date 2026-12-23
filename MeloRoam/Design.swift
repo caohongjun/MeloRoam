@@ -729,7 +729,7 @@ struct AddToPlaylistMenu: View {
     let songs: [Song]
     var body: some View {
         Menu {
-            AddToPlaylistItems(songs: songs)
+            AddToPlaylistItems { songs }
         } label: {
             Label("Add to Playlist", systemImage: "music.note.list")
         }
@@ -740,14 +740,14 @@ struct AddToPlaylistMenu: View {
 /// The choices inside an "Add to Playlist" menu.
 struct AddToPlaylistItems: View {
     @Environment(AppStore.self) private var store
-    let songs: [Song]
+    let songs: () -> [Song]
     var body: some View {
-        Button("New Playlist…", systemImage: "plus") { store.requestNewPlaylist(songs: songs) }
+        Button("New Playlist…", systemImage: "plus") { store.requestNewPlaylist(songs: songs()) }
         if !store.playlists.isEmpty {
             Section {
                 ForEach(store.playlists.reversed()) { playlist in
                     Button(playlist.name, systemImage: "music.note.list") {
-                        store.addToPlaylist(songs, playlist)
+                        store.addToPlaylist(songs(), playlist)
                     }
                 }
             }

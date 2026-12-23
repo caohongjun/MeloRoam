@@ -5,6 +5,8 @@ public struct Playlist: Codable, Identifiable, Hashable, Sendable {
     public fileprivate(set) var name: String
     /// Library song IDs in play order, without duplicates.
     public fileprivate(set) var songIDs: [String]
+    /// Remains false when a previously populated playlist is emptied.
+    public fileprivate(set) var awaitingFirstSong: Bool
     public let created: Date
     public fileprivate(set) var modified: Date
     /// Saved custom cover filename inside the artwork directory, or nil for the default song mosaic.
@@ -17,6 +19,7 @@ public struct Playlist: Codable, Identifiable, Hashable, Sendable {
         self.id = id
         self.name = PlaylistCollection.cleanName(name)
         self.songIDs = PlaylistCollection.deduplicated(songIDs)
+        self.awaitingFirstSong = self.songIDs.isEmpty
         self.created = created
         self.modified = modified ?? created
         self.artworkFilename = artworkFilename
@@ -28,6 +31,8 @@ public struct Playlist: Codable, Identifiable, Hashable, Sendable {
         name = try container.decode(String.self, forKey: .name)
         let rawSongIDs = try container.decode([String].self, forKey: .songIDs)
         songIDs = PlaylistCollection.deduplicated(rawSongIDs)
+        let awaiting = try container.decodeIfPresent(Bool.self, forKey: .awaitingFirstSong)
+        awaitingFirstSong = songIDs.isEmpty && (awaiting ?? true)
         created = try container.decode(Date.self, forKey: .created)
         modified = try container.decode(Date.self, forKey: .modified)
         artworkFilename = try container.decodeIfPresent(String.self, forKey: .artworkFilename)
@@ -73,6 +78,7 @@ public struct PlaylistCollection: Codable, Sendable {
         let uniqueNew = Self.deduplicated(songIDs, excluding: Set(playlists[index].songIDs))
         guard !uniqueNew.isEmpty else { return }
         playlists[index].songIDs.insert(contentsOf: uniqueNew, at: 0)
+        playlists[index].awaitingFirstSong = false
         playlists[index].modified = now
     }
 
@@ -152,6 +158,15 @@ public struct PlaylistCollection: Codable, Sendable {
             changed = true
         }
         return changed
+    }
+
+    /// The newest playlist appears first, just as it does in the Playlists tab.
+    public var namesBySong: [String: [String]] {
+        var names: [String: [String]] = [:]
+        for playlist in playlists.reversed() {
+            for id in playlist.songIDs { names[id, default: []].append(playlist.name) }
+        }
+        return names
     }
 
     /// The playlist's songs that are still in the library, in playlist order, with each entry's

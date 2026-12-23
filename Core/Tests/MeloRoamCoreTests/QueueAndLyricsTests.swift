@@ -2,6 +2,19 @@ import XCTest
 @testable import MeloRoamCore
 
 final class QueueAndLyricsTests: XCTestCase {
+    func testQueueReadDistinguishesMissingUnreadableAndCorruptData() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let file = directory.appendingPathComponent("Queue.json")
+        guard case .missing = PlaybackQueue.Snapshot.read(from: file) else { return XCTFail() }
+        guard case .unreadable = PlaybackQueue.Snapshot.read(from: directory) else { return XCTFail() }
+        try Data("invalid".utf8).write(to: file)
+        guard case .corrupted = PlaybackQueue.Snapshot.read(from: file) else { return XCTFail() }
+        try JSONEncoder().encode(PlaybackQueue().snapshot).write(to: file)
+        guard case .value = PlaybackQueue.Snapshot.read(from: file) else { return XCTFail() }
+    }
+
     func testSynchronizedLyricsOffsetsAndSeekPositions() {
         let lines = [LyricLine(start: 1000, value: "First"), LyricLine(start: 2000, value: "Second")]
         let early = StructuredLyrics(synced: true, offset: 100, line: lines)

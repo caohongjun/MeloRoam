@@ -4,7 +4,7 @@ import UIKit
 import MeloRoamCore
 
 /// Requests the native iOS App Store review prompt after eligible user actions:
-/// a finished import batch, adding songs to a playlist, or the first natural track completion
+/// a finished import batch, first adding songs to a new playlist, or the first natural track completion
 /// of the current marketing version. Requests share one 30-day cooldown and wait for a clean
 /// foreground gap when the trigger fires under a modal.
 @MainActor
@@ -53,7 +53,6 @@ final class ReviewPromptCoordinator {
         else {
             return
         }
-        defaults.set(currentVersion, forKey: Self.naturalCompletionVersionKey)
         noteTrigger(.naturalCompletion, now: now)
     }
 
@@ -103,6 +102,9 @@ final class ReviewPromptCoordinator {
         // attach to the window underneath it.
         makeTopWindowKey(in: windowScene)
         StoreKit.AppStore.requestReview(in: windowScene)
+        if pending.source == .naturalCompletion {
+            defaults.set(currentVersion, forKey: Self.naturalCompletionVersionKey)
+        }
         return false
     }
 

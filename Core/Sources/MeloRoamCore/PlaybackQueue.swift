@@ -7,7 +7,8 @@ public enum PlaybackSource: Codable, Equatable, Hashable, Sendable {
     case allSongs
     case album(String)
     case artist(String)
-    case folder(String)
+    case folder(String)  // Play All and Shuffle include descendants.
+    case directFolder(String)
 }
 
 public struct PlaybackQueue: Sendable {
@@ -290,6 +291,24 @@ extension PlaybackQueue {
         let mode: RepeatMode
         let source: PlaybackSource?
         public var currentID: String? { ids.indices.contains(index) ? ids[index] : nil }
+
+        public enum ReadResult {
+            case missing, unreadable, corrupted
+            case value(Snapshot)
+        }
+
+        public static func read(from url: URL) -> ReadResult {
+            let data: Data
+            do {
+                data = try Data(contentsOf: url)
+            } catch CocoaError.fileReadNoSuchFile, CocoaError.fileNoSuchFile {
+                return .missing
+            } catch {
+                return .unreadable
+            }
+            guard let saved = try? JSONDecoder().decode(Self.self, from: data) else { return .corrupted }
+            return .value(saved)
+        }
 
         public func resolve(in songs: [String: Song]) -> PlaybackQueue? {
             guard let currentID, songs[currentID] != nil else { return nil }

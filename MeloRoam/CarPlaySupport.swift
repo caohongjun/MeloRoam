@@ -8,139 +8,54 @@ struct CarPlayRow {
     let makeItem: () -> CPListItem
 }
 
-/// Splits a long list into a tree whose every screen fits the vehicle's item limit.
-struct CarPlayPageTree {
-    let count: Int
-    let leafSize: Int
-    let branching: Int
-    private let levelCounts: [Int]
-
-    init(count: Int, leafSize: Int, branching: Int) {
-        let leaf = max(1, leafSize)
-        let branch = max(2, branching)
-        let total = max(0, count)
-        self.count = total
-        self.leafSize = leaf
-        self.branching = branch
-        var counts: [Int] = []
-        var nodes = max(1, (total + leaf - 1) / leaf)
-        while nodes > branch {
-            counts.append(nodes)
-            nodes = (nodes + branch - 1) / branch
-        }
-        counts.append(nodes)
-        levelCounts = counts
-    }
-
-    var topLevel: Int { levelCounts.count - 1 }
-    var topCount: Int { levelCounts[topLevel] }
-    func nodeCount(level: Int) -> Int { levelCounts.indices.contains(level) ? levelCounts[level] : 0 }
-
-    func span(level: Int) -> Int {
-        var span = leafSize
-        for _ in 0..<level {
-            guard span <= Int.max / branching else { return max(1, count) }
-            span *= branching
-        }
-        return min(span, max(1, count))
-    }
-
-    func itemRange(level: Int, index: Int) -> Range<Int> {
-        let size = span(level: level)
-        let start = min(count, index * size)
-        let end = min(count, start + size)
-        return start..<end
-    }
-
-    func childRange(level: Int, index: Int) -> Range<Int> {
-        guard level > 0 else { return 0..<0 }
-        let total = nodeCount(level: level - 1)
-        let start = min(total, index * branching)
-        let end = min(total, start + branching)
-        return start..<end
-    }
-}
-
-/// Builds CarPlay lists and splits anything larger than the vehicle's item limit into pages.
+/// Updates existing templates in place, building only rows visible on the requested page.
 @MainActor
 enum CarPlayPager {
     static var itemLimit: Int { max(2, CPListTemplate.maximumItemCount) }
 
-    static func template(
-        title: String,
-        unit: String,
-        actionRows: [CarPlayRow] = [],
-        rows: [CarPlayRow],
-        emptyTitle: String?,
-        emptySubtitle: String? = nil,
-        push: @escaping (CPTemplate) -> Void
-    ) -> CPListTemplate {
+    static func update(
+        _ template: CPListTemplate, page: CarPlayPageTree.Node?, unit: String,
+        count: Int, actions: [CarPlayRow] = [], header: String? = nil,
+        emptyTitle: String, emptySubtitle: String? = nil,
+        row: (Int) -> CarPlayRow, open: @escaping (CarPlayPageTree.Node) -> Void
+    ) {
+        guard count > 0 else {
+            template.emptyViewTitleVariants = [emptyTitle]
+            template.emptyViewSubtitleVariants = emptySubtitle.map { [$0] } ?? []
+            template.updateSections([])
+            return
+        }
+        template.emptyViewTitleVariants = []
+        template.emptyViewSubtitleVariants = []
         let limit = itemLimit
-        if rows.isEmpty && actionRows.isEmpty {
-            return emptyTemplate(title: title, emptyTitle: emptyTitle, emptySubtitle: emptySubtitle)
-        }
-        if rows.count + actionRows.count <= limit {
-            return listTemplate(title: title, rows: actionRows + rows)
-        }
-        let actions =
-            limit - actionRows.count >= 2 ? actionRows : Array(actionRows.prefix(max(0, limit - 2)))
-        let tree = CarPlayPageTree(
-            count: rows.count, leafSize: limit, branching: max(2, limit - actions.count))
-        let rootRows = (0..<tree.topCount).map { index in
-            pageRow(
-                tree: tree, level: tree.topLevel, index: index, title: title, unit: unit, rows: rows,
-                push: push)
-        }
-        return listTemplate(title: title, rows: actions + rootRows)
-    }
-
-    static func listTemplate(title: String, rows: [CarPlayRow]) -> CPListTemplate {
-        CPListTemplate(title: title, sections: [CPListSection(items: rows.map { $0.makeItem() })])
-    }
-
-    static func emptyTemplate(title: String, emptyTitle: String?, emptySubtitle: String?) -> CPListTemplate {
-        let template = CPListTemplate(title: title, sections: [])
-        if let emptyTitle { template.emptyViewTitleVariants = [emptyTitle] }
-        if let emptySubtitle { template.emptyViewSubtitleVariants = [emptySubtitle] }
-        return template
-    }
-
-    private static func pageRow(
-        tree: CarPlayPageTree, level: Int, index: Int, title: String, unit: String,
-        rows: [CarPlayRow], push: @escaping (CPTemplate) -> Void
-    ) -> CarPlayRow {
-        let range = tree.itemRange(level: level, index: index)
-        let rangeLabel = "\(range.lowerBound + 1)–\(range.upperBound)"
-        return CarPlayRow {
-            let item = CPListItem(text: "\(unit) \(rangeLabel)", detailText: nil)
-            item.accessoryType = .disclosureIndicator
-            item.handler = { _, completion in
-                completion()
-                if level == 0 {
-                    push(listTemplate(title: "\(title) \(rangeLabel)", rows: Array(rows[range])))
-                } else {
-                    push(
-                        indexTemplate(
-                            tree: tree, level: level, index: index, title: title, unit: unit, rows: rows,
-                            push: push))
+        let actionCount = count + actions.count <= limit ? actions.count : min(actions.count, limit - 2)
+        let tree = CarPlayPageTree(count: count, leafSize: limit, branching: limit - actionCount)
+        var items = page == nil ? actions.prefix(actionCount).map { $0.makeItem() } : []
+        let bounds: Range<Int>
+        switch tree.page(at: page, actionCount: actionCount) {
+        case .items(let range):
+            bounds = range
+            for index in range { items.append(row(index).makeItem()) }
+        case .groups(let level, let indices):
+            let first = tree.itemRange(level: level, index: indices.lowerBound)
+            let last = tree.itemRange(level: level, index: indices.upperBound - 1)
+            bounds = first.lowerBound..<last.upperBound
+            for index in indices {
+                let range = tree.itemRange(level: level, index: index)
+                let item = CPListItem(text: "\(unit) \(range.lowerBound + 1)–\(range.upperBound)", detailText: nil)
+                item.accessoryType = .disclosureIndicator
+                item.handler = { _, completion in
+                    completion()
+                    open(.init(level: level, index: index))
                 }
+                items.append(item)
             }
-            return item
         }
-    }
-
-    private static func indexTemplate(
-        tree: CarPlayPageTree, level: Int, index: Int, title: String, unit: String,
-        rows: [CarPlayRow], push: @escaping (CPTemplate) -> Void
-    ) -> CPListTemplate {
-        let range = tree.itemRange(level: level, index: index)
-        let pageTitle = "\(title) \(range.lowerBound + 1)–\(range.upperBound)"
-        let children = tree.childRange(level: level, index: index).map { child in
-            pageRow(
-                tree: tree, level: level - 1, index: child, title: title, unit: unit, rows: rows,
-                push: push)
-        }
-        return listTemplate(title: pageTitle, rows: children)
+        // CPListTemplate.title is immutable. Keep mutable names and page ranges in the section.
+        var labels = [header].compactMap { $0 }
+        if page != nil { labels.append("\(bounds.lowerBound + 1)–\(bounds.upperBound)") }
+        let title = labels.isEmpty ? nil : labels.joined(separator: " · ")
+        template.updateSections([CPListSection(items: items, header: title, sectionIndexTitle: nil)])
     }
 }
 
@@ -180,7 +95,7 @@ final class CarPlayArtwork {
     func loadSongArtwork(_ id: String?, into item: CPListItem, size: Int = 240) {
         guard let id, !id.isEmpty, let library = store.library else { return }
         enqueue { [weak item] token in
-            guard let image = await self.artwork.image(id: id, library: library, size: size) else { return }
+            guard item != nil, let image = await self.artwork.image(id: id, library: library, size: size) else { return }
             guard token == self.generation else { return }
             item?.setImage(image)
         }
@@ -199,7 +114,7 @@ final class CarPlayArtwork {
             return
         }
         enqueue { [weak self, weak item] token in
-            guard let self else { return }
+            guard let self, item != nil else { return }
             var images: [UIImage] = []
             for cover in covers {
                 guard let image = await self.artwork.image(id: cover, library: library, size: 180) else { continue }

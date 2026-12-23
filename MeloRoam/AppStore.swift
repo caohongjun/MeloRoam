@@ -23,6 +23,7 @@ enum FolderDestination: Hashable, Sendable {
 private struct FolderImportItem: Sendable {
     let url: URL
     let relativePath: String
+    let fileSize: Int?
 }
 
 private struct FolderScanOutcome: Sendable {
@@ -215,7 +216,17 @@ final class AppStore {
     private(set) var playlistsLocked = false
     var hasPlaylistBackup: Bool { playlistLibrary.hasBackup }
     let legacyFavorites = LibraryLocations.legacyFavorites
-    private(set) var playlists: [Playlist] = []
+    private(set) var playlists: [Playlist] = [] {
+        didSet { cachedPlaylistNames = nil }
+    }
+    @ObservationIgnored private var cachedPlaylistNames: [String: [String]]?
+    var playlistNamesBySong: [String: [String]] {
+        _ = playlists // Observe playlist edits even on cache hits.
+        if let cachedPlaylistNames { return cachedPlaylistNames }
+        let names = playlistLibrary.collection.namesBySong
+        cachedPlaylistNames = names
+        return names
+    }
     var newPlaylistRequest: NewPlaylistRequest? {
         didSet { reviewPromptBlockingStateDidChange() }
     }
@@ -293,8 +304,7 @@ final class AppStore {
     {
         didSet {
             UserDefaults.standard.set(selectedColorTheme.rawValue, forKey: "colorTheme")
-            UserDefaults(suiteName: ShareImportConstants.appGroupID)?
-                .set(selectedColorTheme.rawValue, forKey: ShareImportConstants.SharedDefaultsKey.colorTheme)
+            syncSharedPreferences()
         }
     }
     var appLanguage: AppLanguage = AppLanguage.current {
@@ -353,6 +363,7 @@ final class AppStore {
         }
         self.pro.onStatusChanged = { [weak self] in
             self?.syncAudioEffectsToPlayer()
+            self?.syncSharedPreferences()
         }
         syncAudioEffectsToPlayer()
         syncSharedPreferences()
@@ -362,7 +373,7 @@ final class AppStore {
 
     private func syncSharedPreferences() {
         guard let shared = UserDefaults(suiteName: ShareImportConstants.appGroupID) else { return }
-        shared.set(selectedColorTheme.rawValue, forKey: ShareImportConstants.SharedDefaultsKey.colorTheme)
+        shared.set(effectiveColorTheme.rawValue, forKey: ShareImportConstants.SharedDefaultsKey.colorTheme)
         shared.set(appLanguage.rawValue, forKey: ShareImportConstants.SharedDefaultsKey.appLanguage)
     }
 
@@ -439,7 +450,7 @@ final class AppStore {
             if notice == nil {
                 switch restored {
                 case .unavailable: notice = L("The last track is no longer available.")
-                case .corrupted: notice = L("The saved playback queue couldn’t be restored.")
+                case .unreadable, .corrupted: notice = L("The saved playback queue couldn’t be restored.")
                 case .noSavedQueue, .restored: break
                 }
             }
@@ -518,6 +529,7 @@ final class AppStore {
             if summary.changedLibrary { libraryDidChange() }
             showImportSummary(
                 summary, emptyMessage: L("MeloRoam’s music folder is up to date."))
+            if summary.added > 0 { noteReviewPromptTrigger(.importBatch) }
         } catch {
             if !missing.isEmpty { libraryDidChange() }
             notice = L("MeloRoam’s music folder couldn’t be scanned: \(error.localizedDescription)")
@@ -796,10 +808,7 @@ final class AppStore {
 
     func requestImportFolder() {
         guard !libraryBusy else { return }
-        guard FeatureAccessPolicy.canCommitNewTrack(existingTrackCount: currentTrackCount, status: pro.status) else {
-            pro.presentPaywall(.songLimit) { [weak self] in self?.requestImportFolder() }
-            return
-        }
+        // Even a full library can organize existing tracks. New songs are gated at commit.
         importPlaylistID = nil
         importMode = .folder
     }
@@ -1086,7 +1095,7 @@ final class AppStore {
         }
         if changePlaylists({ $0.add(newIDs, to: current.id) }) != nil {
             showPlaylistFeedback(L("Added to “\(current.name)”: \(newIDs.count)."))
-            noteReviewPromptTrigger(.playlistAdd)
+            if current.awaitingFirstSong { noteReviewPromptTrigger(.playlistAdd) }
         }
     }
 
@@ -1122,32 +1131,32 @@ final class AppStore {
         do {
             let result = try playlistLibrary.update(change)
             playlists = playlistLibrary.collection.playlists
-            syncActiveQueue()
+            if case .playlist = player.queue.source { syncActiveQueue() }
             return result
         } catch {
             notice = L("Your playlists couldn’t be saved: \(error.localizedDescription)")
             return nil
         }
     }
-    /// Keeps the active playback queue aligned when its source collection changes
-    /// (for example after importing new files, adding/removing/reordering playlist songs,
-    /// or changing library sort order).
+    /// Resolve both queue updates and CarPlay actions from the same current collection.
+    func playbackSongs(for source: PlaybackSource) -> [Song]? {
+        switch source {
+        case .playlist(let id): playlist(id).map { songs(in: $0) }
+        case .allSongs: songs
+        case .album(let id): album(id)?.songs
+        case .artist(let id): artist(id).map { songs(by: $0) }
+        case .folder, .directFolder: catalog.folders.playbackSongs(for: source)
+        }
+    }
+
+    /// A large catalog may still be rebuilding after a deletion or a sort change.
+    func waitForCatalogUpdate() async {
+        while let task = catalogBuildTask { await task.value }
+    }
+
     private func syncActiveQueue() {
         guard let source = player.queue.source else { return }
-        let updatedSongs: [Song]?
-        switch source {
-        case .playlist(let id):
-            updatedSongs = playlist(id).map { songs(in: $0) }
-        case .allSongs:
-            updatedSongs = songs
-        case .album(let id):
-            updatedSongs = album(id)?.songs
-        case .artist(let id):
-            updatedSongs = artist(id).map { songs(by: $0) }
-        case .folder(let id):
-            updatedSongs = folderPlaybackSongs(sourceID: id)
-        }
-        guard let updatedSongs else {
+        guard let updatedSongs = playbackSongs(for: source) else {
             player.clearSource()
             return
         }
@@ -1240,7 +1249,7 @@ final class AppStore {
         var summary = ImportSummary()
         var requested = false
         var backgroundChanged = false
-        var playlistSongsAdded = false
+        var firstPlaylistSongAdded = false
         var playlistNotes: [String] = []
         var emptyMessage = L("No songs were selected.")
         while !pendingImports.isEmpty {
@@ -1266,7 +1275,7 @@ final class AppStore {
                     if !newIDs.isEmpty {
                         let saved: Void? = changePlaylists { $0.add(newIDs, to: playlistID) }
                         if saved != nil {
-                            playlistSongsAdded = true
+                            if playlist.awaitingFirstSong { firstPlaylistSongAdded = true }
                             playlistNotes.append(L("Added to “\(playlist.name)”: \(newIDs.count)."))
                         } else if let notice {
                             playlistNotes.append(notice)
@@ -1341,7 +1350,7 @@ final class AppStore {
         showImportSummary(summary, emptyMessage: emptyMessage, playlistNotes: playlistNotes)
         if summary.added > 0 {
             noteReviewPromptTrigger(.importBatch)
-        } else if playlistSongsAdded {
+        } else if firstPlaylistSongAdded {
             noteReviewPromptTrigger(.playlistAdd)
         }
     }
@@ -1493,7 +1502,8 @@ final class AppStore {
                     guard let relative = MusicFolderScan.relativePath(of: url, in: directory), !relative.isEmpty,
                         seen.insert(relative).inserted
                     else { continue }
-                    items.append(FolderImportItem(url: url, relativePath: relative))
+                    let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize
+                    items.append(FolderImportItem(url: url, relativePath: relative, fileSize: size))
                 }
                 return FolderScanOutcome(items: items, warnings: scan.warnings)
             }.value
@@ -1517,7 +1527,7 @@ final class AppStore {
             do {
                 let result = try await library.importFile(
                     item.url, originalFilename: item.url.lastPathComponent, retainOnFailure: false,
-                    placement: placement)
+                    placement: placement, scannedSize: item.fileSize)
                 switch result {
                 case .added(let id):
                     summary.addedIDs.append(id)
@@ -1526,11 +1536,8 @@ final class AppStore {
                     summary.resolvedIDs.append(id)
                     summary.duplicates += 1
                 case .quotaReached:
-                    // The rest of a large folder can't be added either; counting them avoids copying
-                    // files into the app only to reject them. Re-importing after unlocking Pro resumes.
-                    summary.quotaSkipped += outcome.items.count - index
-                    library.flush()
-                    return FolderImportResult(summary: summary, emptyMessage: noFilesMessage)
+                    // Later files may already be in the library and still need their placement.
+                    summary.quotaSkipped += 1
                 }
             } catch {
                 summary.failures.append("\(item.relativePath): \(error.localizedDescription)")
@@ -1638,7 +1645,7 @@ final class AppStore {
 
     func finishImportBatch() async {
         flushPendingImports()
-        while let task = catalogBuildTask { await task.value }
+        await waitForCatalogUpdate()
         guard downloadedImportAddedCount > 0 else { return }
         downloadedImportAddedCount = 0
         noteReviewPromptTrigger(.importBatch)
@@ -1750,62 +1757,26 @@ final class AppStore {
     // MARK: Folder browser
 
     /// Top-level imported folders, sorted by name. Unsorted is added by the view when needed.
-    var folderRoots: [LibraryFolder] {
-        _ = libraryRevision
-        return library?.index.rootLibraryFolders ?? []
-    }
+    var folderRoots: [LibraryFolder] { catalog.folders.roots }
+    var hasUnsortedSongs: Bool { catalog.folders.count(in: LibraryFolder.unsortedID) > 0 }
+    var folderRootItemCount: Int { folderRoots.count + (hasUnsortedSongs ? 1 : 0) }
 
-    var hasUnsortedSongs: Bool {
-        _ = libraryRevision
-        return library?.index.hasUnsortedTracks ?? false
-    }
-
-    var folderRootItemCount: Int {
-        _ = libraryRevision
-        return (library?.index.rootLibraryFolders.count ?? 0) + (library?.index.hasUnsortedTracks == true ? 1 : 0)
-    }
-
-    func folder(_ id: String) -> LibraryFolder? {
-        _ = libraryRevision
-        return library?.index.libraryFolder(id)
-    }
+    func folder(_ id: String) -> LibraryFolder? { catalog.folders.folder(id) }
 
     func childFolders(of destination: FolderDestination) -> [LibraryFolder] {
-        guard case .folder(let id) = destination else { return [] }
-        _ = libraryRevision
-        return library?.index.childLibraryFolders(of: id) ?? []
+        catalog.folders.children(of: destination.sourceID)
     }
 
-    /// Direct songs of the directory, sorted by title.
     func directSongs(in destination: FolderDestination) -> [Song] {
-        _ = libraryRevision
-        switch destination {
-        case .unsorted:
-            return library?.index.unsortedTracks.map(\.song) ?? []
-        case .folder(let id):
-            return library?.index.directTracks(in: id).map(\.song) ?? []
-        }
+        catalog.folders.directSongs(in: destination.sourceID)
     }
 
-    /// Every unique song in the directory and its subdirectories, in Play All order.
     func folderSubtreeSongs(_ destination: FolderDestination) -> [Song] {
-        _ = libraryRevision
-        switch destination {
-        case .unsorted:
-            return library?.index.unsortedTracks.map(\.song) ?? []
-        case .folder(let id):
-            return library?.index.orderedTracks(inSubtree: id).map(\.song) ?? []
-        }
+        catalog.folders.subtreeSongs(in: destination.sourceID)
     }
 
     func folderSongCount(_ destination: FolderDestination) -> Int {
-        _ = libraryRevision
-        switch destination {
-        case .unsorted:
-            return library?.index.unsortedTracks.count ?? 0
-        case .folder(let id):
-            return library?.index.uniqueTrackCount(inSubtree: id) ?? 0
-        }
+        catalog.folders.count(in: destination.sourceID)
     }
 
     func folderName(_ destination: FolderDestination) -> String {
@@ -1815,16 +1786,6 @@ final class AppStore {
         case .folder(let id):
             return folder(id)?.name ?? L("Folder")
         }
-    }
-
-    private func folderPlaybackSongs(sourceID: String) -> [Song]? {
-        _ = libraryRevision
-        guard let library else { return nil }
-        if sourceID == LibraryFolder.unsortedID {
-            return library.index.unsortedTracks.map(\.song)
-        }
-        guard library.index.libraryFolder(sourceID) != nil else { return nil }
-        return library.index.orderedTracks(inSubtree: sourceID).map(\.song)
     }
 
     func playAll(in destination: FolderDestination) {
@@ -1842,7 +1803,7 @@ final class AppStore {
     func playSong(_ song: Song, in destination: FolderDestination) {
         let songs = directSongs(in: destination)
         guard let index = songs.firstIndex(where: { $0.id == song.id }) else { return }
-        player.playRow(songs, at: index, source: .folder(destination.sourceID))
+        player.playRow(songs, at: index, source: .directFolder(destination.sourceID))
         player.expanded = true
     }
 

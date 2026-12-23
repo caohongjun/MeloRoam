@@ -1,5 +1,6 @@
 import CarPlay
 import Combine
+import Observation
 import UIKit
 import MeloRoamCore
 
@@ -17,8 +18,20 @@ final class CarPlaySession: NSObject {
     private var libraryRoot: CPListTemplate?
     private var playlistsRoot: CPListTemplate?
     private var folderBrowser: CarPlayFolderBrowser?
-    private var upNextTemplate: CPListTemplate?
-    private var upNextSongs: [String] = []
+    private weak var upNextTemplate: CPListTemplate?
+    private var upNextSongs: [Song] = []
+
+    private enum ListSource: Equatable {
+        case playlists, albums, artists, queue
+        case songs(PlaybackSource)
+    }
+
+    private struct OpenList {
+        weak var template: CPListTemplate?
+        let source: ListSource
+        let page: CarPlayPageTree.Node?
+    }
+    private var openLists: [OpenList] = []
     private var isConnected = false
 
     private struct Marker {
@@ -28,8 +41,9 @@ final class CarPlaySession: NSObject {
     }
     private var markers: [Marker] = []
     private var cancellables = Set<AnyCancellable>()
-    private var storeWatchTask: Task<Void, Never>?
+    private var connectionID = UUID()
     private var connectTask: Task<Void, Never>?
+    private var playbackTask: Task<Void, Never>?
 
     init(interfaceController: CPInterfaceController) {
         let store = AppStore.shared
@@ -42,6 +56,7 @@ final class CarPlaySession: NSObject {
     func connect() {
         guard !isConnected else { return }
         isConnected = true
+        connectionID = UUID()
         configureNowPlayingTemplate()
 
         let library = makeLibraryRoot()
@@ -52,17 +67,10 @@ final class CarPlaySession: NSObject {
         interfaceController.setRootTemplate(tabs, animated: false, completion: nil)
 
         observePlayback()
-        watchStore()
+        observeStore()
         refreshRoots()
-        refreshPlayingMarkers()
 
-        connectTask = Task { [weak self] in
-            guard let self else { return }
-            await self.store.launch()
-            guard !Task.isCancelled else { return }
-            self.refreshRoots()
-            self.folderBrowser?.refresh()
-        }
+        connectTask = Task { [store] in await store.launch() }
     }
 
     func disconnect() {
@@ -70,14 +78,18 @@ final class CarPlaySession: NSObject {
         isConnected = false
         connectTask?.cancel()
         connectTask = nil
-        storeWatchTask?.cancel()
-        storeWatchTask = nil
+        playbackTask?.cancel()
+        playbackTask = nil
+        openLists.removeAll()
+        libraryRoot = nil
+        playlistsRoot = nil
         cancellables.removeAll()
         CPNowPlayingTemplate.shared.remove(self)
         artworkLoader.cancelPendingLoads()
         markers.removeAll()
         folderBrowser = nil
         upNextTemplate = nil
+        upNextSongs = []
     }
 
     // MARK: - Now Playing template
@@ -116,8 +128,14 @@ final class CarPlaySession: NSObject {
     }
 
     private func queueDidChange() {
+        guard isConnected else { return }
         refreshPlayingMarkers()
-        refreshUpNext()
+        guard openLists.contains(where: { $0.source == .queue && $0.template != nil }) else {
+            upNextSongs = []
+            return
+        }
+        guard upNextSongs != player.queue.songs else { return }
+        refreshLists(queueOnly: true)
     }
 
     private func refreshPlayingMarkers() {
@@ -138,48 +156,27 @@ final class CarPlaySession: NSObject {
         return queue.current?.id == songID
     }
 
-    private struct StoreSnapshot: Equatable {
-        let isLibraryLoaded: Bool
-        let libraryRevision: Int
-        let playlists: [Playlist]
-        let playlistsLocked: Bool
-        let songOrder: SongSortOrder
-        let songSortReversed: Bool
-        let albumOrder: AlbumOrder
-        let albumSortReversed: Bool
-        let appLanguage: AppLanguage
-        let folderRootItemCount: Int
-        let hasUnsortedSongs: Bool
-    }
-
-    private func storeSnapshot() -> StoreSnapshot {
-        StoreSnapshot(
-            isLibraryLoaded: store.isLibraryLoaded,
-            libraryRevision: store.libraryRevision,
-            playlists: store.playlists,
-            playlistsLocked: store.playlistsLocked,
-            songOrder: store.songOrder,
-            songSortReversed: store.songSortReversed,
-            albumOrder: store.albumOrder,
-            albumSortReversed: store.albumSortReversed,
-            appLanguage: store.appLanguage,
-            folderRootItemCount: store.folderRootItemCount,
-            hasUnsortedSongs: store.hasUnsortedSongs)
-    }
-
-    /// AppStore is shared with SwiftUI; a light main-actor check keeps CarPlay lists in step with it.
-    private func watchStore() {
-        storeWatchTask?.cancel()
-        storeWatchTask = Task { [weak self] in
-            var last = self?.storeSnapshot()
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .milliseconds(500))
-                guard !Task.isCancelled, let self else { return }
-                let next = self.storeSnapshot()
-                guard next != last else { continue }
-                last = next
+    /// Observe published results, not just the start of an asynchronous catalog rebuild.
+    /// Observation fires before mutation. Re-arm on the main actor after the whole batch lands.
+    private func observeStore() {
+        let token = connectionID
+        withObservationTracking {
+            _ = store.isLibraryLoaded
+            _ = store.songs
+            _ = store.albums
+            _ = store.artists
+            _ = store.folderRoots
+            _ = store.playlists
+            _ = store.playlistsLocked
+            _ = store.appLanguage
+        } onChange: { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self, self.isConnected, self.connectionID == token else { return }
+                self.observeStore()
                 self.refreshRoots()
+                self.refreshLists(queueOnly: false)
                 self.folderBrowser?.refresh()
+                self.refreshPlayingMarkers()
             }
         }
     }
@@ -202,6 +199,9 @@ final class CarPlaySession: NSObject {
     }
 
     private func refreshRoots() {
+        libraryRoot?.tabTitle = L("Library")
+        playlistsRoot?.tabTitle = L("Playlists")
+        CPNowPlayingTemplate.shared.upNextTitle = L("Up next")
         if let libraryRoot {
             if store.isLibraryLoaded {
                 if store.songs.isEmpty {
@@ -219,27 +219,7 @@ final class CarPlaySession: NSObject {
                 libraryRoot.updateSections([])
             }
         }
-        if let playlistsRoot {
-            let playlists = Array(store.playlists.reversed())
-            if playlists.isEmpty {
-                playlistsRoot.emptyViewTitleVariants = [L("No playlists yet")]
-                playlistsRoot.emptyViewSubtitleVariants = [
-                    L("Create a playlist to import music or add songs from your library.")
-                ]
-                playlistsRoot.updateSections([])
-            } else {
-                playlistsRoot.emptyViewTitleVariants = []
-                playlistsRoot.emptyViewSubtitleVariants = []
-                let limit = CarPlayPager.itemLimit
-                let rows: [CarPlayRow]
-                if playlists.count <= limit {
-                    rows = playlists.map(playlistRow)
-                } else {
-                    rows = playlistPageRows(playlists)
-                }
-                playlistsRoot.updateSections([CPListSection(items: rows.map { $0.makeItem() })])
-            }
-        }
+        if let playlistsRoot { render(playlistsRoot, source: .playlists, page: nil) }
     }
 
     private func libraryCategoryItems() -> [CPListItem] {
@@ -247,19 +227,19 @@ final class CarPlaySession: NSObject {
             text: L("Songs"), detail: countedSongs(store.songs.count), symbol: "music.note")
         songs.handler = { [weak self] _, completion in
             completion()
-            self?.showSongs()
+            self?.showList(.songs(.allSongs))
         }
         let albums = CarPlayIcons.navigationItem(
             text: L("Albums"), detail: L("\(store.albums.count) Albums"), symbol: "square.stack")
         albums.handler = { [weak self] _, completion in
             completion()
-            self?.showAlbums()
+            self?.showList(.albums)
         }
         let artists = CarPlayIcons.navigationItem(
             text: L("Artists"), detail: L("\(store.artists.count) Artists"), symbol: "music.mic")
         artists.handler = { [weak self] _, completion in
             completion()
-            self?.showArtists()
+            self?.showList(.artists)
         }
         let folders = CarPlayIcons.navigationItem(
             text: L("Folders"), detail: L("\(store.folderRootItemCount) Folders"), symbol: "folder")
@@ -270,180 +250,146 @@ final class CarPlaySession: NSObject {
         return [songs, albums, artists, folders]
     }
 
+    // MARK: - Live library and queue pages
+
+    private func refreshLists(queueOnly: Bool) {
+        openLists.removeAll { $0.template == nil }
+        for list in openLists where !queueOnly || list.source == .queue {
+            if let template = list.template { render(template, source: list.source, page: list.page) }
+        }
+        if !openLists.contains(where: { $0.source == .queue }) { upNextSongs = [] }
+    }
+
+    private func showList(_ source: ListSource, page: CarPlayPageTree.Node? = nil) {
+        guard isConnected else { return }
+        push(makeList(source, page: page))
+    }
+
+    private func makeList(_ source: ListSource, page: CarPlayPageTree.Node?) -> CPListTemplate {
+        let title: String
+        switch source {
+        case .playlists, .songs(.playlist): title = L("Playlists")
+        case .albums: title = L("Albums")
+        case .artists: title = L("Artists")
+        case .songs(.album(let id)): title = store.album(id)?.name ?? L("Albums")
+        case .songs(.artist(let id)): title = store.artist(id)?.name ?? L("Artists")
+        case .songs: title = L("Songs")
+        case .queue: title = L("Queue")
+        }
+        let template = CPListTemplate(title: title, sections: [])
+        openLists.removeAll { $0.template == nil }
+        openLists.append(OpenList(template: template, source: source, page: page))
+        render(template, source: source, page: page)
+        return template
+    }
+
+    private func render(_ template: CPListTemplate, source: ListSource, page: CarPlayPageTree.Node?) {
+        let open: (CarPlayPageTree.Node) -> Void = { [weak self] node in
+            self?.showList(source, page: node)
+        }
+        switch source {
+        case .playlists:
+            let playlists = store.playlists
+            CarPlayPager.update(
+                template, page: page, unit: L("Playlists"), count: playlists.count,
+                emptyTitle: L("No playlists yet"),
+                emptySubtitle: L("Create a playlist to import music or add songs from your library."),
+                row: { self.playlistRow(playlists[playlists.count - 1 - $0]) }, open: open)
+        case .albums:
+            let albums = store.albums
+            CarPlayPager.update(
+                template, page: page, unit: L("Albums"), count: albums.count,
+                emptyTitle: L("No albums yet"),
+                emptySubtitle: L("Import songs from Files and they’ll appear here, grouped by album."),
+                row: { index in
+                    let album = albums[index]
+                    return self.collectionRow(
+                        .album(album.id), title: album.name, detail: album.artistName, cover: album.coverArt)
+                }, open: open)
+        case .artists:
+            let artists = store.artists
+            CarPlayPager.update(
+                template, page: page, unit: L("Artists"), count: artists.count,
+                emptyTitle: L("No artists yet"),
+                emptySubtitle: L("Artists appear here once you import their music."),
+                row: { index in
+                    let artist = artists[index]
+                    return self.collectionRow(
+                        .artist(artist.id), title: artist.name, detail: L("\(artist.albums.count) Albums"),
+                        cover: self.store.artistCoverArt(for: artist))
+                }, open: open)
+        case .songs(let origin):
+            let songs = store.playbackSongs(for: origin) ?? []
+            var header: String?
+            var emptyTitle = L("No songs yet")
+            var emptySubtitle: String?
+            if case .playlist(let id) = origin {
+                header = store.playlist(id)?.name
+                emptyTitle = header == nil ? L("Playlist deleted") : L("This playlist is empty")
+                emptySubtitle = header
+            } else if origin == .allSongs {
+                emptySubtitle = L("Import songs from Files to start listening.")
+            }
+            CarPlayPager.update(
+                template, page: page, unit: L("Songs"), count: songs.count,
+                actions: origin == .allSongs ? [] : collectionActionRows(source: origin),
+                header: header, emptyTitle: emptyTitle, emptySubtitle: emptySubtitle,
+                row: { self.makeSongRow(song: songs[$0], source: origin) }, open: open)
+        case .queue:
+            let songs = player.queue.songs
+            upNextSongs = songs
+            CarPlayPager.update(
+                template, page: page, unit: L("Songs"), count: songs.count,
+                emptyTitle: L("No songs in this list"),
+                row: { self.queueRow(song: songs[$0], index: $0) }, open: open)
+        }
+    }
+
+    private func collectionRow(
+        _ source: PlaybackSource, title: String, detail: String, cover: String? = nil
+    ) -> CarPlayRow {
+        CarPlayRow { [weak self] in
+            let item = CPListItem(text: title, detailText: detail, image: self?.artworkLoader.defaultImage)
+            item.accessoryType = .disclosureIndicator
+            self?.artworkLoader.loadSongArtwork(cover, into: item)
+            item.handler = { [weak self] _, completion in
+                completion()
+                self?.showList(.songs(source))
+            }
+            return item
+        }
+    }
+
     private func playlistRow(_ playlist: Playlist) -> CarPlayRow {
         CarPlayRow { [weak self] in
             guard let self else { return CPListItem(text: playlist.name, detailText: nil) }
             let songs = self.store.songs(in: playlist)
-            let item = CPListItem(
-                text: playlist.name, detailText: countedSongs(songs.count),
-                image: self.artworkLoader.defaultImage)
-            item.accessoryType = .disclosureIndicator
+            let item = self.collectionRow(
+                .playlist(playlist.id), title: playlist.name, detail: countedSongs(songs.count)).makeItem()
             self.artworkLoader.loadPlaylistArtwork(playlist, songs: songs, into: item)
-            item.handler = { [weak self] _, completion in
-                completion()
-                self?.showPlaylist(playlist)
-            }
             return item
         }
-    }
-
-    private func playlistPageRows(_ playlists: [Playlist]) -> [CarPlayRow] {
-        let limit = CarPlayPager.itemLimit
-        let tree = CarPlayPageTree(count: playlists.count, leafSize: limit, branching: limit)
-        return (0..<tree.topCount).map { index in
-            playlistPageRow(tree: tree, playlists: playlists, level: tree.topLevel, index: index)
-        }
-    }
-
-    private func playlistPageRow(
-        tree: CarPlayPageTree, playlists: [Playlist], level: Int, index: Int
-    ) -> CarPlayRow {
-        let range = tree.itemRange(level: level, index: index)
-        let rangeLabel = "\(range.lowerBound + 1)–\(range.upperBound)"
-        let label = "\(L("Playlists")) \(rangeLabel)"
-        return CarPlayRow { [weak self] in
-            let item = CPListItem(text: label, detailText: nil)
-            item.accessoryType = .disclosureIndicator
-            item.handler = { [weak self] _, completion in
-                completion()
-                guard let self else { return }
-                if level == 0 {
-                    let title = "\(L("Playlists")) \(rangeLabel)"
-                    let rows = playlists[range].map(self.playlistRow)
-                    self.push(CarPlayPager.listTemplate(title: title, rows: rows))
-                } else {
-                    let title = "\(L("Playlists")) \(rangeLabel)"
-                    let children = tree.childRange(level: level, index: index).map { child in
-                        self.playlistPageRow(
-                            tree: tree, playlists: playlists, level: level - 1, index: child)
-                    }
-                    self.push(CarPlayPager.listTemplate(title: title, rows: children))
-                }
-            }
-            return item
-        }
-    }
-
-    // MARK: - Library pages
-
-    private func showSongs() {
-        let songs = store.songs
-        let rows = songs.enumerated().map { index, song in
-            makeSongRow(song: song, queue: songs, index: index, source: .allSongs)
-        }
-        push(
-            CarPlayPager.template(
-                title: L("Songs"), unit: L("Songs"), rows: rows,
-                emptyTitle: L("No songs yet"), emptySubtitle: L("Import songs from Files to start listening."),
-                push: { [weak self] in self?.push($0) }))
-    }
-
-    private func showAlbums() {
-        let rows = store.albums.map { album in
-            CarPlayRow { [weak self] in
-                guard let self else { return CPListItem(text: album.name, detailText: album.artistName) }
-                let item = CPListItem(
-                    text: album.name, detailText: album.artistName, image: self.artworkLoader.defaultImage)
-                item.accessoryType = .disclosureIndicator
-                self.artworkLoader.loadSongArtwork(album.coverArt, into: item)
-                item.handler = { [weak self] _, completion in
-                    completion()
-                    self?.showAlbum(album)
-                }
-                return item
-            }
-        }
-        push(
-            CarPlayPager.template(
-                title: L("Albums"), unit: L("Albums"), rows: rows,
-                emptyTitle: L("No albums yet"),
-                emptySubtitle: L("Import songs from Files and they’ll appear here, grouped by album."),
-                push: { [weak self] in self?.push($0) }))
-    }
-
-    private func showAlbum(_ album: Album) {
-        let current = store.album(album.id) ?? album
-        let songs = current.songs
-        let source = PlaybackSource.album(current.id)
-        push(
-            CarPlayPager.template(
-                title: current.name, unit: L("Songs"), actionRows: collectionActionRows(songs: songs, source: source),
-                rows: songRows(songs, source: source), emptyTitle: L("No songs yet"),
-                push: { [weak self] in self?.push($0) }))
-    }
-
-    private func showArtists() {
-        let rows = store.artists.map { artist in
-            CarPlayRow { [weak self] in
-                guard let self else { return CPListItem(text: artist.name, detailText: nil) }
-                let item = CPListItem(
-                    text: artist.name, detailText: L("\(artist.albums.count) Albums"),
-                    image: self.artworkLoader.defaultImage)
-                item.accessoryType = .disclosureIndicator
-                self.artworkLoader.loadSongArtwork(
-                    self.store.artistCoverArt(for: artist), into: item)
-                item.handler = { [weak self] _, completion in
-                    completion()
-                    self?.showArtist(artist)
-                }
-                return item
-            }
-        }
-        push(
-            CarPlayPager.template(
-                title: L("Artists"), unit: L("Artists"), rows: rows,
-                emptyTitle: L("No artists yet"), emptySubtitle: L("Artists appear here once you import their music."),
-                push: { [weak self] in self?.push($0) }))
-    }
-
-    private func showArtist(_ artist: Artist) {
-        let current = store.artist(artist.id) ?? artist
-        let songs = store.songs(by: current)
-        let source = PlaybackSource.artist(current.id)
-        push(
-            CarPlayPager.template(
-                title: current.name, unit: L("Songs"), actionRows: collectionActionRows(songs: songs, source: source),
-                rows: songRows(songs, source: source), emptyTitle: L("No songs yet"),
-                push: { [weak self] in self?.push($0) }))
-    }
-
-    private func showPlaylist(_ playlist: Playlist) {
-        guard let current = store.playlist(playlist.id) else { return }
-        let songs = store.songs(in: current)
-        let source = PlaybackSource.playlist(current.id)
-        push(
-            CarPlayPager.template(
-                title: current.name, unit: L("Songs"), actionRows: collectionActionRows(songs: songs, source: source),
-                rows: songRows(songs, source: source), emptyTitle: L("This playlist is empty"),
-                emptySubtitle: L("Import audio files from Files or add songs from your library."),
-                push: { [weak self] in self?.push($0) }))
     }
 
     private func showFolders() {
+        guard isConnected else { return }
         let browser = CarPlayFolderBrowser(session: self)
         folderBrowser = browser
         push(browser.template)
     }
 
-    private func songRows(_ songs: [Song], source: PlaybackSource) -> [CarPlayRow] {
-        songs.enumerated().map { index, song in
-            makeSongRow(song: song, queue: songs, index: index, source: source)
-        }
-    }
-
-    private func collectionActionRows(songs: [Song], source: PlaybackSource) -> [CarPlayRow] {
-        guard !songs.isEmpty else { return [] }
-        return [
+    func collectionActionRows(source: PlaybackSource) -> [CarPlayRow] {
+        [
             actionRow(title: L("Play All"), symbol: "play.fill") { [weak self] in
-                self?.playAll(songs, source: source)
+                self?.play(source, shuffle: false)
             },
             actionRow(title: L("Shuffle"), symbol: "shuffle") { [weak self] in
-                self?.shuffleAll(songs, source: source)
+                self?.play(source, shuffle: true)
             },
         ]
     }
 
-    func actionRow(title: String, symbol: String, action: @escaping () -> Void) -> CarPlayRow {
+    private func actionRow(title: String, symbol: String, action: @escaping () -> Void) -> CarPlayRow {
         CarPlayRow {
             let item = CPListItem(text: title, detailText: nil, image: CarPlayIcons.symbol(symbol, pointSize: 18))
             item.handler = { _, completion in
@@ -454,7 +400,7 @@ final class CarPlaySession: NSObject {
         }
     }
 
-    func makeSongRow(song: Song, queue: [Song], index: Int, source: PlaybackSource?) -> CarPlayRow {
+    func makeSongRow(song: Song, source: PlaybackSource) -> CarPlayRow {
         CarPlayRow { [weak self] in
             guard let self else { return CPListItem(text: song.title, detailText: song.artistName) }
             let item = CPListItem(text: song.title, detailText: song.artistName, image: self.artworkLoader.defaultImage)
@@ -463,54 +409,51 @@ final class CarPlaySession: NSObject {
             item.isPlaying = self.isCurrent(songID: song.id, queueIndex: nil)
             self.artworkLoader.loadSongArtwork(song.coverArt, into: item)
             item.handler = { [weak self] _, completion in
-                guard let self else { completion(); return }
-                self.player.playRow(queue, at: index, source: source)
                 completion()
-                self.showNowPlaying()
+                self?.play(source, songID: song.id)
             }
             return item
         }
     }
 
-    func playAll(_ songs: [Song], source: PlaybackSource) {
-        guard !songs.isEmpty else { return }
-        player.play(songs, at: 0, shuffle: false, source: source)
-        showNowPlaying()
-    }
-
-    func shuffleAll(_ songs: [Song], source: PlaybackSource) {
-        guard !songs.isEmpty else { return }
-        player.shuffle(songs, source: source)
-        showNowPlaying()
-    }
-
-    func playRow(_ songs: [Song], at index: Int, source: PlaybackSource) {
-        guard songs.indices.contains(index) else { return }
-        player.playRow(songs, at: index, source: source)
-        showNowPlaying()
+    /// A tap can arrive from an old row between a phone edit and the next template update.
+    /// Resolve by identity after any in-flight catalog build, never by a captured array index.
+    private func play(_ source: PlaybackSource, songID: String? = nil, shuffle: Bool = false) {
+        guard isConnected else { return }
+        let token = connectionID
+        playbackTask?.cancel()
+        playbackTask = Task { @MainActor [weak self, store] in
+            await store.waitForCatalogUpdate()
+            guard !Task.isCancelled, let self, self.isConnected, self.connectionID == token,
+                let songs = store.playbackSongs(for: source), !songs.isEmpty
+            else { return }
+            if let songID {
+                guard let index = songs.firstIndex(where: { $0.id == songID }) else { return }
+                self.player.playRow(songs, at: index, source: source)
+            } else if shuffle {
+                self.player.shuffle(songs, source: source)
+            } else {
+                self.player.play(songs, at: 0, shuffle: false, source: source)
+            }
+            self.showNowPlaying()
+        }
     }
 
     // MARK: - Up Next
 
-    private func makeQueueTemplate() -> CPListTemplate {
-        let queue = player.queue
-        let rows = queue.songs.enumerated().map { index, song in queueRow(song: song, index: index) }
-        upNextSongs = queue.songs.map(\.id)
-        return CarPlayPager.template(
-            title: L("Queue"), unit: L("Songs"), rows: rows, emptyTitle: L("No songs in this list"),
-            push: { [weak self] in self?.push($0) })
-    }
-
     private func showQueue() {
+        guard isConnected else { return }
         guard interfaceController.topTemplate !== upNextTemplate || upNextTemplate == nil else { return }
-        let template = makeQueueTemplate()
+        let template = makeList(.queue, page: nil)
         upNextTemplate = template
         let nowPlaying = CPNowPlayingTemplate.shared
         let stack = interfaceController.templates
         if stack.count >= Self.maximumTemplateDepth {
             let target = stack[max(0, Self.maximumTemplateDepth - 3)]
-            interfaceController.pop(to: target, animated: false) { [weak self] _, _ in
-                guard let self else { return }
+            let token = connectionID
+            interfaceController.pop(to: target, animated: false) { [weak self] success, _ in
+                guard success else { return }
+                guard let self, self.isConnected, self.connectionID == token else { return }
                 if !self.interfaceController.templates.contains(where: { $0 === nowPlaying }) {
                     self.interfaceController.pushTemplate(nowPlaying, animated: false, completion: nil)
                 }
@@ -518,28 +461,6 @@ final class CarPlaySession: NSObject {
             }
         } else {
             interfaceController.pushTemplate(template, animated: true, completion: nil)
-        }
-    }
-
-    /// Keeps an open Up Next list in step with playback without rebuilding it for a mere index change.
-    private func refreshUpNext() {
-        guard let template = upNextTemplate, interfaceController.topTemplate === template else { return }
-        let songs = player.queue.songs
-        let ids = songs.map(\.id)
-        guard ids != upNextSongs else { return }
-        upNextSongs = ids
-        let limit = CarPlayPager.itemLimit
-        if songs.count <= limit {
-            let rows = songs.enumerated().map { index, song in queueRow(song: song, index: index) }
-            template.emptyViewTitleVariants = [L("No songs in this list")]
-            template.emptyViewSubtitleVariants = []
-            template.updateSections(songs.isEmpty ? [] : [CPListSection(items: rows.map { $0.makeItem() })])
-        } else {
-            let replacement = makeQueueTemplate()
-            upNextTemplate = replacement
-            interfaceController.popTemplate(animated: false) { [weak self] _, _ in
-                self?.interfaceController.pushTemplate(replacement, animated: false, completion: nil)
-            }
         }
     }
 
@@ -560,7 +481,9 @@ final class CarPlaySession: NSObject {
                 } else {
                     target = songs.firstIndex { $0.id == song.id }
                 }
-                if let target { self.player.select(target) }
+                guard let target, self.isConnected else { completion(); return }
+                self.playbackTask?.cancel()
+                self.player.select(target)
                 completion()
                 let nowPlaying = CPNowPlayingTemplate.shared
                 if self.interfaceController.templates.contains(where: { $0 === nowPlaying }) {
@@ -586,12 +509,16 @@ final class CarPlaySession: NSObject {
     }
 
     func push(_ template: CPTemplate) {
+        guard isConnected else { return }
         let stack = interfaceController.templates
         if stack.count >= Self.maximumTemplateDepth {
             let keep = Self.maximumTemplateDepth - 1
             let target = stack[keep - 1]
-            interfaceController.pop(to: target, animated: false) { [weak self] _, _ in
-                self?.interfaceController.pushTemplate(template, animated: true, completion: nil)
+            let token = connectionID
+            interfaceController.pop(to: target, animated: false) { [weak self] success, _ in
+                guard success else { return }
+                guard let self, self.isConnected, self.connectionID == token else { return }
+                self.interfaceController.pushTemplate(template, animated: true, completion: nil)
             }
         } else {
             interfaceController.pushTemplate(template, animated: true, completion: nil)

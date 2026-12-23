@@ -118,6 +118,29 @@ final class ShareImportQueueTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: recent.path))
     }
 
+    func testCleanupSkipsUnreadableManifestAndRecoversWhenReadable() throws {
+        let file = try makeSourceFile(name: "waiting.mp3")
+        guard case .staged(let item) = try queue.stageFile(from: file) else { return XCTFail() }
+        let fm = FileManager.default
+        let saved = tempRoot.appendingPathComponent("saved.json")
+        try fm.moveItem(at: queue.manifestURL, to: saved)
+        // A directory makes the read fail independently of user permissions.
+        try fm.createDirectory(at: queue.manifestURL, withIntermediateDirectories: false)
+        queue.cleanupOrphans(orphanAgeSeconds: 0)
+        XCTAssertTrue(fm.fileExists(atPath: queue.fileURL(for: item).path))
+        try fm.removeItem(at: queue.manifestURL)
+        try fm.moveItem(at: saved, to: queue.manifestURL)
+        XCTAssertEqual(queue.pendingItems(), [item])
+    }
+
+    func testCleanupRecoversCompletedFilesWithoutManifest() throws {
+        let file = try makeSourceFile(name: "waiting.mp3")
+        guard case .staged(let item) = try queue.stageFile(from: file) else { return XCTFail() }
+        try FileManager.default.removeItem(at: queue.manifestURL)
+        queue.cleanupOrphans(orphanAgeSeconds: 0)
+        XCTAssertEqual(queue.pendingItems().map(\.stagedFilename), [item.stagedFilename])
+    }
+
     func testCorruptManifestIsBackedUpAndRecoversStagedItems() throws {
         let first = try makeSourceFile(
             name: "First.mp3", contents: Data(repeating: 0x11, count: 4096))

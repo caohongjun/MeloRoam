@@ -18,8 +18,6 @@ struct PaywallPresentationContext: Identifiable {
 @Observable
 final class ProEntitlementStore {
     static let productID = "app.meloroam.music.pro.lifetime"
-    /// Fixed one-time price shown before StoreKit finishes loading, and used by the paywall CTA.
-    static let fixedDisplayPrice = "$6.99"
     private static let verifiedProKey = "hasVerifiedLifetimePro"
 
     private(set) var status: ProEntitlementStatus {
@@ -138,17 +136,7 @@ final class ProEntitlementStore {
     }
 
     func purchase() async {
-        guard appStoreAccessAllowed, !busy, !isPendingPurchase, status == .free else { return }
-        if product == nil {
-            await loadPurchaseOptions()
-        }
-        guard status == .free, let product else {
-            if statusMessage == nil {
-                statusMessage = L("Unable to load App Store price.")
-                statusIsError = true
-            }
-            return
-        }
+        guard appStoreAccessAllowed, !busy, !isPendingPurchase, status == .free, let product else { return }
         startListening()
         statusMessage = nil
         statusIsError = false

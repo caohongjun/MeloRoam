@@ -217,8 +217,8 @@ struct MusicSearchView: View {
 
     @ViewBuilder
     private var resultContent: some View {
-        let playlistNames = playlistNamesBySong
         if (filter == .all || filter == .songs) && !results.songs.isEmpty {
+            let playlistNames = store.playlistNamesBySong
             VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
                 if filter == .all {
                     Text("Tracks")
@@ -311,17 +311,6 @@ struct MusicSearchView: View {
                 }
             }
         }
-    }
-
-    /// User playlists containing each song, newest playlist first, matching the Playlists tab order.
-    private var playlistNamesBySong: [String: [String]] {
-        var names: [String: [String]] = [:]
-        for playlist in store.playlists.reversed() {
-            for songID in playlist.songIDs {
-                names[songID, default: []].append(playlist.name)
-            }
-        }
-        return names
     }
 
     private func searchTrackRow(song: Song, index: Int, playlistNames: [String]) -> some View {

@@ -20,11 +20,11 @@ final class CarPlayFolderBrowser {
         /// The child nodes of one grouped node in a list's page tree.
         case index(ListKind, Int, Int)
         /// One page of rows from a list.
-        case items(ListKind, Int, Int)
+        case items(ListKind, Int)
         /// A folder's contents.
         case folder(FolderDestination)
         /// One page of a folder screen's rows when the vehicle limit is very small.
-        case folderPage(FolderDestination, Int, Int)
+        case folderPage(FolderDestination, Int)
     }
 
     private struct RootFolder {
@@ -79,11 +79,11 @@ final class CarPlayFolderBrowser {
             let tree = pageTree(for: kind)
             guard level >= 1, level <= tree.topLevel else { return false }
             return index < tree.nodeCount(level: level)
-        case .items(let kind, let start, _):
+        case .items(let kind, let start):
             return isListKindValid(kind) && start < listCount(kind)
         case .folder(let destination):
             return isDestinationValid(destination)
-        case .folderPage(let destination, let start, _):
+        case .folderPage(let destination, let start):
             return isDestinationValid(destination) && start < folderLogicalRows(destination).count
         }
     }
@@ -131,14 +131,14 @@ final class CarPlayFolderBrowser {
             return listContent(kind)
         case .index(let kind, let level, let index):
             return indexContent(kind, level: level, index: index)
-        case .items(let kind, let start, let end):
-            return itemsContent(kind, start: start, end: end)
+        case .items(let kind, let start):
+            return itemsContent(kind, start: start, end: start + CarPlayPager.itemLimit)
         case .folder(let destination):
             return folderContent(destination)
-        case .folderPage(let destination, let start, let end):
+        case .folderPage(let destination, let start):
             let rows = folderLogicalRows(destination)
             let lower = max(0, min(start, rows.count))
-            let upper = max(lower, min(end, rows.count))
+            let upper = max(lower, min(start + CarPlayPager.itemLimit, rows.count))
             return Content(
                 header: folderHeader(destination), rows: Array(rows[lower..<upper]),
                 emptyTitle: nil, emptySubtitle: nil)
@@ -209,7 +209,7 @@ final class CarPlayFolderBrowser {
                 item.accessoryType = .disclosureIndicator
                 item.handler = { [weak self] _, completion in
                     completion()
-                    self?.push(.folderPage(destination, range.lowerBound, range.upperBound))
+                    self?.push(.folderPage(destination, range.lowerBound))
                 }
                 return item
             }
@@ -252,9 +252,9 @@ final class CarPlayFolderBrowser {
             let songs = store.directSongs(in: destination)
             let lower = max(0, min(start ?? 0, songs.count))
             let upper = max(lower, min(end ?? songs.count, songs.count))
-            let source = PlaybackSource.folder(destination.sourceID)
+            let source = PlaybackSource.directFolder(destination.sourceID)
             return (lower..<upper).map { index in
-                session.makeSongRow(song: songs[index], queue: songs, index: index, source: source)
+                session.makeSongRow(song: songs[index], source: source)
             }
         }
     }
@@ -280,7 +280,7 @@ final class CarPlayFolderBrowser {
                 completion()
                 guard let self else { return }
                 if level == 0 {
-                    self.push(.items(kind, range.lowerBound, range.upperBound))
+                    self.push(.items(kind, range.lowerBound))
                 } else {
                     self.push(.index(kind, level, index))
                 }
@@ -296,25 +296,14 @@ final class CarPlayFolderBrowser {
     private func folderLogicalRows(_ destination: FolderDestination) -> [CarPlayRow] {
         let children = store.childFolders(of: destination)
         let direct = store.directSongs(in: destination)
-        let subtree = store.folderSubtreeSongs(destination)
-        var rows: [CarPlayRow] = []
-        if !subtree.isEmpty {
-            let source = PlaybackSource.folder(destination.sourceID)
-            rows.append(
-                session.actionRow(title: L("Play All"), symbol: "play.fill") { [weak session, subtree, source] in
-                    session?.playAll(subtree, source: source)
-                })
-            rows.append(
-                session.actionRow(title: L("Shuffle"), symbol: "shuffle") { [weak session, subtree, source] in
-                    session?.shuffleAll(subtree, source: source)
-                })
-        }
+        var rows = store.folderSongCount(destination) > 0
+            ? session.collectionActionRows(source: .folder(destination.sourceID)) : []
         let limit = CarPlayPager.itemLimit
         if rows.count + children.count + direct.count <= limit {
             rows.append(contentsOf: children.map(childRow))
-            let source = PlaybackSource.folder(destination.sourceID)
-            for (index, song) in direct.enumerated() {
-                rows.append(session.makeSongRow(song: song, queue: direct, index: index, source: source))
+            let source = PlaybackSource.directFolder(destination.sourceID)
+            for song in direct {
+                rows.append(session.makeSongRow(song: song, source: source))
             }
             return rows
         }

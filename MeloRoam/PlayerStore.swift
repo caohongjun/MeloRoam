@@ -969,13 +969,16 @@ final class PlayerStore: ObservableObject {
 
 extension PlayerStore {
     enum RestoreOutcome {
-        case noSavedQueue, restored, unavailable, corrupted
+        case noSavedQueue, restored, unavailable, unreadable, corrupted
     }
     func restore(in songs: [String: Song]) -> RestoreOutcome {
-        switch PlaybackStorage.readResult(PlaybackQueue.Snapshot.self, from: LibraryLocations.queue) {
+        switch PlaybackQueue.Snapshot.read(from: LibraryLocations.queue) {
         case .missing:
             PlaybackWidget.clear()
             return .noSavedQueue
+        case .unreadable:
+            // A transient I/O error should leave the queue and position intact for the next launch.
+            return .unreadable
         case .corrupted:
             PlaybackStorage.saveQueue(PlaybackQueue())
             PlaybackWidget.clear()

@@ -59,6 +59,83 @@ public struct FolderPlacement: Equatable, Sendable {
     }
 }
 
+/// Immutable folder lookups built alongside the library catalog. Only direct songs are
+/// stored. A recursive playback list is materialized when a user selects an action.
+public struct FolderCatalog: Sendable {
+    public private(set) var roots: [LibraryFolder] = []
+    private var folders: [String: LibraryFolder] = [:]
+    private var children: [String: [LibraryFolder]] = [:]
+    private var direct: [String: [Song]] = [:]
+    private var counts: [String: Int] = [:]
+
+    init() {}
+
+    init(index: LocalLibraryIndex, titleSorted: [Song]) {
+        roots = index.rootLibraryFolders
+        folders = Dictionary(index.libraryFolders.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        for folder in index.libraryFolders {
+            if let parent = folder.parentID { children[parent, default: []].append(folder) }
+        }
+        children = children.mapValues(LocalLibraryIndex.folderNameOrder)
+        guard !index.folderMemberships.isEmpty else {
+            direct[LibraryFolder.unsortedID] = titleSorted
+            counts[LibraryFolder.unsortedID] = titleSorted.count
+            return
+        }
+
+        let placements = Dictionary(grouping: index.folderMemberships, by: \.trackID)
+        for song in titleSorted {
+            // Count each ancestor once even when the same song appears in sibling directories.
+            var counted = Set<String>()
+            var placed = Set<String>()
+            for entry in placements[song.id] ?? [] {
+                guard let folder = folders[entry.folderID], placed.insert(folder.id).inserted else { continue }
+                direct[folder.id, default: []].append(song)
+                var current: LibraryFolder? = folder
+                while let node = current, counted.insert(node.id).inserted {
+                    counts[node.id, default: 0] += 1
+                    current = node.parentID.flatMap { folders[$0] }
+                }
+            }
+            if placed.isEmpty {
+                direct[LibraryFolder.unsortedID, default: []].append(song)
+                counts[LibraryFolder.unsortedID, default: 0] += 1
+            }
+        }
+    }
+
+    public func folder(_ id: String) -> LibraryFolder? { folders[id] }
+    public func children(of id: String) -> [LibraryFolder] { children[id] ?? [] }
+    public func count(in id: String) -> Int { counts[id] ?? 0 }
+    public func directSongs(in id: String) -> [Song] { direct[id] ?? [] }
+
+    public func subtreeSongs(in id: String) -> [Song] {
+        guard children[id] != nil else { return directSongs(in: id) }
+        var songs: [Song] = []
+        var visited = Set<String>()
+        var seen = Set<String>()
+        func visit(_ folder: String) {
+            guard visited.insert(folder).inserted else { return }
+            for child in children(of: folder) { visit(child.id) }
+            for song in directSongs(in: folder) where seen.insert(song.id).inserted {
+                songs.append(song)
+            }
+        }
+        visit(id)
+        return songs
+    }
+
+    public func playbackSongs(for source: PlaybackSource) -> [Song]? {
+        switch source {
+        case .directFolder(let id):
+            return id == LibraryFolder.unsortedID || folders[id] != nil ? directSongs(in: id) : nil
+        case .folder(let id):
+            return id == LibraryFolder.unsortedID || folders[id] != nil ? subtreeSongs(in: id) : nil
+        default: return nil
+        }
+    }
+}
+
 extension LocalLibraryIndex {
     public func libraryFolder(_ id: String) -> LibraryFolder? { libraryFolders.first { $0.id == id } }
 
@@ -71,7 +148,7 @@ extension LocalLibraryIndex {
         Self.folderNameOrder(libraryFolders.filter { $0.parentID == folderID })
     }
 
-    private static func folderNameOrder(_ folders: [LibraryFolder]) -> [LibraryFolder] {
+    fileprivate static func folderNameOrder(_ folders: [LibraryFolder]) -> [LibraryFolder] {
         folders.sorted { lhs, rhs in
             let order = lhs.name.localizedStandardCompare(rhs.name)
             return order == .orderedSame ? lhs.id < rhs.id : order == .orderedAscending

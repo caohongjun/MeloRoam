@@ -389,8 +389,13 @@ struct ProPaywallView: View {
             } else {
                 if pro.status == .unknown {
                     primary(L("Retry Verification")) { perform(.price) }
+                } else if let price = pro.displayPrice {
+                    primary(L("One-time purchase · \(price)")) { perform(.buy) }
                 } else {
-                    primary(L("One-time purchase · \(ProEntitlementStore.fixedDisplayPrice)")) { perform(.buy) }
+                    if pro.productLoadFailed {
+                        Text("Unable to load App Store price.").foregroundStyle(Theme.error)
+                    }
+                    primary(pro.productLoadFailed ? L("Retry") : L("View App Store Price")) { perform(.price) }
                 }
                 if compact && context.onFreeImport != nil && freeCount > 0 {
                     Button(L("Import up to \(countedSongs(freeCount)) for free")) {

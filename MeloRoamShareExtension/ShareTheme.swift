@@ -17,12 +17,12 @@ struct ShareTheme {
     let warning: Color
     let error: Color
 
-    static let current: ShareTheme = {
+    static var current: ShareTheme {
         let shared = UserDefaults(suiteName: ShareImportConstants.appGroupID)
         let rawTheme = shared?.string(forKey: ShareImportConstants.SharedDefaultsKey.colorTheme) ?? ""
         let option = AppColorThemeOption(rawValue: rawTheme) ?? .systemDefault
         return make(for: option)
-    }()
+    }
 
     static var preferredColorScheme: ColorScheme? {
         let shared = UserDefaults(suiteName: ShareImportConstants.appGroupID)

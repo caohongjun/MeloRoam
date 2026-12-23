@@ -22,6 +22,7 @@ public struct LibraryCatalog: Sendable {
         let name: String
     }
 
+    public private(set) var folders = FolderCatalog()
     public private(set) var recentlyAdded: [Song] = []
     /// Albums by name.
     public private(set) var albums: [Album] = []
@@ -81,7 +82,11 @@ public struct LibraryCatalog: Sendable {
         foldedArtists = artists.map {
             FoldedArtist(artist: $0, name: Self.fold($0.name.searchableArtist))
         }
-        let titleSorted = index.songs
+        let titleSorted = index.tracks.map(\.song).sorted { lhs, rhs in
+            let order = lhs.title.localizedStandardCompare(rhs.title)
+            return order == .orderedSame ? lhs.id < rhs.id : order == .orderedAscending
+        }
+        folders = FolderCatalog(index: index, titleSorted: titleSorted)
         foldedSongs = titleSorted.map {
             FoldedSong(
                 song: $0,
