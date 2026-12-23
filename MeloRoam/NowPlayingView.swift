@@ -311,7 +311,7 @@ struct NowPlayingView: View {
                 }
                 Button(
                     "Player Style (\(activeStyle.displayName))",
-                    systemImage: activeStyle == .cassette ? "cassette" : "opticaldisc"
+                    systemImage: activeStyle == .cassette ? "recordingtape" : "opticaldisc"
                 ) {
                     presentedSheet = .stylePicker
                 }
