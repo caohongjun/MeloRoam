@@ -63,8 +63,8 @@ struct PlayerStylePickerView: View {
                 previewStyle?.wrappedValue = nil
                 store.selectPlayerStyle(option)
             } else if let previewStyle {
+                // Keep the sheet open so the selected animation is visible before dismissal.
                 previewStyle.wrappedValue = option
-                dismiss()
             }
         } label: {
             VStack(spacing: Theme.Spacing.gutterSM) {
@@ -116,9 +116,11 @@ struct PlayerStylePickerView: View {
         case .vinyl:
             GeometryReader { proxy in
                 let side = min(proxy.size.width, proxy.size.height)
-                VinylArtworkView(coverArt: coverArt, isPlaying: false, isExpanded: false, diameter: max(side, 80))
-                    .scaleEffect(min(1, side / 80))
-                    .frame(width: proxy.size.width, height: proxy.size.height)
+                VinylArtworkView(
+                    coverArt: coverArt, isPlaying: focusedStyle == .vinyl, isExpanded: true, diameter: max(side, 80)
+                )
+                .scaleEffect(min(1, side / 80))
+                .frame(width: proxy.size.width, height: proxy.size.height)
             }
         case .cassette:
             CassetteArtworkView(coverArt: coverArt, caption: store.player.current?.album ?? "MeloRoam",
