@@ -5,24 +5,32 @@ import MeloRoamCore
 struct PlaylistTools: View {
     @Environment(\.appTheme) private var theme
     var body: some View {
-        HStack {
-            NavigationLink {
+        HStack(spacing: Theme.Spacing.gutterSM) {
+            toolLink("Recently added", systemName: "clock") {
                 AutomaticPlaylist(ranked: false)
-            } label: {
-                Label("Recently added", systemImage: "clock")
             }
-            Spacer()
-            NavigationLink {
+            toolLink("Most Played", systemName: "chart.bar") {
                 AutomaticPlaylist(ranked: true)
-            } label: {
-                Label("Most Played", systemImage: "chart.bar.fill")
             }
         }
-        .font(Theme.Typography.labelLg)
-        .foregroundStyle(theme.accent)
-        .padding()
-        .background(theme.surfaceContainer, in: RoundedRectangle(cornerRadius: Theme.Radius.lg))
-        .padding(.horizontal, Theme.Spacing.pageMargin)
+    }
+
+    private func toolLink<Destination: View>(
+        _ title: LocalizedStringKey, systemName: String, @ViewBuilder destination: @escaping () -> Destination
+    ) -> some View {
+        NavigationLink {
+            destination()
+        } label: {
+            Image(systemName: systemName)
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(theme.accent)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(theme.surfaceContainer))
+                .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 1))
+                .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
     }
 }
 

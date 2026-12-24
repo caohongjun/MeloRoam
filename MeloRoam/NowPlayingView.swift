@@ -393,23 +393,24 @@ struct NowPlayingView: View {
 
     private func trackMetaRow(_ song: Song, showBadge: Bool = true) -> some View {
         let badge = showBadge ? audioSpecBadge(for: song) : nil
-        return HStack(alignment: .top, spacing: Theme.Spacing.gutterMD) {
-            VStack(alignment: .leading, spacing: 4) {
-                if let badge {
-                    Text(badge)
-                        .font(Theme.Typography.monoMd)
-                        .foregroundStyle(theme.accent)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(
-                            RoundedRectangle(cornerRadius: Theme.Radius.sm, style: .continuous)
-                                .fill(theme.accent.opacity(0.13))
-                        )
-                }
+        return VStack(alignment: .leading, spacing: 4) {
+            if let badge {
+                Text(badge)
+                    .font(Theme.Typography.monoMd)
+                    .foregroundStyle(theme.accent)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(
+                        RoundedRectangle(cornerRadius: Theme.Radius.sm, style: .continuous)
+                            .fill(theme.accent.opacity(0.13))
+                    )
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(song.title)
                     .font(Theme.Typography.headlineMd)
                     .foregroundStyle(theme.onSurface)
                     .lineLimit(1)
+                    .truncationMode(.tail)
                 Button {
                     openArtist(song)
                 } label: {
@@ -419,9 +420,11 @@ struct NowPlayingView: View {
                         .lineLimit(1)
                 }
                 .buttonStyle(.plain)
+                .layoutPriority(1)
+                Spacer(minLength: 0)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func audioSpecBadge(for song: Song) -> String? {

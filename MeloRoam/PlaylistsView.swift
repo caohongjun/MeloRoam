@@ -50,7 +50,6 @@ struct PlaylistsView: View {
                 header
                     .padding(.horizontal, Theme.Spacing.pageMargin)
 
-                if store.library != nil { PlaylistTools() }
                 if store.playlistsLocked {
                     ContentUnavailableView {
                         Label("Playlists unavailable", systemImage: "exclamationmark.triangle")
@@ -134,7 +133,10 @@ struct PlaylistsView: View {
             if !store.pro.isPro {
                 ProEntryBadge { store.pro.presentPaywall(.manualUpgrade) }
             }
-            if store.library != nil { PlaylistsMenu() }
+            if store.library != nil {
+                PlaylistTools()
+                PlaylistsMenu()
+            }
         }
     }
 
@@ -389,9 +391,6 @@ struct PlaylistsView: View {
     private func tracksSection(_ playlist: Playlist, entries: [PlaylistEntry]) -> some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
             HStack(spacing: Theme.Spacing.gutterSM) {
-                Text(playlist.name)
-                    .font(Theme.Typography.titleLg)
-                    .foregroundStyle(theme.onSurface)
                 Spacer(minLength: Theme.Spacing.gutterSM)
                 NavigationLink {
                     PlaylistDetailView(playlistID: playlist.id)
