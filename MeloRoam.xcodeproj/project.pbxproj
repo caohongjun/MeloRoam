@@ -1,216 +1,849 @@
 // !$*UTF8*$!
-{archiveVersion = 1; classes = {}; objectVersion = 56; objects = {
-000000000000000000000064 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/AlbumDetailView.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000C8 = {isa = PBXBuildFile; fileRef = 000000000000000000000064; };
-000000000000000000000065 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/AlbumNavigation.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000C9 = {isa = PBXBuildFile; fileRef = 000000000000000000000065; };
-000000000000000000000066 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/AppLanguage.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000CA = {isa = PBXBuildFile; fileRef = 000000000000000000000066; };
-000000000000000000000067 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/AppStore.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000CB = {isa = PBXBuildFile; fileRef = 000000000000000000000067; };
-000000000000000000000068 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/Appearance.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000CC = {isa = PBXBuildFile; fileRef = 000000000000000000000068; };
-000000000000000000000069 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/AppleMusicImportView.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000CD = {isa = PBXBuildFile; fileRef = 000000000000000000000069; };
-00000000000000000000006A = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/AppleMusicImportViewModel.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000CE = {isa = PBXBuildFile; fileRef = 00000000000000000000006A; };
-00000000000000000000006B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/ArtistDetailView.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000CF = {isa = PBXBuildFile; fileRef = 00000000000000000000006B; };
-00000000000000000000006C = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/ArtistPortraitView.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000D0 = {isa = PBXBuildFile; fileRef = 00000000000000000000006C; };
-00000000000000000000006D = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/ArtworkCache.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000D1 = {isa = PBXBuildFile; fileRef = 00000000000000000000006D; };
-00000000000000000000006E = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/ArtworkHeaderView.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000D2 = {isa = PBXBuildFile; fileRef = 00000000000000000000006E; };
-00000000000000000000006F = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/AudioEffectsProcessor.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000D3 = {isa = PBXBuildFile; fileRef = 00000000000000000000006F; };
-000000000000000000000070 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/AudioLevelMeter.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000D4 = {isa = PBXBuildFile; fileRef = 000000000000000000000070; };
-000000000000000000000071 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/BatchEditorView.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000D5 = {isa = PBXBuildFile; fileRef = 000000000000000000000071; };
-000000000000000000000072 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/CarPlayFolderBrowser.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000D6 = {isa = PBXBuildFile; fileRef = 000000000000000000000072; };
-000000000000000000000073 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/CarPlaySceneDelegate.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000D7 = {isa = PBXBuildFile; fileRef = 000000000000000000000073; };
-000000000000000000000074 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/CarPlaySession.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000D8 = {isa = PBXBuildFile; fileRef = 000000000000000000000074; };
-000000000000000000000075 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/CarPlaySupport.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000D9 = {isa = PBXBuildFile; fileRef = 000000000000000000000075; };
-000000000000000000000076 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/CassetteArtworkView.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000DA = {isa = PBXBuildFile; fileRef = 000000000000000000000076; };
-000000000000000000000077 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/CloudImportService.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000DB = {isa = PBXBuildFile; fileRef = 000000000000000000000077; };
-000000000000000000000078 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/CloudImportView.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000DC = {isa = PBXBuildFile; fileRef = 000000000000000000000078; };
-000000000000000000000079 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/CloudImportViewModel.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000DD = {isa = PBXBuildFile; fileRef = 000000000000000000000079; };
-00000000000000000000007A = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/CollectionInfoView.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000DE = {isa = PBXBuildFile; fileRef = 00000000000000000000007A; };
-00000000000000000000007B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/Design.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000DF = {isa = PBXBuildFile; fileRef = 00000000000000000000007B; };
-00000000000000000000007C = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/DuplicateReviewView.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000E0 = {isa = PBXBuildFile; fileRef = 00000000000000000000007C; };
-00000000000000000000007D = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/EqualizerView.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000E1 = {isa = PBXBuildFile; fileRef = 00000000000000000000007D; };
-00000000000000000000007E = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/FloatingTabBar.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000E2 = {isa = PBXBuildFile; fileRef = 00000000000000000000007E; };
-00000000000000000000007F = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/FolderBrowserView.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000E3 = {isa = PBXBuildFile; fileRef = 00000000000000000000007F; };
-000000000000000000000080 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/LibraryLocations.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000E4 = {isa = PBXBuildFile; fileRef = 000000000000000000000080; };
-000000000000000000000081 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/LibraryView.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000E5 = {isa = PBXBuildFile; fileRef = 000000000000000000000081; };
-000000000000000000000082 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/LocalMetadataReader.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000E6 = {isa = PBXBuildFile; fileRef = 000000000000000000000082; };
-000000000000000000000083 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/LocalMusicLibrary.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000E7 = {isa = PBXBuildFile; fileRef = 000000000000000000000083; };
-000000000000000000000084 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/LyricsView.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000E8 = {isa = PBXBuildFile; fileRef = 000000000000000000000084; };
-000000000000000000000085 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/MeloRoamApp.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000E9 = {isa = PBXBuildFile; fileRef = 000000000000000000000085; };
-000000000000000000000086 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/MiniPlayer.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000EA = {isa = PBXBuildFile; fileRef = 000000000000000000000086; };
-000000000000000000000087 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/MusicFilePicker.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000EB = {isa = PBXBuildFile; fileRef = 000000000000000000000087; };
-000000000000000000000088 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/MusicFoldersView.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000EC = {isa = PBXBuildFile; fileRef = 000000000000000000000088; };
-000000000000000000000089 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/MusicSearchView.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000ED = {isa = PBXBuildFile; fileRef = 000000000000000000000089; };
-00000000000000000000008A = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/NativeScrollToTop.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000EE = {isa = PBXBuildFile; fileRef = 00000000000000000000008A; };
-00000000000000000000008B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/NowPlayingView.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000EF = {isa = PBXBuildFile; fileRef = 00000000000000000000008B; };
-00000000000000000000008C = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/OpenSourceLicensesView.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000F0 = {isa = PBXBuildFile; fileRef = 00000000000000000000008C; };
-00000000000000000000008D = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/PlaybackOptions.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000F1 = {isa = PBXBuildFile; fileRef = 00000000000000000000008D; };
-00000000000000000000008E = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/PlaybackWidget.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000F2 = {isa = PBXBuildFile; fileRef = 00000000000000000000008E; };
-00000000000000000000008F = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/PlayerBackdrop.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000F3 = {isa = PBXBuildFile; fileRef = 00000000000000000000008F; };
-000000000000000000000090 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/PlayerDismissalMotion.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000F4 = {isa = PBXBuildFile; fileRef = 000000000000000000000090; };
-000000000000000000000091 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/PlayerPresentation.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000F5 = {isa = PBXBuildFile; fileRef = 000000000000000000000091; };
-000000000000000000000092 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/PlayerQueueSheet.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000F6 = {isa = PBXBuildFile; fileRef = 000000000000000000000092; };
-000000000000000000000093 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/PlayerSeekView.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000F7 = {isa = PBXBuildFile; fileRef = 000000000000000000000093; };
-000000000000000000000094 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/PlayerStore.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000F8 = {isa = PBXBuildFile; fileRef = 000000000000000000000094; };
-000000000000000000000095 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/PlayerStylePickerView.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000F9 = {isa = PBXBuildFile; fileRef = 000000000000000000000095; };
-000000000000000000000096 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/PlaylistDetailView.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000FA = {isa = PBXBuildFile; fileRef = 000000000000000000000096; };
-000000000000000000000097 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/PlaylistLibrary.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000FB = {isa = PBXBuildFile; fileRef = 000000000000000000000097; };
-000000000000000000000098 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/PlaylistTools.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000FC = {isa = PBXBuildFile; fileRef = 000000000000000000000098; };
-000000000000000000000099 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/PlaylistsView.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000FD = {isa = PBXBuildFile; fileRef = 000000000000000000000099; };
-00000000000000000000009A = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/ProEntitlementStore.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000FE = {isa = PBXBuildFile; fileRef = 00000000000000000000009A; };
-00000000000000000000009B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/ProPaywallView.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000000FF = {isa = PBXBuildFile; fileRef = 00000000000000000000009B; };
-00000000000000000000009C = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/RemotePlaybackCommands.swift"; sourceTree = SOURCE_ROOT; };
-000000000000000000000100 = {isa = PBXBuildFile; fileRef = 00000000000000000000009C; };
-00000000000000000000009D = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/ReviewPromptCoordinator.swift"; sourceTree = SOURCE_ROOT; };
-000000000000000000000101 = {isa = PBXBuildFile; fileRef = 00000000000000000000009D; };
-00000000000000000000009E = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/SettingsView.swift"; sourceTree = SOURCE_ROOT; };
-000000000000000000000102 = {isa = PBXBuildFile; fileRef = 00000000000000000000009E; };
-00000000000000000000009F = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/SongFileActions.swift"; sourceTree = SOURCE_ROOT; };
-000000000000000000000103 = {isa = PBXBuildFile; fileRef = 00000000000000000000009F; };
-0000000000000000000000A0 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/ThemePickerView.swift"; sourceTree = SOURCE_ROOT; };
-000000000000000000000104 = {isa = PBXBuildFile; fileRef = 0000000000000000000000A0; };
-0000000000000000000000A1 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/TrackInfoView.swift"; sourceTree = SOURCE_ROOT; };
-000000000000000000000105 = {isa = PBXBuildFile; fileRef = 0000000000000000000000A1; };
-0000000000000000000000A2 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/URLImportView.swift"; sourceTree = SOURCE_ROOT; };
-000000000000000000000106 = {isa = PBXBuildFile; fileRef = 0000000000000000000000A2; };
-0000000000000000000000A3 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/URLImportViewModel.swift"; sourceTree = SOURCE_ROOT; };
-000000000000000000000107 = {isa = PBXBuildFile; fileRef = 0000000000000000000000A3; };
-0000000000000000000000A4 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/VinylArtworkView.swift"; sourceTree = SOURCE_ROOT; };
-000000000000000000000108 = {isa = PBXBuildFile; fileRef = 0000000000000000000000A4; };
-0000000000000000000000A5 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/WiFiTransferServer.swift"; sourceTree = SOURCE_ROOT; };
-000000000000000000000109 = {isa = PBXBuildFile; fileRef = 0000000000000000000000A5; };
-0000000000000000000000A6 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/WiFiTransferView.swift"; sourceTree = SOURCE_ROOT; };
-00000000000000000000010A = {isa = PBXBuildFile; fileRef = 0000000000000000000000A6; };
-0000000000000000000000A7 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/WiFiTransferViewModel.swift"; sourceTree = SOURCE_ROOT; };
-00000000000000000000010B = {isa = PBXBuildFile; fileRef = 0000000000000000000000A7; };
-0000000000000000000000A8 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/WiFiTransferWebPage.swift"; sourceTree = SOURCE_ROOT; };
-00000000000000000000010C = {isa = PBXBuildFile; fileRef = 0000000000000000000000A8; };
-0000000000000000000000A9 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoam/WidgetSnapshot.swift"; sourceTree = SOURCE_ROOT; };
-00000000000000000000010D = {isa = PBXBuildFile; fileRef = 0000000000000000000000A9; };
-00000000000000000000044C = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoamShareExtension/ShareImportView.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000004B0 = {isa = PBXBuildFile; fileRef = 00000000000000000000044C; };
-00000000000000000000044D = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoamShareExtension/ShareImportViewModel.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000004B1 = {isa = PBXBuildFile; fileRef = 00000000000000000000044D; };
-00000000000000000000044E = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoamShareExtension/ShareTheme.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000004B2 = {isa = PBXBuildFile; fileRef = 00000000000000000000044E; };
-00000000000000000000044F = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeloRoamShareExtension/ShareViewController.swift"; sourceTree = SOURCE_ROOT; };
-0000000000000000000004B3 = {isa = PBXBuildFile; fileRef = 00000000000000000000044F; };
-000000000000000000000137 = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = SOURCE_ROOT; };
-000000000000000000000138 = {isa = PBXBuildFile; fileRef = 000000000000000000000137; };
-000000000000000000000139 = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = MeloRoam/Localizable.xcstrings; sourceTree = SOURCE_ROOT; };
-00000000000000000000013A = {isa = PBXBuildFile; fileRef = 000000000000000000000139; };
-000000000000000000000206 = {isa = PBXBuildFile; fileRef = 000000000000000000000139; };
-00000000000000000000013B = {isa = PBXFileReference; lastKnownFileType = text.json.storekit; path = MeloRoam/MeloRoam.storekit; sourceTree = SOURCE_ROOT; };
-00000000000000000000013C = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MeloRoam/MeloRoam.entitlements; sourceTree = SOURCE_ROOT; };
-0000000000000000000001F4 = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MeloRoamShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-0000000000000000000001F5 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = MeloRoamShareExtension/Info.plist; sourceTree = SOURCE_ROOT; };
-0000000000000000000001F6 = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MeloRoamShareExtension/MeloRoamShareExtension.entitlements; sourceTree = SOURCE_ROOT; };
-0000000000000000000001F7 = {isa = XCSwiftPackageProductDependency; package = 000000000000000000000190; productName = MeloRoamCore; };
-0000000000000000000001F8 = {isa = PBXBuildFile; productRef = 0000000000000000000001F7; };
-0000000000000000000001F9 = {isa = PBXNativeTarget; buildConfigurationList = 0000000000000000000001FE; buildPhases = (0000000000000000000001FA, 0000000000000000000001FB, 0000000000000000000001FC); buildRules = (); dependencies = (); name = MeloRoamShareExtension; packageProductDependencies = (0000000000000000000001F7); productName = MeloRoamShareExtension; productReference = 0000000000000000000001F4; productType = "com.apple.product-type.app-extension"; };
-0000000000000000000001FA = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (0000000000000000000004B0,0000000000000000000004B1,0000000000000000000004B2,0000000000000000000004B3); runOnlyForDeploymentPostprocessing = 0; };
-0000000000000000000001FB = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (0000000000000000000001F8); runOnlyForDeploymentPostprocessing = 0; };
-0000000000000000000001FC = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000206); runOnlyForDeploymentPostprocessing = 0; };
-0000000000000000000001FE = {isa = XCConfigurationList; buildConfigurations = (0000000000000000000001FF, 000000000000000000000200); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-000000000000000000000201 = {isa = PBXContainerItemProxy; containerPortal = 000000000000000000000001; proxyType = 1; remoteGlobalIDString = 0000000000000000000001F9; remoteInfo = MeloRoamShareExtension; };
-000000000000000000000202 = {isa = PBXTargetDependency; target = 0000000000000000000001F9; targetProxy = 000000000000000000000201; };
-000000000000000000000203 = {isa = PBXBuildFile; fileRef = 0000000000000000000001F4; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-000000000000000000000204 = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (000000000000000000000203); name = "Embed Foundation Extensions"; runOnlyForDeploymentPostprocessing = 0; };
-00000000000000000000026C = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoamWidget/MeloRoamWidget.swift; sourceTree = SOURCE_ROOT; };
-00000000000000000000026D = {isa = PBXBuildFile; fileRef = 00000000000000000000026C; };
-00000000000000000000026E = {isa = PBXBuildFile; fileRef = 0000000000000000000000A9; };
-00000000000000000000026F = {isa = PBXBuildFile; fileRef = 000000000000000000000139; };
-000000000000000000000258 = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MeloRoamWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-000000000000000000000259 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = MeloRoamWidget/Info.plist; sourceTree = SOURCE_ROOT; };
-000000000000000000000270 = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MeloRoamWidget/MeloRoamWidget.entitlements; sourceTree = SOURCE_ROOT; };
-00000000000000000000025D = {isa = PBXNativeTarget; buildConfigurationList = 000000000000000000000262; buildPhases = (00000000000000000000025E, 00000000000000000000025F, 000000000000000000000260); buildRules = (); dependencies = (); name = MeloRoamWidget; packageProductDependencies = (); productName = MeloRoamWidget; productReference = 000000000000000000000258; productType = "com.apple.product-type.app-extension"; };
-00000000000000000000025E = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (00000000000000000000026D,00000000000000000000026E); runOnlyForDeploymentPostprocessing = 0; };
-00000000000000000000025F = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-000000000000000000000260 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (00000000000000000000026F); runOnlyForDeploymentPostprocessing = 0; };
-000000000000000000000262 = {isa = XCConfigurationList; buildConfigurations = (000000000000000000000263, 000000000000000000000264); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-000000000000000000000265 = {isa = PBXContainerItemProxy; containerPortal = 000000000000000000000001; proxyType = 1; remoteGlobalIDString = 00000000000000000000025D; remoteInfo = MeloRoamWidget; };
-000000000000000000000266 = {isa = PBXTargetDependency; target = 00000000000000000000025D; targetProxy = 000000000000000000000265; };
-000000000000000000000267 = {isa = PBXBuildFile; fileRef = 000000000000000000000258; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-000000000000000000000268 = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (000000000000000000000267); name = "Embed Widget Extension"; runOnlyForDeploymentPostprocessing = 0; };
-00000000000000000000012C = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = MeloRoam/Assets.xcassets; sourceTree = SOURCE_ROOT; };
-00000000000000000000012D = {isa = PBXBuildFile; fileRef = 00000000000000000000012C; };
-00000000000000000000012E = {isa = PBXFileReference; lastKnownFileType = text.xml; path = MeloRoam/PrivacyInfo.xcprivacy; sourceTree = SOURCE_ROOT; };
-00000000000000000000012F = {isa = PBXBuildFile; fileRef = 00000000000000000000012E; };
-000000000000000000000130 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = MeloRoam/Info.plist; sourceTree = SOURCE_ROOT; };
-000000000000000000000131 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = MeloRoam.app; sourceTree = BUILT_PRODUCTS_DIR; };
-000000000000000000000132 = {isa = PBXBuildFile; productRef = 000000000000000000000191; };
-000000000000000000000135 = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = MeloRoamIcon.icon; sourceTree = SOURCE_ROOT; };
-000000000000000000000136 = {isa = PBXBuildFile; fileRef = 000000000000000000000135; };
-000000000000000000000190 = {isa = XCLocalSwiftPackageReference; relativePath = Core; };
-000000000000000000000191 = {isa = XCSwiftPackageProductDependency; package = 000000000000000000000190; productName = MeloRoamCore; };
-000000000000000000000001 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 2630; }; buildConfigurationList = 00000000000000000000000A; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, ja, ko, "zh-Hant", Base); mainGroup = 000000000000000000000002; productRefGroup = 000000000000000000000003; projectDirPath = ""; projectRoot = ""; packageReferences = (000000000000000000000190); targets = (000000000000000000000004,0000000000000000000001F9,00000000000000000000025D); };
-000000000000000000000002 = {isa = PBXGroup; children = (000000000000000000000064,000000000000000000000065,000000000000000000000066,000000000000000000000067,000000000000000000000068,000000000000000000000069,00000000000000000000006A,00000000000000000000006B,00000000000000000000006C,00000000000000000000006D,00000000000000000000006E,00000000000000000000006F,000000000000000000000070,000000000000000000000071,000000000000000000000072,000000000000000000000073,000000000000000000000074,000000000000000000000075,000000000000000000000076,000000000000000000000077,000000000000000000000078,000000000000000000000079,00000000000000000000007A,00000000000000000000007B,00000000000000000000007C,00000000000000000000007D,00000000000000000000007E,00000000000000000000007F,000000000000000000000080,000000000000000000000081,000000000000000000000082,000000000000000000000083,000000000000000000000084,000000000000000000000085,000000000000000000000086,000000000000000000000087,000000000000000000000088,000000000000000000000089,00000000000000000000008A,00000000000000000000008B,00000000000000000000008C,00000000000000000000008D,00000000000000000000008E,00000000000000000000008F,000000000000000000000090,000000000000000000000091,000000000000000000000092,000000000000000000000093,000000000000000000000094,000000000000000000000095,000000000000000000000096,000000000000000000000097,000000000000000000000098,000000000000000000000099,00000000000000000000009A,00000000000000000000009B,00000000000000000000009C,00000000000000000000009D,00000000000000000000009E,00000000000000000000009F,0000000000000000000000A0,0000000000000000000000A1,0000000000000000000000A2,0000000000000000000000A3,0000000000000000000000A4,0000000000000000000000A5,0000000000000000000000A6,0000000000000000000000A7,0000000000000000000000A8,0000000000000000000000A9,00000000000000000000012C,00000000000000000000012E,000000000000000000000130,000000000000000000000135,000000000000000000000137,000000000000000000000139,00000000000000000000013B,00000000000000000000013C,00000000000000000000044C,00000000000000000000044D,00000000000000000000044E,00000000000000000000044F,0000000000000000000001F5,0000000000000000000001F6,00000000000000000000026C,000000000000000000000259,000000000000000000000270,000000000000000000000003); sourceTree = "<group>"; };
-000000000000000000000003 = {isa = PBXGroup; children = (000000000000000000000131,0000000000000000000001F4,000000000000000000000258); name = Products; sourceTree = "<group>"; };
-000000000000000000000004 = {isa = PBXNativeTarget; buildConfigurationList = 00000000000000000000000B; buildPhases = (000000000000000000000005,000000000000000000000006,000000000000000000000007,000000000000000000000204,000000000000000000000268); buildRules = (); dependencies = (000000000000000000000202,000000000000000000000266); name = MeloRoam; packageProductDependencies = (000000000000000000000191); productName = MeloRoam; productReference = 000000000000000000000131; productType = "com.apple.product-type.application"; };
-000000000000000000000005 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (0000000000000000000000C8,0000000000000000000000C9,0000000000000000000000CA,0000000000000000000000CB,0000000000000000000000CC,0000000000000000000000CD,0000000000000000000000CE,0000000000000000000000CF,0000000000000000000000D0,0000000000000000000000D1,0000000000000000000000D2,0000000000000000000000D3,0000000000000000000000D4,0000000000000000000000D5,0000000000000000000000D6,0000000000000000000000D7,0000000000000000000000D8,0000000000000000000000D9,0000000000000000000000DA,0000000000000000000000DB,0000000000000000000000DC,0000000000000000000000DD,0000000000000000000000DE,0000000000000000000000DF,0000000000000000000000E0,0000000000000000000000E1,0000000000000000000000E2,0000000000000000000000E3,0000000000000000000000E4,0000000000000000000000E5,0000000000000000000000E6,0000000000000000000000E7,0000000000000000000000E8,0000000000000000000000E9,0000000000000000000000EA,0000000000000000000000EB,0000000000000000000000EC,0000000000000000000000ED,0000000000000000000000EE,0000000000000000000000EF,0000000000000000000000F0,0000000000000000000000F1,0000000000000000000000F2,0000000000000000000000F3,0000000000000000000000F4,0000000000000000000000F5,0000000000000000000000F6,0000000000000000000000F7,0000000000000000000000F8,0000000000000000000000F9,0000000000000000000000FA,0000000000000000000000FB,0000000000000000000000FC,0000000000000000000000FD,0000000000000000000000FE,0000000000000000000000FF,000000000000000000000100,000000000000000000000101,000000000000000000000102,000000000000000000000103,000000000000000000000104,000000000000000000000105,000000000000000000000106,000000000000000000000107,000000000000000000000108,000000000000000000000109,00000000000000000000010A,00000000000000000000010B,00000000000000000000010C,00000000000000000000010D); runOnlyForDeploymentPostprocessing = 0; };
-000000000000000000000006 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000132); runOnlyForDeploymentPostprocessing = 0; };
-000000000000000000000007 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (00000000000000000000012D,00000000000000000000012F,000000000000000000000136,000000000000000000000138,00000000000000000000013A); runOnlyForDeploymentPostprocessing = 0; };
-00000000000000000000000A = {isa = XCConfigurationList; buildConfigurations = (00000000000000000000000C, 00000000000000000000000D); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-00000000000000000000000B = {isa = XCConfigurationList; buildConfigurations = (00000000000000000000000E, 00000000000000000000000F); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-00000000000000000000000C = {isa = XCBuildConfiguration; buildSettings = {CLANG_ENABLE_MODULES = YES; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 26.0; SWIFT_VERSION = 6.0; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; DEBUG_INFORMATION_FORMAT = "dwarf"; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; ONLY_ACTIVE_ARCH = YES;}; name = Debug; };
-00000000000000000000000E = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor; CODE_SIGN_ENTITLEMENTS = MeloRoam/MeloRoam.entitlements; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = QXMPXDNWT5; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = MeloRoam/Info.plist; LOCALIZATION_PREFERS_STRING_CATALOGS = YES; MARKETING_VERSION = 2.1.0; PRODUCT_BUNDLE_IDENTIFIER = app.hojun.meloroam; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = 1; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";}; name = Debug; };
-0000000000000000000001FF = {isa = XCBuildConfiguration; buildSettings = {APPLICATION_EXTENSION_API_ONLY = YES; CODE_SIGN_ENTITLEMENTS = MeloRoamShareExtension/MeloRoamShareExtension.entitlements; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = QXMPXDNWT5; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = MeloRoamShareExtension/Info.plist; LOCALIZATION_PREFERS_STRING_CATALOGS = YES; MARKETING_VERSION = 2.1.0; PRODUCT_BUNDLE_IDENTIFIER = app.hojun.meloroam.ShareExtension; PRODUCT_NAME = "$(TARGET_NAME)"; SKIP_INSTALL = YES; TARGETED_DEVICE_FAMILY = 1; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";}; name = Debug; };
-000000000000000000000263 = {isa = XCBuildConfiguration; buildSettings = {APPLICATION_EXTENSION_API_ONLY = YES; CODE_SIGN_ENTITLEMENTS = MeloRoamWidget/MeloRoamWidget.entitlements; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = QXMPXDNWT5; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = MeloRoamWidget/Info.plist; LOCALIZATION_PREFERS_STRING_CATALOGS = YES; MARKETING_VERSION = 2.1.0; PRODUCT_BUNDLE_IDENTIFIER = app.hojun.meloroam.Widget; PRODUCT_NAME = "$(TARGET_NAME)"; SKIP_INSTALL = YES; TARGETED_DEVICE_FAMILY = 1; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";}; name = Debug; };
-00000000000000000000000D = {isa = XCBuildConfiguration; buildSettings = {CLANG_ENABLE_MODULES = YES; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 26.0; SWIFT_VERSION = 6.0; SWIFT_OPTIMIZATION_LEVEL = "-O"; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; }; name = Release; };
-00000000000000000000000F = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor; CODE_SIGN_ENTITLEMENTS = MeloRoam/MeloRoam.entitlements; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = QXMPXDNWT5; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = MeloRoam/Info.plist; LOCALIZATION_PREFERS_STRING_CATALOGS = YES; MARKETING_VERSION = 2.1.0; PRODUCT_BUNDLE_IDENTIFIER = app.hojun.meloroam; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = 1; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";}; name = Release; };
-000000000000000000000200 = {isa = XCBuildConfiguration; buildSettings = {APPLICATION_EXTENSION_API_ONLY = YES; CODE_SIGN_ENTITLEMENTS = MeloRoamShareExtension/MeloRoamShareExtension.entitlements; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = QXMPXDNWT5; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = MeloRoamShareExtension/Info.plist; LOCALIZATION_PREFERS_STRING_CATALOGS = YES; MARKETING_VERSION = 2.1.0; PRODUCT_BUNDLE_IDENTIFIER = app.hojun.meloroam.ShareExtension; PRODUCT_NAME = "$(TARGET_NAME)"; SKIP_INSTALL = YES; TARGETED_DEVICE_FAMILY = 1; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";}; name = Release; };
-000000000000000000000264 = {isa = XCBuildConfiguration; buildSettings = {APPLICATION_EXTENSION_API_ONLY = YES; CODE_SIGN_ENTITLEMENTS = MeloRoamWidget/MeloRoamWidget.entitlements; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = QXMPXDNWT5; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = MeloRoamWidget/Info.plist; LOCALIZATION_PREFERS_STRING_CATALOGS = YES; MARKETING_VERSION = 2.1.0; PRODUCT_BUNDLE_IDENTIFIER = app.hojun.meloroam.Widget; PRODUCT_NAME = "$(TARGET_NAME)"; SKIP_INSTALL = YES; TARGETED_DEVICE_FAMILY = 1; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";}; name = Release; };
-}; rootObject = 000000000000000000000001; }
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0000000000000000000000C8 /* MeloRoam/AlbumDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000064 /* MeloRoam/AlbumDetailView.swift */; };
+		0000000000000000000000C9 /* MeloRoam/AlbumNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000065 /* MeloRoam/AlbumNavigation.swift */; };
+		0000000000000000000000CA /* MeloRoam/AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000066 /* MeloRoam/AppLanguage.swift */; };
+		0000000000000000000000CB /* MeloRoam/AppStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000067 /* MeloRoam/AppStore.swift */; };
+		0000000000000000000000CC /* MeloRoam/Appearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000068 /* MeloRoam/Appearance.swift */; };
+		0000000000000000000000CD /* MeloRoam/AppleMusicImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000069 /* MeloRoam/AppleMusicImportView.swift */; };
+		0000000000000000000000CE /* MeloRoam/AppleMusicImportViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006A /* MeloRoam/AppleMusicImportViewModel.swift */; };
+		0000000000000000000000CF /* MeloRoam/ArtistDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006B /* MeloRoam/ArtistDetailView.swift */; };
+		0000000000000000000000D0 /* MeloRoam/ArtistPortraitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006C /* MeloRoam/ArtistPortraitView.swift */; };
+		0000000000000000000000D1 /* MeloRoam/ArtworkCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006D /* MeloRoam/ArtworkCache.swift */; };
+		0000000000000000000000D2 /* MeloRoam/ArtworkHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006E /* MeloRoam/ArtworkHeaderView.swift */; };
+		0000000000000000000000D3 /* MeloRoam/AudioEffectsProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006F /* MeloRoam/AudioEffectsProcessor.swift */; };
+		0000000000000000000000D4 /* MeloRoam/AudioLevelMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000070 /* MeloRoam/AudioLevelMeter.swift */; };
+		0000000000000000000000D5 /* MeloRoam/BatchEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000071 /* MeloRoam/BatchEditorView.swift */; };
+		0000000000000000000000D6 /* MeloRoam/CarPlayFolderBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000072 /* MeloRoam/CarPlayFolderBrowser.swift */; };
+		0000000000000000000000D7 /* MeloRoam/CarPlaySceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000073 /* MeloRoam/CarPlaySceneDelegate.swift */; };
+		0000000000000000000000D8 /* MeloRoam/CarPlaySession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000074 /* MeloRoam/CarPlaySession.swift */; };
+		0000000000000000000000D9 /* MeloRoam/CarPlaySupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000075 /* MeloRoam/CarPlaySupport.swift */; };
+		0000000000000000000000DA /* MeloRoam/CassetteArtworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000076 /* MeloRoam/CassetteArtworkView.swift */; };
+		0000000000000000000000DB /* MeloRoam/CloudImportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000077 /* MeloRoam/CloudImportService.swift */; };
+		0000000000000000000000DC /* MeloRoam/CloudImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000078 /* MeloRoam/CloudImportView.swift */; };
+		0000000000000000000000DD /* MeloRoam/CloudImportViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000079 /* MeloRoam/CloudImportViewModel.swift */; };
+		0000000000000000000000DE /* MeloRoam/CollectionInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000007A /* MeloRoam/CollectionInfoView.swift */; };
+		0000000000000000000000DF /* MeloRoam/Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000007B /* MeloRoam/Design.swift */; };
+		0000000000000000000000E0 /* MeloRoam/DuplicateReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000007C /* MeloRoam/DuplicateReviewView.swift */; };
+		0000000000000000000000E1 /* MeloRoam/EqualizerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000007D /* MeloRoam/EqualizerView.swift */; };
+		0000000000000000000000E2 /* MeloRoam/FloatingTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000007E /* MeloRoam/FloatingTabBar.swift */; };
+		0000000000000000000000E3 /* MeloRoam/FolderBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000007F /* MeloRoam/FolderBrowserView.swift */; };
+		0000000000000000000000E4 /* MeloRoam/LibraryLocations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000080 /* MeloRoam/LibraryLocations.swift */; };
+		0000000000000000000000E5 /* MeloRoam/LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000081 /* MeloRoam/LibraryView.swift */; };
+		0000000000000000000000E6 /* MeloRoam/LocalMetadataReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000082 /* MeloRoam/LocalMetadataReader.swift */; };
+		0000000000000000000000E7 /* MeloRoam/LocalMusicLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000083 /* MeloRoam/LocalMusicLibrary.swift */; };
+		0000000000000000000000E8 /* MeloRoam/LyricsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000084 /* MeloRoam/LyricsView.swift */; };
+		0000000000000000000000E9 /* MeloRoam/MeloRoamApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000085 /* MeloRoam/MeloRoamApp.swift */; };
+		0000000000000000000000EA /* MeloRoam/MiniPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000086 /* MeloRoam/MiniPlayer.swift */; };
+		0000000000000000000000EB /* MeloRoam/MusicFilePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000087 /* MeloRoam/MusicFilePicker.swift */; };
+		0000000000000000000000EC /* MeloRoam/MusicFoldersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000088 /* MeloRoam/MusicFoldersView.swift */; };
+		0000000000000000000000ED /* MeloRoam/MusicSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000089 /* MeloRoam/MusicSearchView.swift */; };
+		0000000000000000000000EE /* MeloRoam/NativeScrollToTop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000008A /* MeloRoam/NativeScrollToTop.swift */; };
+		0000000000000000000000EF /* MeloRoam/NowPlayingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000008B /* MeloRoam/NowPlayingView.swift */; };
+		0000000000000000000000F0 /* MeloRoam/OpenSourceLicensesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000008C /* MeloRoam/OpenSourceLicensesView.swift */; };
+		0000000000000000000000F1 /* MeloRoam/PlaybackOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000008D /* MeloRoam/PlaybackOptions.swift */; };
+		0000000000000000000000F2 /* MeloRoam/PlaybackWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000008E /* MeloRoam/PlaybackWidget.swift */; };
+		0000000000000000000000F3 /* MeloRoam/PlayerBackdrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000008F /* MeloRoam/PlayerBackdrop.swift */; };
+		0000000000000000000000F4 /* MeloRoam/PlayerDismissalMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000090 /* MeloRoam/PlayerDismissalMotion.swift */; };
+		0000000000000000000000F5 /* MeloRoam/PlayerPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000091 /* MeloRoam/PlayerPresentation.swift */; };
+		0000000000000000000000F6 /* MeloRoam/PlayerQueueSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000092 /* MeloRoam/PlayerQueueSheet.swift */; };
+		0000000000000000000000F7 /* MeloRoam/PlayerSeekView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000093 /* MeloRoam/PlayerSeekView.swift */; };
+		0000000000000000000000F8 /* MeloRoam/PlayerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000094 /* MeloRoam/PlayerStore.swift */; };
+		0000000000000000000000F9 /* MeloRoam/PlayerStylePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000095 /* MeloRoam/PlayerStylePickerView.swift */; };
+		0000000000000000000000FA /* MeloRoam/PlaylistDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000096 /* MeloRoam/PlaylistDetailView.swift */; };
+		0000000000000000000000FB /* MeloRoam/PlaylistLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000097 /* MeloRoam/PlaylistLibrary.swift */; };
+		0000000000000000000000FC /* MeloRoam/PlaylistTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000098 /* MeloRoam/PlaylistTools.swift */; };
+		0000000000000000000000FD /* MeloRoam/PlaylistsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000099 /* MeloRoam/PlaylistsView.swift */; };
+		0000000000000000000000FE /* MeloRoam/ProEntitlementStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000009A /* MeloRoam/ProEntitlementStore.swift */; };
+		0000000000000000000000FF /* MeloRoam/ProPaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000009B /* MeloRoam/ProPaywallView.swift */; };
+		000000000000000000000100 /* MeloRoam/RemotePlaybackCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000009C /* MeloRoam/RemotePlaybackCommands.swift */; };
+		000000000000000000000101 /* MeloRoam/ReviewPromptCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000009D /* MeloRoam/ReviewPromptCoordinator.swift */; };
+		000000000000000000000102 /* MeloRoam/SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000009E /* MeloRoam/SettingsView.swift */; };
+		000000000000000000000103 /* MeloRoam/SongFileActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000009F /* MeloRoam/SongFileActions.swift */; };
+		000000000000000000000104 /* MeloRoam/ThemePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000A0 /* MeloRoam/ThemePickerView.swift */; };
+		000000000000000000000105 /* MeloRoam/TrackInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000A1 /* MeloRoam/TrackInfoView.swift */; };
+		000000000000000000000106 /* MeloRoam/URLImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000A2 /* MeloRoam/URLImportView.swift */; };
+		000000000000000000000107 /* MeloRoam/URLImportViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000A3 /* MeloRoam/URLImportViewModel.swift */; };
+		000000000000000000000108 /* MeloRoam/VinylArtworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000A4 /* MeloRoam/VinylArtworkView.swift */; };
+		000000000000000000000109 /* MeloRoam/WiFiTransferServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000A5 /* MeloRoam/WiFiTransferServer.swift */; };
+		00000000000000000000010A /* MeloRoam/WiFiTransferView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000A6 /* MeloRoam/WiFiTransferView.swift */; };
+		00000000000000000000010B /* MeloRoam/WiFiTransferViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000A7 /* MeloRoam/WiFiTransferViewModel.swift */; };
+		00000000000000000000010C /* MeloRoam/WiFiTransferWebPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000A8 /* MeloRoam/WiFiTransferWebPage.swift */; };
+		00000000000000000000010D /* MeloRoam/WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000A9 /* MeloRoam/WidgetSnapshot.swift */; };
+		00000000000000000000012D /* MeloRoam/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000012C /* MeloRoam/Assets.xcassets */; };
+		00000000000000000000012F /* MeloRoam/PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000012E /* MeloRoam/PrivacyInfo.xcprivacy */; };
+		000000000000000000000132 /* MeloRoamCore in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000000000191 /* MeloRoamCore */; };
+		000000000000000000000136 /* MeloRoamIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000135 /* MeloRoamIcon.icon */; };
+		000000000000000000000138 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000137 /* LICENSE */; };
+		00000000000000000000013A /* MeloRoam/Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000139 /* MeloRoam/Localizable.xcstrings */; };
+		0000000000000000000001F8 /* MeloRoamCore in Frameworks */ = {isa = PBXBuildFile; productRef = 0000000000000000000001F7 /* MeloRoamCore */; };
+		000000000000000000000203 /* MeloRoamShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0000000000000000000001F4 /* MeloRoamShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		000000000000000000000206 /* MeloRoam/Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000139 /* MeloRoam/Localizable.xcstrings */; };
+		000000000000000000000267 /* MeloRoamWidget.appex in Embed Widget Extension */ = {isa = PBXBuildFile; fileRef = 000000000000000000000258 /* MeloRoamWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		00000000000000000000026D /* MeloRoamWidget/MeloRoamWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000026C /* MeloRoamWidget/MeloRoamWidget.swift */; };
+		00000000000000000000026E /* MeloRoam/WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000000A9 /* MeloRoam/WidgetSnapshot.swift */; };
+		00000000000000000000026F /* MeloRoam/Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000139 /* MeloRoam/Localizable.xcstrings */; };
+		0000000000000000000004B0 /* MeloRoamShareExtension/ShareImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000044C /* MeloRoamShareExtension/ShareImportView.swift */; };
+		0000000000000000000004B1 /* MeloRoamShareExtension/ShareImportViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000044D /* MeloRoamShareExtension/ShareImportViewModel.swift */; };
+		0000000000000000000004B2 /* MeloRoamShareExtension/ShareTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000044E /* MeloRoamShareExtension/ShareTheme.swift */; };
+		0000000000000000000004B3 /* MeloRoamShareExtension/ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000044F /* MeloRoamShareExtension/ShareViewController.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		000000000000000000000201 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0000000000000000000001F9;
+			remoteInfo = MeloRoamShareExtension;
+		};
+		000000000000000000000265 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 00000000000000000000025D;
+			remoteInfo = MeloRoamWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		000000000000000000000204 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				000000000000000000000203 /* MeloRoamShareExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000268 /* Embed Widget Extension */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				000000000000000000000267 /* MeloRoamWidget.appex in Embed Widget Extension */,
+			);
+			name = "Embed Widget Extension";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		000000000000000000000064 /* MeloRoam/AlbumDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/AlbumDetailView.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000065 /* MeloRoam/AlbumNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/AlbumNavigation.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000066 /* MeloRoam/AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/AppLanguage.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000067 /* MeloRoam/AppStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/AppStore.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000068 /* MeloRoam/Appearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/Appearance.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000069 /* MeloRoam/AppleMusicImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/AppleMusicImportView.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000006A /* MeloRoam/AppleMusicImportViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/AppleMusicImportViewModel.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000006B /* MeloRoam/ArtistDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/ArtistDetailView.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000006C /* MeloRoam/ArtistPortraitView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/ArtistPortraitView.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000006D /* MeloRoam/ArtworkCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/ArtworkCache.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000006E /* MeloRoam/ArtworkHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/ArtworkHeaderView.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000006F /* MeloRoam/AudioEffectsProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/AudioEffectsProcessor.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000070 /* MeloRoam/AudioLevelMeter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/AudioLevelMeter.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000071 /* MeloRoam/BatchEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/BatchEditorView.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000072 /* MeloRoam/CarPlayFolderBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/CarPlayFolderBrowser.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000073 /* MeloRoam/CarPlaySceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/CarPlaySceneDelegate.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000074 /* MeloRoam/CarPlaySession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/CarPlaySession.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000075 /* MeloRoam/CarPlaySupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/CarPlaySupport.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000076 /* MeloRoam/CassetteArtworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/CassetteArtworkView.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000077 /* MeloRoam/CloudImportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/CloudImportService.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000078 /* MeloRoam/CloudImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/CloudImportView.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000079 /* MeloRoam/CloudImportViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/CloudImportViewModel.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000007A /* MeloRoam/CollectionInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/CollectionInfoView.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000007B /* MeloRoam/Design.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/Design.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000007C /* MeloRoam/DuplicateReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/DuplicateReviewView.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000007D /* MeloRoam/EqualizerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/EqualizerView.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000007E /* MeloRoam/FloatingTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/FloatingTabBar.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000007F /* MeloRoam/FolderBrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/FolderBrowserView.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000080 /* MeloRoam/LibraryLocations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/LibraryLocations.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000081 /* MeloRoam/LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/LibraryView.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000082 /* MeloRoam/LocalMetadataReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/LocalMetadataReader.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000083 /* MeloRoam/LocalMusicLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/LocalMusicLibrary.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000084 /* MeloRoam/LyricsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/LyricsView.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000085 /* MeloRoam/MeloRoamApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/MeloRoamApp.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000086 /* MeloRoam/MiniPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/MiniPlayer.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000087 /* MeloRoam/MusicFilePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/MusicFilePicker.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000088 /* MeloRoam/MusicFoldersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/MusicFoldersView.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000089 /* MeloRoam/MusicSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/MusicSearchView.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000008A /* MeloRoam/NativeScrollToTop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/NativeScrollToTop.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000008B /* MeloRoam/NowPlayingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/NowPlayingView.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000008C /* MeloRoam/OpenSourceLicensesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/OpenSourceLicensesView.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000008D /* MeloRoam/PlaybackOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/PlaybackOptions.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000008E /* MeloRoam/PlaybackWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/PlaybackWidget.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000008F /* MeloRoam/PlayerBackdrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/PlayerBackdrop.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000090 /* MeloRoam/PlayerDismissalMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/PlayerDismissalMotion.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000091 /* MeloRoam/PlayerPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/PlayerPresentation.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000092 /* MeloRoam/PlayerQueueSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/PlayerQueueSheet.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000093 /* MeloRoam/PlayerSeekView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/PlayerSeekView.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000094 /* MeloRoam/PlayerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/PlayerStore.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000095 /* MeloRoam/PlayerStylePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/PlayerStylePickerView.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000096 /* MeloRoam/PlaylistDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/PlaylistDetailView.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000097 /* MeloRoam/PlaylistLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/PlaylistLibrary.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000098 /* MeloRoam/PlaylistTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/PlaylistTools.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000099 /* MeloRoam/PlaylistsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/PlaylistsView.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000009A /* MeloRoam/ProEntitlementStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/ProEntitlementStore.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000009B /* MeloRoam/ProPaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/ProPaywallView.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000009C /* MeloRoam/RemotePlaybackCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/RemotePlaybackCommands.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000009D /* MeloRoam/ReviewPromptCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/ReviewPromptCoordinator.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000009E /* MeloRoam/SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/SettingsView.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000009F /* MeloRoam/SongFileActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/SongFileActions.swift; sourceTree = SOURCE_ROOT; };
+		0000000000000000000000A0 /* MeloRoam/ThemePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/ThemePickerView.swift; sourceTree = SOURCE_ROOT; };
+		0000000000000000000000A1 /* MeloRoam/TrackInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/TrackInfoView.swift; sourceTree = SOURCE_ROOT; };
+		0000000000000000000000A2 /* MeloRoam/URLImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/URLImportView.swift; sourceTree = SOURCE_ROOT; };
+		0000000000000000000000A3 /* MeloRoam/URLImportViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/URLImportViewModel.swift; sourceTree = SOURCE_ROOT; };
+		0000000000000000000000A4 /* MeloRoam/VinylArtworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/VinylArtworkView.swift; sourceTree = SOURCE_ROOT; };
+		0000000000000000000000A5 /* MeloRoam/WiFiTransferServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/WiFiTransferServer.swift; sourceTree = SOURCE_ROOT; };
+		0000000000000000000000A6 /* MeloRoam/WiFiTransferView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/WiFiTransferView.swift; sourceTree = SOURCE_ROOT; };
+		0000000000000000000000A7 /* MeloRoam/WiFiTransferViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/WiFiTransferViewModel.swift; sourceTree = SOURCE_ROOT; };
+		0000000000000000000000A8 /* MeloRoam/WiFiTransferWebPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/WiFiTransferWebPage.swift; sourceTree = SOURCE_ROOT; };
+		0000000000000000000000A9 /* MeloRoam/WidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoam/WidgetSnapshot.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000012C /* MeloRoam/Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = MeloRoam/Assets.xcassets; sourceTree = SOURCE_ROOT; };
+		00000000000000000000012E /* MeloRoam/PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = MeloRoam/PrivacyInfo.xcprivacy; sourceTree = SOURCE_ROOT; };
+		000000000000000000000130 /* MeloRoam/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = MeloRoam/Info.plist; sourceTree = SOURCE_ROOT; };
+		000000000000000000000131 /* MeloRoam.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = MeloRoam.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000135 /* MeloRoamIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = MeloRoamIcon.icon; sourceTree = SOURCE_ROOT; };
+		000000000000000000000137 /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = SOURCE_ROOT; };
+		000000000000000000000139 /* MeloRoam/Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = MeloRoam/Localizable.xcstrings; sourceTree = SOURCE_ROOT; };
+		00000000000000000000013B /* MeloRoam/MeloRoam.storekit */ = {isa = PBXFileReference; lastKnownFileType = text.json.storekit; path = MeloRoam/MeloRoam.storekit; sourceTree = SOURCE_ROOT; };
+		00000000000000000000013C /* MeloRoam/MeloRoam.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MeloRoam/MeloRoam.entitlements; sourceTree = SOURCE_ROOT; };
+		0000000000000000000001F4 /* MeloRoamShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MeloRoamShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		0000000000000000000001F5 /* MeloRoamShareExtension/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = MeloRoamShareExtension/Info.plist; sourceTree = SOURCE_ROOT; };
+		0000000000000000000001F6 /* MeloRoamShareExtension/MeloRoamShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MeloRoamShareExtension/MeloRoamShareExtension.entitlements; sourceTree = SOURCE_ROOT; };
+		000000000000000000000258 /* MeloRoamWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MeloRoamWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000259 /* MeloRoamWidget/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = MeloRoamWidget/Info.plist; sourceTree = SOURCE_ROOT; };
+		00000000000000000000026C /* MeloRoamWidget/MeloRoamWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoamWidget/MeloRoamWidget.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000270 /* MeloRoamWidget/MeloRoamWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MeloRoamWidget/MeloRoamWidget.entitlements; sourceTree = SOURCE_ROOT; };
+		00000000000000000000044C /* MeloRoamShareExtension/ShareImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoamShareExtension/ShareImportView.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000044D /* MeloRoamShareExtension/ShareImportViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoamShareExtension/ShareImportViewModel.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000044E /* MeloRoamShareExtension/ShareTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoamShareExtension/ShareTheme.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000044F /* MeloRoamShareExtension/ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeloRoamShareExtension/ShareViewController.swift; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		000000000000000000000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000132 /* MeloRoamCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0000000000000000000001FB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0000000000000000000001F8 /* MeloRoamCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00000000000000000000025F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		000000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000064 /* MeloRoam/AlbumDetailView.swift */,
+				000000000000000000000065 /* MeloRoam/AlbumNavigation.swift */,
+				000000000000000000000066 /* MeloRoam/AppLanguage.swift */,
+				000000000000000000000067 /* MeloRoam/AppStore.swift */,
+				000000000000000000000068 /* MeloRoam/Appearance.swift */,
+				000000000000000000000069 /* MeloRoam/AppleMusicImportView.swift */,
+				00000000000000000000006A /* MeloRoam/AppleMusicImportViewModel.swift */,
+				00000000000000000000006B /* MeloRoam/ArtistDetailView.swift */,
+				00000000000000000000006C /* MeloRoam/ArtistPortraitView.swift */,
+				00000000000000000000006D /* MeloRoam/ArtworkCache.swift */,
+				00000000000000000000006E /* MeloRoam/ArtworkHeaderView.swift */,
+				00000000000000000000006F /* MeloRoam/AudioEffectsProcessor.swift */,
+				000000000000000000000070 /* MeloRoam/AudioLevelMeter.swift */,
+				000000000000000000000071 /* MeloRoam/BatchEditorView.swift */,
+				000000000000000000000072 /* MeloRoam/CarPlayFolderBrowser.swift */,
+				000000000000000000000073 /* MeloRoam/CarPlaySceneDelegate.swift */,
+				000000000000000000000074 /* MeloRoam/CarPlaySession.swift */,
+				000000000000000000000075 /* MeloRoam/CarPlaySupport.swift */,
+				000000000000000000000076 /* MeloRoam/CassetteArtworkView.swift */,
+				000000000000000000000077 /* MeloRoam/CloudImportService.swift */,
+				000000000000000000000078 /* MeloRoam/CloudImportView.swift */,
+				000000000000000000000079 /* MeloRoam/CloudImportViewModel.swift */,
+				00000000000000000000007A /* MeloRoam/CollectionInfoView.swift */,
+				00000000000000000000007B /* MeloRoam/Design.swift */,
+				00000000000000000000007C /* MeloRoam/DuplicateReviewView.swift */,
+				00000000000000000000007D /* MeloRoam/EqualizerView.swift */,
+				00000000000000000000007E /* MeloRoam/FloatingTabBar.swift */,
+				00000000000000000000007F /* MeloRoam/FolderBrowserView.swift */,
+				000000000000000000000080 /* MeloRoam/LibraryLocations.swift */,
+				000000000000000000000081 /* MeloRoam/LibraryView.swift */,
+				000000000000000000000082 /* MeloRoam/LocalMetadataReader.swift */,
+				000000000000000000000083 /* MeloRoam/LocalMusicLibrary.swift */,
+				000000000000000000000084 /* MeloRoam/LyricsView.swift */,
+				000000000000000000000085 /* MeloRoam/MeloRoamApp.swift */,
+				000000000000000000000086 /* MeloRoam/MiniPlayer.swift */,
+				000000000000000000000087 /* MeloRoam/MusicFilePicker.swift */,
+				000000000000000000000088 /* MeloRoam/MusicFoldersView.swift */,
+				000000000000000000000089 /* MeloRoam/MusicSearchView.swift */,
+				00000000000000000000008A /* MeloRoam/NativeScrollToTop.swift */,
+				00000000000000000000008B /* MeloRoam/NowPlayingView.swift */,
+				00000000000000000000008C /* MeloRoam/OpenSourceLicensesView.swift */,
+				00000000000000000000008D /* MeloRoam/PlaybackOptions.swift */,
+				00000000000000000000008E /* MeloRoam/PlaybackWidget.swift */,
+				00000000000000000000008F /* MeloRoam/PlayerBackdrop.swift */,
+				000000000000000000000090 /* MeloRoam/PlayerDismissalMotion.swift */,
+				000000000000000000000091 /* MeloRoam/PlayerPresentation.swift */,
+				000000000000000000000092 /* MeloRoam/PlayerQueueSheet.swift */,
+				000000000000000000000093 /* MeloRoam/PlayerSeekView.swift */,
+				000000000000000000000094 /* MeloRoam/PlayerStore.swift */,
+				000000000000000000000095 /* MeloRoam/PlayerStylePickerView.swift */,
+				000000000000000000000096 /* MeloRoam/PlaylistDetailView.swift */,
+				000000000000000000000097 /* MeloRoam/PlaylistLibrary.swift */,
+				000000000000000000000098 /* MeloRoam/PlaylistTools.swift */,
+				000000000000000000000099 /* MeloRoam/PlaylistsView.swift */,
+				00000000000000000000009A /* MeloRoam/ProEntitlementStore.swift */,
+				00000000000000000000009B /* MeloRoam/ProPaywallView.swift */,
+				00000000000000000000009C /* MeloRoam/RemotePlaybackCommands.swift */,
+				00000000000000000000009D /* MeloRoam/ReviewPromptCoordinator.swift */,
+				00000000000000000000009E /* MeloRoam/SettingsView.swift */,
+				00000000000000000000009F /* MeloRoam/SongFileActions.swift */,
+				0000000000000000000000A0 /* MeloRoam/ThemePickerView.swift */,
+				0000000000000000000000A1 /* MeloRoam/TrackInfoView.swift */,
+				0000000000000000000000A2 /* MeloRoam/URLImportView.swift */,
+				0000000000000000000000A3 /* MeloRoam/URLImportViewModel.swift */,
+				0000000000000000000000A4 /* MeloRoam/VinylArtworkView.swift */,
+				0000000000000000000000A5 /* MeloRoam/WiFiTransferServer.swift */,
+				0000000000000000000000A6 /* MeloRoam/WiFiTransferView.swift */,
+				0000000000000000000000A7 /* MeloRoam/WiFiTransferViewModel.swift */,
+				0000000000000000000000A8 /* MeloRoam/WiFiTransferWebPage.swift */,
+				0000000000000000000000A9 /* MeloRoam/WidgetSnapshot.swift */,
+				00000000000000000000012C /* MeloRoam/Assets.xcassets */,
+				00000000000000000000012E /* MeloRoam/PrivacyInfo.xcprivacy */,
+				000000000000000000000130 /* MeloRoam/Info.plist */,
+				000000000000000000000135 /* MeloRoamIcon.icon */,
+				000000000000000000000137 /* LICENSE */,
+				000000000000000000000139 /* MeloRoam/Localizable.xcstrings */,
+				00000000000000000000013B /* MeloRoam/MeloRoam.storekit */,
+				00000000000000000000013C /* MeloRoam/MeloRoam.entitlements */,
+				00000000000000000000044C /* MeloRoamShareExtension/ShareImportView.swift */,
+				00000000000000000000044D /* MeloRoamShareExtension/ShareImportViewModel.swift */,
+				00000000000000000000044E /* MeloRoamShareExtension/ShareTheme.swift */,
+				00000000000000000000044F /* MeloRoamShareExtension/ShareViewController.swift */,
+				0000000000000000000001F5 /* MeloRoamShareExtension/Info.plist */,
+				0000000000000000000001F6 /* MeloRoamShareExtension/MeloRoamShareExtension.entitlements */,
+				00000000000000000000026C /* MeloRoamWidget/MeloRoamWidget.swift */,
+				000000000000000000000259 /* MeloRoamWidget/Info.plist */,
+				000000000000000000000270 /* MeloRoamWidget/MeloRoamWidget.entitlements */,
+				000000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		000000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000131 /* MeloRoam.app */,
+				0000000000000000000001F4 /* MeloRoamShareExtension.appex */,
+				000000000000000000000258 /* MeloRoamWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		000000000000000000000004 /* MeloRoam */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 00000000000000000000000B /* Build configuration list for PBXNativeTarget "MeloRoam" */;
+			buildPhases = (
+				000000000000000000000005 /* Sources */,
+				000000000000000000000006 /* Frameworks */,
+				000000000000000000000007 /* Resources */,
+				000000000000000000000204 /* Embed Foundation Extensions */,
+				000000000000000000000268 /* Embed Widget Extension */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				000000000000000000000202 /* PBXTargetDependency */,
+				000000000000000000000266 /* PBXTargetDependency */,
+			);
+			name = MeloRoam;
+			packageProductDependencies = (
+				000000000000000000000191 /* MeloRoamCore */,
+			);
+			productName = MeloRoam;
+			productReference = 000000000000000000000131 /* MeloRoam.app */;
+			productType = "com.apple.product-type.application";
+		};
+		0000000000000000000001F9 /* MeloRoamShareExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0000000000000000000001FE /* Build configuration list for PBXNativeTarget "MeloRoamShareExtension" */;
+			buildPhases = (
+				0000000000000000000001FA /* Sources */,
+				0000000000000000000001FB /* Frameworks */,
+				0000000000000000000001FC /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MeloRoamShareExtension;
+			packageProductDependencies = (
+				0000000000000000000001F7 /* MeloRoamCore */,
+			);
+			productName = MeloRoamShareExtension;
+			productReference = 0000000000000000000001F4 /* MeloRoamShareExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		00000000000000000000025D /* MeloRoamWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000262 /* Build configuration list for PBXNativeTarget "MeloRoamWidget" */;
+			buildPhases = (
+				00000000000000000000025E /* Sources */,
+				00000000000000000000025F /* Frameworks */,
+				000000000000000000000260 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MeloRoamWidget;
+			packageProductDependencies = (
+			);
+			productName = MeloRoamWidget;
+			productReference = 000000000000000000000258 /* MeloRoamWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		000000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2630;
+			};
+			buildConfigurationList = 00000000000000000000000A /* Build configuration list for PBXProject "MeloRoam" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				ja,
+				ko,
+				"zh-Hant",
+				Base,
+			);
+			mainGroup = 000000000000000000000002;
+			packageReferences = (
+				000000000000000000000190 /* XCLocalSwiftPackageReference "Core" */,
+			);
+			productRefGroup = 000000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				000000000000000000000004 /* MeloRoam */,
+				0000000000000000000001F9 /* MeloRoamShareExtension */,
+				00000000000000000000025D /* MeloRoamWidget */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		000000000000000000000007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				00000000000000000000012D /* MeloRoam/Assets.xcassets in Resources */,
+				00000000000000000000012F /* MeloRoam/PrivacyInfo.xcprivacy in Resources */,
+				000000000000000000000136 /* MeloRoamIcon.icon in Resources */,
+				000000000000000000000138 /* LICENSE in Resources */,
+				00000000000000000000013A /* MeloRoam/Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0000000000000000000001FC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000206 /* MeloRoam/Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000260 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				00000000000000000000026F /* MeloRoam/Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		000000000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0000000000000000000000C8 /* MeloRoam/AlbumDetailView.swift in Sources */,
+				0000000000000000000000C9 /* MeloRoam/AlbumNavigation.swift in Sources */,
+				0000000000000000000000CA /* MeloRoam/AppLanguage.swift in Sources */,
+				0000000000000000000000CB /* MeloRoam/AppStore.swift in Sources */,
+				0000000000000000000000CC /* MeloRoam/Appearance.swift in Sources */,
+				0000000000000000000000CD /* MeloRoam/AppleMusicImportView.swift in Sources */,
+				0000000000000000000000CE /* MeloRoam/AppleMusicImportViewModel.swift in Sources */,
+				0000000000000000000000CF /* MeloRoam/ArtistDetailView.swift in Sources */,
+				0000000000000000000000D0 /* MeloRoam/ArtistPortraitView.swift in Sources */,
+				0000000000000000000000D1 /* MeloRoam/ArtworkCache.swift in Sources */,
+				0000000000000000000000D2 /* MeloRoam/ArtworkHeaderView.swift in Sources */,
+				0000000000000000000000D3 /* MeloRoam/AudioEffectsProcessor.swift in Sources */,
+				0000000000000000000000D4 /* MeloRoam/AudioLevelMeter.swift in Sources */,
+				0000000000000000000000D5 /* MeloRoam/BatchEditorView.swift in Sources */,
+				0000000000000000000000D6 /* MeloRoam/CarPlayFolderBrowser.swift in Sources */,
+				0000000000000000000000D7 /* MeloRoam/CarPlaySceneDelegate.swift in Sources */,
+				0000000000000000000000D8 /* MeloRoam/CarPlaySession.swift in Sources */,
+				0000000000000000000000D9 /* MeloRoam/CarPlaySupport.swift in Sources */,
+				0000000000000000000000DA /* MeloRoam/CassetteArtworkView.swift in Sources */,
+				0000000000000000000000DB /* MeloRoam/CloudImportService.swift in Sources */,
+				0000000000000000000000DC /* MeloRoam/CloudImportView.swift in Sources */,
+				0000000000000000000000DD /* MeloRoam/CloudImportViewModel.swift in Sources */,
+				0000000000000000000000DE /* MeloRoam/CollectionInfoView.swift in Sources */,
+				0000000000000000000000DF /* MeloRoam/Design.swift in Sources */,
+				0000000000000000000000E0 /* MeloRoam/DuplicateReviewView.swift in Sources */,
+				0000000000000000000000E1 /* MeloRoam/EqualizerView.swift in Sources */,
+				0000000000000000000000E2 /* MeloRoam/FloatingTabBar.swift in Sources */,
+				0000000000000000000000E3 /* MeloRoam/FolderBrowserView.swift in Sources */,
+				0000000000000000000000E4 /* MeloRoam/LibraryLocations.swift in Sources */,
+				0000000000000000000000E5 /* MeloRoam/LibraryView.swift in Sources */,
+				0000000000000000000000E6 /* MeloRoam/LocalMetadataReader.swift in Sources */,
+				0000000000000000000000E7 /* MeloRoam/LocalMusicLibrary.swift in Sources */,
+				0000000000000000000000E8 /* MeloRoam/LyricsView.swift in Sources */,
+				0000000000000000000000E9 /* MeloRoam/MeloRoamApp.swift in Sources */,
+				0000000000000000000000EA /* MeloRoam/MiniPlayer.swift in Sources */,
+				0000000000000000000000EB /* MeloRoam/MusicFilePicker.swift in Sources */,
+				0000000000000000000000EC /* MeloRoam/MusicFoldersView.swift in Sources */,
+				0000000000000000000000ED /* MeloRoam/MusicSearchView.swift in Sources */,
+				0000000000000000000000EE /* MeloRoam/NativeScrollToTop.swift in Sources */,
+				0000000000000000000000EF /* MeloRoam/NowPlayingView.swift in Sources */,
+				0000000000000000000000F0 /* MeloRoam/OpenSourceLicensesView.swift in Sources */,
+				0000000000000000000000F1 /* MeloRoam/PlaybackOptions.swift in Sources */,
+				0000000000000000000000F2 /* MeloRoam/PlaybackWidget.swift in Sources */,
+				0000000000000000000000F3 /* MeloRoam/PlayerBackdrop.swift in Sources */,
+				0000000000000000000000F4 /* MeloRoam/PlayerDismissalMotion.swift in Sources */,
+				0000000000000000000000F5 /* MeloRoam/PlayerPresentation.swift in Sources */,
+				0000000000000000000000F6 /* MeloRoam/PlayerQueueSheet.swift in Sources */,
+				0000000000000000000000F7 /* MeloRoam/PlayerSeekView.swift in Sources */,
+				0000000000000000000000F8 /* MeloRoam/PlayerStore.swift in Sources */,
+				0000000000000000000000F9 /* MeloRoam/PlayerStylePickerView.swift in Sources */,
+				0000000000000000000000FA /* MeloRoam/PlaylistDetailView.swift in Sources */,
+				0000000000000000000000FB /* MeloRoam/PlaylistLibrary.swift in Sources */,
+				0000000000000000000000FC /* MeloRoam/PlaylistTools.swift in Sources */,
+				0000000000000000000000FD /* MeloRoam/PlaylistsView.swift in Sources */,
+				0000000000000000000000FE /* MeloRoam/ProEntitlementStore.swift in Sources */,
+				0000000000000000000000FF /* MeloRoam/ProPaywallView.swift in Sources */,
+				000000000000000000000100 /* MeloRoam/RemotePlaybackCommands.swift in Sources */,
+				000000000000000000000101 /* MeloRoam/ReviewPromptCoordinator.swift in Sources */,
+				000000000000000000000102 /* MeloRoam/SettingsView.swift in Sources */,
+				000000000000000000000103 /* MeloRoam/SongFileActions.swift in Sources */,
+				000000000000000000000104 /* MeloRoam/ThemePickerView.swift in Sources */,
+				000000000000000000000105 /* MeloRoam/TrackInfoView.swift in Sources */,
+				000000000000000000000106 /* MeloRoam/URLImportView.swift in Sources */,
+				000000000000000000000107 /* MeloRoam/URLImportViewModel.swift in Sources */,
+				000000000000000000000108 /* MeloRoam/VinylArtworkView.swift in Sources */,
+				000000000000000000000109 /* MeloRoam/WiFiTransferServer.swift in Sources */,
+				00000000000000000000010A /* MeloRoam/WiFiTransferView.swift in Sources */,
+				00000000000000000000010B /* MeloRoam/WiFiTransferViewModel.swift in Sources */,
+				00000000000000000000010C /* MeloRoam/WiFiTransferWebPage.swift in Sources */,
+				00000000000000000000010D /* MeloRoam/WidgetSnapshot.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0000000000000000000001FA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0000000000000000000004B0 /* MeloRoamShareExtension/ShareImportView.swift in Sources */,
+				0000000000000000000004B1 /* MeloRoamShareExtension/ShareImportViewModel.swift in Sources */,
+				0000000000000000000004B2 /* MeloRoamShareExtension/ShareTheme.swift in Sources */,
+				0000000000000000000004B3 /* MeloRoamShareExtension/ShareViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00000000000000000000025E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				00000000000000000000026D /* MeloRoamWidget/MeloRoamWidget.swift in Sources */,
+				00000000000000000000026E /* MeloRoam/WidgetSnapshot.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		000000000000000000000202 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0000000000000000000001F9 /* MeloRoamShareExtension */;
+			targetProxy = 000000000000000000000201 /* PBXContainerItemProxy */;
+		};
+		000000000000000000000266 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 00000000000000000000025D /* MeloRoamWidget */;
+			targetProxy = 000000000000000000000265 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		00000000000000000000000C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		00000000000000000000000D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		00000000000000000000000E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = MeloRoam/MeloRoam.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = QXMPXDNWT5;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MeloRoam/Info.plist;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.hojun.meloroam;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		00000000000000000000000F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = MeloRoam/MeloRoam.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = QXMPXDNWT5;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MeloRoam/Info.plist;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.hojun.meloroam;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		0000000000000000000001FF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = MeloRoamShareExtension/MeloRoamShareExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = QXMPXDNWT5;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MeloRoamShareExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.hojun.meloroam.ShareExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		000000000000000000000200 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = MeloRoamShareExtension/MeloRoamShareExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = QXMPXDNWT5;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MeloRoamShareExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.hojun.meloroam.ShareExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		000000000000000000000263 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = MeloRoamWidget/MeloRoamWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = QXMPXDNWT5;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MeloRoamWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.hojun.meloroam.Widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		000000000000000000000264 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = MeloRoamWidget/MeloRoamWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = QXMPXDNWT5;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MeloRoamWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.hojun.meloroam.Widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		00000000000000000000000A /* Build configuration list for PBXProject "MeloRoam" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00000000000000000000000C /* Debug */,
+				00000000000000000000000D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		00000000000000000000000B /* Build configuration list for PBXNativeTarget "MeloRoam" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00000000000000000000000E /* Debug */,
+				00000000000000000000000F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0000000000000000000001FE /* Build configuration list for PBXNativeTarget "MeloRoamShareExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0000000000000000000001FF /* Debug */,
+				000000000000000000000200 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000262 /* Build configuration list for PBXNativeTarget "MeloRoamWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000263 /* Debug */,
+				000000000000000000000264 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		000000000000000000000190 /* XCLocalSwiftPackageReference "Core" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Core;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		000000000000000000000191 /* MeloRoamCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000000000190 /* XCLocalSwiftPackageReference "Core" */;
+			productName = MeloRoamCore;
+		};
+		0000000000000000000001F7 /* MeloRoamCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 000000000000000000000190 /* XCLocalSwiftPackageReference "Core" */;
+			productName = MeloRoamCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 000000000000000000000001 /* Project object */;
+}
