@@ -846,7 +846,7 @@ final class PlayerStore: ObservableObject {
     private func loadArtwork(id: String, library: LocalMusicLibrary, playbackID: UUID) {
         let artwork = artwork
         artworkTask = Task { [weak self] in
-            guard let image = await artwork.image(id: id, library: library, size: 600), !Task.isCancelled,
+            guard let image = await artwork.image(id: id, library: library, size: 1024), !Task.isCancelled,
                 let self, self.playbackID == playbackID
             else { return }
             self.mediaArtwork = Self.mediaArtwork(image)
@@ -857,8 +857,36 @@ final class PlayerStore: ObservableObject {
 
     /// MediaPlayer asks for the artwork on a background queue, so the provider closure must not be
     /// MainActor-isolated; building it from a nonisolated context avoids the runtime queue assertion.
+    /// The system lays out its lock-screen artwork slot from the artwork's aspect ratio and asks for
+    /// a specific size, so both must be square at the full resolution we can supply. A raw non-square
+    /// cover makes the slot wide and the art shrink inside it, and undersized bounds drop the art into
+    /// the compact slot.
     private nonisolated static func mediaArtwork(_ image: UIImage) -> MPMediaItemArtwork {
-        MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+        let square = squareCover(image)
+        let bounds = square.size
+        return MPMediaItemArtwork(boundsSize: bounds) { requested in
+            let side = min(requested.width, requested.height)
+            let target = CGSize(width: side, height: side)
+            guard side > 0, side < bounds.width else { return square }
+            return square.preparingThumbnail(of: target) ?? square
+        }
+    }
+
+    /// Matches the square, center-filled framing used by `ArtworkView` so system surfaces show the
+    /// same cover crop instead of the source image's original canvas.
+    private nonisolated static func squareCover(_ image: UIImage) -> UIImage {
+        let size = image.size
+        guard size.width > 0, size.height > 0, size.width != size.height else { return image }
+        let side = min(size.width, size.height)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = image.scale
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format)
+        return renderer.image { _ in
+            image.draw(
+                in: CGRect(
+                    x: (side - size.width) / 2, y: (side - size.height) / 2,
+                    width: size.width, height: size.height))
+        }
     }
 
     private func tick() {
