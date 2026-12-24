@@ -3,9 +3,16 @@ import MeloRoamCore
 
 struct MiniPlayer: View {
     @Environment(\.appTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(AppStore.self) private var store
     @EnvironmentObject private var interface: PlaybackInterfaceState
+    @State private var spinClock = VinylSpinClock()
+    @State private var isAppActive = UIApplication.shared.applicationState == .active
     private var player: PlayerStore { store.player }
+
+    private var shouldSpinCover: Bool {
+        interface.isPlaying && isAppActive && !reduceMotion
+    }
 
     var body: some View {
         if let song = interface.current {
@@ -14,8 +21,13 @@ struct MiniPlayer: View {
                     player.expanded = true
                 } label: {
                     HStack(spacing: Theme.Spacing.gutterMD) {
-                        ArtworkView(id: song.coverArt, size: 128, cornerRadius: 20)
-                            .frame(width: 40, height: 40)
+                        TimelineView(.animation(paused: !shouldSpinCover)) { context in
+                            let angle = spinClock.angle(at: context.date, spinning: shouldSpinCover)
+                            ArtworkView(id: song.coverArt, size: 128, cornerRadius: 20)
+                                .frame(width: 40, height: 40)
+                                .rotationEffect(.degrees(angle))
+                        }
+                        .frame(width: 40, height: 40)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(song.title)
                                 .font(Theme.Typography.labelLg)
@@ -78,6 +90,15 @@ struct MiniPlayer: View {
             .transaction { transaction in
                 transaction.animation = nil
                 transaction.disablesAnimations = true
+            }
+            .onChange(of: shouldSpinCover) { _, spinning in
+                if !spinning { spinClock.pause() }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                isAppActive = true
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+                isAppActive = false
             }
         }
     }

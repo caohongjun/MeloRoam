@@ -70,7 +70,7 @@ struct VinylArtworkView: View {
     }
 }
 
-private final class VinylSpinClock {
+final class VinylSpinClock {
     private var degrees: Double = 0
     private var lastDate: Date?
     private let degreesPerSecond: Double = 28
