@@ -58,6 +58,7 @@ struct ImportReceipt: Identifiable {
     let id = UUID()
     let songIDs: [String]
     var failedFiles: [HeldFile] = []
+    var organize = false
 }
 
 struct NewPlaylistRequest {
@@ -153,7 +154,8 @@ final class AppStore {
     private(set) var duplicateResult: String?
     private(set) var duplicateScanFailed = false
     private(set) var removingDuplicates = false
-    var libraryBusy: Bool { importing || refreshingMetadata || refreshingLibrary || reviewingDuplicates }
+    private(set) var savingBatch = false
+    var libraryBusy: Bool { savingBatch || importing || refreshingMetadata || refreshingLibrary || reviewingDuplicates }
     private(set) var importProgress = ""
     /// False while only a background rescan of linked folders runs, which shows no banner.
     private(set) var importShowsProgress = false
@@ -546,7 +548,9 @@ final class AppStore {
         catalogBuildTask = nil
         let index = library.index
         if index.tracks.count < 200 {
-            apply(LibraryCatalog(index: index, songOrder: songOrder, reversed: songSortReversed))
+            apply(
+                LibraryCatalog(index: index, songOrder: songOrder, reversed: songSortReversed),
+                preserveQueue: refreshPlayerMetadata)
             if refreshPlayerMetadata { player.refreshMetadata(songs, artworkChanged: artworkChanged) }
             return
         }
@@ -582,7 +586,7 @@ final class AppStore {
                 guard order == self.songOrder, reversed == self.songSortReversed else { continue }
                 self.catalogBuildTask = nil
                 if rebuild {
-                    self.apply(result)
+                    self.apply(result, preserveQueue: refreshPlayerMetadata)
                     if refreshPlayerMetadata { self.player.refreshMetadata(self.songs, artworkChanged: artworkChanged) }
                 } else {
                     self.catalog = result
@@ -594,7 +598,7 @@ final class AppStore {
         }
     }
 
-    private func apply(_ catalog: LibraryCatalog) {
+    private func apply(_ catalog: LibraryCatalog, preserveQueue: Bool = false) {
         let songsChanged = songs != catalog.songs
         self.catalog = catalog
         songs = catalog.songs
@@ -603,7 +607,7 @@ final class AppStore {
         artists = catalog.artists
         recentAlbums = Array(catalog.newestAlbums.prefix(40))
         updateAlbumOrder()
-        syncActiveQueue()
+        if !preserveQueue { syncActiveQueue() }
     }
     /// Writes library changes still waiting, for example from a long import, before the app is
     /// suspended. The write runs in the background, so the app asks for time to finish it.
@@ -1904,19 +1908,41 @@ final class AppStore {
 
     // MARK: Songs
 
+    var pendingOrganization: Set<String> { catalog.pendingOrganization }
+
+    var lastBatch: TrackBatch? {
+        _ = libraryRevision
+        return library?.index.lastBatch
+    }
+
+    func performBatch(_ operation: BatchOperation) async throws -> BatchResult {
+        guard let library, !libraryBusy else { throw BatchError.stale }
+        savingBatch = true
+        defer { savingBatch = false; Task { await processImports() } }
+        let result = try await library.performBatch(operation)
+        if result.artworkChanged {
+            artwork.clear()
+            artworkRevision = UUID()
+            artworkKeysRevision += 1
+        }
+        refreshLibrary(refreshPlayerMetadata: true, artworkChanged: result.artworkChanged)
+        await waitForCatalogUpdate()
+        return result
+    }
+
     /// The indexed track for `id`. Reading it updates views when the library changes.
     func track(_ id: String) -> LocalTrack? {
         _ = libraryRevision
         return library?.track(id)
     }
     /// Saves edited tags. Open pages stay put, so the session (and navigation) isn't reset.
-    func editTrack(_ id: String, fields: TrackFields) -> Bool {
+    func editTrack(_ id: String, fields: TrackFields, restoringTags: Bool) -> Bool {
         guard !libraryBusy else {
             notice = L("Wait for the library operation to finish.")
             return false
         }
         do {
-            try library?.edit(id, fields: fields)
+            try library?.edit(id, fields: fields, restoringTags: restoringTags)
             refreshLibrary(refreshPlayerMetadata: true)
             return true
         } catch {
@@ -1925,13 +1951,17 @@ final class AppStore {
         }
     }
     /// Saves edited tags and artwork changes. Open pages stay put, so navigation isn't reset.
-    func editTrack(_ id: String, fields: TrackFields, artwork artworkUpdate: TrackArtworkUpdate) async -> Bool {
+    func editTrack(_ id: String, fields: TrackFields, artwork artworkUpdate: TrackArtworkUpdate, restoringTags: Bool)
+        async -> Bool
+    {
         guard !libraryBusy else {
             notice = L("Wait for the library operation to finish.")
             return false
         }
         do {
-            let artworkChanged = try await library?.edit(id, fields: fields, artwork: artworkUpdate) ?? false
+            let artworkChanged =
+                try await library?.edit(id, fields: fields, artwork: artworkUpdate, restoringTags: restoringTags)
+                ?? false
             if artworkChanged {
                 self.artwork.clear()
                 artworkRevision = UUID()

@@ -111,6 +111,16 @@ struct FolderDetailView: View {
                 header
 
                 FolderPlayControls(destination: destination, isEmpty: count == 0)
+                if count > 0 {
+                    NavigationLink {
+                        BatchEditorView(scope: .folder(destination))
+                    } label: {
+                        Label("Batch Edit Tags", systemImage: "tag")
+                            .font(Theme.Typography.titleMd)
+                            .foregroundStyle(theme.accent)
+                            .frame(minHeight: 44)
+                    }
+                }
 
                 if children.isEmpty && songs.isEmpty {
                     ContentUnavailableView {

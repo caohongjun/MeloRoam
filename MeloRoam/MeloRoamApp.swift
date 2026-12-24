@@ -62,7 +62,7 @@ struct RootView: View {
 
     var body: some View {
         @Bindable var store = store
-        GeometryReader { window in
+        let content = GeometryReader { window in
             let columns = PlaybackColumns(width: window.size.width, height: window.size.height,
                                           regular: horizontalSize == .regular, division: window.activeDivision)
             let book = window.activeDivision.map { $0.height > $0.width } == true
@@ -76,6 +76,7 @@ struct RootView: View {
                 appContent(sidebar: columns != nil, horizontalBar: window.size.width >= 620 && window.size.height < 480)
             }
         }
+        content
             .musicImporter()
             .task {
                 await store.launch()
@@ -154,13 +155,7 @@ struct RootView: View {
                 isPresented: Binding(get: { store.notice != nil }, set: { if !$0 { store.dismissNotice() } })
             ) {
                 if let receipt = store.noticeImport {
-                    if !receipt.songIDs.isEmpty {
-                        Button("View This Import") {
-                            store.dismissNotice()
-                            store.player.expanded = false
-                            store.presentedImport = receipt
-                        }
-                    }
+                    importActions(receipt)
                     if !receipt.failedFiles.isEmpty {
                         Button(L("Retry Failed (\(receipt.failedFiles.count))")) {
                             store.dismissNotice()
@@ -210,6 +205,26 @@ struct RootView: View {
     private var showsMiniPlayer: Bool {
         interface.current != nil && !keyboardVisible && !(selection == .search && searchFieldFocused)
             && !(selection == .library && showingImport)
+    }
+
+    @ViewBuilder private func importActions(_ receipt: ImportReceipt) -> some View {
+        if !receipt.songIDs.isEmpty {
+            let count = receipt.songIDs.filter { store.track($0)?.needsOrganization == true }.count
+            if count > 0 {
+                Button(L("Needs Organizing (\(count))")) {
+                    showImport(receipt, organize: true)
+                }
+            }
+            Button("View This Import") { showImport(receipt, organize: false) }
+        }
+    }
+
+    private func showImport(_ receipt: ImportReceipt, organize: Bool) {
+        store.dismissNotice()
+        store.player.expanded = false
+        var batch = receipt
+        batch.organize = organize
+        store.presentedImport = batch
     }
 
     private var librarySidebar: some View {

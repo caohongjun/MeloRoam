@@ -37,6 +37,7 @@ public enum ProUpgradeReason: String, Identifiable, Equatable, Sendable {
     case playerStyle
     case theme
     case duplicateReview
+    case batchEditing
     case audioEffects
     case manualUpgrade
 

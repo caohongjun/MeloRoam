@@ -87,6 +87,7 @@ struct ViewImportedSongsButton: View {
                 .background(Capsule().fill(theme.accent))
         }
         .buttonStyle(.plain)
+        OrganizationLink(importedIDs: songIDs)
     }
 }
 
@@ -99,14 +100,31 @@ struct ImportedSongsView: View {
     let receipt: ImportReceipt
 
     var body: some View {
+        if receipt.organize {
+            NavigationStack {
+                BatchEditorView(scope: .pending(receipt.songIDs))
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Close") { dismiss() }.disabled(store.savingBatch)
+                        }
+                    }
+            }
+        } else {
+            importList
+        }
+    }
+
+    private var importList: some View {
         let songs = store.importedSongs(receipt.songIDs)
-        NavigationStack {
+        return NavigationStack {
             List {
                 if !ready {
                     ProgressView()
                 } else if songs.isEmpty {
                     ContentUnavailableView("No songs in this list", systemImage: "music.note.list")
                 } else {
+                    OrganizationLink(importedIDs: receipt.songIDs)
+                        .listRowBackground(theme.surfaceContainer)
                     Section {
                         ForEach(songs.enumerated(), id: \.element.id) { index, song in
                             SongRow(song: song) {

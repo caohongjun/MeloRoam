@@ -238,7 +238,7 @@ struct TrackInfoView: View {
 }
 
 /// Edits a track's tags and cover art inside MeloRoam. The audio file keeps its own tags.
-private struct TrackEditView: View {
+struct TrackEditView: View {
     private enum PendingArtwork {
         case none
         case custom(data: Data, preview: UIImage)
@@ -255,6 +255,7 @@ private struct TrackEditView: View {
     @Environment(\.dismiss) private var dismiss
     let track: LocalTrack
     @State private var fields: TrackFields
+    @State private var restoringTags = false
     @State private var trackNumber = ""
     @State private var disc = ""
     @State private var year = ""
@@ -291,11 +292,11 @@ private struct TrackEditView: View {
     }
 
     private var hasChanges: Bool {
-        edited != track.fields || hasArtworkChange
+        edited != track.fields || hasArtworkChange || (restoringTags && track.edits != nil)
     }
 
     private var canRestore: Bool {
-        if edited != track.tagFields { return true }
+        if edited != track.tagFields || (!restoringTags && track.edits != nil) { return true }
         switch pendingArtwork {
         case .none: return track.edits?.customArtwork == true
         case .custom: return true
@@ -508,6 +509,7 @@ private struct TrackEditView: View {
         artworkError = nil
         selectedPhoto = nil
         let tags = track.tagFields
+        restoringTags = true
         fields = tags
         trackNumber = tags.track.map(String.init) ?? ""
         disc = tags.disc.map(String.init) ?? ""
@@ -571,19 +573,20 @@ private struct TrackEditView: View {
             }
 
         if case .keep = artworkUpdate {
-            if store.editTrack(track.id, fields: updatedFields) { dismiss() }
+            if store.editTrack(track.id, fields: updatedFields, restoringTags: restoringTags) { dismiss() }
             return
         }
 
         saving = true
         Task {
-            let saved = await store.editTrack(track.id, fields: updatedFields, artwork: artworkUpdate)
+            let saved = await store.editTrack(
+                track.id, fields: updatedFields, artwork: artworkUpdate, restoringTags: restoringTags)
             saving = false
             if saved { dismiss() }
         }
     }
 
-    private nonisolated static func prepareArtwork(
+    nonisolated static func prepareArtwork(
         from rawData: Data, maxPixelSize: Int
     ) -> (data: Data, preview: UIImage)? {
         guard let source = CGImageSourceCreateWithData(rawData as CFData, nil) else { return nil }

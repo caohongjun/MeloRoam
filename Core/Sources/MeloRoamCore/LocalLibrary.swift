@@ -25,6 +25,8 @@ public struct LocalTrack: Codable, Identifiable, Sendable {
     public private(set) var fingerprint: FileFingerprint?
     /// Changes the user made in MeloRoam, applied over the file's tags.
     public let edits: TrackEdits?
+    /// Keep the indexed originals when editing a legacy track with no embedded metadata snapshot.
+    private var legacyFields: TrackFields?
     /// The linked folder that holds this file, or nil for a copy in MeloRoam's own folder.
     public let folderID: String?
     public var id: String { song.id }
@@ -75,16 +77,19 @@ public struct LocalTrack: Codable, Identifiable, Sendable {
         return copy
     }
 
+    var hasBatchArtwork: Bool { artworkFilename?.hasPrefix("batch-") == true }
     public var year: Int? { edits?.year.map(TrackEdits.number) ?? metadata?.year }
     public var genre: String? { edits?.genre.map { Self.clean($0) } ?? metadata?.genre }
 
     /// The values the file's own tags give, before any edits.
     public var tagFields: TrackFields {
         guard let metadata else {
+            if let legacyFields { return legacyFields }
             // Tracks without stored tags fall back to what was indexed.
             return TrackFields(
-                title: song.title, artist: song.artist ?? "", albumArtist: song.albumArtist ?? "",
-                album: song.album ?? "", track: song.track, disc: song.discNumber)
+                title: song.title, artist: song.artist?.searchableArtist ?? "",
+                albumArtist: song.albumArtist?.searchableArtist ?? "",
+                album: song.album?.searchableAlbum ?? "", track: song.track, disc: song.discNumber)
         }
         let fallbackTitle = originalFilename.map {
             URL(fileURLWithPath: $0).deletingPathExtension().lastPathComponent
@@ -100,18 +105,35 @@ public struct LocalTrack: Codable, Identifiable, Sendable {
 
     /// This track showing `fields`; values equal to the file's tags aren't stored as edits.
     public func editing(
-        _ fields: TrackFields, artworkFilename: String?? = nil, customArtwork: Bool? = nil
+        _ fields: TrackFields, artworkFilename: String?? = nil, customArtwork: Bool? = nil, restoringTags: Bool = false
     ) -> LocalTrack {
         let tags = tagFields
         let hasCustomArtwork = customArtwork ?? (edits?.customArtwork ?? false)
         let resolvedArtwork = artworkFilename ?? self.artworkFilename
-        let edits = TrackEdits(tags: tags, edited: fields, customArtwork: hasCustomArtwork)
-        return LocalTrack(
+        var updated = TrackEdits(tags: tags, edited: fields, customArtwork: hasCustomArtwork) ?? TrackEdits()
+        // Clearing a previously filled override on a blank file tag is still an explicit edit.
+        if !restoringTags {
+            if edits?.artist != nil && fields.artist.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                updated.artist = ""
+            }
+            if edits?.album != nil && fields.album.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                updated.album = ""
+            }
+            if edits?.year != nil && fields.year == nil { updated.year = 0 }
+        }
+        return applying(updated, artwork: resolvedArtwork)
+    }
+
+    func applying(_ edits: TrackEdits?, artwork: String?) -> LocalTrack {
+        let tags = tagFields
+        var result = LocalTrack(
             id: id, filename: filename, title: tags.title, artist: tags.artist, album: tags.album,
             albumArtist: tags.albumArtist, duration: song.duration, track: tags.track, disc: tags.disc,
-            artworkFilename: resolvedArtwork, lyrics: lyrics, added: added, metadata: metadata,
+            artworkFilename: artwork, lyrics: lyrics, added: added, metadata: metadata,
             originalFilename: originalFilename, metadataVersion: metadataVersion, fingerprint: fingerprint,
             edits: edits, folderID: folderID)
+        if metadata == nil { result.legacyFields = tags }
+        return result
     }
     fileprivate mutating func setArtwork(filename: String) {
         artworkFilename = filename
@@ -172,11 +194,14 @@ public struct LocalLibraryIndex: Codable, Sendable {
         self.folderMemberships = folderMemberships
     }
 
+    public internal(set) var lastBatch: TrackBatch?
+
     private enum CodingKeys: String, CodingKey {
-        case tracks, folders, retired, lyricsByTrack, libraryFolders, folderMemberships
+        case tracks, folders, retired, lyricsByTrack, libraryFolders, folderMemberships, lastBatch
     }
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
+        lastBatch = try container.decodeIfPresent(TrackBatch.self, forKey: .lastBatch)
         tracks = try container.decode([LocalTrack].self, forKey: .tracks)
         // Libraries saved before linked folders existed have no "folders" key.
         folders = try container.decodeIfPresent([LinkedFolder].self, forKey: .folders) ?? []
@@ -260,6 +285,7 @@ public struct LocalLibraryIndex: Codable, Sendable {
     }
     public mutating func replace(_ track: LocalTrack) {
         guard let position = tracks.firstIndex(where: { $0.id == track.id }) else { return }
+        lastBatch?.protectEdits(from: tracks[position], to: track)
         tracks[position] = track
     }
     public mutating func setFingerprint(_ fingerprint: FileFingerprint?, for id: String) {
@@ -338,7 +364,7 @@ public struct LocalLibraryIndex: Codable, Sendable {
             return Album(
                 id: id, name: first.album ?? "Unknown album", artist: first.albumArtist ?? first.artistName,
                 artistId: first.artistId,
-                coverArt: ordered.compactMap(\.coverArt).first,
+                coverArt: entries.first(where: \.hasBatchArtwork)?.id ?? ordered.compactMap(\.coverArt).first,
                 duration: ordered.reduce(0) { $0 + ($1.duration ?? 0) },
                 year: entries.lazy.compactMap(\.year).first,
                 genre: entries.lazy.compactMap(\.genre).first,

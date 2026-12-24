@@ -150,7 +150,7 @@ struct ProPaywallView: View {
     private var pro: ProEntitlementStore { store.pro }
     private var compact: Bool {
         !comparing && !showResult && !typeSize.isAccessibilitySize &&
-        [.songLimit, .folderLimit, .playlistLimit, .duplicateReview].contains(context.reason)
+            [.songLimit, .folderLimit, .playlistLimit, .duplicateReview, .batchEditing].contains(context.reason)
     }
     private var cover: String? { store.player.current?.coverArt ?? store.songs.first?.coverArt }
     private var freeCount: Int { min(context.selectedCount ?? 0, store.remainingFreeSlots ?? 0) }
@@ -318,6 +318,7 @@ struct ProPaywallView: View {
             comparisonRow("Player Style", PlayerStyleOption.classic.displayName, L("Classic, Vinyl & Cassette"))
             comparisonRow("Color Theme", AppColorThemeOption.systemDefault.displayName, L("All themes"))
             comparisonRow("Equalizer", L("Basic"), L("Advanced"))
+            comparisonRow("Batch Tags & Artwork", L("Preview"), L("Apply"))
             comparisonRow("Duplicates", L("Detection"), L("Management"))
         }
         .foregroundStyle(theme.onSurface)
@@ -487,6 +488,7 @@ struct ProPaywallView: View {
         switch context.reason {
         case .playlistLimit: L("Create more playlists")
         case .folderLimit: L("Link another music folder")
+        case .batchEditing: L("Batch Tags & Artwork")
         case .duplicateReview: L("Compare duplicate songs")
         case .songLimit: freeCount > 0 ? L("Import up to \(countedSongs(freeCount)) for free") : L("Unlimited library")
         default: L("MeloRoam Pro")
@@ -503,6 +505,7 @@ struct ProPaywallView: View {
         case .folderLimit: return L("Free libraries can link 1 music folder.")
         case .playerStyle: return L("MeloRoam Pro includes the Vinyl and Cassette player styles.")
         case .theme: return L("Exclusive color themes are included in MeloRoam Pro.")
+        case .batchEditing: return L("Edit folder tags and set album artwork with Pro.")
         case .duplicateReview: return L("Compare copies and choose which to keep.")
         case .audioEffects: return L("Advanced equalizer, presets, reverb, preamp & bass boost are included in MeloRoam Pro.")
         case .manualUpgrade: return L("Unlimited library · Player styles · Advanced EQ")
@@ -513,6 +516,7 @@ struct ProPaywallView: View {
         switch context.reason {
         case .playlistLimit: "music.note.list"
         case .folderLimit: "folder"
+        case .batchEditing: "tag"
         case .duplicateReview: "square.on.square"
         default: "infinity"
         }

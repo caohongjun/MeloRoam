@@ -13,6 +13,8 @@ A beautiful, minimal player for your own music collection. Import your audio fil
 ## What you can do
 
 - Browse and sort albums, artists, songs, playlists, and recently played tracks.
+- Open **Library → Songs → Needs Organizing** to find missing artists or titles, preview both filename orders, and apply selected corrections. Undo the last batch even after restarting.
+- Preview folder-wide artist, album, and year edits or a new album cover. Pro unlocks applying these changes. Your original audio files stay untouched.
 - Read embedded tags, cover art, and synced or plain embedded lyrics.
 - Play MP3, AAC/M4A, ALAC, FLAC, WAV, AIFF, Ogg Opus, and Ogg Vorbis files.
 - Choose Classic, Vinyl, or Cassette artwork. Preview Vinyl and Cassette for free and save either style with Pro.

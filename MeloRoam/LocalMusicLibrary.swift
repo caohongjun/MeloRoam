@@ -76,6 +76,7 @@ final class LocalMusicLibrary {
     /// The latest write, which runs after the one before it; see `write()`.
     private var writing: Task<Void, Never>?
     private var writeGeneration = 0
+    private var revision = 0
     /// Told when writing the index fails. The changes stay in memory and the next save retries.
     var onSaveFailure: (@MainActor (Error) -> Void)?
     /// Live entitlement status checked before committing new tracks.
@@ -86,6 +87,7 @@ final class LocalMusicLibrary {
     private(set) var index: LocalLibraryIndex {
         // Folder changes, such as a rescan's time, leave the songs' lookup tables as they are.
         didSet {
+            revision += 1
             if index.tracksVersion != oldValue.tracksVersion {
                 trackCache = nil
                 fingerprintCache = nil
@@ -121,6 +123,7 @@ final class LocalMusicLibrary {
             return Stored(index: LocalLibraryIndex(), compacted: false)
         }
         var index = try JSONDecoder().decode(LocalLibraryIndex.self, from: Data(contentsOf: manifest))
+        index.cleanBatchFiles(manifest: manifest, artwork: LibraryLocations.artwork)
         let compacted = index.compact()
         let migrated = index.migrateLinkedFolderAssociations()
         return Stored(index: index, compacted: compacted || migrated)
@@ -435,7 +438,7 @@ final class LocalMusicLibrary {
     }
 
     private func deleteArtwork(of tracks: [LocalTrack]) {
-        for artwork in tracks.compactMap(\.artworkFilename) {
+        for artwork in tracks.compactMap(\.artworkFilename) where !artwork.hasPrefix("batch-") {
             try? FileManager.default.removeItem(at: artworkFile(artwork))
         }
     }
@@ -829,21 +832,43 @@ final class LocalMusicLibrary {
         return result
     }
 
+    func performBatch(_ operation: BatchOperation) async throws -> BatchResult {
+        flush()
+        await waitForWrites()
+        let snapshot = index, version = revision, generation = writeGeneration
+        let url = manifest, status = currentEntitlementStatus
+        let prepared = try await Task.detached(priority: .userInitiated) {
+            try PreparedBatch(
+                operation, index: snapshot, manifest: url, artwork: LibraryLocations.artwork, status: status)
+        }.value
+        try prepared.commit(
+            isCurrent: version == revision && generation == writeGeneration,
+            status: currentEntitlementStatus)
+        if prepared.index.lastBatch?.id != snapshot.lastBatch?.id {
+            index = prepared.index
+            unsaved = false
+            lastSaved = Date()
+            if prepared.result.artworkChanged { artworkKeys.removeAll() }
+        }
+        return prepared.result
+    }
+
     /// Saves edited tag values in the index; the audio file isn't changed.
-    func edit(_ id: String, fields: TrackFields) throws {
+    func edit(_ id: String, fields: TrackFields, restoringTags: Bool) throws {
         guard let track = track(id) else { throw LocalLibraryError.missing }
         var updated = index
-        updated.replace(track.editing(fields))
+        updated.replace(track.editing(fields, restoringTags: restoringTags))
         save(updated)
     }
 
     /// Saves edited tag values and optionally replaces or restores the track's cover art.
     /// Returns true when the saved cover file changed.
-    func edit(_ id: String, fields: TrackFields, artwork: TrackArtworkUpdate) async throws -> Bool {
+    func edit(_ id: String, fields: TrackFields, artwork: TrackArtworkUpdate, restoringTags: Bool) async throws -> Bool
+    {
         guard let track = track(id) else { throw LocalLibraryError.missing }
         switch artwork {
         case .keep:
-            try edit(id, fields: fields)
+            try edit(id, fields: fields, restoringTags: restoringTags)
             return false
         case .replace(let data):
             let filename = id + ".artwork"
@@ -853,7 +878,9 @@ final class LocalMusicLibrary {
             }.value
             guard let current = self.track(id) else { throw LocalLibraryError.missing }
             var updated = index
-            updated.replace(current.editing(fields, artworkFilename: .some(filename), customArtwork: true))
+            updated.replace(
+                current.editing(
+                    fields, artworkFilename: .some(filename), customArtwork: true, restoringTags: restoringTags))
             artworkKeys.removeValue(forKey: id)
             save(updated)
             return true
@@ -875,7 +902,10 @@ final class LocalMusicLibrary {
             }
             guard let current = self.track(id) else { throw LocalLibraryError.missing }
             var updated = index
-            updated.replace(current.editing(fields, artworkFilename: .some(resolvedFilename), customArtwork: false))
+            updated.replace(
+                current.editing(
+                    fields, artworkFilename: .some(resolvedFilename), customArtwork: false, restoringTags: restoringTags
+                ))
             artworkKeys.removeValue(forKey: id)
             save(updated)
             return true
@@ -952,7 +982,7 @@ final class LocalMusicLibrary {
             save(previous)
             throw error
         }
-        if let art = track.artworkFilename { try? FileManager.default.removeItem(at: artworkFile(art)) }
+        deleteArtwork(of: [track])
     }
     func fileURL(_ id: String) throws -> URL {
         guard let track = track(id) else { throw LocalLibraryError.missing }
@@ -1000,6 +1030,7 @@ final class LocalMusicLibrary {
         let key = await Task.detached(priority: .utility) {
             (try? Data(contentsOf: url)).map { SHA256.hash(data: $0).map { String(format: "%02x", $0) }.joined() }
         }.value
+        guard track(id)?.artworkFilename == filename else { return nil }
         if let key { artworkKeys[id] = key }
         return key
     }

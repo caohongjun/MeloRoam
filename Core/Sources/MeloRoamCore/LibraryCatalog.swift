@@ -22,6 +22,7 @@ public struct LibraryCatalog: Sendable {
         let name: String
     }
 
+    public private(set) var pendingOrganization: Set<String> = []
     public private(set) var folders = FolderCatalog()
     public private(set) var recentlyAdded: [Song] = []
     /// Albums by name.
@@ -65,6 +66,7 @@ public struct LibraryCatalog: Sendable {
 
         var added: [String: Date] = [:]
         for track in index.tracks {
+            if track.needsOrganization { pendingOrganization.insert(track.id) }
             let album = track.song.albumId ?? ""
             if added[album].map({ track.added > $0 }) ?? true { added[album] = track.added }
         }

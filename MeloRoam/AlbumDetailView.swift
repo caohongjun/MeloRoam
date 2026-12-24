@@ -60,6 +60,11 @@ struct AlbumDetailView: View {
             if exists {
                 Menu {
                     SongCollectionActions(songs: songs, source: .album(shown.id))
+                    NavigationLink {
+                        BatchEditorView(scope: .album(shown.id))
+                    } label: {
+                        Label("Set Album Artwork", systemImage: "photo")
+                    }
                     Button("Album Info", systemImage: "info.circle") { showingInfo = true }
                 } label: {
                     Image(systemName: "text.badge.plus")

@@ -1,7 +1,7 @@
 import Foundation
 
 /// A track's editable values. Empty text and nil numbers mean "not set".
-public struct TrackFields: Equatable, Sendable {
+public struct TrackFields: Codable, Equatable, Sendable {
     public var title: String
     public var artist: String
     public var albumArtist: String
