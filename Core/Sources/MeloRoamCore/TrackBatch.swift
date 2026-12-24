@@ -70,8 +70,19 @@ extension LocalLibraryIndex {
                 // Only touch the fields in the preview, even if a refresh made other overrides redundant.
                 var edits = track.edits ?? TrackEdits()
                 let new = TrackEdits(tags: track.tagFields, edited: proposal.proposed)
-                if proposal.current.title != proposal.proposed.title { edits.title = new?.title }
-                if proposal.current.artist != proposal.proposed.artist { edits.artist = new?.artist }
+                let title = proposal.proposed.title.trimmingCharacters(in: .whitespacesAndNewlines)
+                let artist = proposal.proposed.artist.trimmingCharacters(in: .whitespacesAndNewlines)
+                if proposal.current.title != proposal.proposed.title {
+                    edits.title = new?.title
+                } else if track.missingTitle, !title.isEmpty {
+                    // Confirming the filename stem a missing title already displayed writes an edit.
+                    edits.title = proposal.proposed.title
+                }
+                if proposal.current.artist != proposal.proposed.artist {
+                    edits.artist = new?.artist
+                } else if track.missingArtist, !artist.isEmpty {
+                    edits.artist = proposal.proposed.artist
+                }
                 if proposal.current.album != proposal.proposed.album { edits.album = new?.album }
                 if proposal.current.year != proposal.proposed.year { edits.year = new?.year }
                 updated = track.applying(edits, artwork: track.artworkFilename)

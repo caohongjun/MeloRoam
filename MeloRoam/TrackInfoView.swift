@@ -380,6 +380,7 @@ struct TrackEditView: View {
             }
         }
         .tint(theme.accent)
+        .dismissesKeyboardOnTap()
     }
 
     private var artworkCard: some View {

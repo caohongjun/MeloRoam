@@ -80,13 +80,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "缺少歌手"
+            "value" : "缺少艺人"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "缺少歌手"
+            "value" : "缺少藝人"
           }
         },
         "ja" : {
@@ -216,13 +216,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "歌手 - 歌名"
+            "value" : "艺人 - 歌名"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "歌手 - 歌名"
+            "value" : "藝人 - 歌名"
           }
         },
         "ja" : {
@@ -250,13 +250,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "歌名 - 歌手"
+            "value" : "歌名 - 艺人"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "歌名 - 歌手"
+            "value" : "歌名 - 藝人"
           }
         },
         "ja" : {
@@ -352,13 +352,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法从原文件名确定歌手和歌名。"
+            "value" : "无法从原文件名确定艺人和歌名。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法從原始檔名判斷歌手和歌名。"
+            "value" : "無法從原始檔名判斷藝人和歌名。"
           }
         },
         "ja" : {
@@ -10199,13 +10199,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "长度"
+            "value" : "时长"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "長度"
+            "value" : "時長"
           }
         }
       }
@@ -11517,13 +11517,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "格式 · 长度"
+            "value" : "格式 · 时长"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "格式 · 長度"
+            "value" : "格式 · 時長"
           }
         }
       }
@@ -22731,25 +22731,25 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "タイトル・アーティスト・長さが同じ別ファイルです。削除したいコピーをタップしてください。"
+            "value" : "曲名・アーティスト・再生時間が同じ別ファイルです。削除したいコピーをタップしてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "제목, 아티스트, 길이가 같은 다른 파일입니다. 제거할 복사본을 탭하세요."
+            "value" : "제목, 아티스트, 재생 시간이 같은 다른 파일입니다. 제거할 복사본을 탭하세요."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这些不同文件具有相同的标题、艺人与长度。点按要移除的副本。"
+            "value" : "这些不同文件具有相同的歌名、艺人与时长。点按要移除的副本。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這些不同檔案具有相同的標題、藝人與長度。點選要移除的副本。"
+            "value" : "這些不同檔案具有相同的歌名、藝人與時長。點選要移除的副本。"
           }
         }
       }
@@ -26248,7 +26248,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "タイトル"
+            "value" : "曲名"
           }
         },
         "ko" : {
@@ -26260,13 +26260,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "标题"
+            "value" : "歌名"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "標題"
+            "value" : "歌名"
           }
         }
       }
@@ -29425,6 +29425,279 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@”에서 지원되는 오디오 파일을 찾을 수 없습니다."
+          }
+        }
+      }
+    }
+,
+    "Adopt All Suggestions" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adopt All Suggestions"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部采用建议"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部採用建議"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての提案を採用"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 추천 적용"
+          }
+        }
+      }
+    },
+    "Suggested" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggested"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建议"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建議"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提案"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추천"
+          }
+        }
+      }
+    },
+    "Adopt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adopt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "采用"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "採用"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "採用"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "적용"
+          }
+        }
+      }
+    },
+    "Apply changes to %lld songs?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply changes to %lld songs?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将修改 %lld 首歌曲？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將修改 %lld 首歌曲？"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 曲を適用しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld곡에 적용할까요?"
+          }
+        }
+      }
+    },
+    "Fill missing fields: %lld · Overwrite existing tags: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill missing fields: %lld · Overwrite existing tags: %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "补全 %lld 首 · 覆盖已有标签 %lld 首"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "補全 %lld 首 · 覆寫既有標籤 %lld 首"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不足項目を補完: %lld · 既存タグを上書き: %lld"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "빈 항목 채우기: %lld · 기존 태그 덮어쓰기: %lld"
+          }
+        }
+      }
+    },
+    "Adopt all suggestions?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adopt all suggestions?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部采用建议？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部採用建議？"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての提案を採用しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 추천을 적용할까요?"
+          }
+        }
+      }
+    },
+    "This will overwrite existing tags on %lld songs." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This will overwrite existing tags on %lld songs."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将覆盖 %lld 首歌曲已有的标签。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將覆寫 %lld 首歌曲既有的標籤。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 曲の既存タグを上書きします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld곡의 기존 태그를 덮어씁니다."
+          }
+        }
+      }
+    },
+    "Will overwrite existing tags" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Will overwrite existing tags"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将覆盖已有标签"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將覆寫既有標籤"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "既存タグを上書きします"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기존 태그를 덮어씁니다"
           }
         }
       }

@@ -148,6 +148,7 @@ private struct PlaylistImportReview: View {
                     }
                 }
             }
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Import M3U")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -163,6 +164,7 @@ private struct PlaylistImportReview: View {
             }
         }
         .onAppear { name = result.name }
+        .dismissesKeyboardOnTap()
     }
 }
 

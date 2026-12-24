@@ -1,6 +1,6 @@
 import Foundation
 
-public enum FilenameOrder: Sendable {
+public enum FilenameOrder: Equatable, Sendable {
     case artistFirst, titleFirst
 
     public func parse(_ originalFilename: String?) -> (artist: String, title: String)? {
@@ -74,6 +74,16 @@ public enum BatchAction: Equatable, Sendable {
     }
 }
 
+public struct FilenameSuggestion: Equatable, Sendable {
+    public let artist: String
+    public let title: String
+
+    public init(artist: String, title: String) {
+        self.artist = artist
+        self.title = title
+    }
+}
+
 /// An immutable preview. Saving rechecks the source snapshot, including deliberate clears.
 public struct TrackProposal: Identifiable, Sendable {
     public enum Issue: Sendable { case ambiguous, conflict, unchanged, customArtwork }
@@ -81,6 +91,8 @@ public struct TrackProposal: Identifiable, Sendable {
     public let current: TrackFields
     public private(set) var proposed: TrackFields
     public private(set) var issue: Issue?
+    /// The filename guess, even when it conflicts with an existing tag.
+    public let suggestion: FilenameSuggestion?
     public let action: BatchAction
     public var id: String { track.id }
 
@@ -89,28 +101,59 @@ public struct TrackProposal: Identifiable, Sendable {
         self.action = action
         current = track.fields
         proposed = current
+        var suggestion: FilenameSuggestion?
+        var issue: Issue?
+        // True when the only change is confirming the filename stem a missing title already falls back to.
+        var confirmsFilenameTitle = false
         switch action {
         case .filenames(let order):
-            guard track.needsOrganization else { issue = .unchanged; return }
-            guard let parsed = order.parse(track.originalFilename) else { issue = .ambiguous; return }
-            if track.missingArtist { proposed.artist = parsed.artist }
-            if track.missingTitle { proposed.title = parsed.title }
-            func conflicts(_ tag: String, _ parsed: String) -> Bool {
-                let value = tag.trimmingCharacters(in: .whitespacesAndNewlines)
-                return !value.isEmpty && value.caseInsensitiveCompare(parsed) != .orderedSame
-            }
-            if (!track.missingArtist && conflicts(current.artist, parsed.artist))
-                || (!track.missingTitle && conflicts(current.title, parsed.title))
-            {
-                issue = .conflict
+            if track.needsOrganization, let parsed = order.parse(track.originalFilename) {
+                let value = FilenameSuggestion(artist: parsed.artist, title: parsed.title)
+                suggestion = value
+                if track.missingArtist { proposed.artist = value.artist }
+                if track.missingTitle { proposed.title = value.title }
+                func conflicts(_ tag: String, _ parsed: String) -> Bool {
+                    let value = tag.trimmingCharacters(in: .whitespacesAndNewlines)
+                    return !value.isEmpty && value.caseInsensitiveCompare(parsed) != .orderedSame
+                }
+                if (!track.missingArtist && conflicts(current.artist, value.artist))
+                    || (!track.missingTitle && conflicts(current.title, value.title))
+                {
+                    issue = .conflict
+                }
+            } else if !track.needsOrganization {
+                issue = .unchanged
+            } else if let filenameTitle = Self.filenameTitle(track, current: current) {
+                // The filename has no "Artist - Title" split, but only the title tag is missing and
+                // the UI already shows the filename stem. Saving confirms that stem as the title.
+                suggestion = FilenameSuggestion(artist: current.artist, title: filenameTitle)
+                proposed.title = filenameTitle
+                confirmsFilenameTitle = true
+            } else {
+                issue = .ambiguous
             }
         case .tags(let tags):
             tags.apply(to: track, fields: &proposed)
         case .artwork(let overwrite):
             if !overwrite && track.edits?.customArtwork == true && !track.hasBatchArtwork { issue = .customArtwork }
+            self.suggestion = nil
+            self.issue = issue
             return
         }
-        if current == proposed { issue = .unchanged }
+        if issue == nil && current == proposed && !confirmsFilenameTitle { issue = .unchanged }
+        self.suggestion = suggestion
+        self.issue = issue
+    }
+
+    /// When only the title tag is missing and the filename can't be split, the title shown is the
+    /// filename stem. Confirm it only when an artist is already known and the stem is meaningful.
+    private static func filenameTitle(_ track: LocalTrack, current: TrackFields) -> String? {
+        let title = current.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let artist = current.artist.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard track.missingTitle, !track.missingArtist, !artist.isEmpty, !title.isEmpty,
+            title != "Untitled", track.originalFilename != nil
+        else { return nil }
+        return title
     }
 
     /// Manual corrections in the preview are confined to the suggested fields.
@@ -129,6 +172,27 @@ public struct TrackProposal: Identifiable, Sendable {
             copy.issue = .unchanged
         }
         return copy
+    }
+
+    /// An explicit artist/title value typed or adopted by the user. Blank fields keep their current value.
+    public func applying(artist: String, title: String) -> TrackProposal {
+        guard case .filenames = action else { return self }
+        var copy = self
+        copy.proposed = current
+        let artist = artist.trimmingCharacters(in: .whitespacesAndNewlines)
+        let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !artist.isEmpty { copy.proposed.artist = artist }
+        if !title.isEmpty { copy.proposed.title = title }
+        copy.issue = copy.proposed == current ? .unchanged : nil
+        return copy
+    }
+
+    /// True when applying this proposal replaces a tag that was already present.
+    public var overwritesExisting: Bool {
+        guard case .filenames = action, issue == nil else { return false }
+        if !track.missingArtist, proposed.artist != current.artist { return true }
+        if !track.missingTitle, proposed.title != current.title { return true }
+        return false
     }
 
     public func matches(_ latest: LocalTrack) -> Bool {

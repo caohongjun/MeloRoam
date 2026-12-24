@@ -263,4 +263,69 @@ extension TrackOrganizationTests {
         XCTAssertEqual(index.tracks[0].edits?.artist, "")
         XCTAssertFalse(index.tracks[0].needsOrganization)
     }
+
+    func testMissingTitleConfirmsFilenameStemWhenArtistIsKnown() throws {
+        let track = song(1, name: "有何不可.mp3", tags: ["ARTIST": ["许嵩"]])
+        XCTAssertTrue(track.missingTitle)
+        XCTAssertFalse(track.missingArtist)
+        let preview = TrackProposal(track, action: .filenames(.artistFirst))
+        XCTAssertNil(preview.issue)
+        XCTAssertEqual(preview.proposed.title, "有何不可")
+        XCTAssertEqual(preview.proposed.artist, "许嵩")
+        XCTAssertFalse(preview.overwritesExisting)
+        var index = LocalLibraryIndex(tracks: [track])
+        let result = try index.applyBatch([preview], cover: nil)
+        XCTAssertEqual(result.changed, 1)
+        XCTAssertEqual(index.tracks[0].edits?.title, "有何不可")
+        XCTAssertFalse(index.tracks[0].needsOrganization)
+        XCTAssertEqual(index.tracks[0].fields.title, "有何不可")
+        let undo = try index.undoBatch(XCTUnwrap(index.lastBatch?.id), artwork: .temporaryDirectory)
+        XCTAssertEqual(undo.changed, 1)
+        XCTAssertTrue(index.tracks[0].missingTitle)
+        XCTAssertNil(index.tracks[0].edits)
+
+        // Without an artist, an unsplittable filename still needs manual input.
+        XCTAssertEqual(
+            TrackProposal(song(2, name: "有何不可.mp3"), action: .filenames(.artistFirst)).issue, .ambiguous)
+        // Without an original filename there is no stem to confirm.
+        let untracked = LocalTrack(
+            filename: "a.mp3", title: "Song", artist: "许嵩", album: nil,
+            metadata: .init(tags: ["ARTIST": ["许嵩"]]))
+        XCTAssertEqual(TrackProposal(untracked, action: .filenames(.artistFirst)).issue, .ambiguous)
+    }
+
+    func testConflictAdoptionAndManualValuesOverwriteExistingTags() {
+        let conflict = song(1, name: "Band - Song.mp3", tags: ["TITLE": ["Band - Song"]])
+        let preview = TrackProposal(conflict, action: .filenames(.artistFirst))
+        XCTAssertEqual(preview.suggestion, FilenameSuggestion(artist: "Band", title: "Song"))
+        XCTAssertNotNil(preview.issue)
+        XCTAssertFalse(preview.overwritesExisting)
+        let unchanged = preview.applying(artist: preview.current.artist, title: preview.current.title)
+        XCTAssertNotNil(unchanged.issue)
+        let adopted = preview.applying(artist: "Band", title: "Song")
+        XCTAssertNil(adopted.issue)
+        XCTAssertEqual(adopted.proposed.artist, "Band")
+        XCTAssertEqual(adopted.proposed.title, "Song")
+        XCTAssertTrue(adopted.overwritesExisting)
+        let manual = preview.applying(artist: "Band", title: preview.current.title)
+        XCTAssertNil(manual.issue)
+        XCTAssertFalse(manual.overwritesExisting)
+
+        let missing = song(2, name: "NoSeparator.mp3", tags: [:])
+        let ambiguous = TrackProposal(missing, action: .filenames(.artistFirst))
+        XCTAssertNil(ambiguous.suggestion)
+        XCTAssertNotNil(ambiguous.issue)
+        let typed = ambiguous.applying(artist: "A", title: "T")
+        XCTAssertNil(typed.issue)
+        XCTAssertFalse(typed.overwritesExisting)
+        XCTAssertNotNil(ambiguous.applying(artist: "", title: "").issue)
+
+        let safe = TrackProposal(
+            song(3, name: "Band - Right.mp3", tags: ["TITLE": ["Right"]]), action: .filenames(.artistFirst))
+        XCTAssertNil(safe.issue)
+        XCTAssertFalse(safe.overwritesExisting)
+        let edited = safe.applying(artist: "Band", title: "Changed")
+        XCTAssertNil(edited.issue)
+        XCTAssertTrue(edited.overwritesExisting)
+    }
 }

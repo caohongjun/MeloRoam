@@ -408,6 +408,7 @@ struct PlaylistSongPicker: View {
                 }
             }
         }
+        .dismissesKeyboardOnTap()
     }
 
     private func row(_ song: Song, alreadyAdded: Bool, isSelected: Bool) -> some View {

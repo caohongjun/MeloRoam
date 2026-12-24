@@ -265,9 +265,13 @@ struct RootView: View {
         ZStack(alignment: .bottom) {
             tabContent
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .environment(\.bottomChromeInset, store.hidesBottomControls || (sidebar && !showsMiniPlayer) ? 0 : bottomControlsHeight)
+                .environment(
+                    \.bottomChromeInset,
+                    store.hidesBottomControls || keyboardVisible || (sidebar && !showsMiniPlayer)
+                        ? 0 : bottomControlsHeight)
 
-            if !store.hidesBottomControls && (!sidebar || showsMiniPlayer) {
+            // Typing moves the floating navigation (mini player + tab bar) out of the way.
+            if !store.hidesBottomControls && !keyboardVisible && (!sidebar || showsMiniPlayer) {
                 bottomControls(sidebar: sidebar, horizontal: horizontalBar)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bottomControlsHeight = $0 }
                     .transition(.opacity)
@@ -364,6 +368,14 @@ func dismissKeyboard() {
         #selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
 }
 
+extension View {
+    /// Closes the keyboard when a tap lands outside a text field. A sheet can be hosted in its
+    /// own window, so every text-entry surface installs this; each window shares one recognizer.
+    func dismissesKeyboardOnTap() -> some View {
+        background(KeyboardDismissalLayer().frame(width: 0, height: 0))
+    }
+}
+
 /// Closes the keyboard when a tap lands outside a text field, including on buttons. A tap
 /// gesture on a SwiftUI container never fires over a ScrollView or a button, so this installs a
 /// window-wide tap recognizer that runs alongside the touched control instead of swallowing it.
@@ -371,8 +383,10 @@ struct KeyboardDismissalLayer: UIViewRepresentable {
     func makeUIView(context: Context) -> HostView { HostView() }
     func updateUIView(_ uiView: HostView, context: Context) {}
 
+    final class KeyboardDismissTap: UITapGestureRecognizer {}
+
     final class HostView: UIView, UIGestureRecognizerDelegate {
-        private var keyBoardDismisser: UITapGestureRecognizer?
+        private var keyBoardDismisser: KeyboardDismissTap?
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
@@ -382,7 +396,9 @@ struct KeyboardDismissalLayer: UIViewRepresentable {
                 return
             }
             guard keyBoardDismisser == nil else { return }
-            let tap = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboardAction))
+            // The root page already covers the main window; only a new presentation window needs one.
+            guard !(window.gestureRecognizers ?? []).contains(where: { $0 is KeyboardDismissTap }) else { return }
+            let tap = KeyboardDismissTap(target: self, action: #selector(dismissKeyboardAction))
             tap.cancelsTouchesInView = false
             tap.delegate = self
             window.addGestureRecognizer(tap)

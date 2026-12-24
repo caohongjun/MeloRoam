@@ -317,6 +317,7 @@ struct AppleMusicImportView: View {
                 .padding(.bottom, Theme.Spacing.section)
             }
             .scrollIndicators(.never)
+            .scrollDismissesKeyboard(.interactively)
             .refreshable {
                 await viewModel.loadSongs()
             }
