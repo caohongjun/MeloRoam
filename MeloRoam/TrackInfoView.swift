@@ -106,14 +106,24 @@ struct TrackInfoView: View {
             track.song.discNumber.map { L("Disc \($0)") },
         ].compactMap { $0 }.joined(separator: " · ")
 
-        let rows: [(String, String, Bool)] = [
+        let artist = (track.song.artist ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let albumArtist = (track.song.albumArtist ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let hasDistinctAlbumArtist =
+            !albumArtist.isEmpty && albumArtist.caseInsensitiveCompare(artist) != .orderedSame
+
+        var rows: [(String, String, Bool)] = [
             (L("Title"), track.song.title, false),
-            (L("Artist"), track.song.artist ?? "", false),
+            (L("Artist"), artist, false),
             (L("Album"), track.song.album ?? "", false),
-            (L("Album Artist"), track.song.albumArtist ?? "", false),
+        ]
+        if hasDistinctAlbumArtist {
+            rows.append((L("Album Artist"), albumArtist, false))
+        }
+        rows += [
             (L("Genre · Year"), genreYear, false),
             (L("Track · Disc"), trackDisc, true),
-        ].filter { !$0.1.isEmpty }
+        ]
+        rows = rows.filter { !$0.1.isEmpty }
 
         return VStack(alignment: .leading, spacing: Theme.Spacing.gutterSM) {
             HStack(spacing: Theme.Spacing.gutterXS) {

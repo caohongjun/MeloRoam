@@ -833,7 +833,6 @@ struct LibraryView: View {
     private var player: PlayerStore { store.player }
     let category: LibraryCategory
     @State private var managing = false
-    @State private var batchMessage: String?
     private var albums: [Album] { store.albums }
     private var songs: [Song] { store.songs }
     private var isEmpty: Bool {
@@ -879,7 +878,6 @@ struct LibraryView: View {
         .scrollIndicators(.never)
         .toolbar(.hidden, for: .navigationBar)
         .pageBackground()
-        .batchReport($batchMessage)
         .sheet(isPresented: $managing) { ManageSongs(songs: songs) }
     }
 
@@ -1008,7 +1006,6 @@ struct LibraryView: View {
                 VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
                     ListPlayControls(songs: songs, source: .allSongs)
                     OrganizationLink()
-                    UndoBatchButton(report: $batchMessage).tint(theme.accent)
 
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: Theme.Spacing.gutterSM) {

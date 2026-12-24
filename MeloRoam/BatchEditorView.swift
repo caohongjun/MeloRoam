@@ -60,6 +60,7 @@ struct BatchEditorView: View {
 private struct LegacyBatchEditor: View {
     @Environment(AppStore.self) private var store
     @Environment(\.appTheme) private var theme
+    @Environment(\.dismiss) private var dismiss
     let scope: BatchScope
 
     private enum Filter { case all, artist, title }
@@ -107,59 +108,49 @@ private struct LegacyBatchEditor: View {
     }
 
     var body: some View {
-        List {
-            Section {
-                options
-            } footer: {
-                Text("MeloRoam keeps your edits when you refresh metadata. The audio file isn’t modified.")
-            }
-            .listRowBackground(theme.surfaceContainer)
-            if ready != input {
-                ProgressView().listRowBackground(Color.clear)
-            } else if applicable.isEmpty && review.isEmpty {
-                ContentUnavailableView("No songs in this list", systemImage: "checkmark.circle")
-                    .listRowBackground(Color.clear)
-            } else {
-                if !applicable.isEmpty {
-                    Section {
-                        selection
-                        ForEach(applicable) { proposal in
-                            preview(proposal)
-                        }
-                    } header: {
-                        Text("Preview")
-                    }
-                    .listRowBackground(theme.surfaceContainer)
+        VStack(spacing: 0) {
+            header
+                .padding(.horizontal, Theme.Spacing.pageMargin)
+                .padding(.top, 8)
+                .padding(.bottom, 8)
+            List {
+                Section {
+                    options
+                } footer: {
+                    Text("MeloRoam keeps your edits when you refresh metadata. The audio file isn’t modified.")
                 }
-                if !review.isEmpty {
-                    Section {
-                        ForEach(review) { proposal in preview(proposal) }
-                    } header: {
-                        Text(action.requiresPro ? L("Unchanged") : L("Needs Review"))
-                    }
-                    .listRowBackground(theme.surfaceContainer)
-                }
-            }
-        }
-        .scrollDismissesKeyboard(.interactively)
-        .tint(theme.accent)
-        .navigationTitle(scope.title)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                if store.savingBatch {
-                    ProgressView()
-                } else if locked {
-                    Button("Unlock Pro") { store.pro.presentPaywall(.batchEditing) }
+                .listRowBackground(theme.surfaceContainer)
+                if ready != input {
+                    ProgressView().listRowBackground(Color.clear)
+                } else if applicable.isEmpty && review.isEmpty {
+                    ContentUnavailableView("No songs in this list", systemImage: "checkmark.circle")
+                        .listRowBackground(Color.clear)
                 } else {
-                    BatchSaveButton(count: selected.count, undo: false, message: $report) {
-                        .apply(applicable.filter { selected.contains($0.id) }, artwork: cover?.data)
+                    if !applicable.isEmpty {
+                        Section {
+                            selection
+                            ForEach(applicable) { proposal in
+                                preview(proposal)
+                            }
+                        } header: {
+                            Text("Preview")
+                        }
+                        .listRowBackground(theme.surfaceContainer)
                     }
-                    .disabled(!canSave)
+                    if !review.isEmpty {
+                        Section {
+                            ForEach(review) { proposal in preview(proposal) }
+                        } header: {
+                            Text(action.requiresPro ? L("Unchanged") : L("Needs Review"))
+                        }
+                        .listRowBackground(theme.surfaceContainer)
+                    }
                 }
             }
+            .scrollDismissesKeyboard(.interactively)
         }
+        .tint(theme.accent)
+        .toolbar(.hidden, for: .navigationBar)
         .pageBackground()
         .dismissesKeyboardOnTap()
         .task(id: input) { await rebuild(input) }
@@ -178,6 +169,49 @@ private struct LegacyBatchEditor: View {
         }
         .interactiveDismissDisabled(store.savingBatch)
         .batchReport($report)
+    }
+
+    private var header: some View {
+        HStack(spacing: 0) {
+            CarbonIconButton(
+                systemName: "chevron.left",
+                accessibilityLabel: "Back",
+                size: 44,
+                foreground: theme.onSurface
+            ) {
+                dismiss()
+            }
+            Spacer(minLength: 8)
+            Text(scope.title)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(theme.onSurface)
+                .lineLimit(1)
+            Spacer(minLength: 8)
+            HStack(spacing: 8) {
+                if store.lastBatch != nil {
+                    UndoBatchButton(report: $report, iconOnly: true)
+                }
+                if store.savingBatch {
+                    ProgressView()
+                        .tint(.white)
+                        .frame(width: 44, height: 44)
+                        .background(Circle().fill(theme.accent))
+                } else if locked {
+                    Button(L("Unlock Pro")) { store.pro.presentPaywall(.batchEditing) }
+                        .font(Theme.Typography.labelLg)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 14)
+                        .frame(height: 44)
+                        .background(Capsule().fill(theme.accent))
+                        .buttonStyle(.plain)
+                } else {
+                    BatchSaveButton(count: selected.count, undo: false, iconOnly: true, message: $report) {
+                        .apply(applicable.filter { selected.contains($0.id) }, artwork: cover?.data)
+                    }
+                    .disabled(!canSave)
+                }
+            }
+        }
     }
 
     @ViewBuilder private var options: some View {
@@ -218,7 +252,6 @@ private struct LegacyBatchEditor: View {
             if imageError { Text("Couldn’t load the selected image.").foregroundStyle(.red) }
             Toggle("Replace custom artwork", isOn: $overwriteCustom)
         }
-        if store.lastBatch != nil { UndoBatchButton(report: $report) }
     }
 
     private func tagInput(_ label: LocalizedStringKey, text: Binding<String>, overwrite: Binding<Bool>) -> some View {
@@ -428,10 +461,11 @@ extension View {
 struct UndoBatchButton: View {
     @Binding var report: String?
     @Environment(AppStore.self) private var store
+    var iconOnly = false
 
     var body: some View {
         if let batch = store.lastBatch {
-            BatchSaveButton(count: batch.count, undo: true, message: $report) { .undo(batch.id) }
+            BatchSaveButton(count: batch.count, undo: true, iconOnly: iconOnly, message: $report) { .undo(batch.id) }
                 .disabled(store.libraryBusy)
         }
     }
@@ -439,17 +473,27 @@ struct UndoBatchButton: View {
 
 private struct BatchSaveButton: View {
     @Environment(AppStore.self) private var store
+    @Environment(\.appTheme) private var theme
+    @Environment(\.isEnabled) private var isEnabled
     let count: Int
     let undo: Bool
+    var iconOnly = false
     @Binding var message: String?
     let operation: () -> BatchOperation
     @State private var pending: BatchOperation?
 
     var body: some View {
         let title = undo ? L("Undo Last Batch") : L("Apply")
-        Button(title, systemImage: undo ? "arrow.uturn.backward" : "checkmark") {
+        Button {
             pending = operation()
+        } label: {
+            if iconOnly {
+                iconLabel
+            } else {
+                Label(title, systemImage: undo ? "arrow.uturn.backward" : "checkmark")
+            }
         }
+        .accessibilityLabel(Text(title))
         .accessibilityIdentifier(undo ? "batch.undo" : "batch.apply")
         .confirmationDialog(
             title, isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
@@ -460,6 +504,30 @@ private struct BatchSaveButton: View {
         } message: { _ in
             let note = undo ? L("Later edits will be kept.") : L("This replaces the previous batch undo.")
             Text(countedSongs(count) + (undo || store.lastBatch != nil ? "\n" + note : ""))
+        }
+    }
+
+    @ViewBuilder private var iconLabel: some View {
+        if undo {
+            Image(systemName: "arrow.uturn.backward")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(theme.onSurface)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(theme.surfaceContainer))
+                .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 1))
+                .contentShape(.circle)
+        } else {
+            Image(systemName: "checkmark")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(isEnabled ? Color.white : theme.onSurfaceVariant.opacity(0.55))
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(isEnabled ? theme.accent : theme.surfaceContainerHigh))
+                .overlay {
+                    if !isEnabled {
+                        Circle().strokeBorder(theme.outlineVariant, lineWidth: 1)
+                    }
+                }
+                .contentShape(.circle)
         }
     }
 
@@ -624,31 +692,37 @@ private struct PendingOrganizationView: View {
                 .foregroundStyle(theme.onSurface)
                 .lineLimit(1)
             Spacer(minLength: 8)
-            Button {
-                prepareApply()
-            } label: {
-                Group {
-                    if store.savingBatch {
-                        ProgressView().tint(.white)
-                    } else {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(canApply ? Color.white : theme.onSurfaceVariant.opacity(0.55))
-                    }
+            HStack(spacing: 8) {
+                if store.lastBatch != nil {
+                    UndoBatchButton(report: $report, iconOnly: true)
                 }
-                .frame(width: 44, height: 44)
-                .background(Circle().fill(canApply ? theme.accent : theme.surfaceContainerHigh))
-                .overlay {
-                    if !canApply {
-                        Circle().strokeBorder(theme.outlineVariant, lineWidth: 1)
+                Button {
+                    prepareApply()
+                } label: {
+                    Group {
+                        if store.savingBatch {
+                            ProgressView().tint(.white)
+                        } else {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 17, weight: .semibold))
+                                .foregroundStyle(
+                                    canApply ? Color.white : theme.onSurfaceVariant.opacity(0.55))
+                        }
                     }
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(canApply ? theme.accent : theme.surfaceContainerHigh))
+                    .overlay {
+                        if !canApply {
+                            Circle().strokeBorder(theme.outlineVariant, lineWidth: 1)
+                        }
+                    }
+                    .contentShape(.circle)
                 }
-                .contentShape(.circle)
+                .buttonStyle(.plain)
+                .disabled(!canApply)
+                .accessibilityLabel(Text(verbatim: "\(L("Apply")) (\(selectedApplicableCount))"))
+                .accessibilityIdentifier("batch.apply")
             }
-            .buttonStyle(.plain)
-            .disabled(!canApply)
-            .accessibilityLabel(Text(verbatim: "\(L("Apply")) (\(selectedApplicableCount))"))
-            .accessibilityIdentifier("batch.apply")
         }
     }
 
