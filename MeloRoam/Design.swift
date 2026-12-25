@@ -723,6 +723,9 @@ struct SongMenu: View {
             }
             FavoriteAction(song: song)
             AddToPlaylistMenu(songs: [song])
+            Button("Share Song", systemImage: "square.and.arrow.up") {
+                store.songShareRequest = song
+            }
             if let album = showsAlbum ? store.album(song.albumId) : nil,
                 let artist = store.artistPage(for: song)
             {

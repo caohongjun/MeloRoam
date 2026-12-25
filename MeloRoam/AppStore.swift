@@ -251,6 +251,9 @@ final class AppStore {
     @ObservationIgnored private var recentlyPlayedSaveTask: Task<Void, Never>?
     /// A page the player asked to open. The current tab pushes it once the player has closed.
     var pageRequest: LibraryPage?
+    var songShareRequest: Song? {
+        didSet { reviewPromptBlockingStateDidChange() }
+    }
     /// A song waiting for the user to confirm "Remove from MeloRoam".
     var songRemovalRequest: Song? {
         didSet { reviewPromptBlockingStateDidChange() }
@@ -298,6 +301,7 @@ final class AppStore {
             || pro.paywallContext != nil
             || newPlaylistRequest != nil
             || songRemovalRequest != nil
+            || songShareRequest != nil
             || importMode != nil
             || presentedImport != nil
     }

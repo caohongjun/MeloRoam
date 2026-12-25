@@ -1,8 +1,9 @@
 import SwiftUI
 import MeloRoamCore
 
-private enum PlayerSheet: Equatable, Identifiable {
+private enum PlayerSheet: Hashable, Identifiable {
     case lyrics, queue, stylePicker, equalizer, trackInfo
+    case share(Song)
     var id: Self { self }
 }
 
@@ -104,6 +105,8 @@ struct NowPlayingView: View {
                 case .equalizer:
                     EqualizerView()
                         .modifier(PlayerPaywall(active: true))
+                case .share(let song):
+                    SongShareSheet(song: song)
                 case .trackInfo:
                     if let song = interface.current {
                         NavigationStack {
@@ -409,20 +412,13 @@ struct NowPlayingView: View {
                     )
             }
             HStack(spacing: 4) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(song.title)
-                        .font(Theme.Typography.headlineMd)
-                        .foregroundStyle(theme.onSurface)
-                        .lineLimit(1)
-                    Button {
-                        openArtist(song)
-                    } label: {
-                        Text(song.artistName)
-                            .font(Theme.Typography.bodyLg)
-                            .foregroundStyle(theme.onSurfaceVariant)
-                            .lineLimit(1)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        trackLabels(song)
                     }
-                    .buttonStyle(.plain)
+                    VStack(alignment: .leading, spacing: 1) {
+                        trackLabels(song)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if showLyricsButton {
@@ -456,9 +452,37 @@ struct NowPlayingView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Equalizer & Audio Effects")
                 .accessibilityValue(store.audioEffects.isEnabled ? L("On") : L("Off"))
+
+                Button {
+                    presentedSheet = .share(song)
+                } label: {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(Theme.Typography.headlineMd)
+                        .foregroundStyle(Theme.accent)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Share Song")
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private func trackLabels(_ song: Song) -> some View {
+        Text(song.title)
+            .font(Theme.Typography.headlineMd)
+            .foregroundStyle(theme.onSurface)
+            .lineLimit(1)
+        Button {
+            openArtist(song)
+        } label: {
+            Text(song.artistName)
+                .font(Theme.Typography.bodyLg)
+                .foregroundStyle(theme.onSurfaceVariant)
+                .lineLimit(1)
+        }
+        .buttonStyle(.plain)
     }
 
     private func audioSpecBadge(for song: Song) -> String? {

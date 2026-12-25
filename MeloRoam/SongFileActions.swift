@@ -15,8 +15,7 @@ struct SongFileActions: View {
 }
 
 extension View {
-    /// Presents the prompts song menus ask for: naming a new playlist (`AppStore.newPlaylistRequest`)
-    /// and confirming a removal (`AppStore.songRemovalRequest`). Menus can't present them, so attach
+    /// Presents song sharing, playlist naming and removal. Menus can't present them, so attach
     /// this once per presentation layer, with `isActive: false` while another layer is on screen.
     func songPrompts(isActive: Bool = true) -> some View {
         modifier(SongPrompts(isActive: isActive))
@@ -55,6 +54,9 @@ private struct SongPrompts: ViewModifier {
                 }
             }
             .animation(Theme.Motion.stateChange, value: store.playlistFeedback?.id)
+            .sheet(item: isActive ? $store.songShareRequest : .constant(nil)) { song in
+                SongShareSheet(song: song)
+            }
             .playlistNameAlert(
                 "New Playlist", item: isActive ? $store.newPlaylistRequest : .constant(nil),
                 initialName: { _ in "" }, confirmTitle: "Create"

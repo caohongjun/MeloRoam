@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeloRoam · V2.2.0 歌曲分享设计稿</title>
+<style>
+*{box-sizing:border-box}
+:root{--orange:#f96d2b;--ink:#21211f;--line:#d9d7d1;--sub:#706e68;--thin:#ffffff17;--mono:ui-monospace,Menlo,monospace}
+body{margin:0;background:#efeee9;color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;border:0;color:inherit;padding:0;cursor:pointer;background:transparent;transition:filter .16s}
+button:hover{filter:brightness(1.12)}button:active{transform:scale(.98)}button:focus-visible{outline:3px solid #ff874f;outline-offset:2px}
+svg{width:19px;height:19px;flex:none;vertical-align:middle;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+[hidden]{display:none!important}
+main{max-width:1152px;margin:auto;padding:0 38px}
+header,.row,.step,.bar,.menu>*,.tools,.segments,.cap,.primary,.foot,.top,.track,.ctl,.systemHead{display:flex;align-items:center}
+header,.step,.bar,.foot,.cap,.top,.ctl{justify-content:space-between}
+header{height:96px;border-bottom:1px solid var(--line);gap:16px}
+.row,.tools{gap:12px}.app{width:39px;border-radius:11px}.name{font-size:13px;font-weight:650;letter-spacing:.01em}.name span{color:var(--sub);font:11px var(--mono);margin-left:6px}
+h1{margin:2px 0 0;font-size:23px;letter-spacing:-.6px}
+.tools{gap:15px;color:var(--sub);font-size:13px}
+.segments{gap:2px;background:#e1dfd9;padding:3px;border-radius:12px}
+.segments button{padding:8px 13px;border-radius:9px;font-weight:500}
+.segments button[aria-pressed=true]{background:#fff;color:#242321;box-shadow:0 1px 4px #17130814}
+.reset{display:flex;gap:4px;align-items:center}.reset svg{width:16px}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:52px;padding:25px 0 30px}
+section{min-width:0;display:flex;align-items:center;flex-direction:column}
+.step{width:100%;margin-bottom:18px;height:34px}
+h2{margin:0;font-size:17px;letter-spacing:-.3px;white-space:nowrap}
+h2 b{font:600 13px var(--mono);color:#b54716;margin-right:9px}
+.step .segments{font-size:12px;border-radius:10px}
+.step .segments button{padding:4px 10px;border-radius:8px}
+.tag{font:11.5px var(--mono);letter-spacing:.04em;color:var(--sub)}
+.frame{border:5px solid #20201f;box-shadow:inset 0 0 0 2px #080808,0 0 0 1px #66645f,0 19px 26px -14px #3024114d,0 3px 6px #28251d26;border-radius:46px;background:#121212;color:#f8f8f8;position:relative;width:301px;height:641px;overflow:hidden;isolation:isolate;flex:none}
+.frame:before,.frame:after{content:"";position:absolute;left:50%;transform:translateX(-50%);z-index:12;background:#000;top:8px;width:86px;height:24px;border-radius:60px}
+.frame:after{inset:auto auto 6px 50%;width:102px;height:4px;background:#fff}
+.bar{height:40px;padding:0 22px;font:650 12px -apple-system,sans-serif}
+.bar svg{width:53px;height:13px}
+.player{padding:3px 14px 0}
+.round{width:34px;height:34px;border-radius:50%;background:#222;border:1px solid var(--thin);display:grid;place-items:center}
+.top{text-align:center;gap:6px;font-size:12px;font-weight:600}
+.top div:nth-child(2){flex:1}
+.top small{display:block;font-size:9px;font-weight:500;color:#aaa;letter-spacing:1.2px;margin-bottom:2px}
+.orange{color:var(--orange)}
+.cover{background:center/cover url(coast.svg);aspect-ratio:1;position:relative;overflow:hidden}
+.noart .cover{background:repeating-radial-gradient(circle,#222 0 1px,#121212 2px 3px,#393939 3.6px,#111 4px)}
+.noart .cover:after{content:"♫";position:absolute;inset:31%;background:#f68045;color:#202020;display:grid;place-items:center;border-radius:50%;font-size:inherit}
+.player>.cover{margin:18px 0 16px;border-radius:19px;font-size:40px}
+.codec{font:9px var(--mono);border-radius:5px;padding:3px 6px;background:#f96d2b1f;color:#ff8448}
+.track{gap:10px;margin:8px 2px 12px 0;font-size:18px}
+.track span{font-size:12px;color:#aaa;margin-right:auto}
+.lyric,.deck{background:#1e1e1e;border:1px solid var(--thin);border-radius:18px;padding:10px 12px}
+.lyric{font-size:12px;line-height:1.6}.lyric span{color:#aaa;font-size:11px}.lyric svg{float:right;margin:8px 0}
+.deck{margin-top:11px;padding:12px 15px 10px}
+.ctl{color:var(--orange);margin-bottom:15px}
+.ctl .round{width:46px;height:46px;background:white}.ctl .round svg{width:23px;height:23px}
+.ctl>svg:last-child{color:#bbb}
+.seek{height:4px;border-radius:5px;background:linear-gradient(90deg,var(--orange) 38%,#555 38%)}
+.times{display:flex;justify-content:space-between;font:9px var(--mono);color:#aaa;margin-top:7px}
+.menu{position:absolute;top:83px;right:12px;width:186px;background:#201c1adf;border:1px solid #ffffff45;box-shadow:0 12px 30px #0005;border-radius:21px;backdrop-filter:blur(28px) saturate(1.4);padding:5px;z-index:2}
+.menu>*{width:100%;height:37px;font-size:13px;justify-content:space-between;padding:0 11px}
+.menu svg,.listLine svg{width:16px}
+.menu button{color:#ff9a62;background:#ff79251c;border-radius:14px;font-weight:600}
+.menu .danger{color:#ff7166;border-top:1px solid #ffffff20}
+.songs{padding:10px 15px}.songs h3{font-size:22px;margin:12px 0 17px}
+.listLine{height:59px;display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--thin);font-size:13px}
+.listLine .cover{width:42px;border-radius:8px}.listLine small{display:block;color:#999;margin-top:4px}
+.listLine button,.listLine>svg{margin-left:auto}
+.fromList .menu{top:163px;width:202px}.past{filter:grayscale(.75);opacity:.6}
+.shade{position:absolute;inset:0;background:#0007}
+.sheet{position:absolute;inset:auto 0 0;background:#1e1e1e;border-top:1px solid #ffffff22;border-radius:27px 27px 0 0;padding:0 15px 30px;box-shadow:0 -15px 60px #0007}
+.sheet:before{content:"";display:block;width:30px;height:4px;background:#555;border-radius:9px;margin:7px auto 0}
+.sheetTitle{height:39px;display:grid;place-items:center;font-size:15px;position:relative;font-weight:600}
+.close{position:absolute;right:0;background:#333;width:29px;height:29px;border-radius:50%;display:grid;place-items:center}
+.close svg{width:15px}
+.paper{width:100%;aspect-ratio:4/5;position:relative;background:#f8f1df;color:#282117;container-type:inline-size;text-align:left;box-shadow:0 15px 35px -12px #26170845,0 2px 5px #37291012;overflow:hidden}
+.paper .cover{width:85%;margin:7.5% auto 0;flex:none;font-size:14cqw}
+.paper .info{padding:3.6cqw 7.5cqw 0;line-height:1.2;font-size:7.3cqw;width:100%}
+.info strong{font-size:7.3cqw;letter-spacing:-.32cqw}
+.info small{display:block;margin-top:1.4cqw;font-size:3.8cqw;color:#655847;letter-spacing:.06cqw}
+.foot{position:absolute;inset:auto 7.5% 0;height:9%;border-top:1px dashed #bdae95;font-size:3.2cqw;font-weight:700;letter-spacing:-.05cqw}
+.brand{display:flex;gap:1.6cqw;align-items:center}.brand img{width:6.4cqw;border-radius:1.5cqw}.wave{display:flex;align-items:center;gap:.68cqw;height:6cqw}
+.wave i{background:#d35625;border-radius:2px;width:.78cqw}
+.duration{font:3.3cqw var(--mono);float:right;margin-top:2.4cqw}
+.preview{width:204px;display:flex;flex-direction:column;justify-content:flex-start;margin:7px auto 0;border-radius:10px;box-shadow:0 9px 22px #0005}
+.hint{font-size:11px;color:#bbb;text-align:center;margin:11px auto 13px}
+.primary{justify-content:center;background:var(--orange);color:#21150e;font-size:14px;font-weight:650;gap:7px;width:100%;height:41px;border-radius:15px}
+.options{border-radius:16px;overflow:hidden;background:#2b2b2b;border:1px solid #ffffff0d;margin-top:11px}
+.options button{display:flex;align-items:center;text-align:left;gap:11px;font-size:13px;width:100%;min-height:42px;padding:6px 12px}
+.options button+button{border-top:1px solid var(--thin);min-height:54px}
+.options small,.systemHead small{display:block;font-size:10.5px;color:#b8b8b8;margin-top:3px}
+.options svg:first-child{color:#ff884f}
+.options .arrow{margin-left:auto;width:13px;color:#999}
+button:disabled{cursor:default;filter:grayscale(1);color:#aaa}
+.result{width:100%;height:641px;display:flex;flex-direction:column;justify-content:center;gap:24px}
+.caption{width:100%;margin-top:22px;color:var(--sub);font-size:13px;line-height:1.75}
+.cap{font-size:12px;line-height:18px;color:#79736a}.cap svg{width:15px}
+.receipt{min-height:150px;background:#fff;border-radius:18px;padding:22px;line-height:1.8;box-shadow:0 9px 20px -10px #443c3033}
+.receipt strong{font-size:17px}.receipt small{display:block;color:var(--sub);margin-top:6px}
+.system{background:#282829;padding-bottom:42px}
+.systemHead{gap:10px;font-size:13px;margin:14px auto}
+.systemHead .close{right:15px}
+.systemHead .cover,.doc{width:40px;height:46px;aspect-ratio:auto;border-radius:6px}
+.doc{display:grid;place-items:center;color:#ed763a;background:#f4eee0}
+.dest{display:flex;justify-content:space-between;text-align:center;font-size:10px;margin:17px 0;border-top:1px solid var(--thin);padding-top:16px}
+.dest svg{display:block;width:43px;height:43px;padding:9px;background:var(--bg);border-radius:12px;margin:0 auto 6px}
+.toast{position:absolute;bottom:37px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:11px 20px;border-radius:50px;background:#fff;color:#191919;font-size:12px;font-weight:500;box-shadow:0 2px 20px #0005}
+details{border-top:1px solid var(--line);padding:18px 0 32px;color:#504e47;line-height:1.8}
+summary{cursor:pointer;font-weight:600}details p{margin:7px 0;font-size:13px}
+@media(max-width:1060px){.board{grid-template-columns:repeat(2,320px);justify-content:center}.board section:last-child{grid-column:1/-1;width:320px;justify-self:center}.result{height:auto}.tools>span{display:none}}
+@media(max-width:750px){main{padding:0 12px}header{height:auto;padding:16px 0;flex-wrap:wrap;justify-content:center}.tools{font-size:12px;gap:8px}.tools .segments button{padding:7px}.board{grid-template-columns:min(100%,321px);gap:34px}.caption{margin-top:18px}.app{width:34px}h1{font-size:20px}.step{margin-bottom:12px}}
+</style>
+<main>
+<header>
+  <div class="row"><img class="app" alt="" src="../../../AppIcon.png"><div><div class="name">MeloRoam <span>V2.2.0</span></div><h1>歌曲分享</h1></div></div>
+  <div class="tools"><span>预览状态</span><div class="segments" id="cases"><button aria-pressed="true">默认</button><button>无封面</button><button>原文件不可用</button></div><button id="reset" class="reset"><i data-icon="reset"></i>重置</button></div>
+</header>
+<div class="board">
+  <section>
+    <div class="step"><h2><b>01</b>分享入口</h2><div class="segments" id="source"><button aria-pressed="true">播放页</button><button>歌曲列表</button></div></div>
+    <div class="frame" id="entry"></div>
+    <div class="caption">在均衡器右侧点分享按钮。也可从歌曲列表的「…」分享所选歌曲，当前播放不变。</div>
+  </section>
+  <section id="choose">
+    <div class="step"><h2><b>02</b>选择分享内容</h2><span class="tag">iOS · Sheet</span></div>
+    <div class="frame" id="middle"></div>
+    <div class="caption">主按钮只分享图片。发送音频需单独选择「分享原文件」，再到系统面板选择去向。</div>
+  </section>
+  <section id="output">
+    <div class="step"><h2><b>03</b><span id="target">分享结果</span></h2><div class="segments" id="kind"><button aria-pressed="true">卡片</button><button>文字</button><button>文件</button></div></div>
+    <div class="result" aria-live="polite"></div>
+    <div class="caption" id="note"></div>
+  </section>
+</div>
+<details><summary>查看交互说明与边界情况</summary>
+<p>本稿使用虚构歌曲，所有分享和复制操作均为演示。系统面板只示意交接过程，实际选项由设备决定。</p>
+<p><b>入口与退出　</b>播放页均衡器右侧的分享按钮和单曲菜单共用一个面板。打开时锁定所选歌曲，继续播放或自动切歌不影响分享内容。关闭返回原页面，取消系统分享后保留预览。</p>
+<p><b>歌曲卡片　</b>按音乐库当前显示的封面与标签在本机生成图片。歌名过长时最多两行，适当缩小封面。缺失艺人或专辑时省略对应字段，时长未知时留空。缺封面使用唱片图案。底部装饰与音频数据无关。</p>
+<p><b>复制歌曲信息　</b>只复制歌名、艺人及专辑，缺失项连同分隔符一起省略。卡片和文字均不附带路径、播放历史、二维码或音频。</p>
+<p><b>分享原文件　</b>只在明确选择后准备一首歌的原文件副本，保留原文件名、音频及内嵌信息。App 内改过的标签不会写回。读取过程中显示进度，允许取消。若本机无法读取，保留卡片与复制操作，恢复文件访问后可重试。</p>
+<p><b>建议范围　</b>单曲免费分享，沿用当前主题色。iPad 从操作位置弹出，大字号或小屏允许纵向滚动。暂不提供批量外发、在线链接或歌词海报。</p>
+</details>
+</main>
+<script>
+const paths={
+ more:'M4 12h.1M12 12h.1M20 12h.1',close:'M6 6l12 12M18 6L6 18',down:'M5 9l7 7 7-7',right:'M9 5l7 7-7 7',
+ disc:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M6 11q1-4 5-5m7 7q-1 4-5 5',
+ moon:'M21 15A10 10 0 0 1 9 3a10 10 0 1 0 12 12Z',info:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M12 11v6m0-10v.4',
+ share:'M8 9H5a1 1 0 0 0-1 1v11q0 1 1 1h14q1 0 1-1V10q0-1-1-1h-3M12 15V2M8 6l4-4 4 4',
+ album:'M3 9h18v12H3ZM5 6h14M8 3h8',mic:'M21 7a5 5 0 1 1-10 0 5 5 0 1 1 10 0M11 8L2 20l2 2 12-10',
+ heart:'M12 21C-10 8 8-2 12 7c4-9 22 1 0 14Z',eq:'M5 3v9m0 5v4M12 3v3m0 5v10M19 3v11m0 5v2M3 12h4v4H3zM10 6h4v4h-4zM17 14h4v4h-4z',
+ lyrics:'M5 4h14q3 0 3 3v9q0 3-3 3h-8l-5 3v-3H5q-3 0-3-3V7q0-3 3-3ZM8 9v2h1l-1 3m6-5v2h1l-1 3',
+ repeat:'M4 10V8q0-3 3-3h13l-3-3m0 6 3-3M20 14v2q0 3-3 3H4l3 3m0-6-3 3',
+ list:'M3 6h.1M3 12h.1M3 18h.1M8 6h13M8 12h13M8 18h13',
+ pause:'M6 4h4v16H6zM14 4h4v16h-4z',next:'M4 4l12 8-12 8zM18 4h2v16h-2z',
+ copy:'M9 8h11q1 0 1 1v12q0 1-1 1H9q-1 0-1-1V9q0-1 1-1ZM5 16H4q-1 0-1-1V4q0-1 1-1h10q1 0 1 1v1',
+ file:'M5 2h9l5 5v15H5zM14 2v5h5M14 11v6a2 1.5 0 1 1-2-1.5h2M14 11l-2 .5',
+ reset:'M3 10a9 9 0 1 1 2 8M3 4v6h6',add:'M3 6h16M3 12h10M3 18h7M18 13v8m-4-4h8',trash:'M3 6h18M9 3h6M6 6l1 15h10l1-15M10 10v7m4-7v7',
+ image:'M2 4h20v16H2ZM2 17l6-6 5 5 3-3 6 6M17 9a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+ message:'M3 11a9 8 0 1 1 5 7L3 21l2-5Q3 14 3 11Z',mail:'M2 4h20v16H2zM2 5l10 8L22 5',air:'M3 16a10 10 0 1 1 18 0M6 15a7 7 0 1 1 12 0M9 14a4 4 0 1 1 6 0M12 15l4 6H8Z'
+}
+const $=s=>document.querySelector(s)
+const icon=(name,cl='')=>`<svg aria-hidden="true" class="${cl}" viewBox="0 0 24 24"><path stroke-width="${name==='more'?4:1.9}" fill="${['next','pause','heart'].includes(name)?'currentColor':'none'}" d="${paths[name]}"/></svg>`
+$('[data-icon]').outerHTML=icon('reset')
+const bar=`<div class="bar">9:41<svg viewBox="0 0 56 14"><path stroke-width="2.6" d="M2 11V9m4 2V7m4 4V5m4 6V3"/><path d="M19 5q6-6 13 0m-11 2q4-4 9 0m-7 2q2-2 5 0m-3 2h1"/><rect x="36" y="2" width="17" height="10" rx="3" stroke-width="1"/><path stroke-width="6" d="M41 7h7"/><path d="M55 6v2"/></svg></div>`
+const cover='<div class="cover"></div>'
+const more='<button class="round" data-act="menu" aria-label="更多">'+icon('more')+'</button>'
+const player=`<div class="player"><div class="top"><span class="round">${icon('down')}</span><div><small>正在播放</small>日落之前</div><span class="round orange">${icon('disc')}</span>${more}</div>
+${cover}<span class="codec">FLAC · 24 bit · 48 kHz</span>
+<div class="track"><b>海岸慢车</b><span>林屿</span>${icon('heart','orange')}${icon('eq','orange')}<button class="orange" data-act="open" aria-label="分享歌曲">${icon('share')}</button></div>
+<div class="lyric">${icon('lyrics','orange')}向海的窗，装着一整片夕阳<br><span>列车开过，风还在站台上</span></div>
+<div class="deck"><div class="ctl">${icon('repeat')}<span style="transform:rotate(180deg)">${icon('next')}</span><span class="round">${icon('pause')}</span>${icon('next')}${icon('list')}</div><div class="seek"></div><div class="times">1:34<span>4:08</span></div></div></div>`
+const songs='<div class="songs"><h3>歌曲</h3>'+['海岸慢车','夏天的尾声','风从北方来','山谷电台','午后小憩','过境','鲸落','回程'].map((n,i)=>`<div class="listLine ${i?'past':''}">${i?'<div class="doc">'+icon('disc')+'</div>':cover}<div>${n}<small>${i?'白杉':'林屿'}</small></div>${i?icon('more'):more}</div>`).join('')+'</div>'
+const paper=`${cover}<div class="info"><span class="duration">04:08</span><strong>海岸慢车</strong><small>林屿　/　日落之前</small></div><div class="foot"><span class="brand"><img src="../../../AppIcon.png" alt="">MeloRoam</span><div class="wave">${[18,39,68,33,58,90,100,65,34,45,28,69,85,70,30,44,20,18,44,72,94,49,58,22,37,52,25,14].map(h=>'<i style="height:'+h+'%"></i>').join('')}</div></div>`
+let source=0,scenario=0,kind=0,showMenu=false,open=true,system=false,copied=false,timer
+function paint(){
+ const missing=scenario===2
+ document.body.classList.toggle('noart',scenario===1)
+ for(const [id,val] of Object.entries({source,cases:scenario,kind})){
+   Array.from($('#'+id).children).forEach((el,i)=>el.setAttribute('aria-pressed',i===val))
+ }
+ const menu=source?[['下一首播放','next'],['移出收藏','heart'],['加入播放列表','add'],['分享歌曲','share'],['前往','right'],['曲目信息','info'],['从 MeloRoam 移除','trash']]:[['睡眠定时','moon'],['曲目信息与标签','info'],['前往专辑','album'],['前往艺人','mic']]
+ const base=bar+(source?songs:player)
+ $('#entry').classList.toggle('fromList',!!source)
+ $('#entry').innerHTML=base+(showMenu?'<div class="menu">'+menu.map(([name,g])=>g==='share'?'<button data-act="open">'+name+icon(g)+'</button>':'<div class="'+(g==='trash'?'danger':'')+'">'+name+icon(g)+'</div>').join('')+'</div>':'')
+ const close='<button class="close" data-act="close" aria-label="关闭">'+icon('close')+'</button>'
+ const shade='<div class="shade" data-act="close"></div>'
+ const sheet=`<div class="sheet"><div class="sheetTitle">分享歌曲${close}</div>
+ <button class="preview paper" data-act="preview" aria-label="查看卡片">${paper}</button>
+ <div class="hint">仅分享图片，不含音频</div>
+ <button class="primary" data-act="card">${icon('share')}分享歌曲卡片</button>
+ <div class="options"><button data-act="copy">${icon('copy')}复制歌曲信息</button>
+ <button data-act="file" ${missing?'disabled':''}>${icon('file')}<span>分享原文件<small>${missing?'原文件不可用，请检查文件位置':'FLAC · 42.6 MB · 含内嵌标签'}</small></span>${icon('right','arrow')}</button></div></div>`
+ const handoff=`<div class="sheet system"><div class="systemHead">${kind===2?'<div class="doc">'+icon('file')+'</div>':'<div class="paper" style="width:40px;border-radius:4px">'+paper+'</div>'}<div>${kind===2?'海岸慢车.flac':'海岸慢车.png'}<small>${kind===2?'音频 · 42.6 MB':'图片 · 1080 × 1350'}</small></div>${close}</div>
+ <div class="dest">${['隔空投送','信息','邮件','更多'].map((v,i)=>'<div style="--bg:'+['#328bff','#2ac852','#17a2ef','#666'][i]+'">'+icon(['air','message','mail','more'][i])+v+'</div>').join('')}</div>
+ <div class="options"><button data-act="close">${icon('close')}取消分享</button></div><div class="hint">系统分享面板示意 · 不会实际发送</div></div>`
+ $('#middle').innerHTML=base+(open?shade+sheet:'')+(system?shade+handoff:'')+(copied?'<div class="toast" role="status">已复制歌曲信息</div>':'')
+ const blocked=missing&&kind===2
+ $('.result').innerHTML=[
+ '<div class="cap"><span>歌曲卡片</span><span class="tag">PNG　1080 × 1350</span></div><div class="paper">'+paper+'</div>',
+ '<div class="cap">剪贴板内容</div><div class="receipt"><strong>《海岸慢车》 — 林屿</strong><br>专辑《日落之前》</div>',
+ '<div class="cap">'+(blocked?'暂时无法分享':'音频附件')+'</div><div class="receipt"><div class="row"><div class="doc">'+icon('file')+'</div><div><strong>海岸慢车.flac</strong><small>'+(blocked?'无法读取原文件':'FLAC · 42.6 MB')+'</small></div></div></div>'
+ ][kind]
+ $('#note').textContent=['收件人看到一张 4∶5 的图片。卡片采用音乐库里显示的封面、歌名、艺人和专辑。','复制后在原面板轻提示。文字可直接粘贴到聊天中，不附带文件路径或链接。',blocked?'原文件暂时无法读取，仍可分享卡片或复制歌曲信息。':'收件人拿到完整的音频文件和内嵌标签。仅在 MeloRoam 内修改的信息不会写入原文件。'][kind]
+}
+function jump(id){if(innerWidth<=750)$('#'+id).scrollIntoView({block:'start'})}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('button,[data-act]')
+ if(!el)return
+ const p=el.parentElement, idx=Array.from(p.children).indexOf(el)
+ const act=el.dataset.act
+ clearTimeout(timer);copied=false
+ if(el.id==='reset'){source=scenario=kind=0;showMenu=!!source;open=true;system=false}
+ if(p.id==='source'){source=idx;showMenu=!!source;open=true;system=false}
+ if(p.id==='cases'){scenario=idx;open=true;system=false;kind=idx===2?2:0}
+ if(p.id==='kind'){kind=idx;system=false}
+ if(act==='menu'){
+   showMenu=!showMenu
+ }
+ if(act==='open'){showMenu=!!source;open=true;system=false;kind=0;jump('choose')}
+ if(act==='close'){if(system)system=false;else open=false}
+ if(act==='preview'){kind=0;jump('output')}
+ if(act==='card'||act==='file'){kind=act==='file'?2:0;system=true}
+ if(act==='copy'){kind=1;copied=true;timer=setTimeout(()=>{copied=false;$('.toast')?.remove()},1600)}
+ paint()
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   if(act==='open') $('.sheet').animate([{transform:'translateY(85%)'},{transform:'none'}],{duration:310,easing:'ease-out'})
+   if(act==='preview') $('.result .paper').animate([{transform:'scale(.93)'},{transform:'none'}],{duration:250,easing:'ease-out'})
+ }
+})
+paint()
+</script>
+</html>
