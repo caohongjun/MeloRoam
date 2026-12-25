@@ -342,6 +342,10 @@ extension PlaybackInterfaceState {
 }
 
 struct ArtworkView: View {
+    enum Presentation {
+        case standard, miniPlayer
+    }
+
     @Environment(\.appTheme) private var theme
     @Environment(AppStore.self) private var store
     let id: String?
@@ -350,7 +354,7 @@ struct ArtworkView: View {
     /// The faint outline that keeps small covers distinct; large covers draw their own edge.
     var bordered = true
     var waveformMeter: AudioLevelMeter? = nil
-    var showsCoverWaveform = false
+    var presentation: Presentation = .standard
     var imageRotation: Angle = .zero
     @State private var loaded: (key: String, image: UIImage)?
     var body: some View {
@@ -365,15 +369,11 @@ struct ArtworkView: View {
                         .resizable()
                         .scaledToFill()
                         .allowsHitTesting(false)
+                } else if presentation == .miniPlayer {
+                    MiniPlayerPlaceholder(meter: waveformMeter)
+                        .allowsHitTesting(false)
                 } else {
                     ArtworkPlaceholder(meter: waveformMeter)
-                        .allowsHitTesting(false)
-                }
-            }
-            .overlay {
-                // Anchor to the visible square, even when a portrait cover fills beyond it.
-                if showsCoverWaveform, shown != nil, let waveformMeter {
-                    CoverWaveform(meter: waveformMeter)
                         .allowsHitTesting(false)
                 }
             }
@@ -404,10 +404,43 @@ struct ArtworkView: View {
     }
 }
 
-/// Static covers share the same drawing as the player without registering a display clock.
+/// Only the fallback record carries a waveform. Lock-screen and share images omit the meter.
 struct ArtworkPlaceholder: View {
     @Environment(\.appTheme) private var theme
     var meter: AudioLevelMeter? = nil
+
+    var body: some View {
+        Canvas { context, size in
+            let side = min(size.width, size.height)
+            let center = CGPoint(x: size.width / 2, y: size.height / 2)
+            func circle(_ diameter: CGFloat) -> Path {
+                Path(
+                    ellipseIn: CGRect(
+                        x: center.x - diameter / 2, y: center.y - diameter / 2, width: diameter, height: diameter))
+            }
+            context.fill(
+                Path(CGRect(origin: .zero, size: size)),
+                with: .linearGradient(
+                    Gradient(colors: [theme.elevated, theme.surface]), startPoint: .zero,
+                    endPoint: CGPoint(x: size.width, y: size.height)))
+            context.stroke(circle(side * 0.72), with: .color(.white.opacity(0.06)), lineWidth: side * 0.10)
+            context.stroke(circle(side * 0.54), with: .color(.white.opacity(0.10)), lineWidth: 1)
+            context.fill(circle(side * 0.30), with: .color(.black.opacity(0.35)))
+            let note = context.resolve(
+                Text(Image(systemName: "music.note")).font(.system(size: max(1, side * 0.14), weight: .medium))
+                    .foregroundStyle(.white))
+            context.draw(note, at: center, anchor: .center)
+        }
+        .overlay {
+            if let meter { CoverWaveform(meter: meter) }
+        }
+        .environment(\.colorScheme, .dark)
+    }
+}
+
+private struct MiniPlayerPlaceholder: View {
+    @Environment(\.appTheme) private var theme
+    let meter: AudioLevelMeter?
 
     var body: some View {
         let accent = theme.accent
@@ -1142,7 +1175,7 @@ struct ListPlayControls: View {
     }
 }
 
-/// A default cover for a playlist with no artwork, matching the static song/album waveform.
+/// A default cover for a playlist with no artwork, matching the song/album record.
 struct PlaylistPlaceholderArt: View {
     let seed: String
 

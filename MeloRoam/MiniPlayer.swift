@@ -26,7 +26,8 @@ struct MiniPlayer: View {
                             let angle = spinClock.angle(at: context.date, spinning: shouldSpinCover)
                             ArtworkView(
                                 id: song.coverArt, size: 128, cornerRadius: 20,
-                                waveformMeter: interface.artworkMeter(for: song), imageRotation: .degrees(angle)
+                                waveformMeter: interface.artworkMeter(for: song),
+                                presentation: .miniPlayer, imageRotation: .degrees(angle)
                             )
                             .frame(width: 40, height: 40)
                         }

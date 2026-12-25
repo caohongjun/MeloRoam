@@ -874,7 +874,7 @@ final class PlayerStore: ObservableObject {
 
     private func nowPlayingArtwork(for song: Song) -> MPMediaItemArtwork? {
         if let mediaArtwork { return mediaArtwork }
-        // Avoid flashing the waveform while a real cover is still loading.
+        // Avoid flashing the placeholder while a real cover is still loading.
         guard song.coverArt == nil || artworkRevision != nil else { return nil }
         if let placeholderArtwork { return placeholderArtwork }
 

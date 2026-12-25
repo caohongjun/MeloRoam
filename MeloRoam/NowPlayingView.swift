@@ -350,8 +350,7 @@ struct NowPlayingView: View {
         case .classic:
             ArtworkView(
                 id: song.coverArt, size: 1200, cornerRadius: Theme.Radius.xl, bordered: false,
-                waveformMeter: interface.artworkMeter(for: song, inPlayer: true),
-                showsCoverWaveform: true
+                waveformMeter: interface.artworkMeter(for: song, inPlayer: true)
             )
                 .frame(maxWidth: availableWidth)
                 .aspectRatio(1, contentMode: .fit)
