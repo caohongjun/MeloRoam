@@ -310,7 +310,7 @@ struct NowPlayingView: View {
             CarbonIconButton(
                 systemName: activeStyle == .cassette ? "recordingtape" : "opticaldisc",
                 accessibilityLabel: "Player Style",
-                foreground: Theme.accent
+                foreground: theme.accent
             ) {
                 presentedSheet = .stylePicker
             }
@@ -348,7 +348,11 @@ struct NowPlayingView: View {
     private func artworkStage(song: Song, availableWidth: CGFloat) -> some View {
         switch activeStyle {
         case .classic:
-            ArtworkView(id: song.coverArt, size: 1200, cornerRadius: Theme.Radius.xl, bordered: false)
+            ArtworkView(
+                id: song.coverArt, size: 1200, cornerRadius: Theme.Radius.xl, bordered: false,
+                waveformMeter: interface.artworkMeter(for: song, inPlayer: true),
+                showsCoverWaveform: true
+            )
                 .frame(maxWidth: availableWidth)
                 .aspectRatio(1, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.xl, style: .continuous))
@@ -445,7 +449,7 @@ struct NowPlayingView: View {
                 } label: {
                     Image(systemName: "slider.vertical.3")
                         .font(Theme.Typography.headlineMd)
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(theme.accent)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -458,7 +462,7 @@ struct NowPlayingView: View {
                 } label: {
                     Image(systemName: "square.and.arrow.up")
                         .font(Theme.Typography.headlineMd)
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(theme.accent)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }

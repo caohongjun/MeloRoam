@@ -94,7 +94,11 @@ struct PlayerQueueView: View {
                                     onSelect()
                                 } label: {
                                     HStack(spacing: 10) {
-                                        ArtworkView(id: song.coverArt, size: 192).frame(width: 52, height: 52)
+                                        ArtworkView(
+                                            id: song.coverArt, size: 192,
+                                            waveformMeter: isCurrent ? interface.artworkMeter(for: song, inPlayer: true) : nil
+                                        )
+                                        .frame(width: 52, height: 52)
                                         VStack(alignment: .leading, spacing: 3) {
                                             Text(song.title)
                                                 .font(.subheadline.weight(.medium))

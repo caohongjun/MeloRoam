@@ -175,7 +175,7 @@ struct LyricsView: View {
     private var header: some View {
         HStack(spacing: Theme.Spacing.gutterMD) {
             if let song = interface.current {
-                ArtworkView(id: song.coverArt, size: 128, cornerRadius: Theme.Radius.md)
+                ArtworkView(id: song.coverArt, size: 128, waveformMeter: interface.artworkMeter(for: song, inPlayer: true))
                     .frame(width: 44, height: 44)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(song.title)

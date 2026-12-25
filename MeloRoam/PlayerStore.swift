@@ -137,6 +137,14 @@ final class PlayerStore: ObservableObject {
     private let artwork: ArtworkCache
     private var mediaArtwork: MPMediaItemArtwork?
     private var artworkRevision: UUID?
+    private var placeholderArtwork: MPMediaItemArtwork?
+    var artworkTheme: AppColorThemeOption = .systemDefault {
+        didSet {
+            guard artworkTheme != oldValue else { return }
+            placeholderArtwork = nil
+            if mediaArtwork == nil { updateNowPlaying(force: true) }
+        }
+    }
     private var publication = NowPlayingPublication()
     private var timeline = PlaybackTimeline()
     private var resumeAfterInterruption = false
@@ -343,11 +351,12 @@ final class PlayerStore: ObservableObject {
         let refreshCover = artworkChanged || current?.coverArt != previous?.coverArt
         if refreshCover {
             artworkTask?.cancel()
-            if let id = current?.coverArt, let library {
-                loadArtwork(id: id, library: library, playbackID: playbackID)
-            } else {
+            if previous?.coverArt != current?.coverArt {
                 mediaArtwork = nil
                 artworkRevision = nil
+            }
+            if let id = current?.coverArt, let library {
+                loadArtwork(id: id, library: library, playbackID: playbackID)
             }
         }
         if let current, let library,
@@ -854,13 +863,28 @@ final class PlayerStore: ObservableObject {
     private func loadArtwork(id: String, library: LocalMusicLibrary, playbackID: UUID) {
         let artwork = artwork
         artworkTask = Task { [weak self] in
-            guard let image = await artwork.image(id: id, library: library, size: 1024), !Task.isCancelled,
-                let self, self.playbackID == playbackID
-            else { return }
-            self.mediaArtwork = Self.mediaArtwork(image)
+            let image = await artwork.image(id: id, library: library, size: 1024)
+            guard !Task.isCancelled, let self, self.playbackID == playbackID else { return }
+            self.mediaArtwork = image.map(Self.mediaArtwork)
+            // A failed read also completes the lookup and should publish the fallback.
             self.artworkRevision = UUID()
             self.updateNowPlaying()
         }
+    }
+
+    private func nowPlayingArtwork(for song: Song) -> MPMediaItemArtwork? {
+        if let mediaArtwork { return mediaArtwork }
+        // Avoid flashing the waveform while a real cover is still loading.
+        guard song.coverArt == nil || artworkRevision != nil else { return nil }
+        if let placeholderArtwork { return placeholderArtwork }
+
+        let renderer = ImageRenderer(
+            content: ArtworkPlaceholder()
+                .environment(\.appTheme, AppTheme.fallback.player(for: artworkTheme))
+                .frame(width: 1024, height: 1024))
+        renderer.isOpaque = true
+        placeholderArtwork = renderer.uiImage.map(Self.mediaArtwork)
+        return placeholderArtwork
     }
 
     /// MediaPlayer asks for the artwork on a background queue, so the provider closure must not be
@@ -997,7 +1021,7 @@ final class PlayerStore: ObservableObject {
             MPNowPlayingInfoPropertyPlaybackRate: rate,
             MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue,
         ]
-        if let mediaArtwork { info[MPMediaItemPropertyArtwork] = mediaArtwork }
+        info[MPMediaItemPropertyArtwork] = nowPlayingArtwork(for: song)
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
 

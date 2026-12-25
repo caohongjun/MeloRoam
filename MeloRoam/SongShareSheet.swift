@@ -122,7 +122,7 @@ struct SongShareSheet: View {
                 cover = await store.artwork.image(id: id, library: library, size: 1200)
             }
             guard !Task.isCancelled else { return }
-            let renderer = ImageRenderer(content: SongCard(info: info, cover: cover))
+            let renderer = ImageRenderer(content: SongCard(info: info, cover: cover).environment(\.appTheme, theme))
             renderer.scale = 3
             renderer.isOpaque = true
             card = renderer.uiImage
@@ -253,7 +253,7 @@ private struct SongCard: View {
                     if let cover {
                         Image(uiImage: cover).resizable().scaledToFill()
                     } else {
-                        Image("VinylRecordPlaceholder").resizable().scaledToFill()
+                        ArtworkPlaceholder()
                     }
                 }
                 .frame(width: edge, height: edge)

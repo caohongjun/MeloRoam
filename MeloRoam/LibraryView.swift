@@ -15,6 +15,7 @@ enum LibraryCategory: String {
 /// Keep onboarding for an empty library and put listening first once music is available.
 struct LibraryHomeView: View {
     @Environment(\.appTheme) private var theme
+    @EnvironmentObject private var interface: PlaybackInterfaceState
     @Environment(AppStore.self) private var store
     @State private var showImportTip = false
     @State private var showFolderTip = false
@@ -437,7 +438,7 @@ struct LibraryHomeView: View {
                             store.player.expanded = true
                         } label: {
                             HStack(spacing: Theme.Spacing.gutterSM) {
-                                ArtworkView(id: song.coverArt, size: 160, cornerRadius: Theme.Radius.md)
+                                ArtworkView(id: song.coverArt, size: 160, waveformMeter: interface.artworkMeter(for: song))
                                     .frame(width: 52, height: 52)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(song.title)
@@ -1083,7 +1084,7 @@ struct LibraryView: View {
                 store.player.expanded = true
             } label: {
                 HStack(spacing: Theme.Spacing.gutterMD) {
-                    ArtworkView(id: song.coverArt, size: 128, cornerRadius: Theme.Radius.md)
+                    ArtworkView(id: song.coverArt, size: 128, waveformMeter: interface.artworkMeter(for: song))
                         .frame(width: 44, height: 44)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(song.title)

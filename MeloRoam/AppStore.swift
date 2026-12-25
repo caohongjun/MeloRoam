@@ -395,6 +395,7 @@ final class AppStore {
     }
 
     private func syncSharedPreferences() {
+        player.artworkTheme = effectiveColorTheme
         guard let shared = UserDefaults(suiteName: ShareImportConstants.appGroupID) else { return }
         shared.set(effectiveColorTheme.rawValue, forKey: ShareImportConstants.SharedDefaultsKey.colorTheme)
         shared.set(appLanguage.rawValue, forKey: ShareImportConstants.SharedDefaultsKey.appLanguage)

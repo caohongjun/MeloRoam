@@ -259,6 +259,14 @@ private struct PageBackground: ViewModifier {
     }
 }
 
+extension PlaybackInterfaceState {
+    /// The library and mini player stay mounted behind the expanded player.
+    func artworkMeter(for song: Song, inPlayer: Bool = false) -> AudioLevelMeter? {
+        guard expanded == inPlayer, isPlaying, !buffering, current?.id == song.id else { return nil }
+        return levels
+    }
+}
+
 struct ArtworkView: View {
     @Environment(\.appTheme) private var theme
     @Environment(AppStore.self) private var store
@@ -267,6 +275,9 @@ struct ArtworkView: View {
     var cornerRadius: CGFloat = Theme.artworkCornerRadius
     /// The faint outline that keeps small covers distinct; large covers draw their own edge.
     var bordered = true
+    var waveformMeter: AudioLevelMeter? = nil
+    var showsCoverWaveform = false
+    var imageRotation: Angle = .zero
     @State private var loaded: (key: String, image: UIImage)?
     var body: some View {
         let key = "\(store.artworkRevision.uuidString):\(id ?? ""):\(size)"
@@ -281,7 +292,14 @@ struct ArtworkView: View {
                         .scaledToFill()
                         .allowsHitTesting(false)
                 } else {
-                    ArtworkPlaceholder()
+                    ArtworkPlaceholder(meter: waveformMeter)
+                        .allowsHitTesting(false)
+                }
+            }
+            .overlay {
+                // Anchor to the visible square, even when a portrait cover fills beyond it.
+                if showsCoverWaveform, shown != nil, let waveformMeter {
+                    CoverWaveform(meter: waveformMeter)
                         .allowsHitTesting(false)
                 }
             }
@@ -293,6 +311,7 @@ struct ArtworkView: View {
                         theme.border, lineWidth: 1)
                 }
             }
+            .rotationEffect(shown == nil ? .zero : imageRotation)
             .task(id: key) {
                 guard let id, let library = store.library else {
                     loaded = nil
@@ -311,30 +330,109 @@ struct ArtworkView: View {
     }
 }
 
-/// Drawn in one pass (no view tree per cover), since many show at once while covers load.
-private struct ArtworkPlaceholder: View {
+/// Static covers share the same drawing as the player without registering a display clock.
+struct ArtworkPlaceholder: View {
     @Environment(\.appTheme) private var theme
+    var meter: AudioLevelMeter? = nil
+
     var body: some View {
+        let accent = theme.accent
+        LinearGradient(
+            colors: [
+                Color(white: 0.26).mix(with: accent, by: 0.16),
+                Color(white: 0.21).mix(with: accent, by: 0.08),
+                Color(white: 0.17).mix(with: accent, by: 0.04),
+            ],
+            startPoint: .topLeading, endPoint: .bottomTrailing
+        )
+        .overlay { PlaybackWaveform(meter: meter) }
+        .environment(\.colorScheme, .dark)
+    }
+}
+
+private struct CoverWaveform: View {
+    let meter: AudioLevelMeter
+
+    var body: some View {
+        GeometryReader { geometry in
+            let size = geometry.size
+            let side = min(size.height * 0.5, max(48, size.width * 0.28))
+            PlaybackWaveform(meter: meter)
+                .frame(width: side, height: side)
+                .shadow(color: .black.opacity(0.65), radius: 0.9, y: 0.5)
+                .shadow(color: .black.opacity(0.30), radius: 3)
+                .position(x: size.width / 2, y: size.height - side * 0.32)
+        }
+    }
+}
+
+private struct PlaybackWaveform: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let meter: AudioLevelMeter?
+
+    var body: some View {
+        if let meter, !reduceMotion {
+            LiveArtworkWaveform(meter: meter)
+        } else {
+            ArtworkWaveform()
+        }
+    }
+}
+
+private struct LiveArtworkWaveform: View {
+    let meter: AudioLevelMeter
+    @State private var motion = BarMotion()
+    // The expanded player's UIKit window may not inherit SwiftUI's scene phase.
+    @State private var active = UIApplication.shared.applicationState == .active
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !active)) { tick in
+            ArtworkWaveform(
+                levels: motion.step(toward: meter.levels, at: tick.date),
+                time: tick.date.timeIntervalSinceReferenceDate)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            active = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+            active = false
+        }
+    }
+}
+
+private struct ArtworkWaveform: View {
+    @Environment(\.appTheme) private var theme
+    var levels: [CGFloat] = []
+    var time: TimeInterval = 0
+    private static let profile: [CGFloat] = [0.060, 0.112, 0.204, 0.140, 0.086, 0.170, 0.116, 0.098, 0.052]
+
+    var body: some View {
+        let accent = theme.accent
+        let wing = Color(white: 0.68).mix(with: accent, by: 0.16)
         Canvas { context, size in
             let side = min(size.width, size.height)
-            let center = CGPoint(x: size.width / 2, y: size.height / 2)
-            func circle(_ diameter: CGFloat) -> Path {
-                Path(
-                    ellipseIn: CGRect(
-                        x: center.x - diameter / 2, y: center.y - diameter / 2, width: diameter, height: diameter))
+            let width = side * 0.029
+            for (index, base) in Self.profile.enumerated() {
+                let offset = index - 4
+                let outer = abs(offset) > 2
+                var height = base
+                var color = outer ? wing : accent
+                if !levels.isEmpty {
+                    // Five central bars follow bass through treble. The two wings mirror the ends.
+                    let band = [1, 0, 0, 1, 2, 3, 4, 4, 3][index]
+                    // Keep a subtle travelling pulse even when the audio tap has no samples.
+                    let pulse = 0.5 + 0.5 * sin(time * 4.2 - Double(index) * 0.95)
+                    let energy = 0.78 * levels[band] + 0.22 * pulse
+                    height = base * 0.75 + energy * (outer ? 0.10 : 0.18)
+                    color = outer
+                        ? color.mix(with: accent, by: energy)
+                        : accent.mix(with: .white, by: 0.46 * energy)
+                }
+                let rect = CGRect(
+                    x: (size.width - width) / 2 + CGFloat(offset) * side * 0.054,
+                    y: (size.height - height * side) / 2, width: width, height: height * side)
+                context.fill(Path(roundedRect: rect, cornerRadius: width / 2), with: .color(color))
             }
-            context.fill(
-                Path(CGRect(origin: .zero, size: size)),
-                with: .linearGradient(
-                    Gradient(colors: [theme.elevated, theme.surface]), startPoint: .zero,
-                    endPoint: CGPoint(x: size.width, y: size.height)))
-            context.stroke(circle(side * 0.72), with: .color(.primary.opacity(0.06)), lineWidth: side * 0.10)
-            context.stroke(circle(side * 0.54), with: .color(.primary.opacity(0.10)), lineWidth: 1)
-            context.fill(circle(side * 0.30), with: .color(.black.opacity(0.35)))
-            let note = context.resolve(
-                Text(Image(systemName: "music.note")).font(.system(size: max(1, side * 0.14), weight: .medium))
-                    .foregroundStyle(.white.opacity(0.65)))
-            context.draw(note, at: center, anchor: .center)
         }
     }
 }
@@ -669,7 +767,8 @@ struct SongRow: View {
         HStack(spacing: 8) {
             Button(action: action) {
                 HStack(spacing: 10) {
-                    ArtworkView(id: song.coverArt, size: 192).frame(width: 56, height: 56)
+                    ArtworkView(id: song.coverArt, size: 192, waveformMeter: interface.artworkMeter(for: song))
+                        .frame(width: 56, height: 56)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(song.title).font(.subheadline.weight(.medium)).foregroundStyle(
                             interface.current?.id == song.id ? theme.accent : .primary
@@ -959,7 +1058,7 @@ struct ListPlayControls: View {
     }
 }
 
-/// A default cover for a playlist with no artwork, matching the song/album music-note placeholder.
+/// A default cover for a playlist with no artwork, matching the static song/album waveform.
 struct PlaylistPlaceholderArt: View {
     let seed: String
 

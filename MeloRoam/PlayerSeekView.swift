@@ -9,12 +9,6 @@ struct PlayerSeekView: View {
     @State private var scrubbing = false
     @State private var scrubPlaybackID: UUID?
 
-    private static let barHeights: [CGFloat] = [
-        0.34, 0.66, 0.84, 0.50, 0.84, 1.00, 0.50, 0.66, 1.00, 0.66,
-        0.84, 0.34, 0.66, 1.00, 0.50, 0.84, 0.66, 0.50, 0.84, 1.00,
-        0.50, 0.66, 0.50, 0.84, 0.66, 0.34, 0.50, 0.34,
-    ]
-
     var body: some View {
         let playbackID = player.playbackID
         let isScrubbing = scrubbing && scrubPlaybackID == playbackID
@@ -23,13 +17,10 @@ struct PlayerSeekView: View {
         let progress = total > 0 ? min(1, max(0, current / total)) : 0
 
         VStack(spacing: Theme.Spacing.gutterXS) {
-            WaveformScrubber(
+            LinearScrubber(
                 progress: progress,
                 enabled: total > 0,
                 isScrubbing: isScrubbing,
-                bars: Self.barHeights,
-                activeColor: theme.accent,
-                inactiveColor: theme.onSurface.opacity(0.19),
                 onScrubChanged: { fraction in
                     guard player.playbackID == playbackID, total > 0 else { return }
                     if !scrubbing {
@@ -80,59 +71,55 @@ struct PlayerSeekView: View {
     }
 }
 
-private struct WaveformScrubber: View {
+private struct LinearScrubber: View {
+    @Environment(\.appTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let progress: Double
     let enabled: Bool
     let isScrubbing: Bool
-    let bars: [CGFloat]
-    let activeColor: Color
-    let inactiveColor: Color
     let onScrubChanged: (Double) -> Void
     let onScrubEnded: (Double) -> Void
 
     var body: some View {
         GeometryReader { geometry in
-            let width = max(1, geometry.size.width)
-            let clampedProgress = min(1, max(0, progress))
-            let fillWidth = width * clampedProgress
+            let radius: CGFloat = 6
+            let width = max(1, geometry.size.width - 2 * radius)
+            let fillWidth = width * progress
+            let height: CGFloat = isScrubbing ? 6 : 4
 
             ZStack(alignment: .leading) {
-                waveformBars(color: inactiveColor, height: geometry.size.height)
-
-                waveformBars(color: activeColor, height: geometry.size.height)
-                    .mask(alignment: .leading) {
-                        Rectangle()
-                            .frame(width: fillWidth)
-                    }
+                Capsule()
+                    .fill(theme.onSurface.opacity(0.18))
+                    .frame(width: width, height: height)
+                Capsule()
+                    .fill(theme.accent)
+                    .frame(width: fillWidth, height: height)
             }
-            .animation(isScrubbing ? nil : .linear(duration: 0.12), value: clampedProgress)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: isScrubbing)
+            .overlay(alignment: .leading) {
+                Circle()
+                    .fill(theme.accent)
+                    .frame(width: 2 * radius, height: 2 * radius)
+                    .shadow(color: theme.accent.opacity(isScrubbing ? 0.4 : 0.2), radius: isScrubbing ? 5 : 2)
+                    .scaleEffect(isScrubbing ? 1.45 : 1)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: isScrubbing)
+                    .offset(x: fillWidth - radius)
+            }
+            .animation(isScrubbing || reduceMotion ? nil : .linear(duration: 0.1), value: progress)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .opacity(enabled ? 1 : 0.45)
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { value in
                         guard enabled else { return }
-                        let fraction = min(1, max(0, value.location.x / width))
-                        onScrubChanged(fraction)
+                        onScrubChanged(min(1, max(0, (value.location.x - radius) / width)))
                     }
                     .onEnded { value in
                         guard enabled else { return }
-                        let fraction = min(1, max(0, value.location.x / width))
-                        onScrubEnded(fraction)
+                        onScrubEnded(min(1, max(0, (value.location.x - radius) / width)))
                     }
             )
-        }
-    }
-
-    private func waveformBars(color: Color, height: CGFloat) -> some View {
-        HStack(spacing: 4) {
-            ForEach(0..<bars.count, id: \.self) { index in
-                Capsule()
-                    .fill(color)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: max(6, height * bars[index]))
-            }
         }
     }
 }

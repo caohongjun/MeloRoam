@@ -322,7 +322,7 @@ struct MusicSearchView: View {
                 store.player.expanded = true
             } label: {
                 HStack(spacing: Theme.Spacing.gutterMD) {
-                    ArtworkView(id: song.coverArt, size: 128, cornerRadius: Theme.Radius.md)
+                    ArtworkView(id: song.coverArt, size: 128, waveformMeter: interface.artworkMeter(for: song))
                         .frame(width: 44, height: 44)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(song.title)

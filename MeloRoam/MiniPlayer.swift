@@ -11,7 +11,8 @@ struct MiniPlayer: View {
     private var player: PlayerStore { store.player }
 
     private var shouldSpinCover: Bool {
-        interface.isPlaying && isAppActive && !reduceMotion
+        interface.current?.coverArt != nil && interface.isPlaying && !interface.buffering
+            && !interface.expanded && isAppActive && !reduceMotion
     }
 
     var body: some View {
@@ -23,9 +24,11 @@ struct MiniPlayer: View {
                     HStack(spacing: Theme.Spacing.gutterMD) {
                         TimelineView(.animation(paused: !shouldSpinCover)) { context in
                             let angle = spinClock.angle(at: context.date, spinning: shouldSpinCover)
-                            ArtworkView(id: song.coverArt, size: 128, cornerRadius: 20)
-                                .frame(width: 40, height: 40)
-                                .rotationEffect(.degrees(angle))
+                            ArtworkView(
+                                id: song.coverArt, size: 128, cornerRadius: 20,
+                                waveformMeter: interface.artworkMeter(for: song), imageRotation: .degrees(angle)
+                            )
+                            .frame(width: 40, height: 40)
                         }
                         .frame(width: 40, height: 40)
                         VStack(alignment: .leading, spacing: 2) {
