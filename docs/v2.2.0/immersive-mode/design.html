@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeloRoam V2.2.0 · 沉浸模式设计稿</title>
+<style>
+:root{
+  --bg:#0B0B0D;
+  --panel:#121215;
+  --panel-2:#17171B;
+  --line:rgba(255,255,255,.08);
+  --line-strong:rgba(255,255,255,.14);
+  --text:#F5F5F5;
+  --muted:#A0A0A5;
+  --dim:#707076;
+  --accent:#F96D2B;
+  --accent-2:#FFA25E;
+  --good:#34C759;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC","Hiragino Sans GB","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  background-image:
+    radial-gradient(1200px 520px at 78% -6%,rgba(249,109,43,.13),transparent 62%),
+    radial-gradient(900px 480px at 4% 18%,rgba(98,89,201,.08),transparent 60%);
+  background-repeat:no-repeat;
+}
+a{color:inherit;text-decoration:none}
+::selection{background:rgba(249,109,43,.4)}
+
+/* ---------- Chrome ---------- */
+.topbar{
+  position:sticky;top:0;z-index:100;height:58px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 32px;background:rgba(11,11,13,.78);backdrop-filter:blur(20px) saturate(1.4);
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.brand{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.02em}
+.brand-mark{width:22px;height:22px;border-radius:7px;background:radial-gradient(circle at 30% 25%,#FFD0A6,#F96D2B 55%,#7A2D12);box-shadow:0 0 18px rgba(249,109,43,.45)}
+.brand span{color:var(--dim);font-weight:500}
+.topnav{display:flex;gap:26px;font-size:12px;color:var(--muted)}
+.topnav a:hover{color:var(--text)}
+.topmeta{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.04em}
+.topmeta .pill{padding:4px 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+
+/* ---------- Hero ---------- */
+.hero{padding:96px 0 76px;position:relative;overflow:hidden}
+.hero::after{
+  content:"";position:absolute;right:-140px;top:-180px;width:620px;height:620px;border-radius:50%;
+  background:conic-gradient(from 190deg,rgba(249,109,43,.0),rgba(249,109,43,.22),rgba(183,108,255,.14),rgba(249,109,43,0));
+  filter:blur(70px);pointer-events:none;
+}
+.hero-inner{position:relative;z-index:1;max-width:900px}
+.eyebrow{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;letter-spacing:.17em;color:var(--accent-2);margin-bottom:26px}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.hero h1{font-size:clamp(52px,7.2vw,88px);line-height:.98;letter-spacing:-.045em;font-weight:700;margin:0 0 24px}
+.hero h1 em{display:block;font-style:normal;font-size:.28em;letter-spacing:.02em;font-weight:500;color:var(--muted);margin-top:18px;font-family:var(--mono);text-transform:uppercase}
+.lede{font-size:17px;line-height:1.85;color:#C9C9CE;max-width:720px;margin:0 0 30px}
+.lede strong{color:var(--text);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:40px}
+.chips span{padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:12px;color:#C4C4C9}
+.chips span.hot{border-color:rgba(249,109,43,.35);background:rgba(249,109,43,.10);color:#FFB58A}
+.hero-foot{display:flex;gap:28px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.04em;padding-top:22px;border-top:1px solid var(--line)}
+.hero-foot b{color:#C9C9CE;font-weight:500}
+
+/* ---------- Section ---------- */
+.section{padding:70px 0 10px;scroll-margin-top:78px}
+.section-head{display:flex;gap:20px;align-items:flex-start;margin-bottom:34px}
+.section-num{font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:.08em;padding-top:8px;min-width:28px}
+.section-head h2{font-size:31px;line-height:1.15;letter-spacing:-.025em;margin:0 0 8px;font-weight:700}
+.section-head p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.7;max-width:680px}
+.subhead{display:flex;align-items:baseline;gap:12px;margin:46px 0 20px}
+.subhead h3{font-size:17px;margin:0;letter-spacing:-.01em}
+.subhead span{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+.subhead::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* ---------- Principles ---------- */
+.principles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:8px}
+.principle{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:20px;padding:24px 22px}
+.principle .ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(249,109,43,.12);color:var(--accent);margin-bottom:16px}
+.principle h3{font-size:15px;margin:0 0 8px;font-weight:600}
+.principle p{margin:0;font-size:12.5px;line-height:1.75;color:var(--muted)}
+.principle code{font-family:var(--mono);font-size:11px;color:#FFB58A;background:rgba(249,109,43,.1);padding:1px 5px;border-radius:4px}
+
+/* ---------- Flow ---------- */
+.flow-panel{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:22px;padding:26px 24px 22px;overflow-x:auto}
+.flow-row{display:flex;align-items:stretch;gap:0;min-width:980px}
+.flow-node{
+  flex:1;min-width:0;background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:12px 13px;
+  display:flex;flex-direction:column;gap:4px;
+}
+.flow-node .fn-k{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+.flow-node .fn-t{font-size:12.5px;font-weight:600;color:var(--text)}
+.flow-node .fn-d{font-size:10.5px;color:var(--muted);line-height:1.5}
+.flow-node.accent{border-color:rgba(249,109,43,.42);background:linear-gradient(180deg,rgba(249,109,43,.13),rgba(249,109,43,.03))}
+.flow-node.accent .fn-k{color:var(--accent-2)}
+.flow-node.lock{border-color:rgba(255,255,255,.16)}
+.flow-arrow{width:30px;display:grid;place-items:center;color:var(--dim);font-size:14px;flex:none}
+.flow-branch{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);font-size:11px;color:var(--dim);white-space:nowrap}
+.flow-branch.sub{margin-top:8px;padding-top:0;border-top:0}
+.flow-branch>*{flex:none}
+.flow-branch .tag{font-family:var(--mono);font-size:9.5px;color:var(--accent-2);border:1px solid rgba(249,109,43,.3);padding:2px 7px;border-radius:999px;letter-spacing:.05em}
+.flow-branch b{color:#D4D4D8;font-weight:500}
+.flow-branch .arr{color:var(--dim)}
+
+/* ---------- Phone frame ---------- */
+.art-grid{display:grid;gap:24px;align-items:start}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(360px,1fr))}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-2 .frame-card.split{display:flex;flex-direction:column;align-items:center;padding:24px 20px 20px}
+.grid-2 .frame-card.split .frame-cap{width:100%;padding:0 6px}
+.grid-2 .frame-card.split .notes{width:100%}
+.frame-card{
+  background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));
+  border:1px solid var(--line);border-radius:26px;padding:24px 16px 20px;
+  display:flex;flex-direction:column;align-items:center;gap:18px;position:relative;min-width:0;
+}
+.frame-card.split{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;align-items:center;padding:22px 22px 22px 18px}
+.frame-card.split .phone{justify-self:center}
+.frame-card.split .frame-cap{align-self:start;padding-top:10px}
+.phone{
+  width:330px;height:700px;padding:7px;border-radius:54px;position:relative;flex:none;
+  background:linear-gradient(150deg,#55555B 0%,#1D1D21 16%,#0D0D0F 52%,#26262A 84%,#3A3A40 100%);
+  box-shadow:0 38px 80px -30px rgba(0,0,0,.95),0 8px 22px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.10);
+}
+.phone::before{content:"";position:absolute;left:-3px;top:128px;width:3px;height:26px;border-radius:2px;background:#2B2B2F;box-shadow:0 40px 0 #2B2B2F,0 82px 0 #2B2B2F}
+.phone::after{content:"";position:absolute;right:-3px;top:176px;width:3px;height:58px;border-radius:2px;background:#2B2B2F}
+.screen{position:relative;width:316px;height:686px;border-radius:47px;overflow:hidden;background:#0C0C0E;isolation:isolate}
+.homebar{position:absolute;left:50%;bottom:7px;width:106px;height:4px;border-radius:99px;background:rgba(255,255,255,.82);transform:translateX(-50%);z-index:60}
+.homebar.dark{background:rgba(0,0,0,.38)}
+.frame-cap{align-self:stretch;padding:0 8px}
+.frame-cap .idx{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:.1em;display:block;margin-bottom:6px}
+.frame-cap h3{font-size:15.5px;margin:0 0 6px;font-weight:600;letter-spacing:-.01em}
+.frame-cap p{margin:0;font-size:12px;line-height:1.65;color:var(--muted)}
+.notes{align-self:stretch;list-style:none;margin:0;padding:14px 6px 0;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:8px}
+.notes li{font-size:11.5px;line-height:1.6;color:#A9A9AF;display:flex;gap:8px}
+.notes li b{flex:none;width:17px;height:17px;border-radius:50%;background:rgba(249,109,43,.14);color:#FFB58A;font-family:var(--mono);font-size:9px;display:grid;place-items:center;margin-top:1px;font-weight:600}
+
+/* ---------- Status bar ---------- */
+.statusbar{position:absolute;top:0;left:0;right:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 22px 0 28px;z-index:50;color:#fff;pointer-events:none}
+.statusbar .st{font-size:13px;font-weight:600;letter-spacing:.01em;line-height:1}
+.statusbar .island{position:absolute;left:50%;top:8px;width:84px;height:24px;border-radius:16px;background:#000;transform:translateX(-50%)}
+.sicons{display:flex;align-items:center;gap:5px;color:#fff}
+
+/* ---------- Album art ---------- */
+.art{position:relative;width:100%;height:100%;overflow:hidden;isolation:isolate;container-type:inline-size;background:#111}
+.art-copy{position:absolute;inset:0;padding:8.5% 8.5%;display:flex;flex-direction:column;justify-content:space-between;color:#fff;z-index:4}
+.art-top{font-family:var(--mono);font-size:2.7cqw;letter-spacing:.14em;opacity:.72;font-weight:500}
+.art-bot{display:flex;flex-direction:column;gap:1.4cqw}
+.art-title{font-family:"Songti SC","Noto Serif SC",Georgia,"Times New Roman",serif;font-weight:700;font-size:14.5cqw;line-height:1.02;letter-spacing:-.01em;text-shadow:0 2px 14px rgba(0,0,0,.25)}
+.art-sub{font-family:var(--mono);font-size:2.9cqw;letter-spacing:.12em;opacity:.78}
+/* A — 晚风过境 / Afterglow */
+.art-a{background:linear-gradient(178deg,#21111E 0%,#4A1C2A 22%,#8F342D 44%,#E15E2E 65%,#F8A15C 81%,#FFD69F 100%)}
+.art-a .sun{position:absolute;left:62%;top:18%;width:23%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FFF6E2,#FFD592 46%,#FF9B4A 100%);box-shadow:0 0 18cqw 5cqw rgba(255,183,100,.5);z-index:1}
+.art-a .hill{position:absolute;z-index:2;background:#1B0D16}
+.art-a .h1{left:-16%;bottom:-9%;width:82%;height:38%;border-radius:60% 40% 0 0/100% 100% 0 0;transform:rotate(7deg);opacity:.96}
+.art-a .h2{right:-24%;bottom:-16%;width:88%;height:42%;background:#2A111A;border-radius:50% 50% 0 0/100% 100% 0 0;transform:rotate(-5deg)}
+.art-a .haze{position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(180deg,rgba(255,166,92,.0),rgba(18,6,12,.66));z-index:3}
+.art-a .art-title{font-style:italic}
+/* B — Blue Hour */
+.art-b{background:linear-gradient(176deg,#050B1A 0%,#0A1A3A 34%,#15407C 64%,#4B8EDF 86%,#9FCBFF 100%)}
+.art-b .moon{position:absolute;left:58%;top:14%;width:29%;aspect-ratio:1;border-radius:50%;border:2.4cqw solid rgba(226,239,255,.86);box-shadow:0 0 9cqw 2cqw rgba(124,180,255,.42),inset 0 0 6cqw rgba(150,196,255,.35);z-index:1}
+.art-b .moon::after{content:"";position:absolute;inset:22%;border-radius:50%;background:radial-gradient(circle at 38% 32%,rgba(228,241,255,.92),rgba(150,196,255,.28) 58%,transparent 72%)}
+.art-b .stars{position:absolute;inset:0;z-index:0;background-image:radial-gradient(1.3px 1.3px at 14% 18%,rgba(255,255,255,.85),transparent),radial-gradient(1px 1px at 28% 34%,rgba(255,255,255,.55),transparent),radial-gradient(1.4px 1.4px at 44% 12%,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 76% 42%,rgba(255,255,255,.45),transparent),radial-gradient(1.2px 1.2px at 86% 24%,rgba(255,255,255,.6),transparent);background-repeat:no-repeat}
+.art-b .horizon{position:absolute;left:-10%;right:-10%;bottom:18%;height:1px;background:radial-gradient(ellipse at 65% 50%,rgba(210,232,255,.95),rgba(120,175,255,.25) 45%,transparent 75%);z-index:1}
+.art-b .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 48%,rgba(4,10,24,.72) 100%);z-index:2}
+.art-b .art-title{font-style:italic;font-weight:600}
+/* C — Rosewood */
+.art-c{background:radial-gradient(120% 120% at 18% 10%,#7C2842 0%,#41172A 34%,#200E18 68%,#12080E 100%)}
+.art-c .disc{position:absolute;right:-14%;top:12%;width:58%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 37% 32%,#FFC0CE,#F2708A 40%,#8D2A46 72%,#3C1222 100%);box-shadow:0 0 16cqw rgba(242,112,138,.35);z-index:1}
+.art-c .ring{position:absolute;right:-14%;top:12%;width:58%;aspect-ratio:1;border-radius:50%;z-index:2;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 5.2%,rgba(20,8,14,.34) 5.2% 5.8%)}
+.art-c .ring::after{content:"";position:absolute;left:50%;top:50%;width:16%;aspect-ratio:1;border-radius:50%;background:#150910;border:1.2cqw solid rgba(255,190,204,.5);transform:translate(-50%,-50%)}
+.art-c .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,4,8,.05) 40%,rgba(8,3,6,.78) 100%);z-index:3}
+.art-c .art-title{font-weight:600}
+/* Mini art tokens */
+.wash{position:absolute;inset:-35%;filter:blur(34px) saturate(1.28);pointer-events:none}
+.wash-a{background:radial-gradient(circle at 66% 24%,#FFD18F 0%,rgba(255,160,90,.72) 17%,transparent 44%),linear-gradient(176deg,#281422 0%,#74292B 36%,#D9552D 64%,#F8A25C 92%)}
+.wash-b{background:radial-gradient(circle at 68% 22%,rgba(190,225,255,.9) 0%,rgba(92,154,255,.55) 18%,transparent 44%),linear-gradient(176deg,#071226 0%,#123469 40%,#4E93E8 78%,#A8D2FF 100%)}
+.wash-c{background:radial-gradient(circle at 72% 28%,rgba(255,170,190,.85) 0%,rgba(242,112,138,.45) 22%,transparent 50%),linear-gradient(160deg,#3C1526 0%,#6D2038 42%,#2A0E1B 100%)}
+
+/* ---------- Waveform ---------- */
+.wave{display:flex;align-items:center;gap:2px;height:22px}
+.wave i{flex:1;min-width:1px;border-radius:2px;display:block}
+
+/* ---------- Screen: Now Playing ---------- */
+.playing{background:linear-gradient(162deg,#3A2014 0%,#1B120D 42%,#121212 70%,#0B0B0C 100%)}
+.playing .np-glow{position:absolute;left:-30%;top:-10%;width:160%;height:60%;background:radial-gradient(ellipse at 50% 40%,rgba(249,109,43,.20),transparent 64%);pointer-events:none}
+.np-top{position:absolute;left:14px;right:14px;top:48px;height:36px;display:flex;align-items:center;justify-content:space-between;z-index:10}
+.cbtn{width:36px;height:36px;border-radius:50%;background:rgba(30,30,30,.92);border:1px solid #2C2C2E;display:grid;place-items:center;color:#F5F5F5;flex:none}
+.np-center{position:absolute;left:50%;top:0;transform:translateX(-50%);text-align:center;line-height:1.2}
+.np-center .k{font-size:7.5px;letter-spacing:1.25px;color:#9A9A9A;font-weight:600}
+.np-center .a{font-size:11.5px;font-weight:600;color:#F5F5F5;margin-top:2px}
+.np-right{display:flex;align-items:center;gap:2px;color:#F5F5F5}
+.np-heart{width:32px;height:36px;display:grid;place-items:center}
+.np-art{position:absolute;left:33px;top:94px;width:250px;height:250px;border-radius:20px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.5);z-index:5;border:1px solid rgba(255,255,255,.09)}
+.entry-pill{
+  position:absolute;right:10px;bottom:10px;z-index:8;display:flex;align-items:center;gap:5px;height:29px;padding:0 7px 0 9px;border-radius:999px;
+  background:rgba(18,15,13,.62);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);
+  border:1px solid rgba(255,255,255,.22);color:#fff;font-size:10.5px;font-weight:600;letter-spacing:.01em;box-shadow:0 4px 14px rgba(0,0,0,.35);white-space:nowrap;
+}
+.entry-pill svg{width:11px;height:11px;color:#FFB37F;flex:none}
+.entry-pill .badge{font-size:8.5px;font-weight:700;letter-spacing:.02em;padding:2px 5px;border-radius:999px;background:rgba(249,109,43,.24);color:#FFBE94;border:1px solid rgba(249,109,43,.22);line-height:1.25}
+.entry-pill .badge.pro{background:rgba(255,255,255,.14);color:#F0F0F2;border-color:rgba(255,255,255,.16)}
+.np-meta{position:absolute;left:18px;right:18px;top:356px;display:flex;align-items:baseline;gap:7px;z-index:4}
+.np-meta .t{font-size:17.5px;font-weight:600;letter-spacing:-.01em;color:#F5F5F5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-meta .ar{font-size:12px;color:#A6A6AA;white-space:nowrap}
+.np-lyric{
+  position:absolute;left:16px;right:16px;top:386px;height:54px;border-radius:15px;background:#1E1E1E;border:1px solid #2C2C2E;
+  display:flex;align-items:center;gap:8px;padding:0 11px 0 13px;z-index:4;
+}
+.np-lyric .lines{flex:1;min-width:0}
+.np-lyric .l1{font-size:12.5px;font-weight:600;color:#F5F5F5;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-lyric .l2{font-size:9.5px;color:#969699;line-height:1.35;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-lyric .q{color:var(--accent);font-size:15px;flex:none;opacity:.95}
+.np-card{
+  position:absolute;left:16px;right:16px;top:452px;bottom:22px;border-radius:19px;background:#1E1E1E;border:1px solid #2C2C2E;z-index:4;
+  display:flex;flex-direction:column;padding:11px 14px 12px;
+}
+.np-card-top{display:flex;justify-content:space-between;align-items:center;color:var(--accent)}
+.np-card-top .r{color:#8E8E93}
+.np-transport{display:flex;align-items:center;justify-content:center;gap:26px;margin-top:5px}
+.np-transport .side{color:var(--accent);display:grid;place-items:center;width:34px;height:34px}
+.np-play{width:50px;height:50px;border-radius:50%;background:#F5F5F5;display:grid;place-items:center;color:#C25622;box-shadow:0 6px 14px rgba(0,0,0,.35);flex:none}
+.np-wave{margin-top:11px}
+.np-times{display:flex;justify-content:space-between;font-family:var(--mono);font-size:8.5px;color:#8E8E93;margin-top:5px;letter-spacing:.02em}
+
+/* ---------- Screen: Guide ---------- */
+.guide{background:#0B0B0D}
+.guide .g-glow{position:absolute;left:50%;top:150px;width:420px;height:420px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(249,109,43,.20),transparent 68%);pointer-events:none}
+.skip{position:absolute;top:57px;right:22px;font-size:12px;color:#96969B;z-index:20;font-weight:500}
+.g-eyebrow{position:absolute;top:68px;left:0;right:0;text-align:center;font-family:var(--mono);font-size:8px;letter-spacing:.2em;color:rgba(255,255,255,.38)}
+.g-title{position:absolute;left:20px;right:20px;text-align:center;font-weight:700;letter-spacing:-.02em;color:#F7F7F8}
+.g-sub{position:absolute;left:26px;right:26px;text-align:center;color:#A3A3A8;line-height:1.7}
+.g-dots{position:absolute;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:6px;z-index:20}
+.g-dots i{width:6px;height:6px;border-radius:99px;background:#3E3E44}
+.g-dots i.on{width:18px;background:var(--accent)}
+.g-btn{
+  position:absolute;left:16px;right:16px;height:44px;border-radius:999px;background:var(--accent);color:#1A0D06;
+  display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:700;letter-spacing:.01em;z-index:20;
+  box-shadow:0 10px 26px -8px rgba(249,109,43,.55);
+}
+.g-link{position:absolute;left:0;right:0;text-align:center;font-size:12px;color:#9C9CA2;z-index:20}
+.g-note{position:absolute;left:20px;right:20px;text-align:center;font-size:9.5px;color:#6F6F76;line-height:1.5;z-index:20}
+
+/* Guide 1 */
+.g1-stage{position:absolute;left:0;right:0;top:98px;height:250px;display:grid;place-items:center}
+.g1-ghost{position:absolute;width:196px;height:196px;border-radius:24px;overflow:hidden;filter:blur(16px) saturate(1.2);opacity:.55;transform:translateY(10px) scale(1.08)}
+.g1-cover{position:relative;width:190px;height:190px;border-radius:23px;overflow:hidden;box-shadow:0 30px 60px -18px rgba(0,0,0,.85),0 0 50px rgba(249,109,43,.22);transform:rotate(-3deg);border:1px solid rgba(255,255,255,.14)}
+.g1-title{top:386px;font-size:29px}
+.g1-sub{top:433px;font-size:13px}
+.g1-rings{position:absolute;left:50%;top:222px;width:300px;height:300px;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(249,109,43,.16);box-shadow:0 0 0 34px rgba(249,109,43,.035),0 0 0 68px rgba(249,109,43,.02);pointer-events:none}
+.g1-floattag{
+  position:absolute;right:6px;top:176px;z-index:5;display:flex;align-items:center;gap:5px;height:27px;padding:0 10px;border-radius:999px;
+  background:rgba(24,20,18,.66);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.18);font-size:10px;font-weight:600;color:#FFE4D2;
+  box-shadow:0 8px 20px rgba(0,0,0,.35);transform:rotate(2deg);
+}
+.g1-floattag svg{width:11px;height:11px;color:#FFB37F}
+
+/* Guide 2 */
+.g2-title{top:78px;font-size:23px}
+.g2-sub{top:112px;font-size:11.5px}
+.g2-stage{position:absolute;left:32px;right:32px;top:146px;height:206px;border-radius:22px;overflow:hidden;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07)}
+.g2-card{position:absolute;left:50%;width:136px;height:136px;border-radius:19px;overflow:hidden;transform:translateX(-50%);box-shadow:0 18px 36px rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.12)}
+.g2-card.center{top:37px;z-index:3}
+.g2-card.prev{top:-100px;width:88px;height:88px;opacity:.42;filter:saturate(.8);z-index:2}
+.g2-card.next{bottom:-96px;width:96px;height:96px;opacity:.46;filter:saturate(.85);z-index:2}
+.g2-chev{position:absolute;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:600;letter-spacing:.04em;color:#FFC7A4;background:rgba(18,14,12,.62);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:4px 9px}
+.g2-chev.up{top:9px}
+.g2-chev.down{bottom:9px}
+.g2-chev svg{width:10px;height:10px}
+.g2-tips{position:absolute;left:18px;right:18px;top:366px;display:flex;flex-direction:column;gap:8px}
+.g2-tip{height:48px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.075);display:flex;align-items:center;gap:11px;padding:0 12px}
+.g2-tip .ti{width:30px;height:30px;border-radius:10px;background:rgba(249,109,43,.13);color:var(--accent);display:grid;place-items:center;flex:none}
+.g2-tip .tt{font-size:12px;font-weight:600;color:#F0F0F2;line-height:1.25}
+.g2-tip .ts{font-size:10px;color:#8F8F95;line-height:1.3;margin-top:2px}
+
+/* Guide 3 */
+.g3-title{top:76px;font-size:24px}
+.g3-sub{top:113px;font-size:11.5px;line-height:1.65}
+.trial-card{position:absolute;left:18px;right:18px;top:164px;height:112px;border-radius:20px;overflow:hidden;border:1px solid rgba(249,109,43,.32);background:linear-gradient(135deg,rgba(249,109,43,.16),rgba(255,255,255,.035));padding:15px 16px}
+.trial-card .tc-k{font-family:var(--mono);font-size:8px;letter-spacing:.16em;color:#FFB88F;opacity:.9}
+.trial-card .tc-row{display:flex;align-items:baseline;gap:6px;margin-top:3px}
+.trial-card .tc-num{font-size:46px;font-weight:700;line-height:.95;color:#FF9A5C;letter-spacing:-.04em}
+.trial-card .tc-unit{font-size:13px;font-weight:600;color:#F5E9E2}
+.trial-card .tc-note{font-size:9.5px;color:#ADA29B;margin-top:6px;line-height:1.4}
+.tc-tokens{position:absolute;right:14px;top:22px;display:flex;align-items:center}
+.tc-token{width:38px;height:38px;border-radius:12px;overflow:hidden;border:1.5px solid rgba(255,255,255,.26);box-shadow:0 6px 14px rgba(0,0,0,.35);margin-left:-9px;position:relative}
+.tc-token:first-child{margin-left:0}
+.pro-card{position:absolute;left:18px;right:18px;top:288px;height:162px;border-radius:20px;border:1px solid rgba(249,109,43,.26);background:linear-gradient(140deg,#201E21 0%,#251A15 58%,#2C1B12 100%);padding:14px 16px;box-shadow:0 18px 40px -20px rgba(0,0,0,.8)}
+.pro-card .pc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pro-wordmark{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.pro-wordmark em{font-style:italic;color:var(--accent)}
+.pro-card .pc-tag{font-family:var(--mono);font-size:8px;color:#FFB88F;border:1px solid rgba(249,109,43,.34);border-radius:999px;padding:2px 7px;letter-spacing:.08em}
+.pc-list{display:flex;flex-direction:column;gap:8px}
+.pc-item{display:flex;align-items:center;gap:8px;font-size:11px;color:#DCDCE0}
+.pc-item svg{width:12px;height:12px;color:var(--accent);flex:none}
+.g3-note{top:462px}
+
+/* ---------- Screen: Immersive ---------- */
+.imm{background:#07070A;color:#fff}
+.imm.theme-midnight{--accent:#5CA4FF;--glow:rgba(92,164,255,.32);--play:#2C5FA8}
+.imm.theme-rosewood{--accent:#F2708A;--glow:rgba(242,112,138,.34);--play:#9B3652}
+.imm .bg{position:absolute;inset:0;overflow:hidden;z-index:0}
+.imm .bg .wash{opacity:.92}
+.imm .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,4,7,.62) 0%,rgba(4,4,7,.20) 24%,rgba(4,4,7,.12) 42%,rgba(4,4,7,.44) 64%,rgba(4,4,7,.90) 88%,rgba(4,4,7,.96) 100%);z-index:1}
+.imm .bloom{position:absolute;left:50%;top:196px;width:360px;height:360px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,var(--glow,rgba(249,109,43,.34)) 0%,rgba(249,109,43,0) 66%);filter:blur(6px);z-index:1;pointer-events:none}
+.imm .grain{position:absolute;inset:0;z-index:2;opacity:.07;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/></svg>")}
+.imm .chrome{transition:opacity .28s ease,transform .28s ease}
+.imm.chrome-hidden .chrome{opacity:0;transform:translateY(7px);pointer-events:none}
+.imm-top{position:absolute;left:14px;right:14px;top:48px;height:36px;z-index:30}
+.imm-top .cbtn{position:absolute;top:0;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.17);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);color:#fff}
+.imm-top .cbtn.l{left:0}
+.imm-top .cbtn.r{right:0}
+.imm-chip{
+  position:absolute;left:50%;top:3px;transform:translateX(-50%);height:30px;display:flex;align-items:center;gap:6px;padding:0 11px;border-radius:999px;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.17);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
+  font-size:10px;font-weight:600;color:#F2F2F4;white-space:nowrap;letter-spacing:.01em;
+}
+.imm-chip i{width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);flex:none}
+.imm-chip svg{width:11px;height:11px;color:var(--accent);flex:none}
+.imm-chip.warn{border-color:rgba(249,109,43,.36);background:rgba(40,22,14,.62);color:#FFD2B8}
+.imm-art{
+  position:absolute;left:50px;top:92px;width:204px;height:204px;border-radius:23px;overflow:hidden;z-index:6;
+  box-shadow:0 26px 50px -12px rgba(0,0,0,.72),0 0 46px var(--glow,rgba(249,109,43,.26)),0 0 0 1px rgba(255,255,255,.12);
+}
+.imm-rail{position:absolute;right:16px;top:176px;display:flex;flex-direction:column;gap:8px;z-index:20}
+.rail-btn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);color:#fff}
+.rail-btn.fav{color:var(--accent);background:rgba(249,109,43,.18);border-color:rgba(249,109,43,.36)}
+.rail-btn svg{width:15px;height:15px}
+.rail-btn .heart-fill{display:none}
+.rail-btn.fav .heart-outline{display:none}
+.rail-btn.fav .heart-fill{display:block}
+.imm-meta{position:absolute;left:20px;right:20px;top:310px;text-align:center;z-index:8}
+.imm-meta .t{font-size:18px;font-weight:600;letter-spacing:-.01em;line-height:1.25;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.imm-meta .ar{font-size:12px;color:rgba(255,255,255,.64);margin-top:3px;letter-spacing:.02em}
+.imm-lyrics{position:absolute;left:10px;right:10px;top:356px;height:170px;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:0;overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 13%,#000 85%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 13%,#000 85%,transparent 100%)}
+.imm-lyrics .prev{font-size:13px;color:rgba(255,255,255,.36);line-height:1.5;min-height:20px}
+.imm-lyrics .active{margin-top:10px}
+.imm-lyrics .active .main{font-size:23px;font-weight:700;letter-spacing:.01em;color:var(--accent);line-height:1.28;text-shadow:0 0 24px var(--glow,rgba(249,109,43,.35))}
+.imm-lyrics .active .trans{font-size:11.5px;color:rgba(255,255,255,.82);margin-top:5px;line-height:1.4;font-weight:500}
+.imm-lyrics .next{font-size:14px;color:rgba(255,255,255,.58);margin-top:14px;line-height:1.45}
+.imm-lyrics .next2{font-size:12.5px;color:rgba(255,255,255,.26);margin-top:7px;line-height:1.4}
+.imm-lyrics.empty{gap:0}
+.imm-lyrics.empty .eicon{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);display:grid;place-items:center;color:rgba(255,255,255,.72);margin-bottom:10px}
+.imm-lyrics.empty .et{font-size:15px;font-weight:600;color:rgba(255,255,255,.9)}
+.imm-lyrics.empty .es{font-size:11px;color:rgba(255,255,255,.5);margin-top:5px}
+.imm-lyrics.empty .eb{margin-top:12px;height:30px;padding:0 13px;border-radius:999px;border:1px solid rgba(249,109,43,.42);background:rgba(249,109,43,.14);color:#FFBE94;font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.imm-bottom{position:absolute;left:16px;right:16px;bottom:40px;z-index:20}
+.imm-bottom .times{display:flex;justify-content:space-between;font-family:var(--mono);font-size:8.5px;color:rgba(255,255,255,.54);margin-top:5px;letter-spacing:.03em}
+.imm-transport{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:9px;height:56px}
+.imm-transport .side{width:40px;height:44px;display:grid;place-items:center;color:rgba(255,255,255,.9)}
+.imm-transport .side svg{width:21px;height:21px}
+.imm-play{width:54px;height:54px;border-radius:50%;background:#F5F5F5;color:var(--play,#C25622);display:grid;place-items:center;box-shadow:0 10px 28px rgba(0,0,0,.5);flex:none}
+.imm-play svg{width:21px;height:21px}
+.imm-hint{
+  position:absolute;left:50%;bottom:56px;transform:translateX(-50%);z-index:25;height:30px;padding:0 13px;border-radius:999px;
+  background:rgba(16,16,20,.58);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  display:flex;align-items:center;font-size:10px;color:rgba(255,255,255,.72);white-space:nowrap;letter-spacing:.02em;
+}
+.imm-toast{
+  position:absolute;left:50%;top:98px;transform:translateX(-50%);z-index:35;height:30px;padding:0 12px;border-radius:999px;
+  background:rgba(18,16,20,.66);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  display:flex;align-items:center;gap:6px;font-size:10px;font-weight:600;color:#F5F5F7;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.35);
+}
+.imm-toast svg{width:11px;height:11px;color:var(--accent)}
+.heart-burst{position:absolute;left:50%;top:194px;width:86px;height:86px;transform:translate(-50%,-50%);z-index:40;display:grid;place-items:center;pointer-events:none}
+.heart-burst .ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,255,255,.38);box-shadow:0 0 30px var(--glow,rgba(249,109,43,.5))}
+.heart-burst svg{width:42px;height:42px;color:#fff;filter:drop-shadow(0 4px 14px rgba(0,0,0,.45))}
+.imm.demo{cursor:pointer}
+.imm .fade-in-demo{display:none}
+.imm.favorited .imm-fav-outline{display:none}
+.imm.favorited .imm-fav-fill{display:block}
+.imm-fav-fill{display:none}
+
+/* ---------- Screen: Paywall ---------- */
+.paywall{background:#121212;color:#F5F5F5}
+.paywall .pw-glow{position:absolute;left:50%;top:70px;width:420px;height:320px;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(249,109,43,.26),transparent 68%);pointer-events:none}
+.pw-head{position:absolute;left:20px;right:14px;top:46px;height:36px;display:flex;align-items:center;justify-content:space-between;z-index:10}
+.pw-head .cmp{font-size:11.5px;font-weight:600;color:var(--accent)}
+.pw-head .cbtn{width:34px;height:34px;background:#1E1E1E;border-color:#2C2C2E}
+.pw-preview{position:absolute;left:20px;right:20px;top:92px;height:116px;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.12);z-index:5;background:#141116}
+.pw-preview .mini-scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,6,8,.42) 0%,rgba(8,6,8,.10) 45%,rgba(8,6,8,.46) 100%)}
+.pw-preview .mini-cover{position:absolute;left:14px;top:28px;width:60px;height:60px;border-radius:13px;overflow:hidden;box-shadow:0 8px 18px rgba(0,0,0,.55),0 0 22px rgba(249,109,43,.25);border:1px solid rgba(255,255,255,.15)}
+.pw-preview .mini-copy{position:absolute;left:88px;right:12px;top:26px}
+.pw-preview .mini-tag{display:inline-flex;align-items:center;gap:4px;font-size:8px;font-weight:700;letter-spacing:.04em;color:#FFBE94;background:rgba(249,109,43,.18);border:1px solid rgba(249,109,43,.3);padding:2px 6px;border-radius:999px}
+.pw-preview .mini-tag svg{width:8px;height:8px}
+.pw-preview .mini-lyric{font-size:16.5px;font-weight:700;color:var(--accent);margin-top:10px;letter-spacing:.01em;text-shadow:0 0 16px rgba(249,109,43,.3)}
+.pw-preview .mini-trans{font-size:8.5px;color:rgba(255,255,255,.72);margin-top:4px;line-height:1.35}
+.pw-preview .mini-wave{position:absolute;left:88px;right:16px;bottom:14px;height:10px;display:flex;align-items:center;gap:2px}
+.pw-preview .mini-wave i{flex:1;border-radius:2px;background:rgba(255,255,255,.22)}
+.pw-preview .mini-wave i.on{background:var(--accent)}
+.pw-wordmark{position:absolute;left:0;right:0;top:224px;text-align:center;font-size:27px;font-weight:700;letter-spacing:-.03em;z-index:5}
+.pw-wordmark em{font-style:italic;color:var(--accent)}
+.pw-msg{position:absolute;left:28px;right:28px;top:262px;text-align:center;font-size:11px;line-height:1.65;color:#9C9CA1;z-index:5}
+.pw-benefits{position:absolute;left:20px;right:20px;top:310px;display:flex;flex-direction:column;z-index:5}
+.pw-b{display:flex;align-items:center;gap:10px;height:41px}
+.pw-b .bi{width:29px;height:29px;border-radius:9px;background:rgba(249,109,43,.13);color:var(--accent);display:grid;place-items:center;flex:none}
+.pw-b .bi svg{width:14px;height:14px}
+.pw-b .bt{font-size:11px;font-weight:600;color:#F0F0F2;line-height:1.2;display:flex;align-items:center;gap:5px}
+.pw-b .bt .new{font-family:var(--mono);font-size:7px;font-weight:700;letter-spacing:.08em;color:#160C07;background:var(--accent);padding:1.5px 4px;border-radius:4px}
+.pw-b .bd{font-size:8.5px;color:#8E8E93;line-height:1.25;margin-top:2px}
+.pw-b .ch{color:#6E6E73;flex:none;margin-left:auto;width:10px;height:10px}
+.pw-foot{position:absolute;left:20px;right:20px;bottom:30px;z-index:8}
+.pw-buy{height:42px;border-radius:999px;background:var(--accent);color:#170C06;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;box-shadow:0 12px 28px -10px rgba(249,109,43,.55)}
+.pw-note{text-align:center;font-size:8.5px;color:#8E8E93;margin-top:7px}
+.pw-links{text-align:center;font-size:7.5px;color:#5F5F65;margin-top:5px;letter-spacing:.02em}
+
+/* ---------- Screen: Landscape ---------- */
+.landscape-frame{
+  width:638px;max-width:100%;height:294px;padding:7px;border-radius:44px;position:relative;
+  background:linear-gradient(150deg,#55555B 0%,#1D1D21 16%,#0D0D0F 52%,#26262A 84%,#3A3A40 100%);
+  box-shadow:0 32px 70px -28px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.10);flex:none;
+}
+.landscape-frame .screen{width:624px;height:280px;border-radius:37px}
+.landscape-frame .statusbar{height:34px;padding:0 22px 0 28px}
+.landscape-frame .statusbar .island{top:5px;width:72px;height:20px;border-radius:14px}
+.landscape-frame .statusbar .st{font-size:11.5px}
+.landscape-frame .statusbar .sicons svg{transform:scale(.86);transform-origin:right center}
+.landscape-frame .homebar{bottom:5px;width:96px;height:3px}
+.land-top{position:absolute;left:16px;right:16px;top:34px;height:30px;z-index:30;display:flex;align-items:center;justify-content:space-between}
+.land-top .cbtn{width:30px;height:30px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.17);backdrop-filter:blur(14px);color:#fff}
+.land-top .cbtn svg{transform:scale(.86)}
+.land-chip{position:absolute;left:50%;top:3px;transform:translateX(-50%);height:26px;padding:0 10px;border-radius:999px;display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.17);backdrop-filter:blur(14px);font-size:9.5px;font-weight:600;color:#F2F2F4;white-space:nowrap}
+.land-chip i{width:4px;height:4px;border-radius:50%;background:var(--accent);box-shadow:0 0 7px var(--accent)}
+.land-actions{display:flex;gap:6px;align-items:center}
+.land-art{position:absolute;left:38px;top:68px;width:148px;height:148px;border-radius:18px;overflow:hidden;z-index:6;box-shadow:0 18px 36px -8px rgba(0,0,0,.7),0 0 34px rgba(249,109,43,.24),0 0 0 1px rgba(255,255,255,.12)}
+.land-meta{position:absolute;left:26px;width:172px;top:224px;text-align:center;z-index:8}
+.land-meta .t{font-size:14px;font-weight:600;color:#fff}
+.land-meta .ar{font-size:10px;color:rgba(255,255,255,.6);margin-top:2px}
+.land-lyrics{position:absolute;left:226px;right:20px;top:70px;text-align:center;z-index:8}
+.land-lyrics .prev{font-size:10.5px;color:rgba(255,255,255,.35)}
+.land-lyrics .active{font-size:19px;font-weight:700;color:var(--accent);margin-top:7px;line-height:1.25;text-shadow:0 0 20px rgba(249,109,43,.32)}
+.land-lyrics .trans{font-size:10px;color:rgba(255,255,255,.8);margin-top:4px}
+.land-lyrics .next{font-size:11.5px;color:rgba(255,255,255,.55);margin-top:8px}
+.land-bottom{position:absolute;left:236px;right:48px;bottom:18px;z-index:12}
+.land-bottom .times{display:flex;justify-content:space-between;font-family:var(--mono);font-size:8px;color:rgba(255,255,255,.52);margin-top:3px}
+.land-transport{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:3px;height:38px}
+.land-transport .side{width:34px;height:34px;display:grid;place-items:center;color:rgba(255,255,255,.9)}
+.land-transport .side svg{width:17px;height:17px}
+.land-play{width:40px;height:40px;border-radius:50%;background:#F5F5F5;color:#C25622;display:grid;place-items:center;flex:none;box-shadow:0 8px 18px rgba(0,0,0,.45)}
+.land-play svg{width:16px;height:16px}
+
+/* ---------- Spec blocks ---------- */
+.split-layout{display:grid;grid-template-columns:370px minmax(0,1fr);gap:26px;align-items:start}
+.panel{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));border:1px solid var(--line);border-radius:22px;padding:24px 24px 22px}
+.panel h4{margin:0 0 6px;font-size:14px;font-weight:600;letter-spacing:-.01em}
+.panel p.pt{margin:0 0 16px;font-size:12px;line-height:1.7;color:var(--muted)}
+.panel + .panel{margin-top:16px}
+.tag-new{font-family:var(--mono);font-size:8px;font-weight:700;letter-spacing:.06em;color:#1A0D06;background:var(--accent);border-radius:4px;padding:2px 5px;vertical-align:2px;margin-left:6px}
+
+table{width:100%;border-collapse:collapse;font-size:11.5px;line-height:1.55}
+th{text-align:left;font-weight:600;color:#8F8F96;font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:0 10px 9px 0;border-bottom:1px solid var(--line-strong);white-space:nowrap}
+td{padding:10px 10px 10px 0;border-bottom:1px solid rgba(255,255,255,.055);color:#C9C9CE;vertical-align:top}
+tr:last-child td{border-bottom:0}
+td b{color:#F0F0F2;font-weight:600}
+td code, .inline-code{font-family:var(--mono);font-size:10px;color:#FFB58A;background:rgba(249,109,43,.10);padding:1px 5px;border-radius:4px;white-space:nowrap}
+.tbl-wrap{overflow-x:auto}
+.state-pills{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.state-pill{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.state-pill .lab{font-family:var(--mono);font-size:9.5px;color:var(--dim);width:96px;flex:none;letter-spacing:.04em}
+.demo-pill{display:inline-flex;align-items:center;gap:5px;height:29px;padding:0 9px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line-strong);font-size:10.5px;font-weight:600;color:#F2F2F4;white-space:nowrap}
+.demo-pill svg{width:11px;height:11px;color:#FFB37F}
+.demo-pill .badge{font-size:8.5px;font-weight:700;padding:2px 5px;border-radius:999px;background:rgba(249,109,43,.22);color:#FFBE94}
+.demo-pill .badge.pro{background:rgba(255,255,255,.12);color:#EDEDF0}
+.demo-pill.ghost{background:rgba(30,30,30,.85)}
+.demo-pill .dot{width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.demo-pill.accent{border-color:rgba(249,109,43,.4);background:rgba(40,22,14,.7);color:#FFD2B8}
+.demo-pill.midnight{--accent:#5CA4FF;border-color:rgba(92,164,255,.38);background:rgba(17,28,48,.8);color:#D7E8FF}
+.demo-pill.midnight .dot{background:#5CA4FF;box-shadow:0 0 8px #5CA4FF}
+.custom{display:inline-grid;place-items:center;flex:none}
+.custom svg{width:100%;height:100%}
+
+.gesture-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gesture{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:14px;padding:14px 14px}
+.gesture .gi{width:34px;height:34px;border-radius:11px;background:rgba(249,109,43,.12);color:var(--accent);display:grid;place-items:center;flex:none}
+.gesture .gt{font-size:12px;font-weight:600;color:#F0F0F2;margin-bottom:3px}
+.gesture .gd{font-size:10.5px;line-height:1.6;color:var(--muted)}
+
+.theme-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:4px}
+.swatch{border:1px solid var(--line);border-radius:14px;padding:12px 10px 10px;background:rgba(255,255,255,.02);display:flex;flex-direction:column;gap:9px}
+.swatch .sw-dot{width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:0 0 18px -2px var(--c),inset 0 0 0 1px rgba(255,255,255,.18)}
+.swatch .sw-n{font-size:10.5px;font-weight:600;color:#E6E6EA}
+.swatch .sw-h{font-family:var(--mono);font-size:8.5px;color:var(--dim);letter-spacing:.03em}
+
+.token-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.token{border:1px solid var(--line);border-radius:14px;padding:13px 13px 12px;background:rgba(255,255,255,.02)}
+.token .t-k{font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;color:var(--dim);margin-bottom:6px}
+.token .t-v{font-size:12.5px;font-weight:600;color:#F0F0F2;line-height:1.35}
+.token .t-d{font-size:10px;color:var(--muted);line-height:1.5;margin-top:4px}
+
+.copy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.copy-row{display:flex;flex-direction:column;gap:3px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.055)}
+.copy-row .k{font-family:var(--mono);font-size:8.5px;letter-spacing:.07em;color:var(--dim);text-transform:uppercase}
+.copy-row .zh{font-size:12px;color:#F0F0F2;line-height:1.5}
+.copy-row .en{font-size:11px;color:#8F8F96;line-height:1.5}
+
+.open-list{display:flex;flex-direction:column;gap:10px}
+.open-item{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:14px;padding:14px 15px}
+.open-item .oq{font-family:var(--mono);font-size:10px;color:var(--accent);padding-top:1px;flex:none}
+.open-item .ot{font-size:12px;font-weight:600;color:#F0F0F2;margin-bottom:3px}
+.open-item .od{font-size:11px;line-height:1.65;color:var(--muted)}
+.open-item .od b{color:#D8D8DC;font-weight:500}
+
+.footer{margin-top:80px;border-top:1px solid var(--line);padding:30px 0 46px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:11px;color:var(--dim);line-height:1.7}
+.footer b{color:#C9C9CE;font-weight:500}
+.page-doc-link{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;border:1px solid var(--line-strong);color:#D9D9DD;font-size:11.5px;margin-top:8px}
+.page-doc-link:hover{border-color:rgba(249,109,43,.45);color:#FFB58A}
+
+@media (max-width:1080px){
+  .principles{grid-template-columns:1fr}
+  .split-layout{grid-template-columns:1fr}
+  .frame-card.split{grid-template-columns:1fr;justify-items:center}
+  .frame-card.split .frame-cap{width:100%;padding-top:0}
+  .frame-card.split .notes{width:100%}
+  .theme-strip{grid-template-columns:repeat(3,1fr)}
+  .token-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:860px){
+  .topnav{display:none}
+  .grid-3,.grid-2{grid-template-columns:1fr}
+  .copy-grid{grid-template-columns:1fr}
+  .gesture-grid{grid-template-columns:1fr}
+  .hero{padding:64px 0 52px}
+  .wrap{padding:0 18px}
+  .frame-card{padding:20px 10px}
+  .landscape-frame{transform-origin:top left}
+}
+@media print{
+  .topbar{position:static}
+  body{background:#0B0B0D}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-mark"></span>MeloRoam <span>· Design Board</span></div>
+  <nav class="topnav">
+    <a href="#flow">流程</a>
+    <a href="#entry">入口与引导</a>
+    <a href="#immersive">沉浸体验</a>
+    <a href="#pro">限免与 Pro</a>
+    <a href="#spec">规范</a>
+  </nav>
+  <div class="topmeta"><span class="pill">V2.2.0</span><span>DESIGN v1.0</span></div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap hero-inner">
+    <div class="eyebrow"><i></i>MELOROAM · V2.2.0 · IMMERSIVE MODE</div>
+    <h1>沉浸模式<em>Immersive Mode — Requirements &amp; Visual Design</em></h1>
+    <p class="lede">让封面、歌词与光，跟着音乐一起流动。我们参考<strong>汽水音乐</strong>的全屏沉浸体验，但用 MeloRoam 的方式重新设计：<strong>零视频资源、零额外包体、纯本地运行</strong>，以封面取色的氛围光、大字双语歌词与克制的动效，延续 Carbon &amp; Ember 的暗色气质。</p>
+    <div class="chips">
+      <span class="hot">首次使用引导</span>
+      <span class="hot">3 次限免体验</span>
+      <span>Pro 无限使用</span>
+      <span>独立于播放器样式</span>
+      <span>仅需求与设计 · 不含代码</span>
+    </div>
+    <div class="hero-foot">
+      <span><b>日期</b> · 2026.12.25</span>
+      <span><b>范围</b> · V2.2.0 沉浸模式</span>
+      <span><b>关联</b> · docs/version-requirements.md</span>
+      <span><b>设备</b> · iPhone 竖屏 / 横屏 / iPad</span>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+
+<!-- 01 Principles -->
+<section class="section" id="principles">
+  <div class="section-head">
+    <div class="section-num">01</div>
+    <div>
+      <h2>设计主张</h2>
+      <p>汽水音乐的沉浸感来自「全屏 + 上下滑 + 动态背景」，但它依赖视频与在线曲库。MeloRoam 是本地、轻量、买断制的播放器，所以沉浸模式只保留真正有效的那部分，并用本地音乐库能实现的方式表达。</p>
+    </div>
+  </div>
+  <div class="principles">
+    <div class="principle">
+      <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="3.5"/></svg></div>
+      <h3>封面即舞台</h3>
+      <p>以当前封面为唯一视觉来源：背景是它的模糊延展，前景是它的清晰实体，光晕由它取色并借当前主题强调色点题。没有封面也不突兀，回退到主题渐变与占位封面。</p>
+    </div>
+    <div class="principle">
+      <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v16M12 8v8M16 6v12M4 10v4M20 10v4"/></svg></div>
+      <h3>手势是捷径，不是门槛</h3>
+      <p>上下滑切歌、双击封面收藏、轻点画面隐藏控制，向汽水音乐致意；同时所有操作都保留可见按钮与 VoiceOver 自定义操作。手势只负责“更快”，不负责“唯一”。</p>
+    </div>
+    <div class="principle">
+      <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg></div>
+      <h3>克制的动效，轻量的氛围</h3>
+      <p>只动 <code>transform / opacity</code>，模糊背景每首歌只生成一次。没有视频、粒子或额外资源包；低电量与「减弱动态效果」下自动退为静态。氛围随音频轻微呼吸，而不是抢戏。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 02 Flow -->
+<section class="section" id="flow">
+  <div class="section-head">
+    <div class="section-num">02</div>
+    <div>
+      <h2>用户路径</h2>
+      <p>一个入口，三条分支：首次进入先看引导；体验额度内直接扣减 1 次进入；额度用完后由付费页承接。会话内切歌、暂停、锁屏返回都不重复扣次。</p>
+    </div>
+  </div>
+  <div class="flow-panel">
+    <div class="flow-row">
+      <div class="flow-node">
+        <span class="fn-k">Entry</span>
+        <span class="fn-t">Now Playing 入口</span>
+        <span class="fn-d">封面右下角浮动胶囊 + 更多菜单；显示限免次数或 PRO 锁</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node accent">
+        <span class="fn-k">First time only</span>
+        <span class="fn-t">首次使用引导 · 3 页</span>
+        <span class="fn-d">认识沉浸模式 → 手势教学 → 3 次限免说明；不扣次数</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node accent">
+        <span class="fn-k">Consume 1</span>
+        <span class="fn-t">扣减 1 次并进入</span>
+        <span class="fn-d">仅在实际进入时扣减；退出后再进入算新的一次</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <span class="fn-k">Session</span>
+        <span class="fn-t">沉浸模式会话</span>
+        <span class="fn-d">切换歌曲 / 流转 / 收藏 / 队列；期间不重复扣次</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <span class="fn-k">Exit</span>
+        <span class="fn-t">回到 Now Playing</span>
+        <span class="fn-d">播放不中断；恢复标准播放器与当前播放器样式</span>
+      </div>
+    </div>
+    <div class="flow-branch">
+      <span class="tag">BLOCKED</span>
+      <b>非 Pro 且剩余 0 次</b><span class="arr">→</span>点击入口不进入，打开 Pro 付费页（沉浸模式 context）<span class="arr">→</span>购买 / 恢复成功<span class="arr">→</span>自动进入沉浸模式
+    </div>
+    <div class="flow-branch sub">
+      <span class="tag">UPGRADE</span>
+      <b>会话中解锁 Pro</b><span class="arr">→</span>不中断当前会话，顶部限免胶囊立即变为「沉浸模式」
+    </div>
+  </div>
+</section>
+
+<!-- 03 Entry -->
+<section class="section" id="entry">
+  <div class="section-head">
+    <div class="section-num">03</div>
+    <div>
+      <h2>入口与首次使用引导</h2>
+      <p>入口必须被看见，但不能破坏现有 Now Playing 的平衡。我们把「沉浸模式」做成封面右下角的一枚玻璃胶囊，复用现有设计语言；首次点击时用全屏三页引导完成认知、手势与限免说明。</p>
+    </div>
+  </div>
+
+  <div class="split-layout" style="margin-bottom:26px">
+    <div class="frame-card" style="padding:24px 16px 20px">
+      <div class="phone">
+        <div class="screen playing">
+          <div class="np-glow"></div>
+          <div class="statusbar"><span class="st">9:41</span><i class="island"></i><span class="sicons"></span></div>
+          <div class="np-top">
+            <div class="cbtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+            <div class="np-center"><div class="k">NOW PLAYING</div><div class="a">Afterglow</div></div>
+            <div class="np-right">
+              <div class="np-heart"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></div>
+              <div class="np-heart"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg></div>
+            </div>
+          </div>
+          <div class="np-art">
+            <div class="art art-a">
+              <span class="sun"></span><span class="hill h1"></span><span class="hill h2"></span><span class="haze"></span>
+              <div class="art-copy"><span class="art-top">MELOROAM SESSIONS · 01</span><div class="art-bot"><span class="art-title">晚风过境</span><span class="art-sub">林岸 · AFTERGLOW</span></div></div>
+            </div>
+            <div class="entry-pill">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l1.9 5.2 5.2 1.9-5.2 1.9L12 16.8l-1.9-5.2L4.9 9.7l5.2-1.9L12 2.6Zm6.4 11.2.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9.9-2.4Z"/></svg>
+              沉浸模式
+              <span class="badge">限免 3</span>
+            </div>
+          </div>
+          <div class="np-meta"><span class="t">晚风过境</span><span class="ar">林岸</span></div>
+          <div class="np-lyric">
+            <div class="lines"><div class="l1">晚风掠过站台</div><div class="l2">The evening wind slips past the platform</div></div>
+            <div class="q"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"/></svg></div>
+          </div>
+          <div class="np-card">
+            <div class="np-card-top">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 5 5-5 5"/><path d="M4 20v-7a4 4 0 0 1 4-4h13"/></svg>
+              <span class="r"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span>
+            </div>
+            <div class="np-transport">
+              <div class="side"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6V5Zm3.5 7L19 5.5v13L9.5 12Z"/></svg></div>
+              <div class="np-play"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="3.4" height="14" rx="1.2"/><rect x="14.1" y="5" width="3.4" height="14" rx="1.2"/></svg></div>
+              <div class="side"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M18 5h-2v14h2V5Zm-3.5 7L5 5.5v13L14.5 12Z"/></svg></div>
+            </div>
+            <div class="np-wave"><div class="wave" data-progress="0.42"></div></div>
+            <div class="np-times"><span>1:24</span><span>4:05</span></div>
+          </div>
+          <div class="homebar"></div>
+        </div>
+      </div>
+      <div class="frame-cap">
+        <span class="idx">A1 · NOW PLAYING ENTRY</span>
+        <h3>封面右下角的浮动入口</h3>
+        <p>默认态显示「限免 3」。已解锁 Pro 时不带徽标；限免用完则显示 PRO 锁标。</p>
+      </div>
+      <ul class="notes">
+        <li><b>1</b>玻璃胶囊直接叠在封面右下角，不新增独立行，不挤压现有歌词卡与播放控制。</li>
+        <li><b>2</b>徽标随状态变化：<code>限免 N</code> / <code>PRO</code> / 无（Pro 用户）。点击整个胶囊均可触发。</li>
+        <li><b>3</b>更多菜单同步加入「沉浸模式」，VoiceOver 自定义操作「打开沉浸模式」。</li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h4>入口状态与点击结果</h4>
+        <p class="pt">入口读取同一份本地状态：<code>pro.status</code>、<code>trialUsed</code>、<code>guideSeen</code>。所有入口行为一致。</p>
+        <div class="state-pills">
+          <div class="state-pill"><span class="lab">首次 · 非 Pro</span>
+            <span class="demo-pill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l1.9 5.2 5.2 1.9-5.2 1.9L12 16.8l-1.9-5.2L4.9 9.7l5.2-1.9L12 2.6Z"/></svg>沉浸模式<span class="badge">限免 3</span></span>
+            <span style="font-size:11px;color:var(--dim)">→ 打开首次引导，不扣次</span>
+          </div>
+          <div class="state-pill"><span class="lab">已看引导 · 有次数</span>
+            <span class="demo-pill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l1.9 5.2 5.2 1.9-5.2 1.9L12 16.8l-1.9-5.2L4.9 9.7l5.2-1.9L12 2.6Z"/></svg>沉浸模式<span class="badge">限免 2</span></span>
+            <span style="font-size:11px;color:var(--dim)">→ 扣 1 次并进入</span>
+          </div>
+          <div class="state-pill"><span class="lab">次数用尽</span>
+            <span class="demo-pill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l1.9 5.2 5.2 1.9-5.2 1.9L12 16.8l-1.9-5.2L4.9 9.7l5.2-1.9L12 2.6Z"/></svg>沉浸模式<span class="badge pro">PRO</span></span>
+            <span style="font-size:11px;color:var(--dim)">→ 打开 Pro 付费页</span>
+          </div>
+          <div class="state-pill"><span class="lab">Pro 已解锁</span>
+            <span class="demo-pill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l1.9 5.2 5.2 1.9-5.2 1.9L12 16.8l-1.9-5.2L4.9 9.7l5.2-1.9L12 2.6Z"/></svg>沉浸模式</span>
+            <span style="font-size:11px;color:var(--dim)">→ 直接进入，无限使用</span>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h4>其它入口</h4>
+        <p class="pt" style="margin-bottom:0">Now Playing 右上角「…」菜单新增一项「沉浸模式」，状态文案与行为同上。CarPlay、Mini Player 不提供入口，避免驾驶与紧凑场景误触。横屏与 iPad 在顶栏放置紧凑圆形入口（见 E1）。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="subhead"><h3>首次使用引导</h3><span>First-run guide · 3 pages</span></div>
+  <div class="art-grid grid-3">
+
+    <!-- B1 -->
+    <article class="frame-card">
+      <div class="phone">
+        <div class="screen guide">
+          <div class="g-glow"></div>
+          <div class="statusbar"><span class="st">9:41</span><i class="island"></i><span class="sicons"></span></div>
+          <div class="skip">跳过</div>
+          <div class="g-eyebrow">MELOROAM · IMMERSIVE</div>
+          <div class="g1-stage">
+            <div class="g1-rings"></div>
+            <div class="g1-ghost"><div class="art art-a"><span class="sun"></span><span class="hill h1"></span><span class="hill h2"></span><span class="haze"></span></div></div>
+            <div class="g1-cover">
+              <div class="art art-a">
+                <span class="sun"></span><span class="hill h1"></span><span class="hill h2"></span><span class="haze"></span>
+                <div class="art-copy"><span class="art-top">MELOROAM SESSIONS · 01</span><div class="art-bot"><span class="art-title">晚风过境</span><span class="art-sub">林岸 · AFTERGLOW</span></div></div>
+              </div>
+            </div>
+            <div class="g1-floattag"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l1.9 5.2 5.2 1.9-5.2 1.9L12 16.8l-1.9-5.2L4.9 9.7l5.2-1.9L12 2.6Z"/></svg>3 次免费体验</div>
+          </div>
+          <div class="g-title g1-title">沉浸模式</div>
+          <div class="g-sub g1-sub">让封面、歌词和光，<br>跟着音乐一起流动。</div>
+          <div class="g-dots" style="top:580px"><i class="on"></i><i></i><i></i></div>
+          <div class="g-btn" style="top:600px">下一步</div>
+          <div class="homebar"></div>
+        </div>
+      </div>
+      <div class="frame-cap">
+        <span class="idx">B1 · GUIDE / 01</span>
+        <h3>先认识它</h3>
+        <p>全屏深色舞台 + 当前封面悬浮预览，一句话说明价值。右上「跳过」不扣次数。</p>
+      </div>
+    </article>
+
+    <!-- B2 -->
+    <article class="frame-card">
+      <div class="phone">
+        <div class="screen guide">
+          <div class="g-glow" style="top:280px;opacity:.75"></div>
+          <div class="statusbar"><span class="st">9:41</span><i class="island"></i><span class="sicons"></span></div>
+          <div class="skip">跳过</div>
+          <div class="g-eyebrow">01 · 手势</div>
+          <div class="g-title g2-title">一只手，就够沉浸</div>
+          <div class="g-sub g2-sub">上下滑切歌，双击收藏，轻点画面隐藏控制。</div>
+          <div class="g2-stage">
+            <div class="g2-card prev"><div class="art art-c"><span class="disc"></span><span class="ring"></span><span class="shade"></span></div></div>
+            <div class="g2-card center">
+              <div class="art art-a"><span class="sun"></span><span class="hill h1"></span><span class="hill h2"></span><span class="haze"></span><div class="art-copy"><div class="art-bot"><span class="art-title" style="font-size:16cqw">晚风过境</span></div></div></div>
+            </div>
+            <div class="g2-card next"><div class="art art-b"><span class="moon"></span><span class="stars"></span><span class="shade"></span></div></div>
+            <div class="g2-chev up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>上滑 · 下一首</div>
+            <div class="g2-chev down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>下滑 · 上一首</div>
+          </div>
+          <div class="g2-tips">
+            <div class="g2-tip">
+              <div class="ti"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/></svg></div>
+              <div><div class="tt">上下滑 · 切换歌曲</div><div class="ts">上滑下一首，下滑上一首，跟随当前播放队列</div></div>
+            </div>
+            <div class="g2-tip">
+              <div class="ti"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></div>
+              <div><div class="tt">双击封面 · 收藏</div><div class="ts">加入 Favorites 歌单，与全 App 收藏状态实时同步</div></div>
+            </div>
+            <div class="g2-tip">
+              <div class="ti"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V6a2 2 0 1 1 4 0v4"/><path d="M13 10V4.5a2 2 0 1 1 4 0V11"/><path d="M17 11V7a2 2 0 1 1 4 0v7.5a7.5 7.5 0 0 1-7.5 7.5h-1.2a7 7 0 0 1-5.6-2.8L4 14.2a2 2 0 0 1 3.1-2.5L9 14"/></svg></div>
+              <div><div class="tt">轻点画面 · 显示 / 隐藏控制</div><div class="ts">播放 4 秒后自动隐藏；暂停时不隐藏</div></div>
+            </div>
+          </div>
+          <div class="g-dots" style="top:574px"><i></i><i class="on"></i><i></i></div>
+          <div class="g-btn" style="top:594px">下一步</div>
+          <div class="homebar"></div>
+        </div>
+      </div>
+      <div class="frame-cap">
+        <span class="idx">B2 · GUIDE / 02</span>
+        <h3>手势教学</h3>
+        <p>三张上下叠放的封面卡片直接演示「刷歌」的方向感，下方三条要点对应三种手势。</p>
+      </div>
+    </article>
+
+    <!-- B3 -->
+    <article class="frame-card">
+      <div class="phone">
+        <div class="screen guide">
+          <div class="g-glow" style="top:300px;opacity:.65"></div>
+          <div class="statusbar"><span class="st">9:41</span><i class="island"></i><span class="sicons"></span></div>
+          <div class="skip">跳过</div>
+          <div class="g-eyebrow">02 · 限免体验</div>
+          <div class="g-title g3-title">先免费体验 3 次</div>
+          <div class="g-sub g3-sub">每次进入沉浸模式使用 1 次；<br>升级 Pro，无限畅享。</div>
+          <div class="trial-card">
+            <div class="tc-k">FREE TRIES</div>
+            <div class="tc-row"><span class="tc-num">3</span><span class="tc-unit">次免费体验</span></div>
+            <div class="tc-note">每次进入使用 1 次，退出后再进入重新计次</div>
+            <div class="tc-tokens">
+              <div class="tc-token"><div class="art art-a"><span class="sun"></span><span class="hill h1"></span><span class="haze"></span></div></div>
+              <div class="tc-token"><div class="art art-b"><span class="moon"></span><span class="stars"></span><span class="shade"></span></div></div>
+              <div class="tc-token"><div class="art art-c"><span class="disc"></span><span class="ring"></span><span class="shade"></span></div></div>
+            </div>
+          </div>
+          <div class="pro-card">
+            <div class="pc-top">
+              <div class="pro-wordmark">MeloRoam <em>Pro</em></div>
+              <span class="pc-tag">ONE-TIME</span>
+            </div>
+            <div class="pc-list">
+              <div class="pc-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" opacity=".45"/><path d="m8.5 12.2 2.3 2.3 4.7-4.9"/></svg>无限次沉浸模式</div>
+              <div class="pc-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" opacity=".45"/><path d="m8.5 12.2 2.3 2.3 4.7-4.9"/></svg>全部播放器样式与主题</div>
+              <div class="pc-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" opacity=".45"/><path d="m8.5 12.2 2.3 2.3 4.7-4.9"/></svg>无限曲库与 Your Daily Mix</div>
+            </div>
+          </div>
+          <div class="g-note g3-note">退出后再进入会重新计次 · 买断制，无订阅</div>
+          <div class="g-dots" style="top:548px"><i></i><i></i><i class="on"></i></div>
+          <div class="g-btn" style="top:568px">开始体验 · 剩 3 次</div>
+          <div class="g-link" style="top:622px">先逛逛</div>
+          <div class="homebar"></div>
+        </div>
+      </div>
+      <div class="frame-cap">
+        <span class="idx">B3 · GUIDE / 03</span>
+        <h3>限免说明与 Pro 权益</h3>
+        <p>明确「每次进入消耗 1 次」；主按钮直接进入并扣减，次按钮「先逛逛」不扣次数。</p>
+      </div>
+      <ul class="notes">
+        <li><b>1</b>翻到第 3 页即视为已读限免说明；从第 1/2 页「跳过」则下次仍会进入引导。</li>
+        <li><b>2</b>沉浸模式内「… → 手势与玩法」可随时回看这三页（回看模式不显示「跳过」，不扣次数）。</li>
+        <li><b>3</b>引导页播放不中断；开启「减弱动态效果」时封面预览保持静态。</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<!-- 04 Immersive -->
+<section class="section" id="immersive">
+  <div class="section-head">
+    <div class="section-num">04</div>
+    <div>
+      <h2>沉浸体验</h2>
+      <p>竖屏单列舞台：模糊封面铺底、清晰封面悬浮居中、大字双语歌词、底部波形进度与三键播放。右侧保留收藏、加入歌单、队列三个玻璃按钮；所有控制层在播放 4 秒后自动淡出。</p>
+    </div>
+  </div>
+
+  <div class="art-grid grid-2">
+
+    <!-- C1 main trial (interactive demo) -->
+    <article class="frame-card split">
+      <div class="phone">
+        <div class="screen imm theme-default demo" data-demo="immersive">
+          <div class="bg"><div class="wash wash-a"></div></div>
+          <div class="scrim"></div>
+          <div class="bloom"></div>
+          <div class="grain"></div>
+          <div class="statusbar"><span class="st">9:41</span><i class="island"></i><span class="sicons"></span></div>
+
+          <div class="imm-top chrome">
+            <div class="cbtn l"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+            <div class="imm-chip"><i></i>限免体验 · 剩 2 次</div>
+            <div class="cbtn r"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg></div>
+          </div>
+
+          <div class="imm-art">
+            <div class="art art-a">
+              <span class="sun"></span><span class="hill h1"></span><span class="hill h2"></span><span class="haze"></span>
+              <div class="art-copy"><span class="art-top">MELOROAM SESSIONS · 01</span><div class="art-bot"><span class="art-title">晚风过境</span><span class="art-sub">林岸 · AFTERGLOW</span></div></div>
+            </div>
+          </div>
+
+          <div class="imm-rail chrome">
+            <div class="rail-btn" data-heart><svg class="heart-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg><svg class="heart-fill" viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></div>
+            <div class="rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+            <div class="rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div>
+          </div>
+
+          <div class="imm-meta chrome">
+            <div class="t">晚风过境</div>
+            <div class="ar">林岸 · Afterglow</div>
+          </div>
+
+          <div class="imm-lyrics">
+            <div class="prev">把没说出口的话吹向海</div>
+            <div class="active">
+              <div class="main">晚风掠过站台</div>
+              <div class="trans">The evening wind slips past the platform</div>
+            </div>
+            <div class="next">灯火一盏一盏亮起来</div>
+            <div class="next2">而我还在等你说晚安</div>
+          </div>
+
+          <div class="imm-bottom chrome">
+            <div class="wave" data-progress="0.42"></div>
+            <div class="times"><span>1:24</span><span>4:05</span></div>
+            <div class="imm-transport">
+              <div class="side"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6V5Zm3.5 7L19 5.5v13L9.5 12Z"/></svg></div>
+              <div class="imm-play"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="3.4" height="14" rx="1.2"/><rect x="14.1" y="5" width="3.4" height="14" rx="1.2"/></svg></div>
+              <div class="side"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 5h-2v14h2V5Zm-3.5 7L5 5.5v13L14.5 12Z"/></svg></div>
+            </div>
+          </div>
+
+          <div class="heart-burst" style="display:none"><span class="ring"></span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></div>
+          <div class="homebar"></div>
+        </div>
+      </div>
+      <div class="frame-cap">
+        <span class="idx">C1 · IMMERSIVE / TRIAL</span>
+        <h3>沉浸模式 · 限免体验中</h3>
+        <p>默认主题（Carbon &amp; Ember）示例。顶部胶囊显示本次进入后剩余次数，点击可随时升级 Pro。</p>
+        <ul class="notes" style="margin-top:14px">
+          <li><b>1</b>顶部胶囊：<code>限免体验 · 剩 2 次</code>；第 3 次会话显示「最后 1 次免费体验」。</li>
+          <li><b>2</b>封面 66% 屏宽，圆角 26pt；背景为同封面的模糊延展 + 上下暗角。</li>
+          <li><b>3</b>当前行用主题强调色，译文紧随其后；上下行按距离衰减透明度。</li>
+          <li><b>4</b>底部沿用 App 的 28 条波形进度条；右侧为收藏、歌单、队列。</li>
+          <li><b>5</b>本机可试：轻点画面隐藏控制，双击封面收藏。</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- C2 pure mode -->
+    <article class="frame-card split">
+      <div class="phone">
+        <div class="screen imm theme-rosewood chrome-hidden">
+          <div class="bg"><div class="wash wash-c"></div></div>
+          <div class="scrim"></div>
+          <div class="bloom"></div>
+          <div class="grain"></div>
+          <div class="statusbar"><span class="st">9:41</span><i class="island"></i><span class="sicons"></span></div>
+
+          <div class="imm-top chrome">
+            <div class="cbtn l"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+            <div class="imm-chip"><i></i>限免体验 · 剩 1 次</div>
+            <div class="cbtn r"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg></div>
+          </div>
+
+          <div class="imm-art">
+            <div class="art art-c">
+              <span class="disc"></span><span class="ring"></span><span class="shade"></span>
+              <div class="art-copy"><span class="art-top">VELVET TAPES · 03</span><div class="art-bot"><span class="art-title">Rosewood</span><span class="art-sub">SLOW &amp; LOW</span></div></div>
+            </div>
+          </div>
+
+          <div class="imm-rail chrome">
+            <div class="rail-btn fav" data-heart><svg class="heart-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg><svg class="heart-fill" viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></div>
+            <div class="rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+            <div class="rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div>
+          </div>
+
+          <div class="imm-meta chrome">
+            <div class="t">Rosewood</div>
+            <div class="ar">Velvet Tapes</div>
+          </div>
+
+          <div class="imm-lyrics">
+            <div class="prev">Slow down, the night is ours</div>
+            <div class="active">
+              <div class="main">玫瑰色的回声</div>
+              <div class="trans">Rose-colored echoes in the dark</div>
+            </div>
+            <div class="next">We let the record spin</div>
+          </div>
+
+          <div class="imm-bottom chrome">
+            <div class="wave" data-progress="0.64"></div>
+            <div class="times"><span>2:11</span><span>3:24</span></div>
+            <div class="imm-transport">
+              <div class="side"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6V5Zm3.5 7L19 5.5v13L9.5 12Z"/></svg></div>
+              <div class="imm-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.1-6.8c.6-.4.6-1.3 0-1.7L9.6 4.3C8.9 3.9 8 4.4 8 5.2Z"/></svg></div>
+              <div class="side"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 5h-2v14h2V5Zm-3.5 7L5 5.5v13L14.5 12Z"/></svg></div>
+            </div>
+          </div>
+          <div class="imm-hint">轻点画面，显示控制</div>
+          <div class="homebar"></div>
+        </div>
+      </div>
+      <div class="frame-cap">
+        <span class="idx">C2 · IMMERSIVE / PURE</span>
+        <h3>纯净模式 · 控制自动隐藏</h3>
+        <p>播放中 4 秒无操作，或轻点画面后，顶栏、歌曲信息、操作栏、进度与播放键一起淡出，只留下封面与歌词。</p>
+        <ul class="notes" style="margin-top:14px">
+          <li><b>1</b>暂停、拖动进度、打开面板时不会自动隐藏；VoiceOver 开启时禁用自动隐藏。</li>
+          <li><b>2</b>手动隐藏时底部短暂显示 1.5s 提示「轻点画面，显示控制」，之后完全隐去。</li>
+          <li><b>3</b>示例使用 Rosewood 主题 + Rosewood 封面：强调色跟随当前主题，背景随封面变化。</li>
+          <li><b>4</b>布局位置不因隐藏而跳动，避免歌词位移影响跟唱。</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- C3 Pro state -->
+    <article class="frame-card split">
+      <div class="phone">
+        <div class="screen imm theme-midnight">
+          <div class="bg"><div class="wash wash-b"></div></div>
+          <div class="scrim"></div>
+          <div class="bloom"></div>
+          <div class="grain"></div>
+          <div class="statusbar"><span class="st">9:41</span><i class="island"></i><span class="sicons"></span></div>
+
+          <div class="imm-top chrome">
+            <div class="cbtn l"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+            <div class="imm-chip"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 17.5 5 7l4.6 4.2L12 5l2.4 6.2L19 7l1.5 10.5H3.5Zm1.2 2.2h14.6v1.8H4.7v-1.8Z"/></svg>沉浸模式</div>
+            <div class="cbtn r"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg></div>
+          </div>
+
+          <div class="imm-toast chrome"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>已收藏到 Favorites</div>
+
+          <div class="imm-art">
+            <div class="art art-b">
+              <span class="stars"></span><span class="moon"></span><span class="horizon"></span><span class="shade"></span>
+              <div class="art-copy"><span class="art-top">NORI · 02</span><div class="art-bot"><span class="art-title">Blue Hour</span><span class="art-sub">LATE NIGHT EDITION</span></div></div>
+            </div>
+          </div>
+          <div class="heart-burst"><span class="ring"></span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></div>
+
+          <div class="imm-rail chrome">
+            <div class="rail-btn fav" data-heart><svg class="heart-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg><svg class="heart-fill" viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></div>
+            <div class="rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+            <div class="rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div>
+          </div>
+
+          <div class="imm-meta chrome">
+            <div class="t">Blue Hour</div>
+            <div class="ar">Nori · Late Night Edition</div>
+          </div>
+
+          <div class="imm-lyrics">
+            <div class="prev">City lights are sleeping</div>
+            <div class="active">
+              <div class="main">蓝色的时刻慢下来</div>
+              <div class="trans">The blue hour slows everything down</div>
+            </div>
+            <div class="next">We stay till the morning comes</div>
+          </div>
+
+          <div class="imm-bottom chrome">
+            <div class="wave" data-progress="0.28"></div>
+            <div class="times"><span>0:58</span><span>3:41</span></div>
+            <div class="imm-transport">
+              <div class="side"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6V5Zm3.5 7L19 5.5v13L9.5 12Z"/></svg></div>
+              <div class="imm-play"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="3.4" height="14" rx="1.2"/><rect x="14.1" y="5" width="3.4" height="14" rx="1.2"/></svg></div>
+              <div class="side"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 5h-2v14h2V5Zm-3.5 7L5 5.5v13L14.5 12Z"/></svg></div>
+            </div>
+          </div>
+          <div class="homebar"></div>
+        </div>
+      </div>
+      <div class="frame-cap">
+        <span class="idx">C3 · IMMERSIVE / PRO</span>
+        <h3>Pro 状态 · 双击收藏反馈</h3>
+        <p>Pro 用户顶部只显示带小皇冠的「沉浸模式」，不再出现次数胶囊。双击封面或点右侧爱心，都会同步到 Favorites 歌单。</p>
+        <ul class="notes" style="margin-top:14px">
+          <li><b>1</b>双击封面：心形爆裂 + 轻触觉反馈 + 顶部提示「已收藏到 Favorites」，1.2s 后消失。</li>
+          <li><b>2</b>双击只负责「收藏」，不会取消收藏；取消请点右侧爱心或菜单。</li>
+          <li><b>3</b>示例使用 Midnight 主题 + Blue Hour 封面，展示强调色与封面取色的适配。</li>
+          <li><b>4</b>会话中解锁 Pro：顶部胶囊原地切换为「沉浸模式」，当前会话不中断。</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- C4 no lyrics -->
+    <article class="frame-card split">
+      <div class="phone">
+        <div class="screen imm theme-default">
+          <div class="bg"><div class="wash wash-a" style="filter:blur(40px) saturate(1.1) brightness(.88)"></div></div>
+          <div class="scrim"></div>
+          <div class="bloom"></div>
+          <div class="grain"></div>
+          <div class="statusbar"><span class="st">9:41</span><i class="island"></i><span class="sicons"></span></div>
+
+          <div class="imm-top chrome">
+            <div class="cbtn l"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+            <div class="imm-chip warn"><i></i>最后 1 次免费体验</div>
+            <div class="cbtn r"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg></div>
+          </div>
+
+          <div class="imm-art">
+            <div class="art art-a">
+              <span class="sun"></span><span class="hill h1"></span><span class="hill h2"></span><span class="haze"></span>
+              <div class="art-copy"><span class="art-top">MELOROAM SESSIONS · 01</span><div class="art-bot"><span class="art-title">晚风过境</span><span class="art-sub">林岸 · AFTERGLOW</span></div></div>
+            </div>
+          </div>
+
+          <div class="imm-rail chrome">
+            <div class="rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></div>
+            <div class="rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+            <div class="rail-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div>
+          </div>
+
+          <div class="imm-meta chrome">
+            <div class="t">晚风过境</div>
+            <div class="ar">林岸 · Afterglow</div>
+          </div>
+
+          <div class="imm-lyrics empty">
+            <div class="eicon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"/></svg></div>
+            <div class="et">暂无歌词</div>
+            <div class="es">这首歌还没有内嵌歌词</div>
+            <div class="eb"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M4 17v3h16v-3"/></svg>导入歌词</div>
+          </div>
+
+          <div class="imm-bottom chrome">
+            <div class="wave" data-progress="0.13"></div>
+            <div class="times"><span>0:18</span><span>4:05</span></div>
+            <div class="imm-transport">
+              <div class="side"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6V5Zm3.5 7L19 5.5v13L9.5 12Z"/></svg></div>
+              <div class="imm-play"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="3.4" height="14" rx="1.2"/><rect x="14.1" y="5" width="3.4" height="14" rx="1.2"/></svg></div>
+              <div class="side"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 5h-2v14h2V5Zm-3.5 7L5 5.5v13L14.5 12Z"/></svg></div>
+            </div>
+          </div>
+          <div class="homebar"></div>
+        </div>
+      </div>
+      <div class="frame-cap">
+        <span class="idx">C4 · IMMERSIVE / NO LYRICS</span>
+        <h3>无歌词 + 最后一次限免</h3>
+        <p>没有歌词时保留完整舞台结构：居中的轻声说明与「导入歌词」入口，不显示空白滚动区。顶部示例为第 3 次会话的「最后 1 次免费体验」。</p>
+        <ul class="notes" style="margin-top:14px">
+          <li><b>1</b>点击「导入歌词」打开现有 LyricsView / 文件导入；完成或关闭后沉浸歌词自动刷新。</li>
+          <li><b>2</b>非同步歌词按普通文本展示，不参与高亮和点击跳转，可上下滚动。</li>
+          <li><b>3</b>最后一次会话中顶部胶囊使用暖色描边提醒；点击进入 Pro 付费页，不中断当前播放。</li>
+          <li><b>4</b>无封面时以当前主题渐变与音符占位图替代，其余布局不变。</li>
+        </ul>
+      </div>
+    </article>
+  </div>
+
+  <div class="subhead"><h3>横屏与 iPad 适配</h3><span>Adaptive · two-column stage</span></div>
+  <article class="frame-card" style="padding:26px 22px 22px">
+    <div class="landscape-frame">
+      <div class="screen imm theme-default land">
+        <div class="bg"><div class="wash wash-a"></div></div>
+        <div class="scrim" style="background:linear-gradient(90deg,rgba(4,4,7,.66) 0%,rgba(4,4,7,.22) 34%,rgba(4,4,7,.34) 68%,rgba(4,4,7,.86) 100%)"></div>
+        <div class="bloom" style="left:110px;top:142px;width:280px;height:280px"></div>
+        <div class="grain"></div>
+        <div class="statusbar"><span class="st">9:41</span><i class="island"></i><span class="sicons"></span></div>
+
+        <div class="land-top chrome">
+          <div class="cbtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+          <div class="land-chip"><i></i>限免体验 · 剩 2 次</div>
+          <div class="land-actions chrome">
+            <div class="cbtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></div>
+            <div class="cbtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+            <div class="cbtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div>
+            <div class="cbtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg></div>
+          </div>
+        </div>
+
+        <div class="land-art">
+          <div class="art art-a">
+            <span class="sun"></span><span class="hill h1"></span><span class="hill h2"></span><span class="haze"></span>
+            <div class="art-copy"><span class="art-top">SESSIONS · 01</span><div class="art-bot"><span class="art-title">晚风过境</span><span class="art-sub">林岸 · AFTERGLOW</span></div></div>
+          </div>
+        </div>
+        <div class="land-meta chrome"><div class="t">晚风过境</div><div class="ar">林岸 · Afterglow</div></div>
+
+        <div class="land-lyrics">
+          <div class="prev">把没说出口的话吹向海</div>
+          <div class="active">晚风掠过站台</div>
+          <div class="trans">The evening wind slips past the platform</div>
+          <div class="next">灯火一盏一盏亮起来</div>
+        </div>
+
+        <div class="land-bottom chrome">
+          <div class="wave" data-progress="0.42" style="height:18px"></div>
+          <div class="times"><span>1:24</span><span>4:05</span></div>
+          <div class="land-transport">
+            <div class="side"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6V5Zm3.5 7L19 5.5v13L9.5 12Z"/></svg></div>
+            <div class="land-play"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="3.4" height="14" rx="1.2"/><rect x="14.1" y="5" width="3.4" height="14" rx="1.2"/></svg></div>
+            <div class="side"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 5h-2v14h2V5Zm-3.5 7L5 5.5v13L14.5 12Z"/></svg></div>
+          </div>
+        </div>
+        <div class="homebar"></div>
+      </div>
+    </div>
+    <div class="frame-cap" style="max-width:760px;text-align:center;padding-top:4px">
+      <span class="idx">E1 · LANDSCAPE / IPAD</span>
+      <h3>双栏舞台：左封面，右歌词与进度</h3>
+      <p>iPhone 横屏、iPad 竖屏/横屏与折叠屏展开态共用双栏规则：封面在左，歌词与播放在右；右侧操作合并进顶栏。上下滑切歌手势保持不变，入口改为顶栏紧凑圆形按钮；舞台仍为全屏深色。折叠屏半折叠时沿用现有 TabletopLayout（上半封面 / 下半控制）。</p>
+    </div>
+  </article>
+</section>
+
+<!-- 05 Paywall -->
+<section class="section" id="pro">
+  <div class="section-head">
+    <div class="section-num">05</div>
+    <div>
+      <h2>限免耗尽与 Pro 付费页</h2>
+      <p>沉浸模式接入现有 Pro 付费页，新增 <code>ProUpgradeReason.immersiveMode</code>、一条权益说明、一张专属预览卡与对比表一行；不新增付费产品，仍然是一次买断。</p>
+    </div>
+  </div>
+
+  <div class="split-layout">
+    <div class="frame-card" style="padding:22px 16px 18px">
+      <div class="phone">
+        <div class="screen paywall">
+          <div class="pw-glow"></div>
+          <div class="statusbar"><span class="st">9:41</span><i class="island"></i><span class="sicons"></span></div>
+          <div class="pw-head">
+            <span class="cmp">对比权益</span>
+            <div class="cbtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></div>
+          </div>
+          <div class="pw-preview">
+            <div class="wash wash-a" style="inset:-40%"></div>
+            <div class="mini-scrim"></div>
+            <div class="mini-cover">
+              <div class="art art-a"><span class="sun"></span><span class="hill h1"></span><span class="hill h2"></span><span class="haze"></span></div>
+            </div>
+            <div class="mini-copy">
+              <span class="mini-tag"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l1.9 5.2 5.2 1.9-5.2 1.9L12 16.8l-1.9-5.2L4.9 9.7l5.2-1.9L12 2.6Z"/></svg>沉浸模式</span>
+              <div class="mini-lyric">晚风掠过站台</div>
+              <div class="mini-trans">The evening wind slips past the platform</div>
+            </div>
+            <div class="mini-wave"><i class="on" style="height:40%"></i><i class="on" style="height:80%"></i><i class="on" style="height:55%"></i><i class="on" style="height:100%"></i><i class="on" style="height:62%"></i><i class="on" style="height:88%"></i><i class="on" style="height:46%"></i><i class="on" style="height:72%"></i><i class="on" style="height:38%"></i><i style="height:70%"></i><i style="height:52%"></i><i style="height:90%"></i><i style="height:60%"></i><i style="height:82%"></i><i style="height:44%"></i><i style="height:66%"></i><i style="height:50%"></i><i style="height:74%"></i><i style="height:36%"></i><i style="height:58%"></i></div>
+          </div>
+          <div class="pw-wordmark">MeloRoam <em>Pro</em></div>
+          <div class="pw-msg">3 次免费体验已用完。<br>升级 Pro，无限畅享沉浸模式。</div>
+          <div class="pw-benefits">
+            <div class="pw-b">
+              <div class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm0 0c2.5 0 4 3.1 4 7s-1.5 7-4 7-4-3.1-4-7 1.5-7 4-7Z"/></svg></div>
+              <div><div class="bt">无限音乐库</div><div class="bd">无限歌曲、歌单与文件夹</div></div>
+              <svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+            </div>
+            <div class="pw-b" style="background:rgba(249,109,43,.06);border-radius:11px;margin:0 -8px;padding:0 8px">
+              <div class="bi"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l1.9 5.2 5.2 1.9-5.2 1.9L12 16.8l-1.9-5.2L4.9 9.7l5.2-1.9L12 2.6Zm6.4 11.2.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9.9-2.4Z"/></svg></div>
+              <div><div class="bt">沉浸模式<span class="new">NEW</span></div><div class="bd">全屏动态封面、氛围光与大字号歌词</div></div>
+              <svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+            </div>
+            <div class="pw-b">
+              <div class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/></svg></div>
+              <div><div class="bt">播放器样式与主题</div><div class="bd">预览并应用 Vinyl、Cassette 与专属主题</div></div>
+              <svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+            </div>
+            <div class="pw-b">
+              <div class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 15v-3M8 18V9M12 20V6M16 18V9M20 15v-3"/></svg></div>
+              <div><div class="bt">高级均衡器与音效</div><div class="bd">预设、低音增强、混响与前置放大</div></div>
+              <svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+            </div>
+            <div class="pw-b">
+              <div class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></div>
+              <div><div class="bt">Your Daily Mix</div><div class="bd">每天从你的音乐库生成新鲜混音</div></div>
+              <svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+            </div>
+            <div class="pw-b">
+              <div class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></div>
+              <div><div class="bt">高级重复歌曲管理</div><div class="bd">对比副本，选择要保留的版本</div></div>
+              <svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+            </div>
+          </div>
+          <div class="pw-foot">
+            <div class="pw-buy">一次买断 · ¥68</div>
+            <div class="pw-note">一次买断 · 无订阅</div>
+            <div class="pw-links">恢复购买 · 隐私政策 · 使用条款</div>
+          </div>
+          <div class="homebar"></div>
+        </div>
+      </div>
+      <div class="frame-cap">
+        <span class="idx">D1 · PRO PAYWALL / IMMERSIVE CONTEXT</span>
+        <h3>限免用尽后的 Pro 付费页</h3>
+        <p>复用现有 <code>ProPaywallView</code> 的大面板；仅新增沉浸上下文内容与一项权益。</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h4>付费页改动清单</h4>
+        <p class="pt">不新增商品、不改价格与买断逻辑；仅扩展展示与回流路径。</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th style="width:120px">位置</th><th>改动</th></tr></thead>
+            <tbody>
+              <tr><td><b>ProUpgradeReason</b></td><td>新增 <code>immersiveMode</code>；标题「沉浸模式」，图标 <code>sparkles</code>。</td></tr>
+              <tr><td><b>顶部预览</b></td><td>当 reason 为沉浸模式时，用专属预览卡替换默认黑胶 ProArtwork（迷你舞台 + 封面 + 当前歌词）。</td></tr>
+              <tr><td><b>权益列表</b></td><td>在「无限音乐库」之后加入「沉浸模式」行，带 <code>NEW</code> 标记；其余原因打开时同样展示该项。</td></tr>
+              <tr><td><b>对比表</b></td><td>新增一行：沉浸模式 · 免费「3 次体验」/ Pro「无限」。</td></tr>
+              <tr><td><b>面板高度</b></td><td><code>.immersiveMode</code> 不进 compact 分支，始终使用完整权益总览（large detent）。</td></tr>
+              <tr><td><b>结果按钮</b></td><td>从入口拦截进入时附带 <code>onUnlocked</code>，解锁后主按钮为「进入沉浸模式」，点击直接进入；从会话内胶囊进入时不附带，主按钮为「完成」。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h4>付费语文案（按触发点）</h4>
+        <p class="pt">同一 reason，根据 <code>detailMessage</code> 区分三种触发场景：</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th style="width:132px">触发场景</th><th>message</th></tr></thead>
+            <tbody>
+              <tr><td><b>入口拦截 · 次数用尽</b></td><td>3 次免费体验已用完。升级 Pro，无限畅享沉浸模式。</td></tr>
+              <tr><td><b>第 3 次会话内</b></td><td>这是你最后一次免费体验。升级 Pro，无限畅享沉浸模式。</td></tr>
+              <tr><td><b>会话内 · 还有次数</b></td><td>免费体验还剩 N 次。升级 Pro，无限畅享沉浸模式。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h4>会话内从胶囊进入付费页</h4>
+        <p class="pt" style="margin-bottom:0">从顶部限免胶囊打开的是同一张付费页，以 sheet 覆盖在沉浸模式之上。取消关闭后仍停留在当前沉浸会话，播放不中断、已扣次数不变；购买/恢复成功后关闭 sheet，顶部胶囊原地变为 Pro 的「沉浸模式」，继续播放。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 Specs -->
+<section class="section" id="spec">
+  <div class="section-head">
+    <div class="section-num">06</div>
+    <div>
+      <h2>交互与视觉规范</h2>
+      <p>下面这些规则可以直接作为实现与验收依据：次数模型、手势、自动隐藏、动效时长、主题适配、无障碍与中英文案。</p>
+    </div>
+  </div>
+
+  <div class="subhead"><h3>限免次数模型</h3><span>Trial quota</span></div>
+  <div class="tbl-wrap" style="background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:18px;padding:6px 18px 4px">
+    <table>
+      <thead>
+        <tr><th style="width:160px">状态</th><th>Pro</th><th>剩余次数</th><th>Now Playing 入口</th><th>点击入口</th><th>沉浸模式顶部胶囊</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>首次使用</b></td><td>否</td><td>3</td><td>沉浸模式 · <code>限免 3</code></td><td>打开首次引导（不扣次）</td><td>—</td></tr>
+        <tr><td><b>已读引导 · 有次数</b></td><td>否</td><td>N（1…3）</td><td>沉浸模式 · <code>限免 N</code></td><td>扣 1 次并进入</td><td><code>限免体验 · 剩 N−1 次</code></td></tr>
+        <tr><td><b>进行中 · 非最后一次</b></td><td>否</td><td>进入后 ≥ 1</td><td>—</td><td>—</td><td><code>限免体验 · 剩 N 次</code>，点击进付费页</td></tr>
+        <tr><td><b>进行中 · 最后一次</b></td><td>否</td><td>0（第 3 次会话）</td><td>—</td><td>—</td><td><code>最后 1 次免费体验</code>，点击进付费页</td></tr>
+        <tr><td><b>次数用尽</b></td><td>否</td><td>0</td><td>沉浸模式 · <code>PRO</code></td><td>打开 Pro 付费页（不进入）</td><td>—</td></tr>
+        <tr><td><b>Pro 用户</b></td><td>是</td><td>不展示</td><td>沉浸模式（无徽标）</td><td>直接进入</td><td>👑 沉浸模式（无次数）</td></tr>
+        <tr><td><b>会话中解锁 Pro</b></td><td>是</td><td>保留已用</td><td>—</td><td>—</td><td>立即变为 <code>👑 沉浸模式</code>，不中断、不退还</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="principles" style="margin-top:16px;grid-template-columns:repeat(4,1fr)">
+    <div class="principle" style="padding:18px">
+      <h3 style="font-size:12.5px;color:#FFB58A;margin-bottom:6px">计量单位</h3>
+      <p style="font-size:11.5px">1 次 = 1 个沉浸会话。会话内切歌、暂停、锁屏、前后台切换均不再扣减；退出后再次进入算新的一次。</p>
+    </div>
+    <div class="principle" style="padding:18px">
+      <h3 style="font-size:12.5px;color:#FFB58A;margin-bottom:6px">扣减时机</h3>
+      <p style="font-size:11.5px">仅在确认进入且成功展示沉浸模式时原子扣减；打开引导、跳过、取消、进入失败均不扣减。</p>
+    </div>
+    <div class="principle" style="padding:18px">
+      <h3 style="font-size:12.5px;color:#FFB58A;margin-bottom:6px">会话结束</h3>
+      <p style="font-size:11.5px">点击退出、手势/系统返回、关闭播放器、App 被终止即结束。第 3 次会话在退出前仍可完整使用。</p>
+    </div>
+    <div class="principle" style="padding:18px">
+      <h3 style="font-size:12.5px;color:#FFB58A;margin-bottom:6px">存储与隐私</h3>
+      <p style="font-size:11.5px">仅本机持久化 <code>usedCount</code>（0…3）与 <code>guideSeen</code>；不联网、不登录、不跨设备同步；重装重置。</p>
+    </div>
+  </div>
+
+  <div class="subhead"><h3>手势与操作</h3><span>Gestures &amp; controls</span></div>
+  <div class="gesture-grid">
+    <div class="gesture">
+      <div class="gi"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/></svg></div>
+      <div><div class="gt">上下滑 · 切换歌曲</div><div class="gd">上滑下一首，下滑上一首，跟随当前队列与播放模式。拖动跟手：封面、信息、歌词随手指位移，背景交叉淡化；松手超过 72pt 或速度 ≥ 700pt/s 提交，否则回弹。队列边界回弹并轻震动提示「已经是最后一首 / 第一首」。沉浸模式激活时，关闭外层播放器「下拉收起」手势。</div></div>
+    </div>
+    <div class="gesture">
+      <div class="gi"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></div>
+      <div><div class="gt">双击封面 · 收藏</div><div class="gd">仅添加收藏，不取消；已有收藏时只播放心形反馈与「已在 Favorites 中」。同步更新 Favorites 歌单、播放器与列表收藏状态。取消收藏走右侧爱心或更多菜单。</div></div>
+    </div>
+    <div class="gesture">
+      <div class="gi"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 4V2M12 22v-2M4 12H2M22 12h-2"/></svg></div>
+      <div><div class="gt">轻点画面 · 开 / 关控制层</div><div class="gd">点击非按钮、非歌词区域切换控制层。播放中 4 秒无操作自动淡出；暂停、拖动进度、打开面板时不隐藏。轻点歌词行（同步歌词）跳转到该句；非同步歌词区域用于滚动，不触发隐藏。</div></div>
+    </div>
+    <div class="gesture">
+      <div class="gi"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+      <div><div class="gt">按钮操作（始终可用）</div><div class="gd">右上「…」：手势与玩法、收藏 / 取消收藏、添加到歌单、歌曲信息、退出沉浸模式。右侧栏：收藏、加入歌单、播放队列（复用现有 sheet）。底部：上一首 / 播放暂停 / 下一首；波形进度可拖动，交互与现有播放器一致。</div></div>
+    </div>
+  </div>
+
+  <div class="subhead"><h3>视觉 Token</h3><span>Visual tokens</span></div>
+  <div class="theme-strip">
+    <div class="swatch" style="--c:#F96D2B"><span class="sw-dot"></span><span class="sw-n">Carbon &amp; Ember</span><span class="sw-h">#F96D2B</span></div>
+    <div class="swatch" style="--c:#5CA4FF"><span class="sw-dot"></span><span class="sw-n">Midnight</span><span class="sw-h">#5CA4FF</span></div>
+    <div class="swatch" style="--c:#B68CFF"><span class="sw-dot"></span><span class="sw-n">Velvet Vinyl</span><span class="sw-h">#B68CFF</span></div>
+    <div class="swatch" style="--c:#6FD09C"><span class="sw-dot"></span><span class="sw-n">Sage Matcha</span><span class="sw-h">#6FD09C</span></div>
+    <div class="swatch" style="--c:#F2708A"><span class="sw-dot"></span><span class="sw-n">Rosewood</span><span class="sw-h">#F2708A</span></div>
+    <div class="swatch" style="--c:#F0BE62"><span class="sw-dot"></span><span class="sw-n">Golden Hour</span><span class="sw-h">#F0BE62</span></div>
+  </div>
+  <div class="token-grid" style="margin-top:14px">
+    <div class="token"><div class="t-k">STAGE</div><div class="t-v">永远深色舞台</div><div class="t-d">底色 #07070A；封面模糊延展 + 上下黑色渐变遮罩。不随系统浅色模式变亮。</div></div>
+    <div class="token"><div class="t-k">ACCENT</div><div class="t-v">跟随当前主题</div><div class="t-d">当前歌词高亮、进度、播放图标、收藏态与光晕取主题 accent；背景取封面主色。</div></div>
+    <div class="token"><div class="t-k">ARTWORK</div><div class="t-v">66% 屏宽 · 圆角 26</div><div class="t-d">最大 280pt；阴影 + 主题色光晕 + 1pt 白色 12% 描边；无封面用占位图。</div></div>
+    <div class="token"><div class="t-k">GLASS</div><div class="t-v">白 10% + 模糊 20</div><div class="t-d">描边白 16%；圆形按钮 44pt；顶部胶囊高 30pt；「减弱透明度」时改实色。</div></div>
+    <div class="token"><div class="t-k">LYRICS</div><div class="t-v">当前 28pt / 译文 16pt</div><div class="t-d">当前行 600 字重，译文 500；上行 18pt 白 36%，下一行 18pt 白 58%；上下 28pt 渐隐遮罩。</div></div>
+    <div class="token"><div class="t-k">CONTROLS</div><div class="t-v">播放 64 / 进度波形 28</div><div class="t-d">播放键复用 inverseSurface 白圆 + transportAccent；进度复用 28 条波形；时间等宽字体。</div></div>
+    <div class="token"><div class="t-k">TOUCH</div><div class="t-v">最小 44×44pt</div><div class="t-d">顶栏、右侧栏、播放键均满足；进度条触控高度扩展至 44pt，不改变视觉高度。</div></div>
+    <div class="token"><div class="t-k">MOTION</div><div class="t-v">进入 0.46s spring</div><div class="t-d">阻尼 0.88；退出 0.32s ease-in；切歌 0.38s；控制淡出 0.28s；重音光晕 0.18–0.38 透明度。</div></div>
+  </div>
+
+  <div class="subhead"><h3>动效与自动隐藏</h3><span>Motion &amp; chrome</span></div>
+  <div class="panel">
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th style="width:160px">场景</th><th>动效</th><th style="width:170px">减弱动态效果 / 低电量</th></tr></thead>
+        <tbody>
+          <tr><td><b>进入沉浸模式</b></td><td>封面从标准播放器位置/尺寸共享放大到舞台中心（匹配几何过渡），背景由主题渐变交叉淡入封面模糊；控件延后 80ms 淡入上移 8pt。</td><td>0.15s 交叉淡入，无放大位移动画。</td></tr>
+          <tr><td><b>退出</b></td><td>0.32s ease-in 缩小封面回到 Now Playing；播放进度、队列与播放器样式保持原样。</td><td>0.15s 淡出。</td></tr>
+          <tr><td><b>上下滑切歌</b></td><td>拖动跟手；提交后当前卡片滑出、下一张滑入，背景与光晕交叉淡化 0.36s；歌词随新歌重新排版淡入 0.26s。</td><td>保留手势但提交改为 0.18s 交叉淡入，不做位移层叠动画。</td></tr>
+          <tr><td><b>音频呼吸光</b></td><td>背景/封面光晕透明度在 0.18–0.38 间随低频包络缓动；暂停后 0.4s 回落到 0.2；后台停止每帧更新。</td><td>关闭动态，固定 0.22。</td></tr>
+          <tr><td><b>歌词推进</b></td><td>当前行切换 0.35s ease；新当前行 scale 0.96→1、透明度 0→1；滚动锚点 0.42；译文延迟 0.08s 淡入。</td><td>0.15s 淡入，无缩放。</td></tr>
+          <tr><td><b>控制层自动隐藏</b></td><td>播放中无操作 4.0s 后 opacity→0、下移 7pt，0.28s；任意轻点/按钮/拖动唤回并重置计时。</td><td>同样规则；VoiceOver / Switch Control 开启时禁用自动隐藏。</td></tr>
+          <tr><td><b>双击收藏</b></td><td>心形 0.6→1.15→1.0 spring 0.4s + 光环扩散；顶部胶囊提示 1.2s。</td><td>仅显示静态心形与提示 1.2s。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="subhead"><h3>中英文案</h3><span>Copy deck · zh-Hans / en</span></div>
+  <div class="copy-grid">
+    <div class="copy-row"><span class="k">入口 · 名称</span><span class="zh">沉浸模式</span><span class="en">Immersive Mode</span></div>
+    <div class="copy-row"><span class="k">入口 · 限免徽标</span><span class="zh">限免 3 / 限免 2 / 限免 1</span><span class="en">3 left / 2 left / 1 left</span></div>
+    <div class="copy-row"><span class="k">顶部胶囊 · 体验中</span><span class="zh">限免体验 · 剩 2 次</span><span class="en">Free trial · 2 left</span></div>
+    <div class="copy-row"><span class="k">顶部胶囊 · 最后一次</span><span class="zh">最后 1 次免费体验</span><span class="en">Last free try</span></div>
+    <div class="copy-row"><span class="k">顶部胶囊 · Pro</span><span class="zh">沉浸模式</span><span class="en">Immersive Mode</span></div>
+    <div class="copy-row"><span class="k">引导 1 · 标题 / 副标题</span><span class="zh">沉浸模式 / 让封面、歌词和光，跟着音乐一起流动。</span><span class="en">Immersive Mode / Let artwork, lyrics and light move with the music.</span></div>
+    <div class="copy-row"><span class="k">引导 2 · 标题 / 副标题</span><span class="zh">一只手，就够沉浸 / 上下滑切歌，双击收藏，轻点画面隐藏控制。</span><span class="en">One hand is all it takes / Swipe to change songs, double-tap to favorite, tap to hide controls.</span></div>
+    <div class="copy-row"><span class="k">引导 2 · 三条要点</span><span class="zh">上下滑 · 切换歌曲；双击封面 · 收藏；轻点画面 · 显示/隐藏控制</span><span class="en">Swipe up or down · Change song; Double-tap artwork · Favorite; Tap the screen · Show or hide controls</span></div>
+    <div class="copy-row"><span class="k">引导 3 · 标题 / 副标题</span><span class="zh">先免费体验 3 次 / 每次进入沉浸模式使用 1 次；升级 Pro，无限畅享。</span><span class="en">Try it free 3 times / Each entry uses 1 free try. Upgrade to Pro for unlimited access.</span></div>
+    <div class="copy-row"><span class="k">引导 3 · 计次说明</span><span class="zh">每次进入使用 1 次，退出后再进入重新计次</span><span class="en">1 try per entry. Re-entering uses another try.</span></div>
+    <div class="copy-row"><span class="k">引导 3 · 主按钮 / 次按钮</span><span class="zh">开始体验 · 剩 3 次 / 先逛逛</span><span class="en">Start free trial · 3 left / Not now</span></div>
+    <div class="copy-row"><span class="k">引导 · 跳过 / 下一步</span><span class="zh">跳过 / 下一步</span><span class="en">Skip / Next</span></div>
+    <div class="copy-row"><span class="k">Pro 权益行</span><span class="zh">沉浸模式 / 全屏动态封面、氛围光与大字号歌词</span><span class="en">Immersive Mode / Full-screen artwork, ambient glow and live lyrics</span></div>
+    <div class="copy-row"><span class="k">付费页 · 次数用尽</span><span class="zh">3 次免费体验已用完。升级 Pro，无限畅享沉浸模式。</span><span class="en">Your 3 free tries are used up. Upgrade to Pro for unlimited Immersive Mode.</span></div>
+    <div class="copy-row"><span class="k">付费页 · 最后一次会话中</span><span class="zh">这是你最后一次免费体验。升级 Pro，无限畅享沉浸模式。</span><span class="en">This is your last free try. Upgrade to Pro for unlimited Immersive Mode.</span></div>
+    <div class="copy-row"><span class="k">付费页 · 会话中且有次数</span><span class="zh">免费体验还剩 N 次。升级 Pro，无限畅享沉浸模式。</span><span class="en">N free tries left. Upgrade to Pro for unlimited Immersive Mode.</span></div>
+    <div class="copy-row"><span class="k">付费页 · 解锁后按钮</span><span class="zh">进入沉浸模式</span><span class="en">Start Immersive Mode</span></div>
+    <div class="copy-row"><span class="k">对比表</span><span class="zh">沉浸模式 · 3 次体验 / 无限</span><span class="en">Immersive Mode · 3 tries / Unlimited</span></div>
+    <div class="copy-row"><span class="k">收藏反馈</span><span class="zh">已收藏到 Favorites / 已在 Favorites 中</span><span class="en">Added to Favorites / Already in Favorites</span></div>
+    <div class="copy-row"><span class="k">边界提示</span><span class="zh">已经是最后一首了 / 已经是第一首了</span><span class="en">This is the last song / This is the first song</span></div>
+    <div class="copy-row"><span class="k">手动隐藏提示</span><span class="zh">轻点画面，显示控制</span><span class="en">Tap the screen to show controls</span></div>
+    <div class="copy-row"><span class="k">无歌词</span><span class="zh">暂无歌词 / 这首歌还没有内嵌歌词 / 导入歌词</span><span class="en">No lyrics / This song has no lyrics yet / Import lyrics</span></div>
+    <div class="copy-row"><span class="k">更多菜单</span><span class="zh">手势与玩法；退出沉浸模式</span><span class="en">Gestures &amp; tips; Exit Immersive Mode</span></div>
+    <div class="copy-row"><span class="k">回看引导 · 主按钮</span><span class="zh">继续体验</span><span class="en">Keep Listening</span></div>
+  </div>
+
+  <div class="subhead"><h3>边界、异常与无障碍</h3><span>Edge cases &amp; accessibility</span></div>
+  <div class="panel">
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th style="width:170px">场景</th><th>处理</th></tr></thead>
+        <tbody>
+          <tr><td><b>无当前歌曲</b></td><td>入口不显示；沉浸模式无法打开。播放器被关闭或当前曲目变空时，自动淡出回到标准播放器。</td></tr>
+          <tr><td><b>歌曲自动播完 / 队列结束</b></td><td>按现有播放器规则停在最后一首；若界面仍处于沉浸模式，保持当前画面与暂停态，不自动退出。播放错误时在底部显示错误与「重试播放」。</td></tr>
+          <tr><td><b>单曲队列</b></td><td>上下滑均触发边界回弹与提示「队列中只有这一首歌」；按钮禁用态遵循现有播放器规则。</td></tr>
+          <tr><td><b>无封面 / 封面损坏</b></td><td>显示现有音符占位图；背景回退到当前主题 playerPrimary → playerSecondary 渐变；其余布局不变。</td></tr>
+          <tr><td><b>无歌词 / 非同步歌词</b></td><td>无歌词：居中空状态 + 导入歌词入口；非同步：普通文本可滚动，不高亮、不跳转；加载中显示三条骨架占位。</td></tr>
+          <tr><td><b>切换主题 / 播放器样式</b></td><td>沉浸模式不改变 Player Style 设置，也不受 Classic / Vinyl / Cassette 影响；主题切换后强调色即时更新；退出后回到原样式与设置。</td></tr>
+          <tr><td><b>锁屏 / 后台 / 来电</b></td><td>锁屏或切后台时播放继续；回到前台若播放器仍打开则保持沉浸模式并同步最新曲目；会话不结束、不扣次。来电/音频中断时暂停并显示控制层。</td></tr>
+          <tr><td><b>App 被终止</b></td><td>会话结束，不退还已扣次数；下次启动恢复现有播放状态，但停留在标准播放器，需重新进入。</td></tr>
+          <tr><td><b>Pro 状态未知 / 恢复购买</b></td><td>沿用现有 EntitlementStateResolver：未验证为 Pro 时按非 Pro 的剩余次数处理；付费页保留「恢复购买」，购买待批准时不进入沉浸模式，待通过后由付费页结果按钮进入。</td></tr>
+          <tr><td><b>旋转 / iPad / 折叠屏</b></td><td>不退出沉浸模式，布局重排为双栏（E1）；保留控制层显隐与歌词状态；半折叠使用现有 TabletopLayout。分屏极窄宽度下按横屏单列降级。</td></tr>
+          <tr><td><b>Dynamic Type</b></td><td>标题、歌词、按钮支持动态字体，最大到 AX2；超出后歌词区改为可滚动；按钮高度随字号扩展但不小于 44pt。</td></tr>
+          <tr><td><b>VoiceOver / Switch Control</b></td><td>禁用自动隐藏；阅读顺序：退出 → 顶部状态 → 歌曲信息 → 收藏/歌单/队列 → 歌词 → 进度 → 播放控制；滑动手势不独占，自定义操作提供「下一首 / 上一首 / 收藏 / 显示控制 / 退出」。歌词不自动播报，避免打断听歌。</td></tr>
+          <tr><td><b>减弱动态效果 / 减弱透明度 / 低电量</b></td><td>减弱动态：关定位呼吸、缩放与位移，仅短淡入；减弱透明度：玻璃改实色；低电量：光晕静止、背景动画停止。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="subhead"><h3>验收标准与待确认</h3><span>Acceptance &amp; open questions</span></div>
+  <div class="split-layout" style="grid-template-columns:1.25fr .9fr">
+    <div class="panel">
+      <h4>验收清单</h4>
+      <div class="tbl-wrap" style="margin-top:12px">
+        <table>
+          <tbody>
+            <tr><td style="width:26px;color:var(--accent)">✓</td><td>首次点击入口展示 3 页引导；从第 1/2 页跳过不扣次且下次仍展示；翻到第 3 页后不再自动展示。</td></tr>
+            <tr><td style="color:var(--accent)">✓</td><td>每次实际进入扣减 1 次且仅扣 1 次；同一会话内切歌、暂停、锁屏、前后台切换不重复扣减。</td></tr>
+            <tr><td style="color:var(--accent)">✓</td><td>3 次用尽后入口显示 PRO，点击直接打开沉浸模式付费页且不进入；购买/恢复成功后自动进入。</td></tr>
+            <tr><td style="color:var(--accent)">✓</td><td>第 3 次会话内顶部显示「最后 1 次免费体验」，可继续完整使用；点击胶囊打开付费页且不中断播放。</td></tr>
+            <tr><td style="color:var(--accent)">✓</td><td>Pro 用户直接进入、无次数提示；会话中解锁 Pro 后顶部胶囊原地切换。</td></tr>
+            <tr><td style="color:var(--accent)">✓</td><td>上下滑切换队列歌曲并遵守播放模式；边界回弹提示；双击收藏与全 App 收藏状态/ Favorites 歌单同步。</td></tr>
+            <tr><td style="color:var(--accent)">✓</td><td>播放 4 秒自动隐藏控制；轻点唤回；暂停/拖动/面板打开时不隐藏；VoiceOver 下不隐藏。</td></tr>
+            <tr><td style="color:var(--accent)">✓</td><td>六套主题强调色正确应用；无封面、无歌词、单曲队列、播放错误状态完整可用。</td></tr>
+            <tr><td style="color:var(--accent)">✓</td><td>iPhone 竖屏/横屏、iPad、折叠屏布局正常；Reduce Motion / Reduce Transparency / 低电量降级生效。</td></tr>
+            <tr><td style="color:var(--accent)">✓</td><td>退出沉浸模式回到 Now Playing，播放不中断、进度与队列不变、播放器样式未被修改。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <div class="panel">
+        <h4>已做的产品决策</h4>
+        <div class="open-list" style="margin-top:10px">
+          <div class="open-item"><span class="oq">D1</span><div><div class="ot">限免 3 次，按「进入次数」计</div><div class="od">比按歌曲计更直观、更可预期；引导第 3 页明确写出计次规则。<b>若后续想改为每日 1 次或按歌曲计，只需替换计数点与文案。</b></div></div></div>
+          <div class="open-item"><span class="oq">D2</span><div><div class="ot">不设「退出后 10 秒内返还」</div><div class="od">规则越简单越可信；首次引导与入口徽标已充分提示，不引入宽限期造成的边界问题。</div></div></div>
+          <div class="open-item"><span class="oq">D3</span><div><div class="ot">双击只收藏，不取消</div><div class="od">贴近汽水音乐的单向点赞心智，避免误触取消；取消入口保留在爱心按钮与菜单。</div></div></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h4>待确认 / 可调参数</h4>
+        <p class="pt" style="margin-bottom:0">① 免费体验次数是否定为 3 次（当前按 3 次设计，可配置为 2–5 次）；② 中文主标题是否用「沉浸模式」或「沉浸播放」；③ 付费页是否需要在首次引导第 3 页直接展示价格（当前只展示权益，购买仍走入口拦截后的付费页，避免过早打断首次体验）。</p>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:34px">
+    <a class="page-doc-link" href="requirements.md">查看完整需求文档 requirements.md →</a>
+  </div>
+
+  <footer class="footer">
+    <div><b>MeloRoam V2.2.0 · 沉浸模式</b><br>需求与设计稿 v1.0 · 2026.12.25<br>本稿仅覆盖需求、交互与视觉设计，不含代码开发。</div>
+    <div style="text-align:right;max-width:430px">参考：汽水音乐「全屏沉浸 / 上下滑切歌 / 双击收藏」<br>视觉延续 Carbon &amp; Ember 设计语言；所有封面与歌词为设计示意，非真实曲目。</div>
+  </footer>
+</div>
+</main>
+
+<script>
+/* status bar icons */
+const sicons = `<svg width="16" height="11" viewBox="0 0 16 11" fill="none"><path d="M8 10.2 5.6 7.7a3.4 3.4 0 0 1 4.8 0L8 10.2Z" fill="currentColor"/><path d="M2.4 4.6a8 8 0 0 1 11.2 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M4.7 7a4.7 4.7 0 0 1 6.6 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".6" y="6" width="21" height="10.8" rx="3" transform="translate(0,-5.4)" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/><rect x="2.2" y="2.2" width="16" height="7.6" rx="1.8" fill="currentColor"/><path d="M22.8 4.2v3.6c.9-.3 1.4-.9 1.4-1.8s-.5-1.5-1.4-1.8Z" fill="currentColor" fill-opacity=".55"/></svg>`;
+document.querySelectorAll('.sicons').forEach(el => el.innerHTML = sicons);
+
+/* waveform bars — same 28-bar rhythm as PlayerSeekView */
+const BARS = [.34,.66,.84,.5,.84,1,.5,.66,1,.66,.84,.34,.66,1,.5,.84,.66,.5,.84,1,.5,.66,.5,.84,.66,.34,.5,.34];
+document.querySelectorAll('.wave').forEach(w => {
+  const p = parseFloat(w.dataset.progress || '0');
+  const n = BARS.length;
+  w.innerHTML = BARS.map((h,i) => {
+    const on = (i + .5) / n <= p;
+    return `<i style="height:${Math.round(h*100)}%;background:${on ? 'var(--accent)' : 'rgba(255,255,255,.20)'}"></i>`;
+  }).join('');
+});
+
+/* interactive demo on C1: tap to toggle chrome, double-click cover to favorite */
+document.querySelectorAll('[data-demo="immersive"]').forEach(root => {
+  const art = root.querySelector('.imm-art');
+  const heart = root.querySelector('[data-heart]');
+  const burst = root.querySelector('.heart-burst');
+  let burstTimer = null;
+  root.addEventListener('click', e => {
+    if (e.target.closest('.rail-btn')) return;
+    if (e.detail > 1) return;
+    root.classList.toggle('chrome-hidden');
+  });
+  const setFavorite = on => {
+    root.classList.remove('chrome-hidden');
+    root.classList.toggle('favorited', on);
+    if (heart) heart.classList.toggle('fav', on);
+    if (on && burst) {
+      burst.style.display = 'grid';
+      if (burstTimer) clearTimeout(burstTimer);
+      burstTimer = setTimeout(() => { burst.style.display = 'none'; }, 900);
+    }
+  };
+  if (heart) heart.addEventListener('click', e => {
+    e.stopPropagation();
+    setFavorite(!root.classList.contains('favorited'));
+  });
+  if (art) art.addEventListener('dblclick', e => {
+    e.stopPropagation();
+    setFavorite(true);
+  });
+  /* double-click also fires two clicks; keep chrome restored */
+  art.addEventListener('click', e => { if (e.detail > 1) root.classList.remove('chrome-hidden'); });
+});
+</script>
+</body>
+</html>

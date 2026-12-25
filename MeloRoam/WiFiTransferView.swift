@@ -65,7 +65,9 @@ struct WiFiTransferView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background {
-                viewModel.stop()
+                viewModel.suspend()
+            } else if phase == .active {
+                viewModel.resumeIfNeeded()
             }
         }
     }
@@ -176,6 +178,11 @@ struct WiFiTransferView: View {
                         RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous)
                             .strokeBorder(theme.outlineVariant, lineWidth: 1)
                     }
+
+                    Text("Page won’t open? Check your browser’s local network access. On a Mac, try Safari.")
+                        .font(Theme.Typography.labelMd)
+                        .foregroundStyle(theme.onSurfaceVariant)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
 

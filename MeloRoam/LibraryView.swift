@@ -162,7 +162,7 @@ struct LibraryHomeView: View {
                 .background(Circle().fill(theme.accent))
         }
         .menuOrder(.fixed)
-        .accessibilityLabel("Import Music")
+        .accessibilityLabel("Import Local Music")
         .disabled(store.libraryBusy)
     }
 
@@ -195,7 +195,7 @@ struct LibraryHomeView: View {
                             } else {
                                 Image(systemName: "plus")
                                     .font(.system(size: 16, weight: .semibold))
-                                Text("Import Music")
+                                Text("Import Local Music")
                             }
                         }
                         .font(Theme.Typography.labelLg)

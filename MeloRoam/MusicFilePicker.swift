@@ -74,7 +74,7 @@ private struct MusicImporter: ViewModifier {
                     switch mode {
                     case .files: await store.importPickedFiles(urls, playlistID: playlistID)
                     case .link: if let url = urls.first { await store.linkFolder(url) }
-                    case .folder: if let url = urls.first { await store.importFolder(url) }
+                    case .folder: if let url = urls.first { await store.importFolder(url, playlistID: playlistID) }
                     }
                 }
             } onCancel: {

@@ -30,6 +30,9 @@ struct PlaylistsView: View {
     /// The playlist whose "Add from Library" picker is open.
     @State private var addingSongsTo: Playlist?
     @State private var infoPlaylist: Playlist?
+    @State private var importPlaylist: Playlist?
+    @State private var actionMenuFrames: [String: CGRect] = [:]
+    @State private var emptyImportFrame: CGRect = .zero
 
     /// Newest first, matching the carousel's left-to-right order.
     private var visiblePlaylists: [Playlist] {
@@ -118,6 +121,7 @@ struct PlaylistsView: View {
                 ],
                 playlistID: playlist.id)
         }
+        .playlistImportDialog(playlist: $importPlaylist)
         .onChange(of: store.playlists.isEmpty) { _, isEmpty in
             if isEmpty { selectedID = nil }
         }
@@ -292,9 +296,10 @@ struct PlaylistsView: View {
 
                 Menu {
                     Button("Playlist Info", systemImage: "info.circle") { infoPlaylist = playlist }
-                    Button("Add Songs", systemImage: "plus") { addingSongsTo = playlist }
-                    Button("Import Music", systemImage: "square.and.arrow.down") {
-                        store.requestImportFiles(into: playlist)
+                    Button("Import from Library", systemImage: "plus") { addingSongsTo = playlist }
+                    Button("Import Local Music", systemImage: "square.and.arrow.down") {
+                        store.playlistImportAnchor = actionMenuFrames[playlist.id] ?? .zero
+                        importPlaylist = playlist
                     }
                     Button("Rename", systemImage: "pencil") { renaming = playlist }
                     Button("Delete Playlist", systemImage: "trash", role: .destructive) {
@@ -307,6 +312,11 @@ struct PlaylistsView: View {
                         .foregroundStyle(theme.onSurfaceVariant)
                         .frame(width: 28, height: 32)
                         .contentShape(Rectangle())
+                        .onGeometryChange(for: CGRect.self) { proxy in
+                            proxy.frame(in: .global)
+                        } action: { frame in
+                            actionMenuFrames[playlist.id] = frame
+                        }
                 }
                 .accessibilityLabel("Playlist actions")
                 .confirmationDialog(
@@ -421,22 +431,28 @@ struct PlaylistsView: View {
                             .foregroundStyle(theme.onSurface)
                         Text(
                             store.songs.isEmpty
-                                ? L("Import audio files from Files to add them to this playlist.")
-                                : L("Import audio files from Files or add songs from your library.")
+                                ? L("Import local audio files from Files to add them to this playlist.")
+                                : L("Import local audio files from Files, or import songs from your library.")
                         )
                         .font(Theme.Typography.bodyMd)
                         .foregroundStyle(theme.onSurfaceVariant)
                         .multilineTextAlignment(.center)
 
                         VStack(spacing: Theme.Spacing.gutterSM) {
-                            Button("Import Music", systemImage: "square.and.arrow.down") {
-                                store.requestImportFiles(into: playlist)
+                            Button("Import Local Music", systemImage: "square.and.arrow.down") {
+                                store.playlistImportAnchor = emptyImportFrame
+                                importPlaylist = playlist
                             }
                             .buttonStyle(.glass)
                             .disabled(store.libraryBusy)
+                            .onGeometryChange(for: CGRect.self) { proxy in
+                                proxy.frame(in: .global)
+                            } action: { frame in
+                                emptyImportFrame = frame
+                            }
 
                             if !store.songs.isEmpty {
-                                Button("Add from Library", systemImage: "plus") {
+                                Button("Import from Library", systemImage: "plus") {
                                     addingSongsTo = playlist
                                 }
                                 .buttonStyle(.glass)

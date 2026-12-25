@@ -2,6 +2,41 @@ import XCTest
 @testable import MeloRoamCore
 
 final class WiFiTransferProtocolTests: XCTestCase {
+    func testWiFiFolderPlacementRoundTrip() throws {
+        let request = "POST /api/upload?filename=song.mp3&folder=Music%2B%2F%E7%8E%B0%E5%9C%BA%2FDisc%201 HTTP/1.1\r\n\r\n"
+        guard case .parsed(let header) = WiFiTransferHTTPRequestHeader.parse(from: Data(request.utf8)) else {
+            return XCTFail("Expected upload header")
+        }
+        let path = try XCTUnwrap(header.queryItems["folder"])
+        let placement = try XCTUnwrap(FolderPlacement(wiFiDirectory: path))
+        XCTAssertEqual(placement.rootName, "Music+")
+        XCTAssertEqual(placement.directories, ["现场", "Disc 1"])
+        let track = LocalTrack(id: "1", filename: "uuid.mp3", title: "Song", artist: nil, album: nil)
+        var library = LocalLibraryIndex(tracks: [track])
+        XCTAssertTrue(library.place(trackID: "1", in: placement))
+        XCTAssertFalse(library.place(trackID: "1", in: placement))
+        let rootPlacement = try XCTUnwrap(FolderPlacement(wiFiDirectory: "Music+"))
+        XCTAssertTrue(library.place(trackID: "1", in: rootPlacement))
+
+        let saved = try JSONDecoder().decode(LocalLibraryIndex.self, from: JSONEncoder().encode(library))
+        XCTAssertEqual(saved.rootLibraryFolders.count, 1)
+        let root = try XCTUnwrap(saved.rootLibraryFolders.first)
+        let live = try XCTUnwrap(saved.childLibraryFolders(of: root.id).first)
+        let disc = try XCTUnwrap(saved.childLibraryFolders(of: live.id).first)
+        XCTAssertEqual([root.name, live.name, disc.name], ["Music+", "现场", "Disc 1"])
+        XCTAssertEqual(saved.directTracks(in: disc.id).map(\.id), ["1"])
+        XCTAssertEqual(saved.directTracks(in: root.id).map(\.id), ["1"])
+        XCTAssertEqual(saved.uniqueTrackCount(inSubtree: root.id), 1)
+        XCTAssertEqual(saved.tracks.first?.filename, "uuid.mp3")
+    }
+
+    func testWiFiFolderRejectsInvalidPaths() {
+        for path in ["", "/absolute", "C:/Music", "A\\B", ".", "../A", "A/../B", "A//B", "A/", "A/\0",
+                     String(repeating: "A/", count: 128) + "B", String(repeating: "a", count: 4097)] {
+            XCTAssertNil(FolderPlacement(wiFiDirectory: path), path)
+        }
+    }
+
     func testSupportedFormatsMatchSpecification() {
         let supported = ["a.opus", "a.OGG", "a.mp3", "b.AAC", "c.m4a", "d.alac", "e.FLAC", "f.wav", "g.aiff"]
         for file in supported {

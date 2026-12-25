@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>MeloRoam · 默认歌曲封面设计</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { background: #0a0a0a; }
+  body {
+    width: 1440px;
+    margin: 0 auto;
+    padding: 56px 64px 64px;
+    background:
+      radial-gradient(900px 520px at 18% 0%, rgba(249,109,43,.13), transparent 68%),
+      radial-gradient(700px 520px at 100% 100%, rgba(249,109,43,.07), transparent 70%),
+      #0d0d0d;
+    color: #f5f5f5;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- header ---------- */
+  header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 44px; }
+  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .brand-dot {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #ffc38c 0%, #f96d2b 46%, #a8360c 100%);
+    box-shadow: 0 0 22px rgba(249,109,43,.55);
+  }
+  .brand-name { font-size: 17px; font-weight: 700; letter-spacing: .04em; }
+  h1 { font-size: 46px; font-weight: 700; letter-spacing: -.01em; line-height: 1.1; }
+  h1 span { color: #f96d2b; }
+  .sub { margin-top: 12px; font-size: 16px; color: #9a9a9a; letter-spacing: .02em; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 14px; border-radius: 999px;
+    background: rgba(249,109,43,.12); border: 1px solid rgba(249,109,43,.38);
+    color: #ffb375; font-size: 12px; font-weight: 600; letter-spacing: .14em;
+  }
+
+  /* ---------- hero ---------- */
+  .hero { display: flex; gap: 56px; align-items: flex-start; }
+  .cover-wrap { position: relative; width: 520px; flex: none; }
+  .cover {
+    width: 520px; height: 520px; border-radius: 28px; overflow: hidden;
+    box-shadow: 0 44px 90px rgba(0,0,0,.62), 0 0 0 1px rgba(255,255,255,.07);
+  }
+  .cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .caption { margin-top: 16px; font-size: 12.5px; color: #7d7d7d; letter-spacing: .04em; }
+
+  .info { flex: 1; padding-top: 6px; }
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .2em; color: #f96d2b; margin-bottom: 14px; }
+  h2 { font-size: 40px; font-weight: 700; letter-spacing: -.01em; }
+  h2 small { display: inline-block; margin-left: 14px; font-size: 20px; font-weight: 500; color: #b9b3ad; letter-spacing: .08em; vertical-align: 6px; }
+  .desc { margin-top: 18px; font-size: 15.5px; line-height: 1.85; color: #b7b2ac; max-width: 640px; }
+  .desc strong { color: #f1e6d8; font-weight: 600; }
+
+  .specs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 26px; max-width: 660px; }
+  .spec {
+    padding: 14px 16px; border-radius: 14px;
+    background: #161413; border: 1px solid #292624;
+  }
+  .spec .k { font-size: 11px; letter-spacing: .14em; color: #7d7d7d; text-transform: uppercase; margin-bottom: 5px; }
+  .spec .v { font-size: 14.5px; font-weight: 600; color: #f3ece3; }
+
+  .palette { display: flex; gap: 10px; margin-top: 26px; max-width: 660px; }
+  .sw { flex: 1; }
+  .sw i { display: block; height: 46px; border-radius: 10px; border: 1px solid rgba(255,255,255,.08); }
+  .sw b { display: block; margin-top: 8px; font-size: 11.5px; font-weight: 600; color: #d8d3cd; }
+  .sw span { display: block; margin-top: 2px; font-size: 10.5px; color: #77736e; font-family: "SF Mono", ui-monospace, monospace; letter-spacing: .04em; }
+
+  /* ---------- sizes ---------- */
+  .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 46px; }
+  .panel { border-radius: 24px; padding: 26px 28px 30px; }
+  .panel .label { font-size: 11.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; margin-bottom: 26px; }
+  .panel.dark { background: #151413; border: 1px solid #292624; }
+  .panel.dark .label { color: #8e8a85; }
+  .panel.light { background: #f3efe8; border: 1px solid #e3dcd2; color: #1c1b1a; }
+  .panel.light .label { color: #8a8177; }
+
+  .sizes { display: flex; align-items: flex-end; gap: 22px; }
+  .tile { border-radius: 16px; overflow: hidden; flex: none; box-shadow: 0 14px 34px rgba(0,0,0,.45); }
+  .tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .light .tile { box-shadow: 0 12px 28px rgba(40,28,16,.20); }
+  .t150 { width: 150px; height: 150px; }
+  .t104 { width: 104px; height: 104px; border-radius: 12px; }
+  .t72 { width: 72px; height: 72px; border-radius: 9px; }
+  .t56 { width: 56px; height: 56px; border-radius: 7px; }
+  .t104.circle { border-radius: 50%; }
+  .light .tile { border: 1px solid rgba(0,0,0,.06); }
+
+  .mini-list { margin-left: auto; display: flex; flex-direction: column; gap: 12px; }
+  .mini-row { display: flex; align-items: center; gap: 12px; }
+  .mini-row .meta { line-height: 1.3; }
+  .mini-row .meta b { display: block; font-size: 13px; font-weight: 600; color: #f0ebe4; }
+  .mini-row .meta span { font-size: 11.5px; color: #85807a; }
+  .light .mini-row .meta b { color: #262320; }
+  .light .mini-row .meta span { color: #8b8378; }
+
+  /* ---------- notes ---------- */
+  .notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 34px; }
+  .note { padding: 22px 24px; border-radius: 18px; background: rgba(255,255,255,.025); border: 1px solid #24211f; }
+  .note .n { font-size: 12px; font-weight: 700; letter-spacing: .14em; color: #f96d2b; margin-bottom: 10px; }
+  .note h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 8px; color: #f2ede6; }
+  .note p { font-size: 13px; line-height: 1.8; color: #938e88; }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand"><span class="brand-dot"></span><span class="brand-name">MeloRoam</span></div>
+      <h1>默认歌曲封面 <span>·</span> Ember Pressing</h1>
+      <p class="sub">没有封面时使用的默认封面 · 延续 Carbon &amp; Ember 设计语言</p>
+    </div>
+    <div class="badge">DEFAULT ARTWORK · 01</div>
+  </header>
+
+  <section class="hero">
+    <div class="cover-wrap">
+      <div class="cover"><img src="cover.png" alt="MeloRoam 默认歌曲封面"></div>
+      <div class="caption">2048 × 2048 · 满版无边框 · 可裁圆角 / 圆形</div>
+    </div>
+
+    <div class="info">
+      <div class="eyebrow">CONCEPT · 余烬唱片</div>
+      <h2>余烬橙的唱片<small>EMBER 33⅓</small></h2>
+      <p class="desc">
+        把「还没有封面的歌」做成一张有归属感的唱片：<strong>炭黑</strong>的底色里，一张压印着细密纹路的<strong>余烬橙黑胶</strong>正对光转出暖色光泽；一条细光环沿轨道绕过唱片，呼应 App 图标里的轨道与“漫游”的第二层含义。中央标签压印 <strong>MELOROAM</strong> 与 <strong>SIDE A · 33⅓ RPM</strong>，没有歌名与专辑名，既不会和真实封面混淆，缩小到 52 px 仍是一眼可认的暖橙色圆盘。
+      </p>
+
+      <div class="specs">
+        <div class="spec"><div class="k">尺寸</div><div class="v">2048 × 2048 px</div></div>
+        <div class="spec"><div class="k">格式</div><div class="v">PNG · sRGB</div></div>
+        <div class="spec"><div class="k">裁切</div><div class="v">满版，四角安全</div></div>
+      </div>
+
+      <div class="palette">
+        <div class="sw"><i style="background:#F96D2B"></i><b>Ember</b><span>#F96D2B</span></div>
+        <div class="sw"><i style="background:#FFB375"></i><b>Warm Sheen</b><span>#FFB375</span></div>
+        <div class="sw"><i style="background:#7A2D12"></i><b>Burnt</b><span>#7A2D12</span></div>
+        <div class="sw"><i style="background:#161413"></i><b>Carbon</b><span>#161413</span></div>
+        <div class="sw"><i style="background:#F4E3CD"></i><b>Cream</b><span>#F4E3CD</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panels">
+    <div class="panel dark">
+      <div class="label">Dark UI · 尺寸与圆形裁切</div>
+      <div class="sizes">
+        <div class="tile t150"><img src="cover.png" alt=""></div>
+        <div class="tile t104"><img src="cover.png" alt=""></div>
+        <div class="tile t72"><img src="cover.png" alt=""></div>
+        <div class="tile t56"><img src="cover.png" alt=""></div>
+        <div class="tile t104 circle" style="margin-left:6px"><img src="cover.png" alt=""></div>
+      </div>
+    </div>
+    <div class="panel light">
+      <div class="label">Light UI · 尺寸与列表场景</div>
+      <div class="sizes">
+        <div class="tile t150"><img src="cover.png" alt=""></div>
+        <div class="tile t104"><img src="cover.png" alt=""></div>
+        <div class="tile t72"><img src="cover.png" alt=""></div>
+        <div class="mini-list">
+          <div class="mini-row">
+            <div class="tile t56"><img src="cover.png" alt=""></div>
+            <div class="meta"><b>未命名歌曲</b><span>MeloRoam · 待补充封面</span></div>
+          </div>
+          <div class="mini-row">
+            <div class="tile circle" style="width:56px;height:56px;border-radius:50%"><img src="cover.png" alt=""></div>
+            <div class="meta"><b>本地导入曲目</b><span>正圆形裁切</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes">
+    <div class="note">
+      <div class="n">01</div>
+      <h3>品牌一致，不抢真实封面</h3>
+      <p>沿用图标的炭黑、余烬橙与轨道光环；单一主色、无歌名、无专辑名，让它在封面墙里醒目却不冒充真实专辑。</p>
+    </div>
+    <div class="note">
+      <div class="n">02</div>
+      <h3>小尺寸优先</h3>
+      <p>主体半径约占画面 64%，标签与纹路只在中大尺寸显现；52 px 时凝练成“橙色唱片 + 深色轴心”，在浅色与深色界面都清晰。</p>
+    </div>
+    <div class="note">
+      <div class="n">03</div>
+      <h3>一套资产，多处复用</h3>
+      <p>可同时用于歌曲列表、专辑网格、播放器、分享卡片与 CarPlay；满版构图，圆角由界面裁切，不需要额外边距。</p>
+    </div>
+  </section>
+</body>
+</html>

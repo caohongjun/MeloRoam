@@ -156,6 +156,80 @@ struct CarbonIconButton: View {
     }
 }
 
+/// Carbon & Ember pill button used by custom popovers and cards.
+struct CarbonCapsuleButtonStyle: ButtonStyle {
+    enum Kind {
+        case primary, secondary, destructive
+    }
+
+    @Environment(\.appTheme) private var theme
+    var kind: Kind = .primary
+    /// Stretch across the available width, with the label leading-aligned.
+    var expands = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        let fill: Color
+        let foreground: Color
+        let border: Color
+        let borderWidth: CGFloat
+        switch kind {
+        case .primary:
+            fill = theme.inverseSurface
+            foreground = theme.inverseOnSurface
+            border = .clear
+            borderWidth = 0
+        case .secondary:
+            fill = theme.surfaceContainer
+            foreground = theme.onSurface
+            border = theme.outlineVariant
+            borderWidth = 1
+        case .destructive:
+            fill = Theme.error.opacity(0.14)
+            foreground = Theme.error
+            border = Theme.error.opacity(0.4)
+            borderWidth = 1
+        }
+        return configuration.label
+            .font(Theme.Typography.labelLg)
+            .foregroundStyle(foreground)
+            .padding(.horizontal, Theme.Spacing.gutterLG)
+            .frame(minHeight: 44)
+            .frame(maxWidth: expands ? .infinity : nil, alignment: expands ? .leading : .center)
+            .background(Capsule().fill(fill))
+            .overlay(Capsule().strokeBorder(border, lineWidth: borderWidth))
+            .contentShape(.capsule)
+            .opacity(configuration.isPressed ? 0.72 : 1)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(Theme.Motion.stateChange, value: configuration.isPressed)
+    }
+}
+
+/// Invisible anchor at a screen-space rect that presents a compact popover pointing back at
+/// the control that opened it. Keeps the anchor view mounted so changes to `anchor` do not
+/// recreate the presentation.
+struct AnchoredPopoverAnchor<Content: View>: View {
+    let anchor: CGRect
+    let isPresented: Binding<Bool>
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        GeometryReader { proxy in
+            let bounds = proxy.frame(in: .global)
+            let local = CGRect(
+                x: anchor.minX - bounds.minX, y: anchor.minY - bounds.minY,
+                width: max(anchor.width, 1), height: max(anchor.height, 1))
+            Color.clear
+                .frame(width: local.width, height: local.height)
+                .allowsHitTesting(false)
+                .popover(isPresented: isPresented, attachmentAnchor: .rect(.bounds)) {
+                    content()
+                        .presentationCompactAdaptation(.popover)
+                }
+                .position(x: local.midX, y: local.midY)
+        }
+    }
+}
+
 enum LegalLinks {
     static let privacyPolicy = URL(string: "https://caohongjun.github.io/MeloRoam_official_website/privacy.html")!
     static let termsOfUse = URL(string: "https://caohongjun.github.io/MeloRoam_official_website/terms.html")!
@@ -815,6 +889,7 @@ struct SongMenu: View {
     /// Off on the song's own album page.
     var showsAlbum = true
     var allowsLibraryRemoval = true
+    @State private var menuFrame: CGRect = .zero
     var body: some View {
         Menu {
             Button("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward") {
@@ -857,12 +932,17 @@ struct SongMenu: View {
             }
             if allowsLibraryRemoval {
                 Button("Remove from MeloRoam", systemImage: "trash", role: .destructive) {
-                    store.songRemovalRequest = song
+                    store.presentSongRemoval(song, anchor: menuFrame)
                 }
             }
         } label: {
             Image(systemName: "ellipsis").font(.body).foregroundStyle(theme.secondary).frame(width: 36, height: 44)
                 .contentShape(Rectangle())
+                .onGeometryChange(for: CGRect.self) { proxy in
+                    proxy.frame(in: .global)
+                } action: { frame in
+                    menuFrame = frame
+                }
         }
         .accessibilityLabel("Actions for \(song.title)")
     }
@@ -884,9 +964,13 @@ struct AddToPlaylistMenu: View {
 /// The choices inside an "Add to Playlist" menu.
 struct AddToPlaylistItems: View {
     @Environment(AppStore.self) private var store
+    /// Name offered when creating a new playlist from a library folder.
+    var suggestedName: String = ""
     let songs: () -> [Song]
     var body: some View {
-        Button("New Playlist…", systemImage: "plus") { store.requestNewPlaylist(songs: songs()) }
+        Button("New Playlist…", systemImage: "plus") {
+            store.requestNewPlaylist(songs: songs(), suggestedName: suggestedName)
+        }
         if !store.playlists.isEmpty {
             Section {
                 ForEach(store.playlists.reversed()) { playlist in
@@ -961,7 +1045,7 @@ struct ImportMusicButton: View {
                     Text("Importing…")
                 }
             } else {
-                Label("Import music", systemImage: "plus")
+                Label("Import Local Music", systemImage: "plus")
             }
         }
         .buttonStyle(.glass).controlSize(.large)

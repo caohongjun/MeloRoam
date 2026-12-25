@@ -27,6 +27,21 @@ public enum WiFiTransferPorts {
     public static let candidates: [UInt16] = [1234, 1235, 1236]
 }
 
+extension FolderPlacement {
+    /// Browser paths are relative to the selected root. These names only enter the library index.
+    public init?(wiFiDirectory path: String) {
+        guard path.utf8.count <= 4096, !path.contains("\\"),
+            path.rangeOfCharacter(from: .controlCharacters) == nil
+        else { return nil }
+        let parts = path.split(separator: "/", omittingEmptySubsequences: false)
+        guard let first = parts.first, !first.hasSuffix(":"), parts.count <= 128,
+            parts.allSatisfy({ !$0.isEmpty && $0 != "." && $0 != ".." })
+        else { return nil }
+        // Browsers omit absolute paths, so repeat uploads share a root by name.
+        self.init(sourceID: "wifi:\(first)", rootName: String(first), directories: parts.dropFirst().map(String.init))
+    }
+}
+
 /// Sanitizes untrusted upload filenames from HTTP requests to prevent path traversal or invalid paths.
 public enum WiFiTransferFilename {
     public static func sanitize(_ raw: String, fallbackExtension: String = "bin") -> String {

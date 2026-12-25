@@ -18683,6 +18683,40 @@
         }
       }
     },
+    "Page won’t open? Check your browser’s local network access. On a Mac, try Safari." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page won’t open? Check your browser’s local network access. On a Mac, try Safari."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ページが開かない場合は、ブラウザのローカルネットワークへのアクセス権を確認してください。Mac では Safari もお試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "페이지가 열리지 않으면 브라우저의 로컬 네트워크 접근 권한을 확인하세요. Mac에서는 Safari로 열어 보세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "网页打不开？请检查浏览器的本地网络权限。Mac 用户可以试试 Safari。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "網頁打不開？請檢查瀏覽器的區域網路權限。Mac 使用者可以試試 Safari。"
+          }
+        }
+      }
+    },
     "Palette" : {
       "localizations" : {
         "en" : {
@@ -20039,7 +20073,7 @@
         }
       }
     },
-    "Preparing to share\u2026" : {
+    "Preparing to share…" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -22618,7 +22652,7 @@
         }
       }
     },
-    "Removing songs\u2026" : {
+    "Removing songs…" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -30823,6 +30857,146 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "名稱倒序"
+          }
+        }
+      }
+    },
+    "Import from Library" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import from Library"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリからインポート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관함에서 가져오기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入音乐库歌曲"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匯入音樂庫歌曲"
+          }
+        }
+      }
+    },
+    "Import Local Music" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import Local Music"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ローカル楽曲をインポート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로컬 음악 가져오기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入本地歌曲"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匯入本機歌曲"
+          }
+        }
+      }
+    },
+    "Import local audio files from Files to add them to this playlist." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import local audio files from Files to add them to this playlist."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ファイル」からローカル音声ファイルをインポートして、このプレイリストに追加します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘파일’에서 로컬 오디오 파일을 가져와 이 플레이리스트에 추가하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从「文件」导入本地音频文件，加入此歌单。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從「檔案」匯入本機音訊檔案，加入此播放清單。"
+          }
+        }
+      }
+    },
+    "Import local audio files from Files, or import songs from your library." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import local audio files from Files, or import songs from your library."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ファイル」からローカル音声ファイルをインポートするか、ライブラリから曲をインポートします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘파일’에서 로컬 오디오 파일을 가져오거나 보관함에서 곡을 가져오세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从「文件」导入本地音频文件，或从音乐库导入歌曲。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從「檔案」匯入本機音訊檔案，或從音樂庫匯入歌曲。"
           }
         }
       }

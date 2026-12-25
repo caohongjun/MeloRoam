@@ -85,7 +85,7 @@ final class WiFiTransferViewModel: WiFiTransferServerDelegate {
     @ObservationIgnored private weak var store: AppStore?
     @ObservationIgnored private var fingerprintTask: Task<Void, Never>?
     @ObservationIgnored private var isActive = false
-    @ObservationIgnored private var lastServerURL: String?
+    @ObservationIgnored private var resumeOnForeground = false
     @ObservationIgnored private var connectedDeviceName: String = ""
     @ObservationIgnored private var connectedClientIP: String = ""
 
@@ -152,7 +152,11 @@ final class WiFiTransferViewModel: WiFiTransferServerDelegate {
 
     func start(store: AppStore) {
         self.store = store
+        resumeOnForeground = false
         isActive = true
+        connectedDeviceName = ""
+        connectedClientIP = ""
+        copiedFeedback = false
         fingerprintTask?.cancel()
         fingerprintTask = nil
         quotaReachedHit = false
@@ -167,6 +171,8 @@ final class WiFiTransferViewModel: WiFiTransferServerDelegate {
     }
 
     func stop() {
+        resumeOnForeground = false
+        guard isActive else { return }
         store?.flushPendingImports()
         batchRevision += 1
         isActive = false
@@ -176,6 +182,20 @@ final class WiFiTransferViewModel: WiFiTransferServerDelegate {
         sessionGate.reset()
         server.stop()
         UIApplication.shared.isIdleTimerDisabled = false
+    }
+
+    func suspend() {
+        guard isActive else { return }
+        stop()
+        // Keep the receipt visible. Transfer Again will start a fresh session.
+        if case .completed = phase { return }
+        phase = .starting
+        resumeOnForeground = true
+    }
+
+    func resumeIfNeeded() {
+        guard resumeOnForeground else { return }
+        restart()
     }
 
     func restart() {
@@ -188,7 +208,7 @@ final class WiFiTransferViewModel: WiFiTransferServerDelegate {
         importedSongIDs = []
         quotaReachedHit = false
         storageFullHit = false
-        if !connectedDeviceName.isEmpty {
+        if isActive, !connectedDeviceName.isEmpty {
             phase = .connected(deviceName: connectedDeviceName, clientIP: connectedClientIP)
         } else if let store {
             start(store: store)
@@ -248,7 +268,6 @@ final class WiFiTransferViewModel: WiFiTransferServerDelegate {
     func serverDidStart(ip: String, port: UInt16) {
         guard isActive else { return }
         let url = "http://\(ip):\(port)"
-        lastServerURL = url
         phase = .ready(url: url, ip: ip, port: port)
     }
 
@@ -346,8 +365,9 @@ final class WiFiTransferViewModel: WiFiTransferServerDelegate {
     }
 
     func handleUploadCompleted(
-        itemID: String, tempFileURL: URL, originalFilename: String, fileSize: Int64
+        itemID: String, tempFileURL: URL, placement: FolderPlacement?, fileSize: Int64
     ) async -> WiFiTransferUploadOutcome {
+        let originalFilename = tempFileURL.lastPathComponent
         guard let store else {
             updateItem(
                 itemID: itemID, filename: originalFilename, size: fileSize,
@@ -358,7 +378,8 @@ final class WiFiTransferViewModel: WiFiTransferServerDelegate {
         prepareFingerprints()
         await fingerprintTask?.value
         do {
-            let result = try await store.importDownloadedFile(at: tempFileURL, originalFilename: originalFilename)
+            let result = try await store.importDownloadedFile(
+                at: tempFileURL, originalFilename: originalFilename, placement: placement)
             if !isActive { store.flushPendingImports() }
             let remaining = FeatureAccessPolicy.remainingTrackSlots(
                 existingTrackCount: store.currentTrackCount, status: store.pro.status)

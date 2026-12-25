@@ -232,15 +232,21 @@ private struct FolderActionsMenu: View {
     @Environment(\.appTheme) private var theme
     @Environment(AppStore.self) private var store
     let destination: FolderDestination
+    @State private var menuFrame: CGRect = .zero
 
     var body: some View {
         Menu {
             Button("Play All", systemImage: "play.fill") { store.playAll(in: destination) }
             Button("Shuffle", systemImage: "shuffle") { store.shuffleFolder(destination) }
             Menu {
-                AddToPlaylistItems { store.folderSubtreeSongs(destination) }
+                AddToPlaylistItems(suggestedName: store.folderName(destination)) {
+                    store.folderSubtreeSongs(destination)
+                }
             } label: {
                 Label("Add to Playlist", systemImage: "music.note.list")
+            }
+            Button("Remove from MeloRoam", systemImage: "trash", role: .destructive) {
+                store.requestFolderRemoval(destination, anchor: menuFrame)
             }
         } label: {
             Image(systemName: "ellipsis")
@@ -248,6 +254,11 @@ private struct FolderActionsMenu: View {
                 .foregroundStyle(theme.secondary)
                 .frame(width: 36, height: 44)
                 .contentShape(Rectangle())
+                .onGeometryChange(for: CGRect.self) { proxy in
+                    proxy.frame(in: .global)
+                } action: { frame in
+                    menuFrame = frame
+                }
         }
         .disabled(store.folderSongCount(destination) == 0)
         .accessibilityLabel("Folder actions")

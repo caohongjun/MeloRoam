@@ -61,8 +61,15 @@ struct ImportReceipt: Identifiable {
     var organize = false
 }
 
+struct FolderRemovalRequest {
+    let name: String
+    let plan: LibraryRemoval
+}
+
 struct NewPlaylistRequest {
     let songs: [Song]
+    /// Filled into the naming prompt, e.g. the library folder being added.
+    var suggestedName: String = ""
     let onCreated: (@MainActor (Playlist) -> Void)?
 }
 
@@ -186,7 +193,7 @@ final class AppStore {
         }
     }
     private struct FolderImportResult {
-        let summary: ImportSummary
+        var summary: ImportSummary
         let emptyMessage: String
     }
     private enum ImportSelection {
@@ -195,8 +202,8 @@ final class AppStore {
         case link(URL, replacing: String?)
         /// Rescans a linked folder. Quiet rescans (at launch) only report through the library.
         case sync(String, quiet: Bool)
-        /// Copies a picked folder's supported audio files into the library and indexes its tree.
-        case folder(URL)
+        /// Copies a picked folder's supported audio files, including subfolders, into the library and indexes its tree.
+        case folder(URL, playlistID: String?)
         /// Imports audio files staged by the Share Extension inside the shared App Group container.
         case sharedQueue
     }
@@ -258,6 +265,15 @@ final class AppStore {
     var songRemovalRequest: Song? {
         didSet { reviewPromptBlockingStateDidChange() }
     }
+    /// A library folder waiting for the user to confirm "Remove from MeloRoam".
+    var folderRemovalRequest: FolderRemovalRequest? {
+        didSet { reviewPromptBlockingStateDidChange() }
+    }
+    /// Screen-space bounds of the "…" button that opened the removal confirmation,
+    /// so the popover can point back at it.
+    var removalAnchor: CGRect = .zero
+    /// Screen-space bounds of the control that opened the playlist import choices.
+    var playlistImportAnchor: CGRect = .zero
     /// True while one of the pushed import flow pages (URL, Wi-Fi, Apple Music, cloud) is open.
     private(set) var importPageVisible = false {
         didSet { reviewPromptBlockingStateDidChange() }
@@ -301,6 +317,7 @@ final class AppStore {
             || pro.paywallContext != nil
             || newPlaylistRequest != nil
             || songRemovalRequest != nil
+            || folderRemovalRequest != nil
             || songShareRequest != nil
             || importMode != nil
             || presentedImport != nil
@@ -875,19 +892,22 @@ final class AppStore {
         importMode = .files
     }
 
-    func requestImportFolder() {
+    func requestImportFolder(into playlist: Playlist? = nil) {
         guard !libraryBusy else { return }
         // Even a full library can organize existing tracks. New songs are gated at commit.
-        importPlaylistID = nil
+        importPlaylistID = playlist?.id
         importMode = .folder
     }
 
-    func requestNewPlaylist(songs: [Song] = [], onCreated: (@MainActor (Playlist) -> Void)? = nil) {
+    func requestNewPlaylist(
+        songs: [Song] = [], suggestedName: String = "",
+        onCreated: (@MainActor (Playlist) -> Void)? = nil
+    ) {
         guard !playlistsLocked else {
             notice = L("Playlist changes are paused. Open Playlists to retry or recover your data.")
             return
         }
-        let request = NewPlaylistRequest(songs: songs, onCreated: onCreated)
+        let request = NewPlaylistRequest(songs: songs, suggestedName: suggestedName, onCreated: onCreated)
         guard FeatureAccessPolicy.canCreatePlaylist(existingPlaylistCount: playlists.count, status: pro.status) else {
             pro.presentPaywall(.playlistLimit) { [weak self] in
                 self?.newPlaylistRequest = request
@@ -1287,8 +1307,8 @@ final class AppStore {
         await processImports()
     }
 
-    func importFolder(_ url: URL) async {
-        pendingImports.append(.folder(url))
+    func importFolder(_ url: URL, playlistID: String? = nil) async {
+        pendingImports.append(.folder(url, playlistID: playlistID))
         await processImports()
     }
 
@@ -1336,24 +1356,9 @@ final class AppStore {
             switch selection {
             case .files(let files, let playlistID):
                 var batch = await importBatch(files, into: library, playlistID: playlistID)
-                if let playlistID, let playlist = playlist(playlistID), !batch.resolvedIDs.isEmpty {
-                    batch.duplicates = 0
-                    var known = Set(playlist.songIDs)
-                    let newIDs = batch.resolvedIDs.filter { known.insert($0).inserted }
-                    let alreadyInPlaylist = batch.resolvedIDs.count - newIDs.count
-                    if !newIDs.isEmpty {
-                        let saved: Void? = changePlaylists { $0.add(newIDs, to: playlistID) }
-                        if saved != nil {
-                            if playlist.awaitingFirstSong { firstPlaylistSongAdded = true }
-                            playlistNotes.append(L("Added to “\(playlist.name)”: \(newIDs.count)."))
-                        } else if let notice {
-                            playlistNotes.append(notice)
-                        }
-                    }
-                    if alreadyInPlaylist > 0 {
-                        playlistNotes.append(L("Already in playlist: \(alreadyInPlaylist)."))
-                    }
-                }
+                attachImportedSongsToPlaylist(
+                    &batch, playlistID: playlistID,
+                    firstSongAdded: &firstPlaylistSongAdded, notes: &playlistNotes)
                 summary.merge(batch)
             case .link(let url, let replacing):
                 // An already linked folder is recognised by its open URL.
@@ -1387,11 +1392,14 @@ final class AppStore {
                     batch.addedIDs = []
                 }
                 summary.merge(batch)
-            case .folder(let url):
+            case .folder(let url, let playlistID):
                 let access = url.startAccessingSecurityScopedResource()
-                let result = await importFolderBatch(url, into: library)
+                var result = await importFolderBatch(url, into: library)
                 if access { url.stopAccessingSecurityScopedResource() }
                 emptyMessage = result.emptyMessage
+                attachImportedSongsToPlaylist(
+                    &result.summary, playlistID: playlistID,
+                    firstSongAdded: &firstPlaylistSongAdded, notes: &playlistNotes)
                 summary.merge(result.summary)
             case .sharedQueue:
                 guard let queue = ShareImportQueue.appGroupQueue() else { continue }
@@ -1423,6 +1431,32 @@ final class AppStore {
             noteReviewPromptTrigger(.playlistAdd)
         }
     }
+
+    /// Adds the songs resolved from a file or folder import to the playlist that started it.
+    private func attachImportedSongsToPlaylist(
+        _ batch: inout ImportSummary, playlistID: String?,
+        firstSongAdded: inout Bool, notes: inout [String]
+    ) {
+        guard let playlistID, let playlist = playlist(playlistID), !batch.resolvedIDs.isEmpty else { return }
+        // Existing library songs are still new additions to the playlist.
+        batch.duplicates = 0
+        var known = Set(playlist.songIDs)
+        let newIDs = batch.resolvedIDs.filter { known.insert($0).inserted }
+        let alreadyInPlaylist = batch.resolvedIDs.count - newIDs.count
+        if !newIDs.isEmpty {
+            let saved: Void? = changePlaylists { $0.add(newIDs, to: playlistID) }
+            if saved != nil {
+                if playlist.awaitingFirstSong { firstSongAdded = true }
+                notes.append(L("Added to “\(playlist.name)”: \(newIDs.count)."))
+            } else if let notice {
+                notes.append(notice)
+            }
+        }
+        if alreadyInPlaylist > 0 {
+            notes.append(L("Already in playlist: \(alreadyInPlaylist)."))
+        }
+    }
+
     private func showImportSummary(
         _ summary: ImportSummary, emptyMessage: String, playlistNotes: [String] = []
     ) {
@@ -1691,17 +1725,25 @@ final class AppStore {
 
     /// All streaming sources share the live index for quota checks. Publish the more
     /// expensive catalog in chunks during long transfers, then drain the final chunk.
-    func importDownloadedFile(at url: URL, originalFilename: String?) async throws -> MusicImportResult {
+    func importDownloadedFile(
+        at url: URL, originalFilename: String?, placement: FolderPlacement? = nil
+    ) async throws -> MusicImportResult {
         await waitUntilLoaded()
         guard let library else { throw LocalLibraryError.missing }
         try Task.checkCancellation()
-        let result = try await library.importFile(url, originalFilename: originalFilename)
-        if case .added = result {
+        let result = try await library.importFile(url, originalFilename: originalFilename, placement: placement)
+        switch result {
+        case .added:
             downloadedImportAddedCount += 1
-            pendingImportCount += 1
             if canImportNewTrack { backgroundQuotaWarning = nil }
-            if pendingImportCount >= 32 { flushPendingImports() }
+        case .duplicate where placement != nil:
+            // An existing song may have gained a folder even in a duplicates-only batch.
+            break
+        default:
+            return result
         }
+        pendingImportCount += 1
+        if pendingImportCount >= 32 { flushPendingImports() }
         return result
     }
 
@@ -1846,6 +1888,28 @@ final class AppStore {
 
     func folderSongCount(_ destination: FolderDestination) -> Int {
         catalog.folders.count(in: destination.sourceID)
+    }
+
+    func presentSongRemoval(_ song: Song, anchor: CGRect) {
+        removalAnchor = anchor
+        folderRemovalRequest = nil
+        songRemovalRequest = song
+    }
+
+    func requestFolderRemoval(_ destination: FolderDestination, anchor: CGRect = .zero) {
+        guard !libraryBusy else {
+            notice = L("Wait for the library operation to finish.")
+            return
+        }
+        guard let library else { return }
+        let ids = Set(folderSubtreeSongs(destination).map(\.id))
+        guard let plan = LibraryRemoval(ids: ids, index: library.index) else {
+            notice = L("The library changed. Review the songs and try again.")
+            return
+        }
+        removalAnchor = anchor
+        songRemovalRequest = nil
+        folderRemovalRequest = FolderRemovalRequest(name: folderName(destination), plan: plan)
     }
 
     func folderName(_ destination: FolderDestination) -> String {

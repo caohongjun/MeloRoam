@@ -17,6 +17,9 @@ struct PlaylistDetailView: View {
     @State private var exporting = false
     @State private var document: M3UDocument?
     @State private var showingInfo = false
+    @State private var importPlaylist: Playlist?
+    @State private var actionMenuFrame: CGRect = .zero
+    @State private var emptyImportFrame: CGRect = .zero
 
     private var playlist: Playlist? { store.playlist(playlistID) }
 
@@ -69,6 +72,7 @@ struct PlaylistDetailView: View {
                 ],
                 playlistID: playlist.id)
         }
+        .playlistImportDialog(playlist: $importPlaylist)
         .playlistNameAlert(
             "Rename Playlist", item: $renaming, initialName: { $0.name }, confirmTitle: "Save"
         ) { playlist, name in
@@ -177,9 +181,10 @@ struct PlaylistDetailView: View {
                 exporting = true
             }.disabled(songs.isEmpty)
             Button("Playlist Info", systemImage: "info.circle") { showingInfo = true }
-            Button("Add Songs", systemImage: "plus") { addingSongs = true }
-            Button("Import Music", systemImage: "square.and.arrow.down") {
-                store.requestImportFiles(into: playlist)
+            Button("Import from Library", systemImage: "plus") { addingSongs = true }
+            Button("Import Local Music", systemImage: "square.and.arrow.down") {
+                store.playlistImportAnchor = actionMenuFrame
+                importPlaylist = playlist
             }
             Button("Rename", systemImage: "pencil") { renaming = playlist }
             Button("Delete Playlist", systemImage: "trash", role: .destructive) { confirmingDelete = true }
@@ -191,6 +196,11 @@ struct PlaylistDetailView: View {
                 .background(Circle().fill(theme.surfaceContainer))
                 .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 1))
                 .contentShape(.circle)
+                .onGeometryChange(for: CGRect.self) { proxy in
+                    proxy.frame(in: .global)
+                } action: { frame in
+                    actionMenuFrame = frame
+                }
         }
         .accessibilityLabel("Playlist actions")
     }
@@ -206,22 +216,28 @@ struct PlaylistDetailView: View {
                     .foregroundStyle(theme.onSurface)
                 Text(
                     store.songs.isEmpty
-                        ? L("Import audio files from Files to add them to this playlist.")
-                        : L("Import audio files from Files or add songs from your library.")
+                        ? L("Import local audio files from Files to add them to this playlist.")
+                        : L("Import local audio files from Files, or import songs from your library.")
                 )
                 .font(Theme.Typography.bodyMd)
                 .foregroundStyle(theme.onSurfaceVariant)
                 .multilineTextAlignment(.center)
 
                 VStack(spacing: Theme.Spacing.gutterSM) {
-                    Button("Import Music", systemImage: "square.and.arrow.down") {
-                        store.requestImportFiles(into: playlist)
+                    Button("Import Local Music", systemImage: "square.and.arrow.down") {
+                        store.playlistImportAnchor = emptyImportFrame
+                        importPlaylist = playlist
                     }
                     .buttonStyle(.glass)
                     .disabled(store.libraryBusy)
+                    .onGeometryChange(for: CGRect.self) { proxy in
+                        proxy.frame(in: .global)
+                    } action: { frame in
+                        emptyImportFrame = frame
+                    }
 
                     if !store.songs.isEmpty {
-                        Button("Add from Library", systemImage: "plus") { addingSongs = true }
+                        Button("Import from Library", systemImage: "plus") { addingSongs = true }
                             .buttonStyle(.glass)
                     }
                 }
@@ -343,6 +359,7 @@ struct PlaylistSongPicker: View {
     let playlist: Playlist
     @State private var query = ""
     @State private var selected: [String] = []
+    @State private var selectedFolders: [String] = []
 
     var body: some View {
         let results = PlaylistPickerResults(
@@ -358,6 +375,22 @@ struct PlaylistSongPicker: View {
                     ContentUnavailableView.search(text: query)
                 } else {
                     List {
+                        NavigationLink(value: PlaylistFolderRoute.root) {
+                            HStack(spacing: 10) {
+                                Image(systemName: "folder.fill")
+                                    .font(.system(size: 18, weight: .medium))
+                                    .foregroundStyle(theme.accent)
+                                    .frame(width: 28)
+                                Text("Folders")
+                                    .font(.subheadline.weight(.medium))
+                                    .foregroundStyle(theme.onSurface)
+                                Spacer(minLength: 4)
+                            }
+                            .padding(.vertical, 4)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .listRowBackground(Color.clear)
                         if !results.selectableIDs.isEmpty {
                             HStack {
                                 Spacer()
@@ -396,6 +429,13 @@ struct PlaylistSongPicker: View {
             }
             .searchable(text: $query, prompt: "Songs, artists, albums")
             .navigationTitle("Add to “\(playlist.name)”").navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(for: PlaylistFolderRoute.self) { route in
+                PlaylistFolderPicker(
+                    playlist: playlist, route: route, selected: $selectedFolders
+                ) {
+                    dismiss()
+                }
+            }
             .pageBackground(reservesBottomChrome: false)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -438,5 +478,184 @@ struct PlaylistSongPicker: View {
         .disabled(alreadyAdded)
         .listRowBackground(Color.clear)
         .accessibilityAddTraits(alreadyAdded || isSelected ? .isSelected : [])
+    }
+}
+
+private enum PlaylistFolderRoute: Hashable {
+    case root
+    case folder(FolderDestination)
+}
+
+private struct PlaylistFolderOption: Identifiable {
+    let id: String
+    let name: String
+    let destination: FolderDestination
+    let symbol: String
+}
+
+/// Browses and picks folders from the library, at any depth, and adds all songs under the
+/// selected folders (including their subfolders) to the playlist.
+private struct PlaylistFolderPicker: View {
+    @Environment(\.appTheme) private var theme
+    @Environment(AppStore.self) private var store
+    let playlist: Playlist
+    let route: PlaylistFolderRoute
+    @Binding var selected: [String]
+    let onAdded: () -> Void
+
+    private var options: [PlaylistFolderOption] {
+        switch route {
+        case .root:
+            var items = store.folderRoots.map {
+                PlaylistFolderOption(id: $0.id, name: $0.name, destination: .folder($0.id), symbol: "folder.fill")
+            }
+            if store.hasUnsortedSongs {
+                items.append(
+                    PlaylistFolderOption(
+                        id: LibraryFolder.unsortedID, name: store.folderName(.unsorted), destination: .unsorted,
+                        symbol: "tray.full"))
+            }
+            return items.sorted { lhs, rhs in
+                let order = lhs.name.localizedStandardCompare(rhs.name)
+                return order == .orderedSame ? lhs.id < rhs.id : order == .orderedAscending
+            }
+        case .folder(let destination):
+            return store.childFolders(of: destination).map {
+                PlaylistFolderOption(id: $0.id, name: $0.name, destination: .folder($0.id), symbol: "folder.fill")
+            }
+        }
+    }
+
+    private var title: String {
+        switch route {
+        case .root: L("Folders")
+        case .folder(let destination): store.folderName(destination)
+        }
+    }
+
+    var body: some View {
+        let options = self.options
+        let allSelected = !options.isEmpty && options.allSatisfy { selected.contains($0.id) }
+        Group {
+            if options.isEmpty {
+                if case .root = route {
+                    ContentUnavailableView("No folders yet", systemImage: "folder")
+                } else {
+                    ContentUnavailableView("Empty Folder", systemImage: "folder")
+                }
+            } else {
+                List {
+                    HStack {
+                        Spacer()
+                        Button {
+                            if allSelected {
+                                let ids = Set(options.map(\.id))
+                                selected.removeAll { ids.contains($0) }
+                            } else {
+                                for option in options where !selected.contains(option.id) {
+                                    selected.append(option.id)
+                                }
+                            }
+                        } label: {
+                            HStack(spacing: 6) {
+                                Text(allSelected ? L("Deselect All") : L("Select All"))
+                                    .font(.subheadline.weight(.medium))
+                                Image(systemName: allSelected ? "checkmark.circle.fill" : "circle")
+                                    .font(.title3)
+                            }
+                            .foregroundStyle(theme.accent)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .listRowBackground(Color.clear)
+
+                    ForEach(options) { option in
+                        row(option)
+                    }
+                }
+                .scrollIndicators(.never)
+                .listStyle(.plain)
+            }
+        }
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+        .pageBackground(reservesBottomChrome: false)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Add") {
+                    let songIDs = selected.flatMap { id -> [String] in
+                        let destination: FolderDestination =
+                            id == LibraryFolder.unsortedID ? .unsorted : .folder(id)
+                        return store.folderSubtreeSongs(destination).map(\.id)
+                    }
+                    store.addToPlaylist(songIDs: songIDs, playlist)
+                    onAdded()
+                }
+                .disabled(selected.isEmpty)
+            }
+        }
+    }
+
+    private func row(_ option: PlaylistFolderOption) -> some View {
+        let isSelected = selected.contains(option.id)
+        let hasChildren = !store.childFolders(of: option.destination).isEmpty
+        return HStack(spacing: 8) {
+            if hasChildren {
+                NavigationLink(value: PlaylistFolderRoute.folder(option.destination)) {
+                    folderLabel(option)
+                }
+                .buttonStyle(.plain)
+            } else {
+                Button {
+                    toggle(option)
+                } label: {
+                    folderLabel(option)
+                }
+                .buttonStyle(.plain)
+            }
+            Button {
+                toggle(option)
+            } label: {
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(isSelected ? theme.accent : theme.secondary)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(option.name))
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+        }
+        .listRowBackground(Color.clear)
+    }
+
+    private func folderLabel(_ option: PlaylistFolderOption) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: option.symbol)
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(theme.accent)
+                .frame(width: 28)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(option.name)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(theme.onSurface)
+                    .lineLimit(1)
+                Text(countedSongs(store.folderSongCount(option.destination)))
+                    .font(.caption)
+                    .foregroundStyle(theme.secondary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 4)
+        }
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
+    }
+
+    private func toggle(_ option: PlaylistFolderOption) {
+        if selected.contains(option.id) {
+            selected.removeAll { $0 == option.id }
+        } else {
+            selected.append(option.id)
+        }
     }
 }

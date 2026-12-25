@@ -18,6 +18,9 @@ enum WiFiTransferWebPage {
         let dropTitle: String
         let dropSubtitle: String
         let chooseFiles: String
+        let chooseFolder: String
+        let noMusic: String
+        let readError: String
         let uploadOnlyNote: String
         let quotaRemaining: String
         let quotaReached: String
@@ -43,7 +46,7 @@ enum WiFiTransferWebPage {
                 pageTitle: "MeloRoam · Wi-Fi Transfer",
                 headingPrefix: "Add music to your ",
                 headingAccent: "library",
-                subtitle: "Drop music files here or click to select.",
+                subtitle: "Drag files or folders here, or select them below.",
                 waitingTitle: "Waiting for confirmation on your iPhone",
                 waitingSubtitle: "Tap Allow on MeloRoam to start transferring music.",
                 declinedTitle: "Connection declined",
@@ -51,9 +54,12 @@ enum WiFiTransferWebPage {
                 retryButton: "Request Again",
                 retryFiles: "Retry Remaining Files",
                 connectedLabel: "Connected to iPhone",
-                dropTitle: "Drop music files here",
-                dropSubtitle: "or click to select files",
+                dropTitle: "Drop music files or folders here",
+                dropSubtitle: "Subfolders are preserved in your library.",
                 chooseFiles: "Choose Files",
+                chooseFolder: "Choose Folder",
+                noMusic: "No supported music files found.",
+                readError: "Some items couldn’t be read. Try selecting the folder again.",
                 uploadOnlyNote: "Private & local · Upload only · Files stay on your network",
                 quotaRemaining: "{n} free song slots remaining",
                 quotaReached: "Free library limit reached (100 songs). Upgrade to Pro on iPhone to add more.",
@@ -76,7 +82,7 @@ enum WiFiTransferWebPage {
                 pageTitle: "MeloRoam · Wi-Fi 転送",
                 headingPrefix: "ライブラリに音楽を",
                 headingAccent: "追加",
-                subtitle: "ここに音楽ファイルをドロップするか、クリックして選択してください。",
+                subtitle: "ファイルやフォルダをドラッグするか、下のボタンで選択してください。",
                 waitingTitle: "iPhone での承認を待っています",
                 waitingSubtitle: "MeloRoam で「許可」をタップして転送を開始してください。",
                 declinedTitle: "接続が拒否されました",
@@ -84,9 +90,12 @@ enum WiFiTransferWebPage {
                 retryButton: "もう一度リクエスト",
                 retryFiles: "残りのファイルを再試行",
                 connectedLabel: "iPhone に接続済み",
-                dropTitle: "ここに音楽ファイルをドロップ",
-                dropSubtitle: "またはクリックしてファイルを選択",
+                dropTitle: "音楽ファイルやフォルダをここにドロップ",
+                dropSubtitle: "ライブラリにフォルダ構成が保存されます。",
                 chooseFiles: "ファイルを選択",
+                chooseFolder: "フォルダを選択",
+                noMusic: "対応する音楽ファイルが見つかりませんでした。",
+                readError: "一部の項目を読み込めませんでした。フォルダを選び直してください。",
                 uploadOnlyNote: "プライベート＆ローカル · アップロード専用 · 同一ネットワーク内のみで転送",
                 quotaRemaining: "無料枠の残り：{n} 曲",
                 quotaReached: "無料ライブラリの上限（100曲）に達しました。iPhone で Pro にアップグレードしてください。",
@@ -109,7 +118,7 @@ enum WiFiTransferWebPage {
                 pageTitle: "MeloRoam · Wi-Fi 전송",
                 headingPrefix: "보관함에 음악 ",
                 headingAccent: "추가",
-                subtitle: "여기에 음악 파일을 끌어다 놓거나 클릭하여 선택하세요.",
+                subtitle: "파일 또는 폴더를 끌어다 놓거나 아래에서 선택하세요.",
                 waitingTitle: "iPhone에서 연결 승인을 기다리는 중",
                 waitingSubtitle: "MeloRoam에서 허용을 탭하여 음악 전송을 시작하세요.",
                 declinedTitle: "연결이 거부됨",
@@ -117,9 +126,12 @@ enum WiFiTransferWebPage {
                 retryButton: "다시 요청",
                 retryFiles: "남은 파일 다시 시도",
                 connectedLabel: "iPhone에 연결됨",
-                dropTitle: "여기에 음악 파일을 끌어다 놓으세요",
-                dropSubtitle: "또는 클릭하여 파일 선택",
+                dropTitle: "음악 파일 또는 폴더를 여기에 놓으세요",
+                dropSubtitle: "보관함에 하위 폴더 구조가 유지됩니다.",
                 chooseFiles: "파일 선택",
+                chooseFolder: "폴더 선택",
+                noMusic: "지원되는 음악 파일이 없습니다.",
+                readError: "일부 항목을 읽을 수 없습니다. 폴더를 다시 선택하세요.",
                 uploadOnlyNote: "로컬 전용 · 업로드만 지원 · 같은 Wi-Fi 네트워크 내에서만 전송",
                 quotaRemaining: "무료 보관함 남은 슬롯: {n}곡",
                 quotaReached: "무료 보관함 한도(100곡)에 도달했습니다. iPhone에서 Pro로 업그레이드하세요.",
@@ -142,7 +154,7 @@ enum WiFiTransferWebPage {
                 pageTitle: "MeloRoam · Wi-Fi 传输",
                 headingPrefix: "将音乐加入你的",
                 headingAccent: "音乐库",
-                subtitle: "将音乐文件拖放到这里，或点击选择文件。",
+                subtitle: "拖入音乐文件或文件夹，也可以在下方选择。",
                 waitingTitle: "正在等待 iPhone 确认连接",
                 waitingSubtitle: "请在 MeloRoam 中轻点「允许」以开始传输音乐。",
                 declinedTitle: "连接已拒绝",
@@ -150,9 +162,12 @@ enum WiFiTransferWebPage {
                 retryButton: "重新请求",
                 retryFiles: "重试未完成的文件",
                 connectedLabel: "已连接到 iPhone",
-                dropTitle: "将音乐文件拖放到这里",
-                dropSubtitle: "或点击选择文件",
+                dropTitle: "将音乐文件或文件夹拖到这里",
+                dropSubtitle: "子文件夹层级会保留在曲库的「文件夹」中。",
                 chooseFiles: "选择文件",
+                chooseFolder: "选择文件夹",
+                noMusic: "没有找到支持的音乐文件。",
+                readError: "部分项目无法读取，请重新选择文件夹。",
                 uploadOnlyNote: "局域网私密传输 · 仅支持上传 · 文件不经过外部服务器",
                 quotaRemaining: "免费版剩余可导入额度：{n} 首",
                 quotaReached: "已达免费版上限（100 首）。请在 iPhone 上升级 Pro 以继续导入。",
@@ -175,7 +190,7 @@ enum WiFiTransferWebPage {
                 pageTitle: "MeloRoam · Wi-Fi 傳輸",
                 headingPrefix: "將音樂加入你的",
                 headingAccent: "音樂庫",
-                subtitle: "將音樂檔案拖曳至此，或點擊選擇檔案。",
+                subtitle: "拖入音樂檔案或資料夾，也可以在下方選擇。",
                 waitingTitle: "正在等待 iPhone 確認連線",
                 waitingSubtitle: "請在 MeloRoam 點一下「允許」以開始傳輸音樂。",
                 declinedTitle: "連線已拒絕",
@@ -183,9 +198,12 @@ enum WiFiTransferWebPage {
                 retryButton: "重新請求",
                 retryFiles: "重試未完成的檔案",
                 connectedLabel: "已連線至 iPhone",
-                dropTitle: "將音樂檔案拖曳至此",
-                dropSubtitle: "或點擊選擇檔案",
+                dropTitle: "將音樂檔案或資料夾拖放到這裡",
+                dropSubtitle: "子資料夾層級會保留在資料庫的「資料夾」中。",
                 chooseFiles: "選擇檔案",
+                chooseFolder: "選擇資料夾",
+                noMusic: "找不到支援的音樂檔案。",
+                readError: "無法讀取部分項目，請重新選擇資料夾。",
                 uploadOnlyNote: "區域網路私密傳輸 · 僅支援上傳 · 檔案不經外部伺服器",
                 quotaRemaining: "免費版剩餘可匯入額度：{n} 首",
                 quotaReached: "已達免費版上限（100 首）。請在 iPhone 升級 Pro 以繼續匯入。",
@@ -339,6 +357,7 @@ enum WiFiTransferWebPage {
               display: flex; align-items: center; justify-content: center;
               color: var(--accent);
             }
+            .pickers { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
             .drop-title { font-size: 17px; font-weight: 600; margin: 0 0 4px; }
             .drop-sub { font-size: 13px; color: var(--muted); margin: 0 0 18px; }
             .btn {
@@ -475,9 +494,13 @@ enum WiFiTransferWebPage {
                     </div>
                     <p class="drop-title">\(escapeHTML(strings.dropTitle))</p>
                     <p class="drop-sub">\(escapeHTML(strings.dropSubtitle))</p>
-                    <button id="chooseBtn" class="btn" type="button">+ \(escapeHTML(strings.chooseFiles))</button>
-                    <input id="fileInput" type="file" multiple accept="\(acceptAttr)" class="hidden">
+                    <div class="pickers">
+                      <button id="chooseBtn" class="btn" type="button">+ \(escapeHTML(strings.chooseFiles))</button>
+                      <button id="folderBtn" class="btn btn-secondary" type="button">+ \(escapeHTML(strings.chooseFolder))</button>
+                    </div>
                   </div>
+                  <input id="folderInput" type="file" multiple webkitdirectory class="hidden">
+                  <input id="fileInput" type="file" multiple accept="\(acceptAttr)" class="hidden">
                   <div class="note">\(escapeHTML(strings.uploadOnlyNote))</div>
                 </div>
 
@@ -523,6 +546,8 @@ enum WiFiTransferWebPage {
               const quotaText = document.getElementById('quotaText');
               const dropzone = document.getElementById('dropzone');
               const chooseBtn = document.getElementById('chooseBtn');
+              const folderBtn = document.getElementById('folderBtn');
+              const folderInput = document.getElementById('folderInput');
               const fileInput = document.getElementById('fileInput');
               const errorBanner = document.getElementById('errorBanner');
               const warnBanner = document.getElementById('warnBanner');
@@ -647,8 +672,14 @@ enum WiFiTransferWebPage {
                 e.stopPropagation();
                 fileInput.click();
               });
+              folderBtn.classList.toggle('hidden', !('webkitdirectory' in folderInput));
+              folderBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                folderInput.click();
+              });
               dropzone.addEventListener('click', () => fileInput.click());
               dropzone.addEventListener('keydown', (e) => {
+                if (e.target !== dropzone) return;
                 if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
               });
               dropzone.addEventListener('dragover', (e) => {
@@ -656,15 +687,58 @@ enum WiFiTransferWebPage {
                 dropzone.classList.add('drag');
               });
               dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
-              dropzone.addEventListener('drop', (e) => {
+              async function collectEntry(entry, folder, files) {
+                if (entry.isFile) {
+                  if (folder && !SUPPORTED.has(extOf(entry.name))) return;
+                  const file = await new Promise((resolve, reject) => entry.file(resolve, reject));
+                  files.push({ file, folder });
+                  return;
+                }
+                const path = folder ? folder + '/' + entry.name : entry.name;
+                const reader = entry.createReader();
+                // Chromium can return only 100 entries per call.
+                while (true) {
+                  const children = await new Promise((resolve, reject) => reader.readEntries(resolve, reject));
+                  if (!children.length) break;
+                  for (const child of children) await collectEntry(child, path, files);
+                }
+              }
+
+              dropzone.addEventListener('drop', async (e) => {
                 e.preventDefault();
                 dropzone.classList.remove('drag');
-                if (e.dataTransfer && e.dataTransfer.files) enqueueFiles(e.dataTransfer.files);
+                if (!token || !e.dataTransfer) return;
+                // Capture every handle before yielding. The drag data store expires after drop.
+                const items = Array.from(e.dataTransfer.items || []).filter(i => i.kind === 'file');
+                if (!items.length) return enqueueSelection(e.dataTransfer.files);
+                const entries = items.map(i => i.webkitGetAsEntry?.() || i.getAsFile());
+                const files = [];
+                try {
+                  for (const entry of entries) {
+                    if (!entry) throw new Error(S.readError);
+                    if (entry.isDirectory || entry.isFile) await collectEntry(entry, '', files);
+                    else files.push({ file: entry, folder: '' });
+                  }
+                  enqueueFiles(files);
+                } catch (_) {
+                  showError(S.readError);
+                }
               });
-              fileInput.addEventListener('change', () => {
-                if (fileInput.files && fileInput.files.length) enqueueFiles(fileInput.files);
-                fileInput.value = '';
-              });
+
+              function enqueueSelection(selection) {
+                const files = Array.from(selection, file => {
+                  const path = file.webkitRelativePath || '';
+                  return { file, folder: path.slice(0, path.lastIndexOf('/')) };
+                });
+                enqueueFiles(files);
+              }
+
+              for (const input of [fileInput, folderInput]) {
+                input.addEventListener('change', () => {
+                  if (input.files.length) enqueueSelection(input.files);
+                  input.value = '';
+                });
+              }
 
               function canRetry(item) {
                 return ['failed', 'storage_full', 'quota_reached'].includes(item.status);
@@ -686,19 +760,19 @@ enum WiFiTransferWebPage {
                 renderQueue();
               });
 
-              function enqueueFiles(fileListObj) {
+              function enqueueFiles(incoming) {
                 if (!token) return;
                 clearError();
-                const incoming = Array.from(fileListObj);
-                if (!incoming.length) return;
                 const batchPayload = [];
-                for (const file of incoming) {
+                for (const { file, folder } of incoming) {
                   const id = uid();
                   const supported = SUPPORTED.has(extOf(file.name));
+                  if (folder && !supported) continue;
                   const item = {
                     id,
                     file,
-                    name: file.name,
+                    folder,
+                    name: folder ? folder + '/' + file.name : file.name,
                     size: file.size || 0,
                     loaded: 0,
                     status: supported ? 'queued' : 'unsupported',
@@ -707,6 +781,7 @@ enum WiFiTransferWebPage {
                   queue.push(item);
                   batchPayload.push({ id: item.id, name: item.name, size: item.size, supported });
                 }
+                if (!batchPayload.length) return showError(S.noMusic);
                 renderQueue();
                 notifyBatchStart(batchPayload).then(() => {
                   if (!isUploading) processQueue();
@@ -714,6 +789,14 @@ enum WiFiTransferWebPage {
               }
 
               async function notifyBatchStart(items) {
+                // Keep each manifest below the server's 256 KiB limit, including UTF-8 paths.
+                const body = JSON.stringify({ items });
+                if (items.length > 1 && new Blob([body]).size > 256 * 1024) {
+                  const mid = Math.floor(items.length / 2);
+                  await notifyBatchStart(items.slice(0, mid));
+                  await notifyBatchStart(items.slice(mid));
+                  return;
+                }
                 try {
                   const response = await fetch('/api/batch/start', {
                     method: 'POST',
@@ -721,7 +804,7 @@ enum WiFiTransferWebPage {
                       'Content-Type': 'application/json',
                       'X-Session-Token': token
                     },
-                    body: JSON.stringify({ items })
+                    body
                   });
                   if (response.ok) handleSessionPayload(await response.json());
                   updateQuotaUI();
@@ -764,7 +847,8 @@ enum WiFiTransferWebPage {
 
                   const xhr = new XMLHttpRequest();
                   const url = '/api/upload?id=' + encodeURIComponent(item.id)
-                    + '&filename=' + encodeURIComponent(item.name);
+                    + '&filename=' + encodeURIComponent(item.file.name)
+                    + (item.folder ? '&folder=' + encodeURIComponent(item.folder) : '');
                   xhr.open('POST', url, true);
                   xhr.setRequestHeader('X-Session-Token', token);
                   xhr.setRequestHeader('Content-Type', 'application/octet-stream');
@@ -889,6 +973,7 @@ enum WiFiTransferWebPage {
                   const nameEl = document.createElement('div');
                   nameEl.className = 'file-name';
                   nameEl.textContent = item.name;
+                  nameEl.title = item.name;
 
                   const subEl = document.createElement('div');
                   subEl.className = 'file-sub';

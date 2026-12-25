@@ -44,7 +44,7 @@ protocol WiFiTransferServerDelegate: AnyObject {
     func handleUploadProgress(itemID: String, receivedBytes: Int64, totalBytes: Int64)
     func handleUploadImporting(itemID: String)
     func handleUploadCompleted(
-        itemID: String, tempFileURL: URL, originalFilename: String, fileSize: Int64
+        itemID: String, tempFileURL: URL, placement: FolderPlacement?, fileSize: Int64
     ) async -> WiFiTransferUploadOutcome
     func handleUploadRejected(itemID: String, statusCode: String, message: String)
     func handleBatchComplete() async
@@ -56,7 +56,6 @@ final class WiFiTransferServer: @unchecked Sendable {
     private var listener: NWListener?
     private var pathMonitor: NWPathMonitor?
     private var activeConnections: [ObjectIdentifier: NWConnection] = [:]
-    private var activeIP: String?
     private var isStopped = true
     private var portIndex = 0
     private var hasStarted = false
@@ -76,8 +75,8 @@ final class WiFiTransferServer: @unchecked Sendable {
     }
 
     func stop() {
-        queue.async { [weak self] in
-            self?.stopOnQueue()
+        queue.async {
+            self.stopOnQueue()
         }
     }
 
@@ -91,7 +90,6 @@ final class WiFiTransferServer: @unchecked Sendable {
             notifyFailure(.noWiFi)
             return
         }
-        activeIP = ip
 
         try? FileManager.default.createDirectory(at: Self.tempRootURL, withIntermediateDirectories: true)
         startPathMonitor(expectedIP: ip)
@@ -101,7 +99,6 @@ final class WiFiTransferServer: @unchecked Sendable {
     private func stopOnQueue() {
         isStopped = true
         hasStarted = false
-        activeIP = nil
 
         pathMonitor?.cancel()
         pathMonitor = nil
@@ -125,8 +122,8 @@ final class WiFiTransferServer: @unchecked Sendable {
 
     private func startPathMonitor(expectedIP: String) {
         let monitor = NWPathMonitor()
-        monitor.pathUpdateHandler = { [weak self] path in
-            guard let self, !self.isStopped else { return }
+        monitor.pathUpdateHandler = { [weak self, weak monitor] path in
+            guard let self, !self.isStopped, self.pathMonitor === monitor else { return }
             let currentIP = Self.currentWiFiIPv4()
             let lostNetwork = path.status != .satisfied || currentIP == nil || currentIP != expectedIP
             if lostNetwork && self.hasStarted {
@@ -145,6 +142,7 @@ final class WiFiTransferServer: @unchecked Sendable {
             notifyFailure(.portsUnavailable)
             return
         }
+        hasStarted = false
         let portNumber = WiFiTransferPorts.candidates[portIndex]
         portIndex += 1
 
@@ -164,6 +162,12 @@ final class WiFiTransferServer: @unchecked Sendable {
                 guard let self, !self.isStopped, self.listener === newListener else { return }
                 switch state {
                 case .ready:
+                    guard Self.currentWiFiIPv4() == ip else {
+                        self.stopOnQueue()
+                        self.notifyFailure(.networkInterrupted)
+                        return
+                    }
+                    guard !self.hasStarted else { return }
                     self.hasStarted = true
                     Task { @MainActor [weak self] in
                         self?.delegate?.serverDidStart(ip: ip, port: portNumber)
@@ -175,6 +179,9 @@ final class WiFiTransferServer: @unchecked Sendable {
                     } else if Self.isAddressInUse(error) {
                         newListener.cancel()
                         self.bindNextPort(ip: ip)
+                    } else if self.hasStarted {
+                        self.stopOnQueue()
+                        self.notifyFailure(.networkInterrupted)
                     }
                 case .failed(let error):
                     if Self.isLocalNetworkDenied(error) {
@@ -514,6 +521,18 @@ final class WiFiTransferServer: @unchecked Sendable {
                 return
             }
 
+            let directory = header.queryItems["folder"]
+            let placement = directory.flatMap(FolderPlacement.init(wiFiDirectory:))
+            if directory != nil && placement == nil {
+                delegate.handleUploadRejected(itemID: itemID, statusCode: "failed", message: "Invalid folder path")
+                server.queue.async {
+                    server.sendJSONResponse(
+                        on: connection, status: 400, reason: "Bad Request",
+                        object: ["status": "failed", "message": "Invalid folder path"])
+                }
+                return
+            }
+
             let quota = delegate.currentQuotaSnapshot()
 
             // 2. Format validation.
@@ -561,6 +580,7 @@ final class WiFiTransferServer: @unchecked Sendable {
                 server.beginStreamingUpload(
                     itemID: itemID,
                     sanitizedFilename: sanitizedFilename,
+                    placement: placement,
                     expectedLength: contentLength,
                     bodyPrefix: bodyPrefix,
                     on: connection
@@ -572,6 +592,7 @@ final class WiFiTransferServer: @unchecked Sendable {
     private func beginStreamingUpload(
         itemID: String,
         sanitizedFilename: String,
+        placement: FolderPlacement?,
         expectedLength: Int64,
         bodyPrefix: Data,
         on connection: NWConnection
@@ -597,7 +618,7 @@ final class WiFiTransferServer: @unchecked Sendable {
 
             streamNextChunk(
                 itemID: itemID,
-                originalFilename: sanitizedFilename,
+                placement: placement,
                 tempDir: itemDir,
                 tempFileURL: tempFileURL,
                 handle: handle,
@@ -625,7 +646,7 @@ final class WiFiTransferServer: @unchecked Sendable {
 
     private func streamNextChunk(
         itemID: String,
-        originalFilename: String,
+        placement: FolderPlacement?,
         tempDir: URL,
         tempFileURL: URL,
         handle: FileHandle,
@@ -654,7 +675,7 @@ final class WiFiTransferServer: @unchecked Sendable {
                 let outcome = await delegate.handleUploadCompleted(
                     itemID: itemID,
                     tempFileURL: tempFileURL,
-                    originalFilename: originalFilename,
+                    placement: placement,
                     fileSize: expectedLength
                 )
                 try? FileManager.default.removeItem(at: tempDir)
@@ -742,7 +763,7 @@ final class WiFiTransferServer: @unchecked Sendable {
 
             self.streamNextChunk(
                 itemID: itemID,
-                originalFilename: originalFilename,
+                placement: placement,
                 tempDir: tempDir,
                 tempFileURL: tempFileURL,
                 handle: handle,

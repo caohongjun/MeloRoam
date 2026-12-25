@@ -51,6 +51,92 @@ struct PlaylistsMenu: View {
     }
 }
 
+extension View {
+    /// Asks whether to import audio files or a whole folder (including its subfolders) into
+    /// `playlist` before opening the matching picker.
+    func playlistImportDialog(playlist: Binding<Playlist?>) -> some View {
+        modifier(PlaylistImportDialog(playlist: playlist))
+    }
+}
+
+private struct PlaylistImportDialog: ViewModifier {
+    @Environment(AppStore.self) private var store
+    @Environment(\.appTheme) private var theme
+    @Binding var playlist: Playlist?
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            AnchoredPopoverAnchor(
+                anchor: store.playlistImportAnchor,
+                isPresented: Binding(
+                    get: { playlist != nil },
+                    set: { if !$0 { playlist = nil } })
+            ) {
+                if let playlist {
+                    importChoices(for: playlist)
+                }
+            }
+        }
+    }
+
+    private func importChoices(for playlist: Playlist) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Import Local Music")
+                .font(Theme.Typography.titleMd)
+                .foregroundStyle(theme.onSurface)
+
+            VStack(spacing: 10) {
+                Button {
+                    choose { store.requestImportFiles(into: playlist) }
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "doc.on.doc")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundStyle(theme.accent)
+                        Text("Import Files")
+                    }
+                }
+                .buttonStyle(CarbonCapsuleButtonStyle(kind: .secondary, expands: true))
+
+                Button {
+                    choose { store.requestImportFolder(into: playlist) }
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "folder")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundStyle(theme.accent)
+                        Text("Import Folder")
+                    }
+                }
+                .buttonStyle(CarbonCapsuleButtonStyle(kind: .secondary, expands: true))
+            }
+
+            HStack {
+                Spacer(minLength: 0)
+                Button("Cancel", role: .cancel) {
+                    dismiss()
+                }
+                .buttonStyle(CarbonCapsuleButtonStyle(kind: .secondary))
+            }
+        }
+        .padding(18)
+        .frame(width: 286)
+    }
+
+    private func dismiss() {
+        playlist = nil
+    }
+
+    /// Lets the popover finish dismissing before opening the document picker sheet.
+    private func choose(_ action: @escaping @MainActor () -> Void) {
+        dismiss()
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(300))
+            action()
+        }
+    }
+}
+
 struct PersonalPlaylists: View {
     @Environment(AppStore.self) private var store
     @Environment(\.appTheme) private var theme
