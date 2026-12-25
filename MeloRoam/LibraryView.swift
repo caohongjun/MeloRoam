@@ -885,7 +885,7 @@ struct LibraryView: View {
         .scrollIndicators(.never)
         .toolbar(.hidden, for: .navigationBar)
         .pageBackground()
-        .sheet(isPresented: $managing) { ManageSongs(songs: songs) }
+        .sheet(isPresented: $managing) { ManageSongs(songs: songs, allowsLibraryRemoval: true) }
     }
 
     private var header: some View {

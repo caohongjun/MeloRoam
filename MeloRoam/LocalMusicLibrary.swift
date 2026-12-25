@@ -226,8 +226,11 @@ final class LocalMusicLibrary {
             // A folder unlinked while its bookmark resolved stays closed.
             for result in results where index.folder(result.folder.id) != nil {
                 folderURLs[result.folder.id] = result.url
-                if let renewed = result.renewed {
-                    updated.updateFolder(renewed)
+                if let renewed = result.renewed, var current = updated.folder(renewed.id) {
+                    // Keep any songs hidden while the file provider was resolving the bookmark.
+                    current.bookmark = renewed.bookmark
+                    current.name = renewed.name
+                    updated.updateFolder(current)
                     updated.renameFolderRoot(
                         sourceID: LibraryFolder.linkedSourceID(renewed.id), name: renewed.name)
                 }
@@ -959,6 +962,28 @@ final class LocalMusicLibrary {
         if deleteFile { updated.remove(copy.id) } else { updated.hide(copy.id) }
         save(updated)
         deleteArtwork(of: [copy])
+    }
+
+    /// Delete copies in the background, then merge successes into the live index in one write.
+    func removeSelected(_ plan: LibraryRemoval, progress: Progress) async throws -> [LocalTrack] {
+        let removed = try await Task.detached(priority: .userInitiated) { [root, index] in
+            try plan.perform(in: root, index: index, progress: progress)
+        }.value
+        guard !removed.isEmpty else { return [] }
+        let tracks = plan.tracks.filter { removed.contains($0.id) }
+        var updated = index
+        updated.removeSelectedTracks(removed)
+        save(updated)
+        let artwork = LibraryLocations.artwork
+        await Task.detached(priority: .utility) {
+            for track in tracks {
+                guard let name = track.artworkFilename, name == track.id + ".artwork",
+                    name == (name as NSString).lastPathComponent, !name.hasPrefix("batch-")
+                else { continue }
+                _ = Darwin.unlink(artwork.appendingPathComponent(name).path)
+            }
+        }.value
+        return tracks
     }
 
     /// Deletes an imported copy. A linked song is only hidden: its file stays in the folder.

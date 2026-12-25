@@ -11904,6 +11904,40 @@
         }
       }
     },
+    "Hide %@ from linked folders. Original files stay in place." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide %@ from linked folders. Original files stay in place."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクしたフォルダの%@を非表示にします。元のファイルは残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결된 폴더의 %@을 숨깁니다. 원본 파일은 그대로 유지됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将隐藏关联文件夹中的 %@，原文件保留。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將隱藏連結資料夾中的 %@，原始檔案會保留。"
+          }
+        }
+      }
+    },
     "Identical files" : {
       "localizations" : {
         "en" : {
@@ -18961,6 +18995,40 @@
         }
       }
     },
+    "Permanently delete local copies of %@ from MeloRoam." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permanently delete local copies of %@ from MeloRoam."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のローカルコピーをMeloRoamから完全に削除します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MeloRoam에 저장된 %@의 로컬 복사본을 영구 삭제합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将永久删除 %@ 在 MeloRoam 中的本地副本。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將永久刪除 %@ 在 MeloRoam 中的本機副本。"
+          }
+        }
+      }
+    },
     "Play" : {
       "localizations" : {
         "en" : {
@@ -21959,6 +22027,74 @@
         }
       }
     },
+    "Remove %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 삭제"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除 %@"
+          }
+        }
+      }
+    },
+    "Remove %@ from MeloRoam?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@ from MeloRoam?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MeloRoamから%@を削除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MeloRoam에서 %@을 삭제할까요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 MeloRoam 移除 %@？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從 MeloRoam 移除 %@？"
+          }
+        }
+      }
+    },
     "Remove Only from Queue" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -22165,6 +22301,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已移除 %lld 首遺失的歌曲。"
+          }
+        }
+      }
+    },
+    "Removed %lld of %lld. Failed songs remain selected." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removed %lld of %lld. Failed songs remain selected."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld 曲中 %1$lld 曲を削除しました。削除できなかった曲は選択されたままです。ファイルを確認して再試行してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld곡 중 %1$lld곡을 삭제했습니다. 나머지 곡은 선택된 상태입니다. 파일을 확인하고 다시 시도하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移除 %1$lld 首，共 %2$lld 首。未移除的歌曲仍处于选中状态，请检查文件后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移除 %1$lld 首，共 %2$lld 首。未移除的歌曲仍維持選取狀態，請檢查檔案後重試。"
           }
         }
       }
@@ -22444,6 +22614,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在移除重複項目"
+          }
+        }
+      }
+    },
+    "Removing songs\u2026" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removing songs…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曲を削除中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "곡 삭제 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在移除歌曲…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在移除歌曲…"
           }
         }
       }
@@ -24258,6 +24462,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "選擇歌曲"
+          }
+        }
+      }
+    },
+    "Selected songs will also be removed from playlists, Favorites, and the playback queue." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selected songs will also be removed from playlists, Favorites, and the playback queue."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択した曲はプレイリスト、お気に入り、再生キューからも削除されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 곡은 플레이리스트, 즐겨찾기 및 재생 대기열에서도 제거됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所选歌曲也会从歌单、收藏和播放队列中移除。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所選歌曲也會從播放列表、收藏和播放佇列中移除。"
           }
         }
       }

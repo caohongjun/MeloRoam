@@ -283,6 +283,32 @@ extension LocalLibraryIndex {
         return true
     }
 
+    /// Only prune branches touched by this batch. An unselected song keeps all its ancestors.
+    mutating func removeFolderMemberships(forTracks ids: Set<String>) {
+        let affected = Set(folderMemberships.lazy.filter { ids.contains($0.trackID) }.map(\.folderID))
+        guard !affected.isEmpty else { return }
+        folderMemberships.removeAll { ids.contains($0.trackID) }
+        let occupied = Set(folderMemberships.map(\.folderID))
+        var parents: [String: String] = [:]
+        var children: [String: Int] = [:]
+        for folder in libraryFolders {
+            if let parent = folder.parentID {
+                parents[folder.id] = parent
+                children[parent, default: 0] += 1
+            }
+        }
+        var pending = Array(affected)
+        var empty = Set<String>()
+        while let id = pending.popLast() {
+            guard !occupied.contains(id), children[id, default: 0] == 0, empty.insert(id).inserted else { continue }
+            if let parent = parents[id] {
+                children[parent, default: 0] -= 1
+                pending.append(parent)
+            }
+        }
+        libraryFolders.removeAll { empty.contains($0.id) }
+    }
+
     /// Moves one song's placement inside `sourceID`'s tree, keeping other sources' placements.
     @discardableResult
     public mutating func moveTrackAssociation(

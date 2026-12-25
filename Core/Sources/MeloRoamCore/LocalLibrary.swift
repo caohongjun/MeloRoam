@@ -275,6 +275,26 @@ public struct LocalLibraryIndex: Codable, Sendable {
         removeFolderMemberships(forTrack: id)
         retrySkipped()
     }
+    /// Apply only successful removals, filtering each collection once for a large selection.
+    public mutating func removeSelectedTracks(_ ids: Set<String>) {
+        guard !ids.isEmpty else { return }
+        var hidden: [String: [String]] = [:]
+        for track in tracks where ids.contains(track.id) {
+            if let folderID = track.folderID { hidden[folderID, default: []].append(track.filename) }
+            lyricsByTrack.removeValue(forKey: track.id)
+            lastBatch?.changes.removeValue(forKey: track.id)
+        }
+        if lastBatch?.count == 0 { lastBatch = nil }
+        for position in folders.indices {
+            guard let paths = hidden[folders[position].id] else { continue }
+            var known = Set(folders[position].hidden)
+            folders[position].hidden += paths.filter { known.insert($0).inserted }
+        }
+        tracks.removeAll { ids.contains($0.id) }
+        removeFolderMemberships(forTracks: ids)
+        retrySkipped()
+    }
+
     /// A skipped copy may now be the only one left, so the next scans check them again.
     private mutating func retrySkipped() {
         for position in folders.indices { folders[position].skipped = [] }

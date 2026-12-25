@@ -527,9 +527,9 @@ final class AppStore {
     func refreshLibraryFromDisk() async {
         await waitUntilLoaded()
         guard !libraryBusy, let library else { return }
-        await library.openLinkedFolders()
         refreshingLibrary = true
         defer { refreshingLibrary = false; importProgress = ""; Task { await processImports() } }
+        await library.openLinkedFolders()
         var missing: [LocalTrack] = []
         do {
             importProgress = L("Finding music…")
@@ -2058,18 +2058,42 @@ final class AppStore {
         do {
             guard let library, let track = library.track(song.id) else { return }
             try library.remove(song.id)
-            if track.folderID == nil {
-                playCounts.remove(song.id)
-                PlaybackStorage.save(playCounts, to: LibraryLocations.counts)
-            }
-            player.removeFromQueue([song.id])
-            syncPlaylists { $0.removeSongs([song.id]) }
-            if recentlyPlayed.removeTracks([song.id]) { scheduleSaveRecentlyPlayed() }
-            libraryDidChange()
-            if FeatureAccessPolicy.canCommitNewTrack(existingTrackCount: currentTrackCount, status: pro.status) {
-                backgroundQuotaWarning = nil
-            }
+            finishRemoval([track])
         } catch { notice = error.localizedDescription }
+    }
+
+    func removeLibrarySongs(_ plan: LibraryRemoval, progress: Progress) async throws -> Set<String> {
+        guard let library, !libraryBusy else { throw BatchError.stale }
+        savingBatch = true
+        defer {
+            savingBatch = false
+            Task { await processImports() }
+        }
+        let removed = try await library.removeSelected(plan, progress: progress)
+        let ids = finishRemoval(removed)
+        await library.waitForWrites()
+        await waitForCatalogUpdate()
+        return ids
+    }
+
+    @discardableResult
+    private func finishRemoval(_ tracks: [LocalTrack]) -> Set<String> {
+        let ids = Set(tracks.map(\.id))
+        guard !ids.isEmpty else { return ids }
+        if tracks.contains(where: { $0.folderID == nil }) {
+            var counts = playCounts
+            for track in tracks where track.folderID == nil { counts.remove(track.id) }
+            playCounts = counts
+            PlaybackStorage.save(counts, to: LibraryLocations.counts)
+        }
+        player.removeFromQueue(ids)
+        syncPlaylists { $0.removeSongs(ids) }
+        if recentlyPlayed.removeTracks(ids) { scheduleSaveRecentlyPlayed() }
+        libraryDidChange()
+        if FeatureAccessPolicy.canCommitNewTrack(existingTrackCount: currentTrackCount, status: pro.status) {
+            backgroundQuotaWarning = nil
+        }
+        return ids
     }
 }
 

@@ -309,10 +309,15 @@ struct ManageSongs: View {
     @Environment(\.dismiss) private var dismiss
     @State private var selection = Set<String>()
     @State private var confirming = false
+    @State private var removal: LibraryRemoval?
+    @State private var removalProgress: Progress?
+    @State private var removalError: String?
     let songs: [Song]
     var playlist: Playlist? = nil
+    var allowsLibraryRemoval = false
 
     var body: some View {
+        let songs = allowsLibraryRemoval ? store.songs : self.songs
         let ids = Set(songs.map(\.id))
         let selected = songs.filter { selection.contains($0.id) }
         NavigationStack {
@@ -360,6 +365,20 @@ struct ManageSongs: View {
                         Spacer()
                         Button("Remove from Playlist", systemImage: "minus.circle") { confirming = true }
                             .disabled(selected.isEmpty)
+                    } else if allowsLibraryRemoval {
+                        Spacer()
+                        Button("Remove from MeloRoam", systemImage: "trash", role: .destructive) {
+                            guard let index = store.library?.index,
+                                let plan = LibraryRemoval(ids: selection, index: index)
+                            else {
+                                removalError = L("The library changed. Review the songs and try again.")
+                                return
+                            }
+                            removal = plan
+                        }
+                        .tint(.red)
+                        .disabled(selected.isEmpty || store.libraryBusy)
+                        .accessibilityIdentifier("library.removeSelected")
                     }
                 }
             }
@@ -372,6 +391,75 @@ struct ManageSongs: View {
                 }
             } message: {
                 Text("The songs stay in your library.")
+            }
+        }
+        .onChange(of: ids) { _, updated in selection.formIntersection(updated) }
+        .interactiveDismissDisabled(removalProgress != nil)
+        .disabled(removalProgress != nil)
+        .overlay {
+            if let progress = removalProgress {
+                ZStack {
+                    Color.black.opacity(0.25).ignoresSafeArea()
+                    VStack(spacing: 12) {
+                        Text("Removing songs…").font(.headline)
+                        ProgressView(progress).progressViewStyle(.linear)
+                    }
+                    .padding(24)
+                    .frame(maxWidth: 300)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22))
+                }
+            }
+        }
+        .alert(
+            L("Remove \(countedSongs(removal?.tracks.count ?? 0)) from MeloRoam?"),
+            isPresented: Binding(get: { removal != nil }, set: { if !$0 { removal = nil } }),
+            presenting: removal
+        ) { plan in
+            Button(L("Remove \(countedSongs(plan.tracks.count))"), role: .destructive) {
+                performRemoval(plan)
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { plan in
+            Text(removalMessage(plan))
+        }
+        .alert(
+            "Remove from MeloRoam",
+            isPresented: Binding(get: { removalError != nil }, set: { if !$0 { removalError = nil } })
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(removalError ?? "")
+        }
+    }
+
+    private func removalMessage(_ plan: LibraryRemoval) -> String {
+        var lines = [String]()
+        if plan.importedCount > 0 {
+            lines.append(L("Permanently delete local copies of \(countedSongs(plan.importedCount)) from MeloRoam."))
+        }
+        if plan.linkedCount > 0 {
+            lines.append(L("Hide \(countedSongs(plan.linkedCount)) from linked folders. Original files stay in place."))
+        }
+        lines.append(L("Selected songs will also be removed from playlists, Favorites, and the playback queue."))
+        return lines.joined(separator: "\n\n")
+    }
+
+    private func performRemoval(_ plan: LibraryRemoval) {
+        let progress = Progress(totalUnitCount: Int64(plan.tracks.count))
+        removalProgress = progress
+        Task {
+            defer { removalProgress = nil }
+            do {
+                let removed = try await store.removeLibrarySongs(plan, progress: progress)
+                if removed.count == plan.tracks.count {
+                    dismiss()
+                } else {
+                    selection = Set(plan.tracks.map(\.id)).subtracting(removed)
+                    removalError = L(
+                        "Removed \(removed.count) of \(plan.tracks.count). Failed songs remain selected.")
+                }
+            } catch {
+                removalError = L("The library changed. Review the songs and try again.")
             }
         }
     }
