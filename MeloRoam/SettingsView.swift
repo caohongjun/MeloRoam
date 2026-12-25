@@ -190,6 +190,8 @@ struct SettingsView: View {
                 Divider()
                 NavigationLink {
                     EqualizerView()
+                        .onAppear { store.hidesBottomControls = true }
+                        .onDisappear { store.hidesBottomControls = false }
                 } label: {
                     HStack(spacing: Theme.Spacing.gutterMD) {
                         Image(systemName: "slider.vertical.3")

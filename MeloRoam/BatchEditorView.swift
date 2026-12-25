@@ -20,6 +20,7 @@ struct OrganizationLink: View {
     @Environment(AppStore.self) private var store
     @Environment(\.appTheme) private var theme
     var importedIDs: [String]?
+    var compact = false
 
     var body: some View {
         let pending = store.pendingOrganization
@@ -28,19 +29,33 @@ struct OrganizationLink: View {
             NavigationLink {
                 BatchEditorView(scope: .pending(importedIDs))
             } label: {
-                HStack {
-                    Label(L("Needs Organizing"), systemImage: "tag")
-                    Spacer()
-                    Text("\(count)").monospacedDigit()
-                    Image(systemName: "chevron.right").font(.caption)
+                Group {
+                    if compact {
+                        HStack(spacing: 6) {
+                            Image(systemName: "tag")
+                            Text("\(count)").monospacedDigit()
+                        }
+                        .font(Theme.Typography.labelLg)
+                        .padding(.horizontal, Theme.Spacing.gutterMD)
+                        .padding(.vertical, 6)
+                        .background(theme.accent.opacity(0.12), in: Capsule())
+                    } else {
+                        HStack {
+                            Label(L("Needs Organizing"), systemImage: "tag")
+                            Spacer()
+                            Text("\(count)").monospacedDigit()
+                            Image(systemName: "chevron.right").font(.caption)
+                        }
+                        .font(Theme.Typography.titleMd)
+                    }
                 }
-                .font(Theme.Typography.titleMd)
                 .foregroundStyle(theme.accent)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityIdentifier("batch.pending")
+            .accessibilityLabel(L("Needs Organizing (\(count))"))
+            .accessibilityIdentifier(compact ? "library.pending" : "batch.pending")
         }
     }
 }

@@ -100,7 +100,7 @@ struct PlayerQueueView: View {
                                                 .font(.subheadline.weight(.medium))
                                                 .foregroundStyle(isCurrent ? theme.accent : .primary)
                                                 .lineLimit(1)
-                                            Text(song.artistName)
+                                            SongMetadataLine(song: song)
                                                 .font(.caption)
                                                 .foregroundStyle(theme.secondary)
                                                 .lineLimit(1)

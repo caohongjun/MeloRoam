@@ -248,7 +248,7 @@ struct PlaylistTrackList: View {
                 VStack(spacing: 0) {
                     if index > 0 { Divider().overlay(theme.outlineVariant) }
                     AlbumTrackRow(
-                        song: entry.song, number: index + 1, showArtist: true,
+                        song: entry.song, number: index + 1,
                         removal: SongRemoval(title: L("Remove from \(playlist.name)")) {
                             store.removeFromPlaylist(playlist, songID: entry.song.id)
                         }
@@ -420,7 +420,7 @@ struct PlaylistSongPicker: View {
                 ArtworkView(id: song.coverArt, size: 192).frame(width: 44, height: 44)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(song.title).font(.subheadline.weight(.medium)).foregroundStyle(theme.onSurface).lineLimit(1)
-                    Text(song.artistName).font(.caption).foregroundStyle(theme.secondary).lineLimit(1)
+                    SongMetadataLine(song: song).font(.caption).foregroundStyle(theme.secondary)
                 }
                 Spacer(minLength: 4)
                 Image(systemName: alreadyAdded || isSelected ? "checkmark.circle.fill" : "circle")

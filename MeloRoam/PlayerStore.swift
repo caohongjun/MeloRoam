@@ -57,6 +57,7 @@ final class PlayerStore: ObservableObject {
             PlaybackStorage.saveQueue(queue)
             updateSequenceLimit()
             remoteCommands?.syncPlaybackModes(shuffled: queue.shuffled, repeatMode: queue.repeatMode)
+            if oldValue.current?.id != queue.current?.id { syncFavoriteCommand() }
         }
     }
     @Published private(set) var isPlaying = false {
@@ -100,6 +101,8 @@ final class PlayerStore: ObservableObject {
     private var mixTask: Task<Void, Never>?
     private var gains: [URL: Float] = [:]
     var onValidPlay: ((Song) -> Void)?
+    var favoriteStatus: ((String) -> Bool?)?
+    var onFavoriteChange: ((Song, Bool) -> Void)?
     @Published var transition =
         PlaybackTransition(rawValue: UserDefaults.standard.string(forKey: "transition") ?? "") ?? .standard
     {
@@ -329,6 +332,11 @@ final class PlayerStore: ObservableObject {
     }
 
     func configure(library: LocalMusicLibrary?) { self.library = library }
+
+    func syncFavoriteCommand() {
+        let id = current?.id
+        remoteCommands?.syncFavorite(songID: id, selected: id.flatMap { favoriteStatus?($0) })
+    }
     func refreshMetadata(_ songs: [Song], artworkChanged: Bool = false) {
         let previous = current
         queue.refreshMetadata(songs)

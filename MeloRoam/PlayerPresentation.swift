@@ -308,15 +308,27 @@ struct HostedPlayerView: View {
                 }
             }
             .environment(store).environmentObject(store.player).environmentObject(appearance)
-            .environmentObject(store.player.interface)
+            .environmentObject(interface)
             .environment(\.appTheme, playerTheme)
             .environment(\.locale, store.appLanguage.locale)
             // The player and its sheets show no scroll bars, like the rest of the app.
             .scrollIndicators(.never)
             .tint(playerTheme.accent).ignoresSafeArea()
+    }
+}
+
+/// The equalizer stays open while upgrading, so present from the currently visible surface.
+struct PlayerPaywall: ViewModifier {
+    @Environment(AppStore.self) private var store
+    @EnvironmentObject private var interface: PlaybackInterfaceState
+    @EnvironmentObject private var appearance: ArtworkAppearance
+    let active: Bool
+
+    func body(content: Content) -> some View {
+        content
             .sheet(
                 item: Binding(
-                    get: { interface.expanded ? store.pro.paywallContext : nil },
+                    get: { active && interface.expanded ? store.pro.paywallContext : nil },
                     set: { if $0 == nil { store.pro.dismissPaywall() } }),
                 onDismiss: { store.pro.paywallDidDismiss() }
             ) { context in

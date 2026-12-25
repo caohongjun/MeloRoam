@@ -420,7 +420,8 @@ struct LibraryHomeView: View {
     }
 
     private func recentlyPlayedSection(_ songs: [Song]) -> some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
+        let columnSpacing = Theme.Spacing.gutterSM
+        return VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
             Text("Recently Played")
                 .font(Theme.Typography.titleLg)
                 .foregroundStyle(theme.onSurface)
@@ -428,31 +429,36 @@ struct LibraryHomeView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHGrid(
                     rows: Array(repeating: GridItem(.fixed(60), spacing: 8), count: min(2, songs.count)),
-                    spacing: Theme.Spacing.gutterMD
+                    spacing: columnSpacing
                 ) {
                     ForEach(songs.enumerated(), id: \.element.id) { index, song in
                         Button {
                             store.player.playRow(songs, at: index)
                             store.player.expanded = true
                         } label: {
-                            HStack(spacing: Theme.Spacing.gutterMD) {
+                            HStack(spacing: Theme.Spacing.gutterSM) {
                                 ArtworkView(id: song.coverArt, size: 160, cornerRadius: Theme.Radius.md)
                                     .frame(width: 52, height: 52)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(song.title)
                                         .font(Theme.Typography.titleMd)
                                         .foregroundStyle(theme.onSurface)
-                                    Text(song.artistName)
+                                    SongMetadataLine(song: song)
                                         .font(Theme.Typography.labelMd)
                                         .foregroundStyle(theme.onSurfaceVariant)
                                 }
                                 .lineLimit(1)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             }
-                            .frame(width: 252, height: 60)
+                            .frame(height: 60)
+                            .containerRelativeFrame(.horizontal) { width, _ in
+                                guard songs.count > 2 else { return min(width, 252) }
+                                return min(204, max(160, (width - columnSpacing) / 2))
+                            }
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .contextMenu { FavoriteAction(song: song) }
                     }
                 }
             }
@@ -554,17 +560,18 @@ struct LibraryHomeView: View {
     }
 
     private var collectionSection: some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.gutterMD) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.gutterXS) {
             HStack {
                 Text("Your Collection")
                     .font(Theme.Typography.titleLg)
                     .foregroundStyle(theme.onSurface)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Text("Local Library")
-                    .font(Theme.Typography.labelMd)
-                    .foregroundStyle(theme.onSurfaceVariant)
+                if !store.pendingOrganization.isEmpty {
+                    OrganizationLink(compact: true)
+                }
             }
+            .frame(minHeight: 44)
 
             CarbonGroupedList {
                 collectionRow(.songs, symbol: "music.note", count: store.songs.count)
@@ -1067,9 +1074,6 @@ struct LibraryView: View {
 
     private func allSongsRow(song: Song) -> some View {
         let isPlaying = interface.current?.id == song.id
-        var metaParts = [song.artistName]
-        if let suffix = song.suffix, !suffix.isEmpty { metaParts.append(suffix.uppercased()) }
-        if let dur = song.duration, dur > 0 { metaParts.append(TimeLabel.clock(Double(dur))) }
 
         return HStack(spacing: Theme.Spacing.gutterMD) {
             Button {
@@ -1086,7 +1090,7 @@ struct LibraryView: View {
                             .font(Theme.Typography.titleMd)
                             .foregroundStyle(isPlaying ? theme.accent : theme.onSurface)
                             .lineLimit(1)
-                        Text(metaParts.joined(separator: " · "))
+                        SongMetadataLine(song: song, detail: song.suffix?.uppercased())
                             .font(Theme.Typography.labelSm)
                             .monospacedDigit()
                             .foregroundStyle(isPlaying ? theme.accent : theme.onSurfaceVariant)

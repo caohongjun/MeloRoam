@@ -129,8 +129,6 @@ struct ArtistDetailView: View {
 
     private func artistTrackRow(song: Song, index: Int, allSongs: [Song]) -> some View {
         let isPlaying = interface.current?.id == song.id
-        let sub = [song.album, song.duration.map { TimeLabel.clock(Double($0)) }]
-            .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
 
         return HStack(spacing: Theme.Spacing.gutterMD) {
             Button {
@@ -156,7 +154,7 @@ struct ArtistDetailView: View {
                             .font(Theme.Typography.titleMd)
                             .foregroundStyle(isPlaying ? theme.accent : theme.onSurface)
                             .lineLimit(1)
-                        Text(sub)
+                        SongMetadataLine(song: song, detail: song.album)
                             .font(Theme.Typography.labelSm)
                             .monospacedDigit()
                             .foregroundStyle(isPlaying ? theme.accent : theme.onSurfaceVariant)

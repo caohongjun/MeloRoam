@@ -2,7 +2,7 @@ import SwiftUI
 import MeloRoamCore
 
 private enum PlayerSheet: Equatable, Identifiable {
-    case lyrics, queue, stylePicker, trackInfo
+    case lyrics, queue, stylePicker, equalizer, trackInfo
     var id: Self { self }
 }
 
@@ -91,6 +91,7 @@ struct NowPlayingView: View {
         .accessibilityAction(named: Text("Close player")) { close() }
         .accessibilityAction(named: Text("Show lyrics")) { presentedSheet = .lyrics }
         .accessibilityAction(named: Text("Show queue")) { presentedSheet = .queue }
+        .modifier(PlayerPaywall(active: presentedSheet != .equalizer))
         .sheet(item: $presentedSheet) { sheet in
             Group {
                 switch sheet {
@@ -100,6 +101,9 @@ struct NowPlayingView: View {
                     PlayerQueueSheet()
                 case .stylePicker:
                     PlayerStylePickerView(coverArt: interface.current?.coverArt, previewStyle: $previewStyle)
+                case .equalizer:
+                    EqualizerView()
+                        .modifier(PlayerPaywall(active: true))
                 case .trackInfo:
                     if let song = interface.current {
                         NavigationStack {
@@ -143,13 +147,7 @@ struct NowPlayingView: View {
             .frame(maxHeight: .infinity, alignment: .top)
 
             VStack(spacing: 10) {
-                HStack(spacing: 4) {
-                    trackMetaRow(song, showBadge: height >= 360)
-                    if !showLyrics {
-                        CarbonIconButton(systemName: "quote.bubble", accessibilityLabel: "Show lyrics",
-                                         size: 44, foreground: theme.accent) { presentedSheet = .lyrics }
-                    }
-                }
+                trackMetaRow(song, showBadge: height >= 360, showLyricsButton: !showLyrics)
                 if showLyrics { lyricPreviewCard }
                 playerCard(wide: false, compact: columns.trailing < 380 || height < 372)
                 if interface.error != nil {
@@ -271,7 +269,7 @@ struct NowPlayingView: View {
     }
 
     private func topBar(_ song: Song) -> some View {
-        HStack(spacing: Theme.Spacing.gutterMD) {
+        HStack(spacing: Theme.Spacing.gutterSM) {
             CarbonIconButton(
                 systemName: "chevron.down",
                 accessibilityLabel: "Minimize player",
@@ -291,6 +289,8 @@ struct NowPlayingView: View {
                 VStack(spacing: 2) {
                     Text("NOW PLAYING")
                         .font(Theme.Typography.labelSm)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .tracking(1)
                         .foregroundStyle(theme.onSurfaceVariant)
                     Text(song.album ?? song.artistName)
@@ -304,16 +304,19 @@ struct NowPlayingView: View {
 
             Spacer(minLength: 0)
 
+            CarbonIconButton(
+                systemName: activeStyle == .cassette ? "recordingtape" : "opticaldisc",
+                accessibilityLabel: "Player Style",
+                foreground: Theme.accent
+            ) {
+                presentedSheet = .stylePicker
+            }
+            .accessibilityValue(activeStyle.displayName)
+
             Menu {
                 SleepMenu()
                 Button("Track Info & Tags", systemImage: "info.circle") {
                     presentedSheet = .trackInfo
-                }
-                Button(
-                    "Player Style (\(activeStyle.displayName))",
-                    systemImage: activeStyle == .cassette ? "recordingtape" : "opticaldisc"
-                ) {
-                    presentedSheet = .stylePicker
                 }
                 if let album = store.album(song.albumId) ?? Album(song: song) {
                     Button("Go to Album", systemImage: "square.stack") {
@@ -391,7 +394,7 @@ struct NowPlayingView: View {
         .buttonStyle(.plain)
     }
 
-    private func trackMetaRow(_ song: Song, showBadge: Bool = true) -> some View {
+    private func trackMetaRow(_ song: Song, showBadge: Bool = true, showLyricsButton: Bool = false) -> some View {
         let badge = showBadge ? audioSpecBadge(for: song) : nil
         return VStack(alignment: .leading, spacing: 4) {
             if let badge {
@@ -405,23 +408,54 @@ struct NowPlayingView: View {
                             .fill(theme.accent.opacity(0.13))
                     )
             }
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(song.title)
-                    .font(Theme.Typography.headlineMd)
-                    .foregroundStyle(theme.onSurface)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                Button {
-                    openArtist(song)
-                } label: {
-                    Text(song.artistName)
-                        .font(Theme.Typography.bodyLg)
-                        .foregroundStyle(theme.onSurfaceVariant)
+            HStack(spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(song.title)
+                        .font(Theme.Typography.headlineMd)
+                        .foregroundStyle(theme.onSurface)
                         .lineLimit(1)
+                    Button {
+                        openArtist(song)
+                    } label: {
+                        Text(song.artistName)
+                            .font(Theme.Typography.bodyLg)
+                            .foregroundStyle(theme.onSurfaceVariant)
+                            .lineLimit(1)
+                    }
+                    .buttonStyle(.plain)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if showLyricsButton {
+                    CarbonIconButton(systemName: "quote.bubble", accessibilityLabel: "Show lyrics",
+                                     size: 44, foreground: theme.accent) { presentedSheet = .lyrics }
+                }
+                let selected = store.favoriteIDs.contains(song.id)
+                Button {
+                    store.setFavorite(!selected, songs: [song])
+                } label: {
+                    Image(systemName: selected ? "heart.fill" : "heart")
+                        .font(Theme.Typography.headlineMd)
+                        .foregroundStyle(selected ? theme.accent : theme.onSurface)
+                        .contentTransition(.symbolEffect(.replace))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .layoutPriority(1)
-                Spacer(minLength: 0)
+                .accessibilityLabel(selected ? L("Remove from Favorites") : L("Add to Favorites"))
+                .disabled(store.playlistsLocked)
+
+                Button {
+                    presentedSheet = .equalizer
+                } label: {
+                    Image(systemName: "slider.vertical.3")
+                        .font(Theme.Typography.headlineMd)
+                        .foregroundStyle(Theme.accent)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Equalizer & Audio Effects")
+                .accessibilityValue(store.audioEffects.isEnabled ? L("On") : L("Off"))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

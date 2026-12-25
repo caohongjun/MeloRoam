@@ -38,8 +38,6 @@ struct EqualizerView: View {
         .scrollIndicators(.never)
         .toolbar(.hidden, for: .navigationBar)
         .pageBackground()
-        .onAppear { store.hidesBottomControls = true }
-        .onDisappear { store.hidesBottomControls = false }
         .sheet(isPresented: $showingCustomPresets) {
             CustomPresetsSheet()
                 .environment(store)
@@ -232,18 +230,26 @@ struct EqualizerView: View {
 
                     HStack(spacing: 0) {
                         ForEach(0..<AudioEffectsConfiguration.bandCount, id: \.self) { index in
-                            EQBandSlider(
-                                label: AudioEffectsConfiguration.bandLabels[index],
-                                value: config.bandGains[index],
-                                range: AudioEffectsConfiguration.eqRange,
-                                isLocked: !isPro,
-                                onChange: { newValue in
-                                    store.setEqualizerBandGain(at: index, to: newValue)
-                                },
-                                onLockedAttempt: {
-                                    store.pro.presentPaywall(.audioEffects)
-                                }
-                            )
+                            let label = AudioEffectsConfiguration.bandLabels[index]
+                            VStack(spacing: 8) {
+                                AudioEffectSlider(
+                                    axis: .vertical,
+                                    value: config.bandGains[index],
+                                    range: AudioEffectsConfiguration.eqRange,
+                                    isLocked: !isPro,
+                                    onChange: { store.setEqualizerBandGain(at: index, to: $0) },
+                                    onLockedAttempt: { store.pro.presentPaywall(.audioEffects) }
+                                )
+                                .accessibilityLabel(label)
+
+                                Text(label)
+                                    .font(.system(size: 10, weight: .medium))
+                                    .monospacedDigit()
+                                    .foregroundStyle(theme.onSurfaceVariant)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.75)
+                                    .accessibilityHidden(true)
+                            }
                             .frame(maxWidth: .infinity)
                         }
                     }
@@ -275,13 +281,15 @@ struct EqualizerView: View {
                         .foregroundStyle(theme.onSurfaceVariant)
                 }
 
-                AudioEffectHorizontalSlider(
+                AudioEffectSlider(
+                    axis: .horizontal,
                     value: config.bassBoostDB,
                     range: AudioEffectsConfiguration.bassBoostRange,
                     isLocked: !isPro,
                     onChange: { store.setBassBoostDB($0) },
                     onLockedAttempt: { store.pro.presentPaywall(.audioEffects) }
                 )
+                .accessibilityLabel("Bass Boost")
             }
         }
     }
@@ -356,13 +364,15 @@ struct EqualizerView: View {
                         .foregroundStyle(theme.onSurfaceVariant)
                 }
 
-                AudioEffectHorizontalSlider(
+                AudioEffectSlider(
+                    axis: .horizontal,
                     value: config.preampDB,
                     range: AudioEffectsConfiguration.preampRange,
                     isLocked: !isPro,
                     onChange: { store.setPreampDB($0) },
                     onLockedAttempt: { store.pro.presentPaywall(.audioEffects) }
                 )
+                .accessibilityLabel("Preamp")
             }
         }
     }
@@ -421,158 +431,98 @@ struct EqualizerView: View {
     }
 }
 
-// MARK: - Vertical 10-Band EQ Slider
+// MARK: - Equalizer, bass boost and preamp
 
-private struct EQBandSlider: View {
+private struct AudioEffectSlider: View {
     @Environment(\.appTheme) private var theme
-    let label: String
+    let axis: Axis
     let value: Float
     let range: ClosedRange<Float>
     let isLocked: Bool
     let onChange: (Float) -> Void
     let onLockedAttempt: () -> Void
 
-    @State private var triggeredPaywallInDrag = false
+    @Namespace private var trackSpace
+    @GestureState private var adjustment: Adjustment?
+    private let thumbSize: CGFloat = 18
+    private let gripSize: CGFloat = 36
 
-    private let trackHeight: CGFloat = 152
-    private let trackWidth: CGFloat = 4
-    private let thumbSize: CGFloat = 13
-
-    var body: some View {
-        VStack(spacing: 8) {
-            GeometryReader { proxy in
-                let usableHeight = max(1, proxy.size.height - thumbSize)
-                let normalized = CGFloat(
-                    (value - range.lowerBound) / (range.upperBound - range.lowerBound)
-                )
-                let clamped = min(max(normalized, 0), 1)
-                let thumbY = (1 - clamped) * usableHeight + thumbSize / 2
-                let fillHeight = max(thumbSize / 2, proxy.size.height - thumbY)
-
-                ZStack(alignment: .bottom) {
-                    Capsule()
-                        .fill(theme.surfaceContainerHighest)
-                        .frame(width: trackWidth, height: proxy.size.height)
-
-                    Capsule()
-                        .fill(theme.accent)
-                        .frame(width: trackWidth, height: fillHeight)
-
-                    Circle()
-                        .fill(Color.white)
-                        .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 0.5))
-                        .shadow(color: Color.black.opacity(0.25), radius: 2, y: 1)
-                        .frame(width: thumbSize, height: thumbSize)
-                        .position(x: proxy.size.width / 2, y: thumbY)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .contentShape(Rectangle())
-                .gesture(
-                    DragGesture(minimumDistance: 0)
-                        .onChanged { gesture in
-                            if isLocked {
-                                if !triggeredPaywallInDrag {
-                                    triggeredPaywallInDrag = true
-                                    onLockedAttempt()
-                                }
-                                return
-                            }
-                            let y = min(max(gesture.location.y - thumbSize / 2, 0), usableHeight)
-                            let ratio = Float(1 - y / usableHeight)
-                            let raw = range.lowerBound + ratio * (range.upperBound - range.lowerBound)
-                            let stepped = (raw * 2).rounded() / 2
-                            if stepped != value {
-                                onChange(stepped)
-                            }
-                        }
-                        .onEnded { _ in
-                            triggeredPaywallInDrag = false
-                        }
-                )
-            }
-            .frame(height: trackHeight)
-
-            Text(label)
-                .font(.system(size: 10, weight: .medium))
-                .monospacedDigit()
-                .foregroundStyle(theme.onSurfaceVariant)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-        }
-        .accessibilityElement()
-        .accessibilityLabel(label)
-        .accessibilityValue(EqualizerView.formatDecibels(value))
+    private struct Adjustment: Equatable {
+        let start: Float
+        let target: Float
+        let hasMoved: Bool
     }
-}
-
-// MARK: - Horizontal Audio Effect Slider
-
-private struct AudioEffectHorizontalSlider: View {
-    @Environment(\.appTheme) private var theme
-    let value: Float
-    let range: ClosedRange<Float>
-    let isLocked: Bool
-    let onChange: (Float) -> Void
-    let onLockedAttempt: () -> Void
-
-    @State private var triggeredPaywallInDrag = false
-
-    private let trackHeight: CGFloat = 4
-    private let thumbSize: CGFloat = 16
 
     var body: some View {
+        let vertical = axis == .vertical
         GeometryReader { proxy in
-            let usableWidth = max(1, proxy.size.width - thumbSize)
-            let normalized = CGFloat(
-                (value - range.lowerBound) / (range.upperBound - range.lowerBound)
-            )
-            let clamped = min(max(normalized, 0), 1)
-            let thumbX = clamped * usableWidth + thumbSize / 2
+            let size = proxy.size
+            let travel = max(1, (vertical ? size.height : size.width) - thumbSize)
+            let displayed = isLocked ? value : (adjustment?.target ?? value)
+            let fraction = CGFloat((displayed - range.lowerBound) / (range.upperBound - range.lowerBound))
+            let fill = thumbSize / 2 + min(max(fraction, 0), 1) * travel
+            let center = CGPoint(x: vertical ? size.width / 2 : fill, y: vertical ? size.height - fill : size.height / 2)
+            // Keep each grip within its own band so adjacent sliders never overlap.
+            let grip = CGSize(width: min(size.width, gripSize), height: min(size.height, gripSize))
 
-            ZStack(alignment: .leading) {
+            ZStack(alignment: vertical ? .bottom : .leading) {
                 Capsule()
                     .fill(theme.surfaceContainerHighest)
-                    .frame(height: trackHeight)
-
+                    .frame(width: vertical ? 4 : size.width, height: vertical ? size.height : 4)
+                    .allowsHitTesting(false)
                 Capsule()
                     .fill(theme.accent)
-                    .frame(width: max(thumbSize / 2, thumbX), height: trackHeight)
-
+                    .frame(width: vertical ? 4 : fill, height: vertical ? fill : 4)
+                    .allowsHitTesting(false)
                 Circle()
-                    .fill(Color.white)
+                    .fill(.white)
                     .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 0.5))
-                    .shadow(color: Color.black.opacity(0.25), radius: 2, y: 1)
+                    .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
                     .frame(width: thumbSize, height: thumbSize)
-                    .position(x: thumbX, y: proxy.size.height / 2)
+                    .scaleEffect(adjustment == nil ? 1 : 1.18)
+                    .frame(width: grip.width, height: grip.height)
+                    .contentShape(Rectangle())
+                    .highPriorityGesture(thumbDrag(center: center, grip: grip, travel: travel))
+                    .position(center)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { gesture in
-                        if isLocked {
-                            if !triggeredPaywallInDrag {
-                                triggeredPaywallInDrag = true
-                                onLockedAttempt()
-                            }
-                            return
-                        }
-                        let x = min(max(gesture.location.x - thumbSize / 2, 0), usableWidth)
-                        let ratio = Float(x / usableWidth)
-                        let raw = range.lowerBound + ratio * (range.upperBound - range.lowerBound)
-                        let stepped = (raw * 2).rounded() / 2
-                        if stepped != value {
-                            onChange(stepped)
-                        }
-                    }
-                    .onEnded { _ in
-                        triggeredPaywallInDrag = false
-                    }
-            )
+            .coordinateSpace(name: trackSpace)
         }
-        .frame(height: 28)
+        .frame(height: vertical ? 152 : 28)
+        .onChange(of: adjustment) { previous, current in
+            guard let current, current.hasMoved else { return }
+            if isLocked {
+                if previous?.hasMoved != true { onLockedAttempt() }
+            } else if current.target != value {
+                onChange(current.target)
+            }
+        }
         .accessibilityElement()
         .accessibilityValue(EqualizerView.formatDecibels(value))
+        .accessibilityAdjustableAction { direction in
+            guard !isLocked else { onLockedAttempt(); return }
+            let next = value + (direction == .increment ? 0.5 : -0.5)
+            let target = min(range.upperBound, max(range.lowerBound, next))
+            if target != value { onChange(target) }
+        }
+    }
+
+    private func thumbDrag(center: CGPoint, grip: CGSize, travel: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 0, coordinateSpace: .named(trackSpace))
+            .updating($adjustment) { event, state, _ in
+                if state == nil {
+                    // Reject touches on the track even if the system expands the hit area.
+                    let start = event.startLocation
+                    guard abs(start.x - center.x) <= grip.width / 2,
+                        abs(start.y - center.y) <= grip.height / 2 else { return }
+                }
+                let delta = axis == .vertical ? -event.translation.height : event.translation.width
+                let initial = state?.start ?? value
+                let raw = initial + Float(delta / travel) * (range.upperBound - range.lowerBound)
+                let stepped = (raw * 10).rounded() / 10
+                let target = min(range.upperBound, max(range.lowerBound, stepped))
+                let moved = state?.hasMoved == true || abs(delta) >= 1
+                state = Adjustment(start: initial, target: moved ? target : initial, hasMoved: moved)
+            }
     }
 }
 

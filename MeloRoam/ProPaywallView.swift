@@ -150,7 +150,7 @@ struct ProPaywallView: View {
     private var pro: ProEntitlementStore { store.pro }
     private var compact: Bool {
         !comparing && !showResult && !typeSize.isAccessibilitySize &&
-            [.songLimit, .folderLimit, .playlistLimit, .duplicateReview, .batchEditing].contains(context.reason)
+            [.songLimit, .folderLimit, .playlistLimit, .duplicateReview, .batchEditing, .dailyMix].contains(context.reason)
     }
     private var cover: String? { store.player.current?.coverArt ?? store.songs.first?.coverArt }
     private var freeCount: Int { min(context.selectedCount ?? 0, store.remainingFreeSlots ?? 0) }
@@ -231,6 +231,7 @@ struct ProPaywallView: View {
                 benefit(.songLimit, "infinity", "Unlimited library", "Unlimited songs, playlists & folders")
                 benefit(.playerStyle, "opticaldisc", "Player styles & themes", "Preview Vinyl, Cassette and exclusive colors.")
                 benefit(.audioEffects, "waveform", "Advanced EQ & Audio Effects", "Presets, bass boost, reverb and preamp")
+                benefit(.dailyMix, "sun.max.fill", "Your Daily Mix", "A fresh mix from your library every day.")
                 benefit(.duplicateReview, "square.on.square", "Advanced duplicate management", "Compare copies and choose which to keep.")
             }
         }
@@ -239,7 +240,7 @@ struct ProPaywallView: View {
     private func benefit(_ reason: ProUpgradeReason, _ icon: String, _ name: LocalizedStringKey,
                          _ description: LocalizedStringKey) -> some View {
         Button {
-            if reason == .songLimit || reason == .duplicateReview {
+            if reason == .songLimit || reason == .duplicateReview || reason == .dailyMix {
                 comparing = true
             } else {
                 preview = preview == reason ? nil : reason
@@ -319,6 +320,7 @@ struct ProPaywallView: View {
             comparisonRow("Color Theme", AppColorThemeOption.systemDefault.displayName, L("All themes"))
             comparisonRow("Equalizer", L("Basic"), L("Advanced"))
             comparisonRow("Batch Tags & Artwork", L("Preview"), L("Apply"))
+            comparisonRow("Your Daily Mix", "—", "✓")
             comparisonRow("Duplicates", L("Detection"), L("Management"))
         }
         .foregroundStyle(theme.onSurface)
@@ -488,6 +490,7 @@ struct ProPaywallView: View {
         switch context.reason {
         case .playlistLimit: L("Create more playlists")
         case .folderLimit: L("Link another music folder")
+        case .dailyMix: L("Your Daily Mix")
         case .batchEditing: L("Batch Tags & Artwork")
         case .duplicateReview: L("Compare duplicate songs")
         case .songLimit: freeCount > 0 ? L("Import up to \(countedSongs(freeCount)) for free") : L("Unlimited library")
@@ -505,6 +508,7 @@ struct ProPaywallView: View {
         case .folderLimit: return L("Free libraries can link 1 music folder.")
         case .playerStyle: return L("MeloRoam Pro includes the Vinyl and Cassette player styles.")
         case .theme: return L("Exclusive color themes are included in MeloRoam Pro.")
+        case .dailyMix: return L("Rediscover favorites and find new songs in your library with a fresh mix every day.")
         case .batchEditing: return L("Edit folder tags and set album artwork with Pro.")
         case .duplicateReview: return L("Compare copies and choose which to keep.")
         case .audioEffects: return L("Advanced equalizer, presets, reverb, preamp & bass boost are included in MeloRoam Pro.")
@@ -516,6 +520,7 @@ struct ProPaywallView: View {
         switch context.reason {
         case .playlistLimit: "music.note.list"
         case .folderLimit: "folder"
+        case .dailyMix: "sun.max.fill"
         case .batchEditing: "tag"
         case .duplicateReview: "square.on.square"
         default: "infinity"

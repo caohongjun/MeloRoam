@@ -50,6 +50,11 @@ struct PlaylistsView: View {
                 header
                     .padding(.horizontal, Theme.Spacing.pageMargin)
 
+                if store.library != nil && !store.playlistsLocked {
+                    PersonalPlaylists()
+                        .padding(.horizontal, Theme.Spacing.pageMargin)
+                }
+
                 if store.playlistsLocked {
                     ContentUnavailableView {
                         Label("Playlists unavailable", systemImage: "exclamationmark.triangle")
@@ -68,7 +73,7 @@ struct PlaylistsView: View {
                         .padding(.top, 48)
                 } else if store.playlists.isEmpty {
                     ContentUnavailableView {
-                        Label("No playlists yet", systemImage: "music.note.list")
+                        Label("No custom playlists yet", systemImage: "music.note.list")
                     } description: {
                         Text("Create a playlist to import music or add songs from your library.")
                     } actions: {
@@ -134,7 +139,6 @@ struct PlaylistsView: View {
                 ProEntryBadge { store.pro.presentPaywall(.manualUpgrade) }
             }
             if store.library != nil {
-                PlaylistTools()
                 PlaylistsMenu()
             }
         }

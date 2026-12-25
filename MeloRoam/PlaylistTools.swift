@@ -2,48 +2,19 @@ import SwiftUI
 import UniformTypeIdentifiers
 import MeloRoamCore
 
-struct PlaylistTools: View {
-    @Environment(\.appTheme) private var theme
-    var body: some View {
-        HStack(spacing: Theme.Spacing.gutterSM) {
-            toolLink("Recently added", systemName: "clock") {
-                AutomaticPlaylist(ranked: false)
-            }
-            toolLink("Most Played", systemName: "chart.bar") {
-                AutomaticPlaylist(ranked: true)
-            }
-        }
-    }
-
-    private func toolLink<Destination: View>(
-        _ title: LocalizedStringKey, systemName: String, @ViewBuilder destination: @escaping () -> Destination
-    ) -> some View {
-        NavigationLink {
-            destination()
-        } label: {
-            Image(systemName: systemName)
-                .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(theme.accent)
-                .frame(width: 44, height: 44)
-                .background(Circle().fill(theme.surfaceContainer))
-                .overlay(Circle().strokeBorder(theme.outlineVariant, lineWidth: 1))
-                .contentShape(.circle)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(title)
-    }
-}
-
 struct PlaylistsMenu: View {
     @Environment(AppStore.self) private var store
     @Environment(\.appTheme) private var theme
+    @State private var showingRecent = false
     @State private var importing = false
     @State private var reading = false
     @State private var review: PlaylistImport?
 
     var body: some View {
         Menu {
+            Button("Recently added", systemImage: "clock") { showingRecent = true }
             Button("Import M3U", systemImage: "square.and.arrow.down") { importing = true }
+                .disabled(store.playlistsLocked)
         } label: {
             Group {
                 if reading {
@@ -60,7 +31,10 @@ struct PlaylistsMenu: View {
             .contentShape(.circle)
         }
         .accessibilityLabel("Playlist actions")
-        .disabled(reading || store.playlistsLocked)
+        .disabled(reading)
+        .navigationDestination(isPresented: $showingRecent) {
+            AutomaticPlaylist(kind: .recent)
+        }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
             guard let url = try? result.get(), let tracks = store.library?.index.tracks else { return }
             reading = true
@@ -77,38 +51,182 @@ struct PlaylistsMenu: View {
     }
 }
 
-private struct AutomaticPlaylist: View {
+struct PersonalPlaylists: View {
     @Environment(AppStore.self) private var store
     @Environment(\.appTheme) private var theme
-    let ranked: Bool
+    @State private var showingMix = false
+
     var body: some View {
-        let songs = ranked ? store.mostPlayedSongs : store.recentlyAddedSongs
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Theme.Spacing.gutterMD) {
+                NavigationLink {
+                    AutomaticPlaylist(kind: .favorites)
+                } label: {
+                    card("Favorites", icon: "heart.fill", detail: countedSongs(store.favoriteSongs.count))
+                }
+                Button {
+                    if store.pro.isPro {
+                        showingMix = true
+                    } else {
+                        store.pro.presentPaywall(.dailyMix) { showingMix = true }
+                    }
+                } label: {
+                    card("Your Daily Mix", icon: "sun.max.fill", detail: L("Updated daily"), locked: !store.pro.isPro)
+                }
+                NavigationLink {
+                    AutomaticPlaylist(kind: .ranked)
+                } label: {
+                    card("Most Played", icon: "chart.bar.fill", detail: countedSongs(store.mostPlayedSongCount))
+                }
+            }
+            .buttonStyle(.plain)
+            .scrollTargetLayout()
+        }
+        .scrollTargetBehavior(.viewAligned)
+        .scrollClipDisabled()
+        .navigationDestination(isPresented: $showingMix) {
+            AutomaticPlaylist(kind: .dailyMix)
+        }
+    }
+
+    private func card(_ title: LocalizedStringKey, icon: String, detail: String, locked: Bool = false) -> some View {
+        CarbonCard(padding: Theme.Spacing.gutterMD, cornerRadius: Theme.Radius.lg) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Image(systemName: icon).font(.title3)
+                    Spacer()
+                    if locked {
+                        Label("Pro", systemImage: "lock.fill")
+                            .font(.caption.bold()).labelStyle(.titleAndIcon)
+                    }
+                }
+                .foregroundStyle(theme.accent)
+                .padding(.bottom, 4)
+                Text(title).font(Theme.Typography.titleMd).foregroundStyle(theme.onSurface)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                Text(detail).font(Theme.Typography.labelMd).foregroundStyle(theme.onSurfaceVariant)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .containerRelativeFrame(.horizontal) { width, _ in
+            // Show the next card through the page margin as a hint that the row scrolls.
+            let preview = min(44, width * 0.09)
+            return max(0, (width - preview) / 2 - Theme.Spacing.gutterMD)
+        }
+        .contentShape(Rectangle())
+    }
+}
+
+private struct AutomaticPlaylist: View {
+    enum Kind {
+        case recent, ranked, favorites, dailyMix
+
+        var title: String {
+            switch self {
+            case .recent: L("Recently added")
+            case .ranked: L("Most Played")
+            case .favorites: L("Favorites")
+            case .dailyMix: L("Your Daily Mix")
+            }
+        }
+    }
+
+    @Environment(AppStore.self) private var store
+    @Environment(\.appTheme) private var theme
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var day = Calendar.current.startOfDay(for: Date())
+    @State private var managing = false
+    let kind: Kind
+
+    private var songs: [Song]? {
+        switch kind {
+        case .recent: store.recentlyAddedSongs
+        case .ranked: store.mostPlayedSongs
+        case .favorites: store.favoriteSongs
+        case .dailyMix: store.dailyMixSongs(on: day)
+        }
+    }
+
+    private var source: PlaybackSource? {
+        kind == .favorites ? .playlist(PlaylistCollection.favoritesID) : nil
+    }
+
+    var body: some View {
+        Group {
+            if kind == .dailyMix && !store.pro.isPro {
+                Button("Explore Pro") { store.pro.presentPaywall(.dailyMix) }
+            } else if let songs {
+                content(songs)
+                    .toolbar {
+                        if !songs.isEmpty {
+                            Button("Select Songs", systemImage: "checkmark.circle") { managing = true }
+                        }
+                    }
+                    .sheet(isPresented: $managing) { ManageSongs(songs: songs) }
+            } else {
+                ProgressView()
+            }
+        }
+        .navigationTitle(kind.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .pageBackground()
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+            day = Calendar.current.startOfDay(for: Date())
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { day = Calendar.current.startOfDay(for: Date()) }
+        }
+        .task(id: MixRequest(day: day, revision: store.libraryRevision, unlocked: store.pro.isPro)) {
+            if kind == .dailyMix { await store.refreshDailyMix() }
+        }
+    }
+
+    private struct MixRequest: Equatable {
+        let day: Date
+        let revision: Int
+        let unlocked: Bool
+    }
+
+    private func content(_ songs: [Song]) -> some View {
         List {
-            if ranked {
+            if kind == .ranked {
                 Text("A play counts after 30 seconds or half a track, whichever comes first.")
                     .font(.footnote).foregroundStyle(theme.secondary)
+            } else if kind == .dailyMix && !songs.isEmpty {
+                Label {
+                    HStack(spacing: 6) {
+                        Text(day, format: .dateTime.month().day().weekday())
+                        Text(verbatim: "·")
+                        Text(countedSongs(songs.count))
+                    }
+                } icon: {
+                    Image(systemName: "sun.max.fill")
+                }
+                .font(.subheadline).foregroundStyle(theme.accent)
             }
             if songs.isEmpty {
-                ContentUnavailableView("No songs in this list", systemImage: "music.note.list")
+                if kind == .favorites {
+                    ContentUnavailableView("No favorites yet", systemImage: "heart",
+                                           description: Text("Tap the heart in the player to save a song here."))
+                } else {
+                    ContentUnavailableView("No songs in this list", systemImage: "music.note.list")
+                }
             } else {
-                ListPlayControls(songs: songs, source: nil)
+                ListPlayControls(songs: songs, source: source)
                 ForEach(songs.enumerated(), id: \.element.id) { index, song in
                     HStack {
-                        if ranked {
+                        if kind == .ranked {
                             VStack(spacing: 2) {
                                 Text("#\(index+1)").font(.headline)
                                 Text(L("\(store.playCounts[song.id]) plays")).font(.caption2)
                             }
                             .monospacedDigit().foregroundStyle(theme.accent)
                         }
-                        SongRow(song: song) { store.player.playRow(songs, at: index) }
+                        SongRow(song: song) { store.player.playRow(songs, at: index, source: source) }
                     }
                 }
             }
         }
-        .navigationTitle(ranked ? L("Most Played") : L("Recently added"))
-        .navigationBarTitleDisplayMode(.inline)
-        .pageBackground()
     }
 }
 
@@ -201,7 +319,7 @@ struct ManageSongs: View {
             List(songs, selection: $selection) { song in
                 VStack(alignment: .leading) {
                     Text(song.title).lineLimit(1)
-                    Text(song.artistName).font(.caption).foregroundStyle(.secondary)
+                    SongMetadataLine(song: song).font(.caption).foregroundStyle(.secondary)
                 }
                 .tag(song.id)
             }
@@ -231,6 +349,13 @@ struct ManageSongs: View {
                         Label("Add to Playlist", systemImage: "music.note.list")
                     }
                     .disabled(selected.isEmpty)
+                    Spacer()
+                    let remove = !selected.isEmpty && selection.isSubset(of: store.favoriteIDs)
+                    Button(remove ? L("Remove from Favorites") : L("Add to Favorites"),
+                           systemImage: remove ? "heart.slash" : "heart") {
+                        if store.setFavorite(!remove, songs: selected) { dismiss() }
+                    }
+                    .disabled(selected.isEmpty || store.playlistsLocked)
                     if playlist != nil {
                         Spacer()
                         Button("Remove from Playlist", systemImage: "minus.circle") { confirming = true }

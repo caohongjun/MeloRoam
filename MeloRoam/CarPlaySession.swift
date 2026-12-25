@@ -167,6 +167,7 @@ final class CarPlaySession: NSObject {
             _ = store.artists
             _ = store.folderRoots
             _ = store.playlists
+            _ = store.favorites
             _ = store.playlistsLocked
             _ = store.appLanguage
         } onChange: { [weak self] in
@@ -289,7 +290,7 @@ final class CarPlaySession: NSObject {
         }
         switch source {
         case .playlists:
-            let playlists = store.playlists
+            let playlists = store.playlists + [store.favorites].compactMap { $0 }
             CarPlayPager.update(
                 template, page: page, unit: L("Playlists"), count: playlists.count,
                 emptyTitle: L("No playlists yet"),
@@ -324,7 +325,7 @@ final class CarPlaySession: NSObject {
             var emptyTitle = L("No songs yet")
             var emptySubtitle: String?
             if case .playlist(let id) = origin {
-                header = store.playlist(id)?.name
+                header = id == PlaylistCollection.favoritesID ? L("Favorites") : store.playlist(id)?.name
                 emptyTitle = header == nil ? L("Playlist deleted") : L("This playlist is empty")
                 emptySubtitle = header
             } else if origin == .allSongs {
@@ -365,7 +366,8 @@ final class CarPlaySession: NSObject {
             guard let self else { return CPListItem(text: playlist.name, detailText: nil) }
             let songs = self.store.songs(in: playlist)
             let item = self.collectionRow(
-                .playlist(playlist.id), title: playlist.name, detail: countedSongs(songs.count)).makeItem()
+                .playlist(playlist.id), title: playlist.id == PlaylistCollection.favoritesID ? L("Favorites") : playlist.name,
+                detail: countedSongs(songs.count)).makeItem()
             self.artworkLoader.loadPlaylistArtwork(playlist, songs: songs, into: item)
             return item
         }

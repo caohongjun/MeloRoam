@@ -221,11 +221,15 @@ final class AppStore {
     private(set) var playlists: [Playlist] = [] {
         didSet { cachedPlaylistNames = nil }
     }
+    private(set) var favorites: Playlist?
+    private(set) var favoriteIDs: Set<String> = []
+    private var dailyMix = PlaybackStorage.read(DailyMix.self, from: LibraryLocations.dailyMix)
+
     @ObservationIgnored private var cachedPlaylistNames: [String: [String]]?
     var playlistNamesBySong: [String: [String]] {
         _ = playlists // Observe playlist edits even on cache hits.
         if let cachedPlaylistNames { return cachedPlaylistNames }
-        let names = playlistLibrary.collection.namesBySong
+        let names = PlaylistCollection(playlists: playlists).namesBySong
         cachedPlaylistNames = names
         return names
     }
@@ -235,6 +239,10 @@ final class AppStore {
     private(set) var playCounts =
         (try? Data(contentsOf: LibraryLocations.counts))
         .flatMap { try? JSONDecoder().decode(PlayCounts.self, from: $0) } ?? PlayCounts()
+    var mostPlayedSongCount: Int {
+        let counts = playCounts
+        return catalog.songs.count { counts[$0.id] > 0 }
+    }
     var mostPlayedSongs: [Song] { playCounts.ranked(in: catalog.songsByID) }
     var recentlyAddedSongs: [Song] { catalog.recentlyAdded }
 
@@ -312,6 +320,7 @@ final class AppStore {
     var appLanguage: AppLanguage = AppLanguage.current {
         didSet {
             AppLanguage.setCurrent(appLanguage)
+            player.syncFavoriteCommand()
             UserDefaults(suiteName: ShareImportConstants.appGroupID)?
                 .set(appLanguage.rawValue, forKey: ShareImportConstants.SharedDefaultsKey.appLanguage)
         }
@@ -338,7 +347,7 @@ final class AppStore {
         }
         let playlistLibrary = PlaylistLibrary()
         self.playlistLibrary = playlistLibrary
-        playlists = playlistLibrary.collection.playlists
+        publishPlaylists()
         if let error = playlistLibrary.loadError {
             playlistsLocked = true
             notice = L("Your playlists couldn’t be read: \(error.localizedDescription)")
@@ -347,6 +356,14 @@ final class AppStore {
             (try? Data(contentsOf: LibraryLocations.recentlyPlayed)).flatMap {
                 try? JSONDecoder().decode(RecentlyPlayedHistory.self, from: $0)
             } ?? RecentlyPlayedHistory()
+        player.favoriteStatus = { [weak self] id in
+            guard let self, !playlistsLocked else { return nil }
+            return favoriteIDs.contains(id)
+        }
+        player.onFavoriteChange = { [weak self] song, selected in
+            guard let self, !playlistsLocked else { return }
+            setFavorite(selected, songs: [song])
+        }
         self.player.onValidPlay = { [weak self] song in
             guard let self else { return }
             playCounts.record(song.id)
@@ -720,6 +737,47 @@ final class AppStore {
 
     // MARK: Playlists
 
+    private func publishPlaylists() {
+        let collection = playlistLibrary.collection
+        playlists = collection.customPlaylists
+        favorites = collection.favorites
+        favoriteIDs = Set(favorites?.songIDs ?? [])
+        player.syncFavoriteCommand()
+    }
+
+    var favoriteSongs: [Song] { importedSongs(favorites?.songIDs ?? []) }
+
+    @discardableResult
+    func setFavorite(_ value: Bool, songs: [Song]) -> Bool {
+        let ids = songs.map(\.id).filter { track($0) != nil && favoriteIDs.contains($0) != value }
+        guard !ids.isEmpty else { return true }
+        let saved: Void? = changePlaylists { $0.setFavorite(value, songIDs: ids) }
+        guard saved != nil else { return false }
+        if songs.count > 1 {
+            let name = L("Favorites")
+            showPlaylistFeedback(
+                value ? L("Added to “\(name)”: \(ids.count).") : L("Removed from “\(name)”: \(ids.count)."))
+        }
+        return true
+    }
+
+    func dailyMixSongs(on day: Date) -> [Song]? {
+        guard pro.isPro, let dailyMix, dailyMix.day == day else { return nil }
+        return importedSongs(dailyMix.songIDs)
+    }
+
+    func refreshDailyMix() async {
+        guard pro.isPro, let tracks = library?.index.tracks else { return }
+        let previous = dailyMix
+        let mix = await Task.detached(priority: .userInitiated) { [favoriteIDs, playCounts, recentlyPlayed] in
+            DailyMix.make(tracks: tracks, favorites: favoriteIDs, plays: playCounts,
+                          recent: recentlyPlayed, previous: previous)
+        }.value
+        guard !Task.isCancelled, pro.isPro, mix != dailyMix else { return }
+        dailyMix = mix
+        PlaybackStorage.save(mix, to: LibraryLocations.dailyMix)
+    }
+
     func recoverPlaylists(fromBackup: Bool) {
         do {
             if fromBackup {
@@ -727,15 +785,17 @@ final class AppStore {
             } else {
                 try playlistLibrary.reload()
             }
-            playlists = playlistLibrary.collection.playlists
             playlistsLocked = false
+            publishPlaylists()
             syncActiveQueue()
         } catch {
             notice = L("Your playlists couldn’t be read: \(error.localizedDescription)")
         }
     }
 
-    func playlist(_ id: String) -> Playlist? { playlists.first { $0.id == id } }
+    func playlist(_ id: String) -> Playlist? {
+        id == PlaylistCollection.favoritesID ? favorites : playlists.first { $0.id == id }
+    }
     /// The playlist with this name, ignoring case and surrounding spaces.
     func playlist(named name: String) -> Playlist? {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1134,7 +1194,7 @@ final class AppStore {
     private func changePlaylists<Result>(_ change: (inout PlaylistCollection) -> Result) -> Result? {
         do {
             let result = try playlistLibrary.update(change)
-            playlists = playlistLibrary.collection.playlists
+            publishPlaylists()
             if case .playlist = player.queue.source { syncActiveQueue() }
             return result
         } catch {

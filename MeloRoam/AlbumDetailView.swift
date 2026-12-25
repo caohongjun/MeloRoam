@@ -22,7 +22,7 @@ struct AlbumDetailView: View {
                         "Album removed", systemImage: "square.stack",
                         description: Text("This album is no longer in your library."))
                 } else {
-                    trackList(songs, albumArtist: shown.artistName)
+                    trackList(songs)
                 }
             }
             .padding(.horizontal, Theme.Spacing.pageMargin)
@@ -150,7 +150,7 @@ struct AlbumDetailView: View {
         return store.artist(id) ?? Artist(id: id, name: album.artistName)
     }
 
-    private func trackList(_ songs: [Song], albumArtist: String) -> some View {
+    private func trackList(_ songs: [Song]) -> some View {
         let discGroups = Dictionary(grouping: songs.enumerated().map { ($0.offset, $0.element) }) {
             $0.1.discNumber ?? 1
         }
@@ -185,7 +185,6 @@ struct AlbumDetailView: View {
                             AlbumTrackRow(
                                 song: song,
                                 number: song.track ?? songIndex + 1,
-                                showArtist: song.artistName != albumArtist,
                                 showsAlbum: false
                             ) {
                                 store.player.playRow(songs, at: songIndex, source: .album(album.id))
@@ -205,7 +204,6 @@ struct AlbumTrackRow: View {
     @EnvironmentObject private var interface: PlaybackInterfaceState
     let song: Song
     let number: Int
-    let showArtist: Bool
     var removal: SongRemoval? = nil
     var showsAlbum = true
     let action: () -> Void
@@ -233,13 +231,9 @@ struct AlbumTrackRow: View {
                             .font(Theme.Typography.titleMd)
                             .foregroundStyle(isPlaying ? theme.accent : theme.onSurface)
                             .lineLimit(1)
-                        if !subtitle.isEmpty {
-                            Text(subtitle)
-                                .font(Theme.Typography.labelSm)
-                                .monospacedDigit()
-                                .foregroundStyle(isPlaying ? theme.accent : theme.onSurfaceVariant)
-                                .lineLimit(1)
-                        }
+                        SongMetadataLine(song: song)
+                            .font(Theme.Typography.labelSm)
+                            .foregroundStyle(isPlaying ? theme.accent : theme.onSurfaceVariant)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -252,14 +246,5 @@ struct AlbumTrackRow: View {
         .padding(.horizontal, Theme.Spacing.gutterLG)
         .padding(.vertical, Theme.Spacing.gutterMD)
         .background(isPlaying ? theme.surfaceContainerHigh : Color.clear)
-    }
-
-    private var subtitle: String {
-        guard let duration = song.duration, duration > 0 else { return showArtist ? song.artistName : "" }
-        let clock = TimeLabel.clock(Double(duration))
-        if showArtist {
-            return "\(song.artistName) · \(clock)"
-        }
-        return clock
     }
 }

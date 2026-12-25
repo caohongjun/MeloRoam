@@ -47,6 +47,23 @@ public struct PlaylistEntry: Hashable, Sendable {
 
 public struct PlaylistCollection: Codable, Sendable {
     public static let defaultName = "New Playlist"
+    // Custom playlists use UUIDs. A user-created playlist named Favorites stays independent.
+    public static let favoritesID = "meloroam.favorites"
+    public var favorites: Playlist? { playlist(Self.favoritesID) }
+    public var customPlaylists: [Playlist] { playlists.filter { $0.id != Self.favoritesID } }
+
+    public mutating func setFavorite(_ value: Bool, songIDs: [String], now: Date = Date()) {
+        guard !songIDs.isEmpty else { return }
+        if value {
+            if favorites == nil {
+                playlists.append(Playlist(id: Self.favoritesID, name: "Favorites", created: now))
+            }
+            add(songIDs, to: Self.favoritesID, now: now)
+        } else {
+            let removed = Set(songIDs)
+            update(Self.favoritesID, now: now) { $0.songIDs.removeAll(where: removed.contains) }
+        }
+    }
     public private(set) var playlists: [Playlist]
 
     public init(playlists: [Playlist] = []) { self.playlists = playlists }

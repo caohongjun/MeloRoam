@@ -12,6 +12,7 @@ enum LibraryLocations {
     static var playlists: URL { data.appendingPathComponent("Playlists.json") }
     static var queue: URL { data.appendingPathComponent("Queue.json") }
     static var position: URL { data.appendingPathComponent("Position.json") }
+    static var dailyMix: URL { data.appendingPathComponent("DailyMix.json") }
     static var counts: URL { data.appendingPathComponent("PlayCounts.json") }
     static var recentlyPlayed: URL { data.appendingPathComponent("RecentlyPlayed.json") }
     /// Covers saved from songs' tags, one file per song.

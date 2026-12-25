@@ -631,6 +631,33 @@ private final class BarMotion {
     }
 }
 
+/// Keep the duration and favorite visible even when the artist or album needs truncation.
+struct SongMetadataLine: View {
+    @Environment(AppStore.self) private var store
+    @Environment(\.appTheme) private var theme
+    let song: Song
+    var detail: String? = nil
+
+    var body: some View {
+        HStack(spacing: Theme.Spacing.gutterXS) {
+            Text([song.artistName, detail].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
+                .lineLimit(1)
+            if let seconds = song.duration, seconds > 0 {
+                Text(verbatim: "· " + TimeLabel.clock(Double(seconds)))
+                    .monospacedDigit()
+                    .fixedSize()
+            }
+            if store.favoriteIDs.contains(song.id) {
+                Text(verbatim: "·").accessibilityHidden(true)
+                Image(systemName: "heart.fill")
+                    .foregroundStyle(theme.accent)
+                    .accessibilityLabel("In Favorites")
+                    .fixedSize()
+            }
+        }
+    }
+}
+
 struct SongRow: View {
     @Environment(\.appTheme) private var theme
     @EnvironmentObject private var interface: PlaybackInterfaceState
@@ -647,7 +674,7 @@ struct SongRow: View {
                         Text(song.title).font(.subheadline.weight(.medium)).foregroundStyle(
                             interface.current?.id == song.id ? theme.accent : .primary
                         ).lineLimit(2)
-                        Text(song.artistName).font(.caption).foregroundStyle(theme.secondary).lineLimit(1)
+                        SongMetadataLine(song: song).font(.caption).foregroundStyle(theme.secondary)
                     }.frame(maxWidth: .infinity, alignment: .leading)
                     if interface.current?.id == song.id {
                         // The accent is white like every title, so mark the playing song with a symbol.
@@ -666,6 +693,20 @@ struct SongRemoval {
     let action: () -> Void
 }
 
+struct FavoriteAction: View {
+    @Environment(AppStore.self) private var store
+    let song: Song
+
+    var body: some View {
+        let selected = store.favoriteIDs.contains(song.id)
+        Button(selected ? L("Remove from Favorites") : L("Add to Favorites"),
+               systemImage: selected ? "heart.slash" : "heart") {
+            store.setFavorite(!selected, songs: [song])
+        }
+        .disabled(store.playlistsLocked)
+    }
+}
+
 /// The "…" button at the end of a song row.
 struct SongMenu: View {
     @Environment(\.appTheme) private var theme
@@ -680,6 +721,7 @@ struct SongMenu: View {
             Button("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward") {
                 store.player.playNext([song])
             }
+            FavoriteAction(song: song)
             AddToPlaylistMenu(songs: [song])
             if let album = showsAlbum ? store.album(song.albumId) : nil,
                 let artist = store.artistPage(for: song)

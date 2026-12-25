@@ -17,12 +17,23 @@ public struct ListeningSession: Codable, Sendable {
 
 public struct PlayCounts: Codable, Sendable {
     private var counts: [String: Int] = [:]
+    // Optional so pre-2.2 play counts still decode without inventing listening dates.
+    private var lastPlayed: [String: Date]?
+    public func lastPlayedAt(_ id: String) -> Date? { lastPlayed?[id] }
     public init() {}
     public subscript(_ id: String) -> Int { counts[id] ?? 0 }
-    public mutating func record(_ id: String) { counts[id, default: 0] += 1 }
+    public mutating func record(_ id: String, at date: Date = Date()) {
+        counts[id, default: 0] += 1
+        if lastPlayed == nil { lastPlayed = [:] }
+        lastPlayed?[id] = date
+    }
     public mutating func remove(_ id: String, replacingWith kept: String? = nil) {
         guard let plays = counts.removeValue(forKey: id) else { return }
-        if let kept { counts[kept, default: 0] += plays }
+        let date = lastPlayed?.removeValue(forKey: id)
+        if let kept {
+            counts[kept, default: 0] += plays
+            if let date, date > (lastPlayed?[kept] ?? .distantPast) { lastPlayed?[kept] = date }
+        }
     }
     public func ranked(in library: [String: Song]) -> [Song] {
         counts.keys.compactMap { library[$0] }.sorted {

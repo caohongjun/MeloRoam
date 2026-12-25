@@ -315,9 +315,6 @@ struct MusicSearchView: View {
 
     private func searchTrackRow(song: Song, index: Int, playlistNames: [String]) -> some View {
         let isPlaying = interface.current?.id == song.id
-        var metaParts = [song.artistName]
-        if let suffix = song.suffix, !suffix.isEmpty { metaParts.append(suffix.uppercased()) }
-        if let dur = song.duration, dur > 0 { metaParts.append(TimeLabel.clock(Double(dur))) }
 
         return HStack(spacing: Theme.Spacing.gutterMD) {
             Button {
@@ -332,7 +329,7 @@ struct MusicSearchView: View {
                             .font(Theme.Typography.titleMd)
                             .foregroundStyle(isPlaying ? theme.accent : theme.onSurface)
                             .lineLimit(1)
-                        Text(metaParts.joined(separator: " · "))
+                        SongMetadataLine(song: song, detail: song.suffix?.uppercased())
                             .font(Theme.Typography.labelSm)
                             .monospacedDigit()
                             .foregroundStyle(isPlaying ? theme.accent : theme.onSurfaceVariant)

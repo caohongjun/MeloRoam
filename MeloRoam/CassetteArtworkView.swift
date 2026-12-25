@@ -7,7 +7,8 @@ struct CassetteArtworkView: View {
     @Environment(\.appTheme) private var theme
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.scenePhase) private var scenePhase
+    // The player's separate UIKit window doesn't always inherit the SwiftUI scene phase.
+    @State private var isAppActive = UIApplication.shared.applicationState == .active
     let coverArt: String?
     let caption: String
     var player: PlayerStore?
@@ -18,7 +19,7 @@ struct CassetteArtworkView: View {
 
     var body: some View {
         let accent = theme.accent
-        let moving = isPlaying && !reduceMotion && scenePhase == .active
+        let moving = isPlaying && !reduceMotion && isAppActive
         Image("CassetteShell")
             .resizable()
             .aspectRatio(Self.ratio, contentMode: .fit)
@@ -72,6 +73,12 @@ struct CassetteArtworkView: View {
                         .offset(x: 151 * unit, y: 163 * unit)
                     }
                 }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                isAppActive = true
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+                isAppActive = false
             }
             .accessibilityHidden(true)
     }
